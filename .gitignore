@@ -1,0 +1,6 @@
+/target/
+/saves/
+*.swp
+*.swo
+*~
+.DS_Store

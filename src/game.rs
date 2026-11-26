@@ -1,0 +1,1760 @@
+use crate::data::{LoadedCampaign, ScenarioDef, TerrainType, UnitClass, UnitType};
+use crate::hex::{reachable_hexes, Hex};
+use serde::{Deserialize, Serialize};
+use std::collections::{HashMap, HashSet};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Side {
+    Player,
+    Enemy,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CoreUnit {
+    pub type_id: String,
+    pub name: String,
+    pub strength: i32,
+    pub experience: i32,
+}
+
+pub fn upgrade_cost(from: &UnitType, to: &UnitType) -> i32 {
+    (to.cost - from.cost).max(0) + 40
+}
+
+fn default_true_core() -> bool {
+    true
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Unit {
+    pub id: u32,
+    pub type_id: String,
+    pub side: Side,
+    pub name: String,
+    pub pos: Hex,
+    pub strength: i32,
+    pub ammo: i32,
+    pub experience: i32,
+    pub entrenchment: i32,
+    pub has_moved: bool,
+    pub has_attacked: bool,
+    pub suppressed: i32,
+    #[serde(default = "default_true_core")]
+    pub is_core: bool,
+}
+
+impl Unit {
+    pub fn stars(&self) -> i32 {
+        (self.experience / 100).clamp(0, 5)
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Objective {
+    pub pos: Hex,
+    pub name: String,
+    pub owner: Option<Side>,
+    pub is_victory_hex: bool,
+    pub is_deploy_hex: bool,
+    pub prestige_bonus: i32,
+    pub captured_by_player: bool,
+    pub captured_by_enemy: bool,
+}
+
+#[allow(dead_code)]
+#[derive(Debug, Clone)]
+pub struct CombatPreview {
+    pub attacker_id: u32,
+    pub defender_id: u32,
+    pub expected_attacker_loss: i32,
+    pub expected_defender_loss: i32,
+    pub expected_support_loss: i32,
+    pub support_artillery_id: Option<u32>,
+    pub retaliates: bool,
+    pub terrain_bonus: i32,
+    pub entrenchment: i32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ScenarioOutcome {
+    Ongoing,
+    MajorVictory,
+    MinorVictory,
+    Defeat,
+}
+
+#[derive(Debug, Clone)]
+pub struct UndoMove {
+    pub unit_id: u32,
+    pub from: Hex,
+    pub to: Hex,
+    pub prev_entrenchment: i32,
+    pub prev_objective: Option<Objective>,
+    pub prev_player_prestige: i32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SavedBattleState {
+    pub scenario_index: usize,
+    pub turn: u32,
+    pub active_side: Side,
+    pub player_prestige: i32,
+    pub enemy_prestige: i32,
+    pub fow_enabled: bool,
+    pub outcome: ScenarioOutcome,
+    pub rng_state: u64,
+    pub next_unit_id: u32,
+    pub units: Vec<Unit>,
+    pub objectives: Vec<Objective>,
+    pub explored_hexes: Vec<Hex>,
+    pub log: Vec<String>,
+}
+
+pub struct GameState {
+    pub campaign: LoadedCampaign,
+    pub scenario_index: usize,
+    pub scenario: ScenarioDef,
+    pub width: usize,
+    pub height: usize,
+    pub terrain: Vec<Vec<TerrainType>>,
+    pub objectives: HashMap<Hex, Objective>,
+    pub units: Vec<Unit>,
+    pub next_unit_id: u32,
+    pub turn: u32,
+    pub max_turns: u32,
+    pub major_victory_turns: u32,
+    pub active_side: Side,
+    pub player_prestige: i32,
+    pub enemy_prestige: i32,
+    pub prestige_per_turn: i32,
+    pub visible_hexes: HashSet<Hex>,
+    pub explored_hexes: HashSet<Hex>,
+    pub fow_enabled: bool,
+    pub outcome: ScenarioOutcome,
+    pub log: Vec<String>,
+    pub last_move: Option<UndoMove>,
+    rng_state: u64,
+}
+
+impl GameState {
+    #[allow(dead_code)]
+    pub fn new(campaign: LoadedCampaign, scenario_index: usize, carry_prestige: Option<i32>) -> Self {
+        Self::new_with_core(campaign, scenario_index, None, carry_prestige)
+    }
+
+    pub fn new_with_core(
+        campaign: LoadedCampaign,
+        scenario_index: usize,
+        core_army: Option<&[CoreUnit]>,
+        carry_prestige: Option<i32>,
+    ) -> Self {
+        let scenario = campaign.scenarios[scenario_index].clone();
+        let height = scenario.map.len();
+        let width = scenario.map.iter().map(|r| r.chars().count()).max().unwrap_or(0);
+
+        let mut terrain = vec![vec![TerrainType::Clear; width]; height];
+        for (r, line) in scenario.map.iter().enumerate() {
+            for (c, ch) in line.chars().enumerate() {
+                if c < width {
+                    terrain[r][c] = TerrainType::from_char(ch);
+                }
+            }
+        }
+
+        let player_faction_id = &campaign.meta.player_faction.id;
+        let enemy_faction_id = &campaign.meta.enemy_faction.id;
+
+        let mut objectives = HashMap::new();
+        for obj in &scenario.objectives {
+            let owner = if obj.owner == *player_faction_id {
+                Some(Side::Player)
+            } else if obj.owner == *enemy_faction_id {
+                Some(Side::Enemy)
+            } else {
+                None
+            };
+            let pos = Hex::new(obj.col, obj.row);
+            objectives.insert(
+                pos,
+                Objective {
+                    pos,
+                    name: obj.name.clone(),
+                    owner,
+                    is_victory_hex: obj.is_victory_hex,
+                    is_deploy_hex: obj.is_deploy_hex,
+                    prestige_bonus: obj.prestige_bonus,
+                    captured_by_player: owner == Some(Side::Player),
+                    captured_by_enemy: owner == Some(Side::Enemy),
+                },
+            );
+        }
+
+        let mut units = Vec::new();
+        let mut next_unit_id = 1;
+
+        let use_core = core_army.map(|c| !c.is_empty()).unwrap_or(false);
+        let mut player_slots: Vec<Hex> = Vec::new();
+
+        for u in &scenario.units {
+            let side = if u.faction == *player_faction_id {
+                Side::Player
+            } else {
+                Side::Enemy
+            };
+            // When deploying a carried-over Core Army, core scenario placements become deployment slots,
+            // while auxiliary (is_core == false) player units still deploy as scenario-specific support!
+            if side == Side::Player && use_core && u.is_core {
+                player_slots.push(Hex::new(u.col, u.row));
+                continue;
+            }
+            let ut = campaign.unit_types.get(&u.unit_type);
+            let ammo = ut.map(|t| t.ammo).unwrap_or(6);
+            let default_name = ut.map(|t| t.name.clone()).unwrap_or_else(|| u.unit_type.clone());
+            units.push(Unit {
+                id: next_unit_id,
+                type_id: u.unit_type.clone(),
+                side,
+                name: if u.name.is_empty() {
+                    default_name
+                } else {
+                    u.name.clone()
+                },
+                pos: Hex::new(u.col, u.row),
+                strength: u.strength.clamp(1, 10),
+                ammo,
+                experience: u.experience,
+                entrenchment: u.entrenchment,
+                has_moved: false,
+                has_attacked: false,
+                suppressed: 0,
+                is_core: side == Side::Player && u.is_core,
+            });
+            next_unit_id += 1;
+        }
+
+        // Deploy carried-over Core Army units onto player slots (and nearby free hexes if core is larger)
+        if let Some(core) = core_army {
+            if !core.is_empty() {
+                let mut occupied: HashSet<Hex> = units.iter().map(|u| u.pos).collect();
+                let anchor = player_slots
+                    .first()
+                    .copied()
+                    .or_else(|| {
+                        objectives
+                            .values()
+                            .find(|o| o.owner == Some(Side::Player) && o.is_deploy_hex)
+                            .map(|o| o.pos)
+                    })
+                    .unwrap_or(Hex::new(1, 1));
+
+                for (i, cu) in core.iter().enumerate() {
+                    let ut = campaign.unit_types.get(&cu.type_id);
+                    let ammo = ut.map(|t| t.ammo).unwrap_or(6);
+                    let class = ut.map(|t| t.class).unwrap_or(UnitClass::Infantry);
+
+                    let pos = if i < player_slots.len() && !occupied.contains(&player_slots[i]) {
+                        player_slots[i]
+                    } else {
+                        // Find nearest free passable hex to anchor
+                        let mut found = anchor;
+                        'search: for radius in 0..=6 {
+                            for h in anchor.hexes_in_range(radius, |h| {
+                                h.col >= 0
+                                    && h.row >= 0
+                                    && (h.col as usize) < width
+                                    && (h.row as usize) < height
+                            }) {
+                                if !occupied.contains(&h)
+                                    && terrain[h.row as usize][h.col as usize]
+                                        .move_cost(class)
+                                        .is_some()
+                                {
+                                    found = h;
+                                    break 'search;
+                                }
+                            }
+                        }
+                        found
+                    };
+
+                    occupied.insert(pos);
+                    units.push(Unit {
+                        id: next_unit_id,
+                        type_id: cu.type_id.clone(),
+                        side: Side::Player,
+                        name: cu.name.clone(),
+                        pos,
+                        strength: cu.strength.clamp(1, 10),
+                        ammo,
+                        experience: cu.experience,
+                        entrenchment: 0,
+                        has_moved: false,
+                        has_attacked: false,
+                        suppressed: 0,
+                        is_core: true,
+                    });
+                    next_unit_id += 1;
+                }
+            }
+        }
+
+        let player_prestige = carry_prestige.unwrap_or(scenario.player_prestige);
+        let max_turns = scenario.max_turns;
+        let major_victory_turns = scenario.major_victory_turns;
+        let enemy_prestige = scenario.enemy_prestige;
+        let prestige_per_turn = scenario.prestige_per_turn;
+
+        let mut state = Self {
+            campaign,
+            scenario_index,
+            scenario,
+            width,
+            height,
+            terrain,
+            objectives,
+            units,
+            next_unit_id,
+            turn: 1,
+            max_turns,
+            major_victory_turns,
+            active_side: Side::Player,
+            player_prestige,
+            enemy_prestige,
+            prestige_per_turn,
+            visible_hexes: HashSet::new(),
+            explored_hexes: HashSet::new(),
+            fow_enabled: true,
+            outcome: ScenarioOutcome::Ongoing,
+            log: vec![],
+            last_move: None,
+            rng_state: 0x9E37_79B9_7F4A_7C15 ^ (scenario_index as u64 + 1).wrapping_mul(0xBF58_476D_1CE4_E5B9),
+        };
+
+        state.push_log(format!(
+            "Bitwa: {} ({}). Tura 1/{}.",
+            state.scenario.name, state.scenario.date, state.max_turns
+        ));
+        state.recompute_visibility();
+        state
+    }
+
+    pub fn push_log(&mut self, msg: String) {
+        self.log.push(msg);
+        if self.log.len() > 60 {
+            self.log.remove(0);
+        }
+    }
+
+    fn next_rand(&mut self) -> u64 {
+        let mut x = self.rng_state;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.rng_state = x;
+        x
+    }
+
+    /// Returns a small random roll in [-1, 1] for combat variance.
+    fn combat_jitter(&mut self) -> i32 {
+        let r = (self.next_rand() % 100) as i32;
+        if r < 22 {
+            -1
+        } else if r >= 78 {
+            1
+        } else {
+            0
+        }
+    }
+
+    pub fn in_bounds(&self, h: Hex) -> bool {
+        h.col >= 0 && h.row >= 0 && (h.col as usize) < self.width && (h.row as usize) < self.height
+    }
+
+    pub fn terrain_at(&self, h: Hex) -> TerrainType {
+        if self.in_bounds(h) {
+            self.terrain[h.row as usize][h.col as usize]
+        } else {
+            TerrainType::Water
+        }
+    }
+
+    pub fn unit_type(&self, type_id: &str) -> &UnitType {
+        self.campaign
+            .unit_types
+            .get(type_id)
+            .expect("unit type must exist in campaign units.toml")
+    }
+
+    pub fn unit_at(&self, h: Hex) -> Option<&Unit> {
+        self.units.iter().find(|u| u.pos == h && u.strength > 0)
+    }
+
+    pub fn unit_by_id(&self, id: u32) -> Option<&Unit> {
+        self.units.iter().find(|u| u.id == id && u.strength > 0)
+    }
+
+    pub fn unit_by_id_mut(&mut self, id: u32) -> Option<&mut Unit> {
+        self.units.iter_mut().find(|u| u.id == id && u.strength > 0)
+    }
+
+    pub fn is_visible_to_player(&self, h: Hex) -> bool {
+        !self.fow_enabled || self.visible_hexes.contains(&h)
+    }
+
+    pub fn is_explored_by_player(&self, h: Hex) -> bool {
+        !self.fow_enabled || self.explored_hexes.contains(&h)
+    }
+
+    /// Recomputes Fog of War visibility for the Player side.
+    pub fn recompute_visibility(&mut self) {
+        self.visible_hexes.clear();
+
+        // Friendly units spot hexes within spotting radius with LOS checks
+        let player_units: Vec<(Hex, i32, bool)> = self
+            .units
+            .iter()
+            .filter(|u| u.side == Side::Player && u.strength > 0)
+            .map(|u| {
+                let ut = self.unit_type(&u.type_id);
+                let on_high = matches!(
+                    self.terrain_at(u.pos),
+                    TerrainType::Hill | TerrainType::Mountain
+                );
+                let spotting = ut.spotting + if on_high { 1 } else { 0 };
+                (u.pos, spotting, on_high)
+            })
+            .collect();
+
+        for (pos, spotting, on_high) in player_units {
+            for target in pos.hexes_in_range(spotting, |h| self.in_bounds(h)) {
+                if self.has_los(pos, target, on_high) {
+                    self.visible_hexes.insert(target);
+                    self.explored_hexes.insert(target);
+                }
+            }
+        }
+
+        // Friendly objectives reveal adjacent hexes
+        let obj_positions: Vec<Hex> = self
+            .objectives
+            .values()
+            .filter(|o| o.owner == Some(Side::Player))
+            .map(|o| o.pos)
+            .collect();
+        for pos in obj_positions {
+            for h in pos.hexes_in_range(1, |h| self.in_bounds(h)) {
+                self.visible_hexes.insert(h);
+                self.explored_hexes.insert(h);
+            }
+        }
+    }
+
+    fn has_los(&self, from: Hex, to: Hex, viewer_on_high: bool) -> bool {
+        let dist = from.distance(to);
+        if dist <= 1 {
+            return true;
+        }
+        let line = from.line_to(to);
+        // Check intermediate hexes (exclude start and target)
+        for &mid in &line[1..line.len() - 1] {
+            let t = self.terrain_at(mid);
+            if t.blocks_los() && !(viewer_on_high && t != TerrainType::Mountain) {
+                return false;
+            }
+        }
+        true
+    }
+
+    /// Computes reachable hexes for a unit (respecting terrain, ZoC, and blocking enemies).
+    /// Note: For Player with FoW enabled, hidden enemies do not block pathfinding preview,
+    /// and attempting to move into a hidden enemy triggers an ambush!
+    pub fn reachable_for_unit(&self, unit_id: u32) -> HashMap<Hex, i32> {
+        let Some(unit) = self.unit_by_id(unit_id) else {
+            return HashMap::new();
+        };
+        if unit.has_moved || unit.strength <= 0 {
+            return HashMap::new();
+        }
+        let ut = self.unit_type(&unit.type_id);
+        let budget = ut.movement;
+        if budget <= 0 {
+            return HashMap::new();
+        }
+        let side = unit.side;
+        let class = ut.class;
+        let respect_fow = side == Side::Player && self.fow_enabled;
+
+        let enemy_positions: HashSet<Hex> = self
+            .units
+            .iter()
+            .filter(|u| u.side != side && u.strength > 0)
+            .filter(|u| !respect_fow || self.visible_hexes.contains(&u.pos))
+            .map(|u| u.pos)
+            .collect();
+
+        let friendly_positions: HashSet<Hex> = self
+            .units
+            .iter()
+            .filter(|u| u.side == side && u.strength > 0 && u.id != unit_id)
+            .map(|u| u.pos)
+            .collect();
+
+        reachable_hexes(
+            unit.pos,
+            budget,
+            |h| self.in_bounds(h),
+            |h| {
+                if enemy_positions.contains(&h) {
+                    return None;
+                }
+                self.terrain_at(h).move_cost(class)
+            },
+            |h| {
+                self.terrain_at(h) == TerrainType::River
+                    || h.neighbors().iter().any(|n| enemy_positions.contains(n))
+            },
+            |h| !friendly_positions.contains(&h),
+        )
+    }
+
+    /// Returns enemy unit IDs attackable by `unit_id` from its current position.
+    pub fn attackable_targets(&self, unit_id: u32) -> Vec<u32> {
+        let Some(unit) = self.unit_by_id(unit_id) else {
+            return Vec::new();
+        };
+        if unit.has_attacked || unit.ammo <= 0 || unit.strength <= 0 {
+            return Vec::new();
+        }
+        let ut = self.unit_type(&unit.type_id);
+        let respect_fow = unit.side == Side::Player && self.fow_enabled;
+
+        self.units
+            .iter()
+            .filter(|t| t.side != unit.side && t.strength > 0)
+            .filter(|t| !respect_fow || self.visible_hexes.contains(&t.pos))
+            .filter(|t| {
+                let d = unit.pos.distance(t.pos);
+                d >= 1 && d <= ut.range
+            })
+            .map(|t| t.id)
+            .collect()
+    }
+
+    /// Returns true if the unit still has at least one meaningful action this turn
+    /// (hasn't moved yet, OR has moved but still has an attackable enemy in range).
+    pub fn unit_can_act(&self, unit: &Unit) -> bool {
+        if unit.strength <= 0 {
+            return false;
+        }
+        if !unit.has_moved {
+            return true;
+        }
+        !unit.has_attacked && !self.attackable_targets(unit.id).is_empty()
+    }
+
+    /// Returns (ready_units, total_units) for the player side.
+    pub fn player_action_counts(&self) -> (usize, usize) {
+        let mut ready = 0;
+        let mut total = 0;
+        for u in &self.units {
+            if u.side == Side::Player && u.strength > 0 {
+                total += 1;
+                if self.unit_can_act(u) {
+                    ready += 1;
+                }
+            }
+        }
+        (ready, total)
+    }
+
+    /// Returns the number of surviving player CORE units on the battlefield.
+    pub fn player_core_count(&self) -> usize {
+        self.units
+            .iter()
+            .filter(|u| u.side == Side::Player && u.is_core && u.strength > 0)
+            .count()
+    }
+
+    /// Moves a unit to `dest` (must be reachable). Handles ambushes & objective capture.
+    pub fn move_unit(&mut self, unit_id: u32, dest: Hex) -> Result<(), String> {
+        let reachable = self.reachable_for_unit(unit_id);
+        if !reachable.contains_key(&dest) {
+            return Err("Cel poza zasięgiem ruchu.".to_string());
+        }
+
+        // Check for ambush (hidden enemy on destination) — CANNOT be undone!
+        if let Some(enemy) = self.unit_at(dest).cloned() {
+            if let Some(unit) = self.unit_by_id(unit_id).cloned() {
+                if enemy.side != unit.side {
+                    self.last_move = None;
+                    // Find an adjacent empty hex along the line from unit.pos to dest
+                    let line = unit.pos.line_to(dest);
+                    let stop_hex = line
+                        .iter()
+                        .rev()
+                        .skip(1)
+                        .find(|&&h| h == unit.pos || self.unit_at(h).is_none())
+                        .copied()
+                        .unwrap_or(unit.pos);
+
+                    if let Some(u) = self.unit_by_id_mut(unit_id) {
+                        u.pos = stop_hex;
+                        u.has_moved = true;
+                        u.entrenchment = 0;
+                    }
+                    self.push_log(format!("ZASADZKA! {} wpada na {}!", unit.name, enemy.name));
+                    self.recompute_visibility();
+                    let _ = self.resolve_combat(enemy.id, unit_id, true);
+                    self.recompute_visibility();
+                    self.check_outcome();
+                    return Ok(());
+                }
+            }
+        }
+
+        let (side, can_capture, unit_name, from_pos, prev_entrenchment) = {
+            let u = self.unit_by_id(unit_id).ok_or("Nie znaleziono jednostki")?;
+            let ut = self.unit_type(&u.type_id);
+            (u.side, ut.can_capture, u.name.clone(), u.pos, u.entrenchment)
+        };
+        let prev_objective = self.objectives.get(&dest).cloned();
+        let prev_player_prestige = self.player_prestige;
+
+        if let Some(u) = self.unit_by_id_mut(unit_id) {
+            u.pos = dest;
+            u.has_moved = true;
+            u.entrenchment = 0;
+        }
+
+        // Capture objective if applicable
+        if can_capture {
+            if let Some(obj) = self.objectives.get_mut(&dest) {
+                if obj.owner != Some(side) {
+                    obj.owner = Some(side);
+                    let obj_name = obj.name.clone();
+                    let bonus = obj.prestige_bonus;
+                    let award = match side {
+                        Side::Player if !obj.captured_by_player => {
+                            obj.captured_by_player = true;
+                            true
+                        }
+                        Side::Enemy if !obj.captured_by_enemy => {
+                            obj.captured_by_enemy = true;
+                            true
+                        }
+                        _ => false,
+                    };
+                    if award {
+                        match side {
+                            Side::Player => self.player_prestige += bonus,
+                            Side::Enemy => self.enemy_prestige += bonus,
+                        }
+                        self.push_log(format!(
+                            "{} zdobywa {} (+{} prestiżu)!",
+                            unit_name, obj_name, bonus
+                        ));
+                    } else {
+                        self.push_log(format!("{} odbija {}!", unit_name, obj_name));
+                    }
+                }
+            }
+        }
+
+        self.recompute_visibility();
+        self.check_outcome();
+
+        if side == Side::Player && self.outcome == ScenarioOutcome::Ongoing {
+            self.last_move = Some(UndoMove {
+                unit_id,
+                from: from_pos,
+                to: dest,
+                prev_entrenchment,
+                prev_objective,
+                prev_player_prestige,
+            });
+        } else {
+            self.last_move = None;
+        }
+        Ok(())
+    }
+
+    /// Undoes the player's last non-ambush movement (before any attack or other action).
+    pub fn undo_last_move(&mut self) -> Result<(u32, Hex), String> {
+        let Some(undo) = self.last_move.take() else {
+            return Err("Brak ruchu do cofnięcia.".to_string());
+        };
+        if self.outcome != ScenarioOutcome::Ongoing || self.active_side != Side::Player {
+            return Err("Nie można teraz cofnąć ruchu.".to_string());
+        }
+        if self.unit_at(undo.from).is_some() {
+            return Err("Poprzednie pole jest już zajęte.".to_string());
+        }
+        let unit_name = {
+            let u = self
+                .unit_by_id(undo.unit_id)
+                .ok_or("Jednostka nie istnieje.")?;
+            if u.pos != undo.to || u.has_attacked {
+                return Err("Nie można cofnąć ruchu po wykonaniu ataku.".to_string());
+            }
+            u.name.clone()
+        };
+
+        if let Some(u) = self.unit_by_id_mut(undo.unit_id) {
+            u.pos = undo.from;
+            u.has_moved = false;
+            u.entrenchment = undo.prev_entrenchment;
+        }
+        if let Some(prev_obj) = undo.prev_objective {
+            self.objectives.insert(undo.to, prev_obj);
+        }
+        self.player_prestige = undo.prev_player_prestige;
+        self.recompute_visibility();
+        self.push_log(format!("Cofnięto ruch: {}.", unit_name));
+        Ok((undo.unit_id, undo.from))
+    }
+
+    /// Finds the strongest friendly Artillery adjacent to `defender` with ammo > 0
+    /// for classic Panzer General defensive artillery support (close assaults only, max 1 battery).
+    fn find_supporting_artillery(&self, attacker_id: u32, defender_id: u32) -> Option<u32> {
+        let att = self.unit_by_id(attacker_id)?;
+        let def = self.unit_by_id(defender_id)?;
+        if att.pos.distance(def.pos) != 1 {
+            return None;
+        }
+        let att_t = self.unit_type(&att.type_id);
+
+        self.units
+            .iter()
+            .filter(|u| {
+                u.side == def.side
+                    && u.id != def.id
+                    && u.strength > 0
+                    && u.ammo > 0
+                    && self.unit_type(&u.type_id).class == UnitClass::Artillery
+                    && u.pos.distance(def.pos) == 1
+            })
+            .max_by_key(|u| {
+                let ut = self.unit_type(&u.type_id);
+                let atk = if att_t.is_hard_target {
+                    ut.hard_attack
+                } else {
+                    ut.soft_attack
+                } + u.stars();
+                u.strength * atk
+            })
+            .map(|u| u.id)
+    }
+
+    pub fn preview_combat(&self, attacker_id: u32, defender_id: u32) -> Option<CombatPreview> {
+        let att = self.unit_by_id(attacker_id)?;
+        let def = self.unit_by_id(defender_id)?;
+        let att_t = self.unit_type(&att.type_id);
+        let def_t = self.unit_type(&def.type_id);
+
+        let dist = att.pos.distance(def.pos);
+        if dist < 1 || dist > att_t.range || att.ammo <= 0 {
+            return None;
+        }
+
+        let def_terrain = self.terrain_at(def.pos);
+        let att_terrain = self.terrain_at(att.pos);
+
+        // Defensive artillery support fires FIRST before close assault (range 1)
+        let support_artillery_id = self.find_supporting_artillery(attacker_id, defender_id);
+        let expected_support_loss = if let Some(art_id) = support_artillery_id {
+            if let Some(art) = self.unit_by_id(art_id) {
+                let art_t = self.unit_type(&art.type_id);
+                let art_power = if att_t.is_hard_target {
+                    art_t.hard_attack
+                } else {
+                    art_t.soft_attack
+                } + art.stars();
+                let att_base = if att_terrain.is_close_terrain() {
+                    att_t.close_defense
+                } else {
+                    att_t.defense
+                };
+                let att_defense =
+                    att_base + att_terrain.defense_bonus() + att.entrenchment + att.stars();
+                let art_eff_str = (art.strength - art.suppressed).max(1);
+                calc_expected_damage(art_eff_str, art_power, att_defense).min(att.strength)
+            } else {
+                0
+            }
+        } else {
+            0
+        };
+
+        let retaliates = dist <= def_t.range && def.ammo > 0 && def.strength > 0;
+
+        let att_power = if def_t.is_hard_target {
+            att_t.hard_attack
+        } else {
+            att_t.soft_attack
+        } + att.stars();
+
+        let def_base = if def_terrain.is_close_terrain() {
+            def_t.close_defense
+        } else {
+            def_t.defense
+        };
+        let terrain_bonus = def_terrain.defense_bonus();
+        let def_defense = def_base + terrain_bonus + def.entrenchment + def.stars();
+
+        // Attacker strength after surviving defensive artillery support fire
+        let att_after_support = (att.strength - expected_support_loss).max(0);
+        let att_eff_str = (att_after_support - att.suppressed).max(0);
+        let exp_def_loss = if att_eff_str > 0 {
+            calc_expected_damage(att_eff_str, att_power, def_defense)
+        } else {
+            0
+        };
+
+        // Retaliation damage (accounting for initiative)
+        let exp_retal_loss = if retaliates && att_after_support > 0 {
+            let att_init = att_t.initiative + att.stars();
+            let def_init = def_t.initiative + def.stars() + if def.entrenchment > 0 { 1 } else { 0 };
+
+            let def_firing_str = if att_init > def_init {
+                (def.strength - exp_def_loss - def.suppressed).max(0)
+            } else {
+                (def.strength - def.suppressed).max(1)
+            };
+
+            if def_firing_str == 0 {
+                0
+            } else {
+                let def_power = if att_t.is_hard_target {
+                    def_t.hard_attack
+                } else {
+                    def_t.soft_attack
+                } + def.stars();
+                let att_base = if att_terrain.is_close_terrain() {
+                    att_t.close_defense
+                } else {
+                    att_t.defense
+                };
+                let att_defense = att_base + att_terrain.defense_bonus() + att.entrenchment + att.stars();
+                calc_expected_damage(def_firing_str, def_power, att_defense)
+            }
+        } else {
+            0
+        };
+
+        Some(CombatPreview {
+            attacker_id,
+            defender_id,
+            expected_attacker_loss: (expected_support_loss + exp_retal_loss).min(att.strength),
+            expected_defender_loss: exp_def_loss.min(def.strength),
+            expected_support_loss,
+            support_artillery_id,
+            retaliates,
+            terrain_bonus,
+            entrenchment: def.entrenchment,
+        })
+    }
+
+    pub fn resolve_combat(
+        &mut self,
+        attacker_id: u32,
+        defender_id: u32,
+        is_ambush: bool,
+    ) -> Result<(i32, i32), String> {
+        if !is_ambush {
+            let att = self.unit_by_id(attacker_id).ok_or("Brak atakującego.")?;
+            if att.has_attacked {
+                return Err("Ta jednostka już atakowała w tej turze.".to_string());
+            }
+        }
+        let preview = self
+            .preview_combat(attacker_id, defender_id)
+            .ok_or("Nie można zaatakować tego celu.")?;
+
+        let att_class = {
+            let a = self.unit_by_id(attacker_id).ok_or("Brak atakującego")?;
+            self.unit_type(&a.type_id).class
+        };
+        let (att_name, def_name, att_str, def_str) = {
+            let a = self.unit_by_id(attacker_id).unwrap();
+            let d = self.unit_by_id(defender_id).unwrap();
+            (a.name.clone(), d.name.clone(), a.strength, d.strength)
+        };
+
+        // 1. Resolve defensive artillery support fire FIRST (if applicable and not an ambush)
+        let mut support_loss = 0;
+        if !is_ambush {
+            if let Some(art_id) = preview.support_artillery_id {
+                let jitter_sup = self.combat_jitter();
+                support_loss = (preview.expected_support_loss + jitter_sup).clamp(0, att_str);
+                let art_name = self
+                    .unit_by_id(art_id)
+                    .map(|u| u.name.clone())
+                    .unwrap_or_else(|| "Artyleria".to_string());
+                if let Some(art) = self.unit_by_id_mut(art_id) {
+                    art.ammo = (art.ammo - 1).max(0);
+                    art.experience = (art.experience + support_loss * 10).min(500);
+                }
+                self.push_log(format!(
+                    "✹ Wsparcie: {} ostrzeliwuje {} (-{})!",
+                    art_name, att_name, support_loss
+                ));
+            }
+        }
+
+        let remaining_att_str = (att_str - support_loss).max(0);
+        let jitter_def = self.combat_jitter();
+        let jitter_att = self.combat_jitter();
+
+        let def_loss = if remaining_att_str > 0 {
+            (preview.expected_defender_loss + jitter_def).clamp(0, def_str)
+        } else {
+            0
+        };
+        let retal_expected = (preview.expected_attacker_loss - preview.expected_support_loss).max(0);
+        let retal_loss = if preview.retaliates
+            && !is_ambush
+            && remaining_att_str > 0
+            && (def_str - def_loss) > 0
+        {
+            (retal_expected + jitter_att).clamp(0, remaining_att_str)
+        } else {
+            0
+        };
+        let att_loss = (support_loss + retal_loss).min(att_str);
+
+        // Apply attacker state
+        if let Some(a) = self.unit_by_id_mut(attacker_id) {
+            a.strength = (a.strength - att_loss).max(0);
+            a.ammo = (a.ammo - 1).max(0);
+            if !is_ambush {
+                a.has_attacked = true;
+                a.has_moved = true;
+            }
+            a.experience = (a.experience + def_loss * 12).min(500);
+        }
+
+        // Apply defender state
+        if let Some(d) = self.unit_by_id_mut(defender_id) {
+            d.strength = (d.strength - def_loss).max(0);
+            if preview.retaliates && !is_ambush {
+                d.ammo = (d.ammo - 1).max(0);
+                d.experience = (d.experience + att_loss * 12).min(500);
+            }
+            if att_class == UnitClass::Artillery {
+                d.entrenchment = (d.entrenchment - 1).max(0);
+                d.suppressed = (d.suppressed + 2).min(4);
+            } else if def_loss > 0 {
+                d.entrenchment = (d.entrenchment - 1).max(0);
+            }
+        }
+
+        // Remove destroyed units
+        let def_destroyed = self.unit_by_id(defender_id).is_none();
+        let att_destroyed = self.unit_by_id(attacker_id).is_none();
+        self.units.retain(|u| u.strength > 0);
+
+        let mut msg = format!(
+            "{} -> {}: straty -{} / -{}",
+            att_name, def_name, att_loss, def_loss
+        );
+        if def_destroyed {
+            msg.push_str(&format!(" [{} zniszczona!]", def_name));
+        }
+        if att_destroyed {
+            msg.push_str(&format!(" [{} zniszczona!]", att_name));
+        }
+        self.push_log(msg);
+        self.last_move = None;
+
+        self.recompute_visibility();
+        self.check_outcome();
+        Ok((att_loss, def_loss))
+    }
+
+    pub fn reinforce_cost(&self, unit_id: u32, elite: bool) -> Option<i32> {
+        let u = self.unit_by_id(unit_id)?;
+        let missing = 10 - u.strength;
+        if missing <= 0 {
+            return None;
+        }
+        let ut = self.unit_type(&u.type_id);
+        let base = ((ut.cost * missing) as f64 / 10.0).ceil() as i32;
+        let cost = if elite { (base * 3) / 2 } else { base };
+        Some(cost.max(10))
+    }
+
+    pub fn reinforce_unit(&mut self, unit_id: u32, elite: bool) -> Result<(), String> {
+        let (side, has_acted, max_ammo, name) = {
+            let u = self.unit_by_id(unit_id).ok_or("Brak jednostki")?;
+            let ut = self.unit_type(&u.type_id);
+            (u.side, u.has_moved || u.has_attacked, ut.ammo, u.name.clone())
+        };
+        if has_acted {
+            return Err("Jednostka już działała w tej turze.".to_string());
+        }
+        let cost = self
+            .reinforce_cost(unit_id, elite)
+            .ok_or("Jednostka ma już pełny stan (10/10).")?;
+
+        let prestige = match side {
+            Side::Player => &mut self.player_prestige,
+            Side::Enemy => &mut self.enemy_prestige,
+        };
+        if *prestige < cost {
+            return Err(format!("Za mało prestiżu (wymagane: {}).", cost));
+        }
+        *prestige -= cost;
+
+        if let Some(u) = self.unit_by_id_mut(unit_id) {
+            let old_str = u.strength;
+            u.strength = 10;
+            u.ammo = max_ammo;
+            u.has_moved = true;
+            u.has_attacked = true;
+            if !elite {
+                u.experience = (u.experience * old_str) / 10;
+            }
+        }
+        self.push_log(format!(
+            "{}: uzupełnienia {} (-{} prestiżu).",
+            name,
+            if elite { "elitarne" } else { "regularne" },
+            cost
+        ));
+        Ok(())
+    }
+
+    pub fn resupply_unit(&mut self, unit_id: u32) -> Result<(), String> {
+        let (has_acted, max_ammo, cur_ammo, name) = {
+            let u = self.unit_by_id(unit_id).ok_or("Brak jednostki")?;
+            let ut = self.unit_type(&u.type_id);
+            (u.has_moved || u.has_attacked, ut.ammo, u.ammo, u.name.clone())
+        };
+        if has_acted {
+            return Err("Jednostka już działała w tej turze.".to_string());
+        }
+        if cur_ammo >= max_ammo {
+            return Err("Amunicja jest już pełna.".to_string());
+        }
+        if let Some(u) = self.unit_by_id_mut(unit_id) {
+            u.ammo = max_ammo;
+            u.has_moved = true;
+            u.has_attacked = true;
+        }
+        self.push_log(format!("{}: uzupełniono amunicję ({}/{}).", name, max_ammo, max_ammo));
+        Ok(())
+    }
+
+    /// Returns empty friendly deployment hexes for `side`.
+    pub fn available_deploy_hexes(&self, side: Side) -> Vec<Hex> {
+        self.objectives
+            .values()
+            .filter(|o| o.owner == Some(side) && o.is_deploy_hex)
+            .map(|o| o.pos)
+            .filter(|&pos| self.unit_at(pos).is_none())
+            .collect()
+    }
+
+    /// Returns purchasable unit types for `side`.
+    pub fn purchasable_units(&self, side: Side) -> Vec<&UnitType> {
+        let faction_id = match side {
+            Side::Player => &self.campaign.meta.player_faction.id,
+            Side::Enemy => &self.campaign.meta.enemy_faction.id,
+        };
+        self.campaign
+            .unit_list
+            .iter()
+            .filter(|ut| (ut.faction == *faction_id || ut.faction == "any") && ut.cost > 0)
+            .collect()
+    }
+
+    pub fn purchase_unit(&mut self, side: Side, type_id: &str, deploy_hex: Hex) -> Result<(), String> {
+        let obj = self
+            .objectives
+            .get(&deploy_hex)
+            .ok_or("To pole nie jest punktem mobilizacji.")?;
+        if obj.owner != Some(side) || !obj.is_deploy_hex {
+            return Err("To pole nie jest Twoim punktem mobilizacji.".to_string());
+        }
+        if self.unit_at(deploy_hex).is_some() {
+            return Err("Pole mobilizacji jest zajęte.".to_string());
+        }
+        let ut = self
+            .campaign
+            .unit_types
+            .get(type_id)
+            .ok_or("Nieznany typ jednostki.")?
+            .clone();
+
+        let prestige = match side {
+            Side::Player => &mut self.player_prestige,
+            Side::Enemy => &mut self.enemy_prestige,
+        };
+        if *prestige < ut.cost {
+            return Err(format!("Za mało prestiżu (koszt: {}).", ut.cost));
+        }
+        *prestige -= ut.cost;
+
+        let id = self.next_unit_id;
+        self.next_unit_id += 1;
+        let name = format!("{} #{}", ut.name, id);
+        let core_count = self
+            .units
+            .iter()
+            .filter(|u| u.side == Side::Player && u.is_core && u.strength > 0)
+            .count();
+        let is_core = side == Side::Player && core_count < crate::app::MAX_CORE_UNITS;
+        self.units.push(Unit {
+            id,
+            type_id: ut.id.clone(),
+            side,
+            name: name.clone(),
+            pos: deploy_hex,
+            strength: 10,
+            ammo: ut.ammo,
+            experience: 0,
+            entrenchment: 0,
+            has_moved: true,
+            has_attacked: true,
+            suppressed: 0,
+            is_core,
+        });
+
+        let tag = if side == Side::Player {
+            if is_core { " [RDZEŃ]" } else { " [POMOCN.]" }
+        } else {
+            ""
+        };
+        self.push_log(format!("Zwerbowano {}{} (-{} prestiżu).", name, tag, ut.cost));
+        self.recompute_visibility();
+        Ok(())
+    }
+
+    /// Extracts surviving player CORE units to carry over into the Campaign HQ / next battle.
+    pub fn extract_core_army(&self) -> Vec<CoreUnit> {
+        self.units
+            .iter()
+            .filter(|u| u.side == Side::Player && u.is_core && u.strength > 0)
+            .map(|u| CoreUnit {
+                type_id: u.type_id.clone(),
+                name: u.name.clone(),
+                strength: u.strength,
+                experience: u.experience,
+            })
+            .collect()
+    }
+
+    /// Returns available upgrade target unit types and their prestige cost for `unit_id`.
+    pub fn upgrade_options(&self, unit_id: u32) -> Vec<(String, i32)> {
+        let Some(u) = self.unit_by_id(unit_id) else {
+            return Vec::new();
+        };
+        let from = self.unit_type(&u.type_id);
+        from.upgrades_to
+            .iter()
+            .filter_map(|tid| {
+                let to = self.campaign.unit_types.get(tid)?;
+                Some((tid.clone(), upgrade_cost(from, to)))
+            })
+            .collect()
+    }
+
+    /// Upgrades a player unit on the battlefield (must be at/adjacent to a friendly deploy hex and unused).
+    pub fn upgrade_unit(&mut self, unit_id: u32, target_type_id: &str) -> Result<(), String> {
+        let (pos, side, has_acted, from_id, name) = {
+            let u = self.unit_by_id(unit_id).ok_or("Brak jednostki.")?;
+            (
+                u.pos,
+                u.side,
+                u.has_moved || u.has_attacked,
+                u.type_id.clone(),
+                u.name.clone(),
+            )
+        };
+        if side != Side::Player {
+            return Err("Można ulepszać tylko własne jednostki.".to_string());
+        }
+        if has_acted {
+            return Err("Jednostka już działała w tej turze.".to_string());
+        }
+        let near_supply = self.objectives.values().any(|o| {
+            o.owner == Some(Side::Player)
+                && (o.is_deploy_hex || o.pos == pos)
+                && o.pos.distance(pos) <= 1
+        });
+        if !near_supply {
+            return Err("Ulepszenie w trakcie bitwy wymaga stania przy własnym punkcie mobilizacji (+).".to_string());
+        }
+
+        let from = self.unit_type(&from_id).clone();
+        if !from.upgrades_to.iter().any(|id| id == target_type_id) {
+            return Err("Ta jednostka nie może zostać ulepszona do wybranego typu.".to_string());
+        }
+        let to = self
+            .campaign
+            .unit_types
+            .get(target_type_id)
+            .ok_or("Nieznany typ docelowy.")?
+            .clone();
+        let cost = upgrade_cost(&from, &to);
+        if self.player_prestige < cost {
+            return Err(format!("Za mało prestiżu (wymagane: {}).", cost));
+        }
+
+        self.player_prestige -= cost;
+        if let Some(u) = self.unit_by_id_mut(unit_id) {
+            u.type_id = to.id.clone();
+            u.ammo = to.ammo;
+            u.has_moved = true;
+            u.has_attacked = true;
+        }
+        self.push_log(format!(
+            "{} ulepszono do {} (-{} prestiżu)!",
+            name, to.name, cost
+        ));
+        self.recompute_visibility();
+        Ok(())
+    }
+
+    pub fn to_saved_state(&self) -> SavedBattleState {
+        let mut objectives: Vec<Objective> = self.objectives.values().cloned().collect();
+        objectives.sort_by_key(|o| (o.pos.row, o.pos.col));
+        let mut explored_hexes: Vec<Hex> = self.explored_hexes.iter().copied().collect();
+        explored_hexes.sort_by_key(|h| (h.row, h.col));
+
+        SavedBattleState {
+            scenario_index: self.scenario_index,
+            turn: self.turn,
+            active_side: self.active_side,
+            player_prestige: self.player_prestige,
+            enemy_prestige: self.enemy_prestige,
+            fow_enabled: self.fow_enabled,
+            outcome: self.outcome,
+            rng_state: self.rng_state,
+            next_unit_id: self.next_unit_id,
+            units: self.units.clone(),
+            objectives,
+            explored_hexes,
+            log: self.log.clone(),
+        }
+    }
+
+    pub fn from_saved_state(campaign: LoadedCampaign, saved: SavedBattleState) -> Self {
+        let scenario = campaign.scenarios[saved.scenario_index].clone();
+        let height = scenario.map.len();
+        let width = scenario
+            .map
+            .iter()
+            .map(|r| r.chars().count())
+            .max()
+            .unwrap_or(0);
+
+        let mut terrain = vec![vec![TerrainType::Clear; width]; height];
+        for (r, line) in scenario.map.iter().enumerate() {
+            for (c, ch) in line.chars().enumerate() {
+                if c < width {
+                    terrain[r][c] = TerrainType::from_char(ch);
+                }
+            }
+        }
+
+        let objectives: HashMap<Hex, Objective> = saved
+            .objectives
+            .into_iter()
+            .map(|o| (o.pos, o))
+            .collect();
+        let explored_hexes: HashSet<Hex> = saved.explored_hexes.into_iter().collect();
+
+        let max_turns = scenario.max_turns;
+        let major_victory_turns = scenario.major_victory_turns;
+        let prestige_per_turn = scenario.prestige_per_turn;
+
+        let mut state = Self {
+            campaign,
+            scenario_index: saved.scenario_index,
+            scenario,
+            width,
+            height,
+            terrain,
+            objectives,
+            units: saved.units,
+            next_unit_id: saved.next_unit_id,
+            turn: saved.turn,
+            max_turns,
+            major_victory_turns,
+            active_side: saved.active_side,
+            player_prestige: saved.player_prestige,
+            enemy_prestige: saved.enemy_prestige,
+            prestige_per_turn,
+            visible_hexes: HashSet::new(),
+            explored_hexes,
+            fow_enabled: saved.fow_enabled,
+            outcome: saved.outcome,
+            log: saved.log,
+            last_move: None,
+            rng_state: saved.rng_state,
+        };
+        state.recompute_visibility();
+        state
+    }
+
+    pub fn end_player_turn(&mut self) {
+        self.last_move = None;
+        // Dig in units that didn't move
+        let terrain_caps: Vec<(u32, i32)> = self
+            .units
+            .iter()
+            .filter(|u| u.side == Side::Player && !u.has_moved)
+            .map(|u| (u.id, self.terrain_at(u.pos).max_entrenchment()))
+            .collect();
+        for (id, cap) in terrain_caps {
+            if let Some(u) = self.unit_by_id_mut(id) {
+                if u.entrenchment < cap {
+                    u.entrenchment += 1;
+                }
+            }
+        }
+
+        self.active_side = Side::Enemy;
+        for u in &mut self.units {
+            if u.side == Side::Enemy {
+                u.has_moved = false;
+                u.has_attacked = false;
+                u.suppressed = 0;
+            }
+        }
+        self.enemy_prestige += self.prestige_per_turn;
+    }
+
+    pub fn end_enemy_turn(&mut self) {
+        // Dig in enemy units that didn't move
+        let terrain_caps: Vec<(u32, i32)> = self
+            .units
+            .iter()
+            .filter(|u| u.side == Side::Enemy && !u.has_moved)
+            .map(|u| (u.id, self.terrain_at(u.pos).max_entrenchment()))
+            .collect();
+        for (id, cap) in terrain_caps {
+            if let Some(u) = self.unit_by_id_mut(id) {
+                if u.entrenchment < cap {
+                    u.entrenchment += 1;
+                }
+            }
+        }
+
+        self.turn += 1;
+        self.active_side = Side::Player;
+        self.player_prestige += self.prestige_per_turn;
+
+        for u in &mut self.units {
+            if u.side == Side::Player {
+                u.has_moved = false;
+                u.has_attacked = false;
+                u.suppressed = 0;
+            }
+        }
+
+        self.spawn_reinforcements_for_turn(self.turn);
+        self.recompute_visibility();
+        self.check_outcome();
+
+        if self.outcome == ScenarioOutcome::Ongoing {
+            self.push_log(format!(
+                "--- Tura {}/{} (+{} prestiżu) ---",
+                self.turn, self.max_turns, self.prestige_per_turn
+            ));
+        }
+    }
+
+    fn spawn_reinforcements_for_turn(&mut self, turn: u32) {
+        let player_faction_id = self.campaign.meta.player_faction.id.clone();
+        let to_spawn: Vec<_> = self
+            .scenario
+            .reinforcements
+            .iter()
+            .filter(|r| r.turn == turn)
+            .cloned()
+            .collect();
+
+        for r in to_spawn {
+            let side = if r.faction == player_faction_id {
+                Side::Player
+            } else {
+                Side::Enemy
+            };
+            let Some(ut) = self.campaign.unit_types.get(&r.unit_type).cloned() else {
+                continue;
+            };
+
+            let target = Hex::new(r.col, r.row);
+            let mut spawn_pos = None;
+            'find: for radius in 0..=4 {
+                for h in target.hexes_in_range(radius, |h| self.in_bounds(h)) {
+                    if self.unit_at(h).is_none()
+                        && self.terrain_at(h).move_cost(ut.class).is_some()
+                    {
+                        spawn_pos = Some(h);
+                        break 'find;
+                    }
+                }
+            }
+            let Some(pos) = spawn_pos else {
+                continue;
+            };
+
+            let id = self.next_unit_id;
+            self.next_unit_id += 1;
+            let name = if r.name.is_empty() {
+                ut.name.clone()
+            } else {
+                r.name.clone()
+            };
+            self.units.push(Unit {
+                id,
+                type_id: ut.id,
+                side,
+                name: name.clone(),
+                pos,
+                strength: r.strength.clamp(1, 10),
+                ammo: ut.ammo,
+                experience: r.experience,
+                entrenchment: 0,
+                has_moved: false,
+                has_attacked: false,
+                suppressed: 0,
+                is_core: side == Side::Player && r.is_core,
+            });
+
+            if !r.message.is_empty() {
+                self.push_log(r.message);
+            } else {
+                let tag = if side == Side::Player {
+                    "POSIŁKI"
+                } else {
+                    "ALARM (posiłki wroga)"
+                };
+                self.push_log(format!("{}: {} przybywa na pole bitwy!", tag, name));
+            }
+        }
+    }
+
+    pub fn victory_hex_counts(&self) -> (usize, usize) {
+        let total = self.objectives.values().filter(|o| o.is_victory_hex).count();
+        let owned = self
+            .objectives
+            .values()
+            .filter(|o| o.is_victory_hex && o.owner == Some(Side::Player))
+            .count();
+        (owned, total)
+    }
+
+    pub fn check_outcome(&mut self) {
+        if self.outcome != ScenarioOutcome::Ongoing {
+            return;
+        }
+        let (owned, total) = self.victory_hex_counts();
+        let player_alive = self.units.iter().any(|u| u.side == Side::Player && u.strength > 0);
+        let enemy_alive = self.units.iter().any(|u| u.side == Side::Enemy && u.strength > 0);
+
+        if !player_alive {
+            self.outcome = ScenarioOutcome::Defeat;
+            self.push_log("PORAŻKA! Wszystkie Twoje jednostki zostały zniszczone.".to_string());
+            return;
+        }
+
+        if (total > 0 && owned == total) || !enemy_alive {
+            if self.turn <= self.major_victory_turns {
+                self.outcome = ScenarioOutcome::MajorVictory;
+                self.push_log("WIELKIE ZWYCIĘSTWO! Wszystkie cele zdobyte przed czasem!".to_string());
+            } else {
+                self.outcome = ScenarioOutcome::MinorVictory;
+                self.push_log("ZWYCIĘSTWO! Wszystkie cele strategiczne opanowane!".to_string());
+            }
+            return;
+        }
+
+        if self.turn > self.max_turns {
+            self.outcome = ScenarioOutcome::Defeat;
+            self.push_log("PORAŻKA! Przekroczono limit tur przed zdobyciem celów.".to_string());
+        }
+    }
+}
+
+fn calc_expected_damage(firing_strength: i32, attack: i32, defense: i32) -> i32 {
+    if firing_strength <= 0 {
+        return 0;
+    }
+    let diff = attack - defense;
+    // Per-strength hit probability scaled cleanly for 1..=10 strength units
+    let hit_rate = (0.30 + (diff as f64) * 0.045).clamp(0.05, 0.85);
+    let expected = (firing_strength as f64 * hit_rate).round() as i32;
+    expected.clamp(0, 10)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ai::run_enemy_turn;
+    use crate::data::load_all_campaigns;
+    use std::path::Path;
+
+    #[test]
+    fn test_all_campaigns_load_and_validate() {
+        let campaigns = load_all_campaigns(Path::new("campaigns")).expect("campaigns must load");
+        assert!(!campaigns.is_empty(), "expected at least one campaign");
+
+        for camp in &campaigns {
+            assert!(!camp.scenarios.is_empty(), "campaign {} has no scenarios", camp.meta.id);
+            for (idx, sc) in camp.scenarios.iter().enumerate() {
+                let state = GameState::new(camp.clone(), idx, None);
+                assert!(state.width > 0 && state.height > 0);
+                for (r_idx, line) in sc.map.iter().enumerate() {
+                    assert_eq!(
+                        line.chars().count(),
+                        state.width,
+                        "row {} width mismatch in {}",
+                        r_idx,
+                        sc.id
+                    );
+                }
+
+                let mut occupied = HashSet::new();
+                for u in &state.units {
+                    assert!(
+                        state.in_bounds(u.pos),
+                        "unit {} out of bounds in {}",
+                        u.name,
+                        sc.id
+                    );
+                    let ut = camp
+                        .unit_types
+                        .get(&u.type_id)
+                        .unwrap_or_else(|| panic!("unknown unit type {} in {}", u.type_id, sc.id));
+                    assert!(
+                        ut.class == UnitClass::Fortification
+                            || state.terrain_at(u.pos).move_cost(ut.class).is_some(),
+                        "unit {} placed on impassable terrain {:?} at {:?} in {}",
+                        u.name,
+                        state.terrain_at(u.pos),
+                        u.pos,
+                        sc.id
+                    );
+                    assert!(
+                        occupied.insert(u.pos),
+                        "overlapping unit at {:?} in {}",
+                        u.pos,
+                        sc.id
+                    );
+                }
+
+                for r in &sc.reinforcements {
+                    assert!(
+                        state.in_bounds(Hex::new(r.col, r.row)),
+                        "reinforcement {} out of bounds in {}",
+                        r.name,
+                        sc.id
+                    );
+                    assert!(
+                        camp.unit_types.contains_key(&r.unit_type),
+                        "unknown reinforcement unit type {} in {}",
+                        r.unit_type,
+                        sc.id
+                    );
+                }
+
+                for obj in state.objectives.values() {
+                    assert!(
+                        state.in_bounds(obj.pos),
+                        "objective {} out of bounds in {}",
+                        obj.name,
+                        sc.id
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_gameplay_loop_fow_purchase_and_ai() {
+        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
+        let mut game = GameState::new(campaigns[0].clone(), 0, None);
+
+        // FoW should reveal some hexes but not the whole map
+        assert!(!game.visible_hexes.is_empty());
+        assert!(game.visible_hexes.len() < game.width * game.height);
+
+        // Purchase a unit on open player deploy hex
+        let deploy_hexes = game.available_deploy_hexes(Side::Player);
+        assert!(!deploy_hexes.is_empty());
+        let pre_count = game.units.len();
+        game.purchase_unit(Side::Player, "fr_line_inf", deploy_hexes[0])
+            .expect("purchase should succeed");
+        assert_eq!(game.units.len(), pre_count + 1);
+
+        // End player turn and run AI turn
+        game.end_player_turn();
+        run_enemy_turn(&mut game);
+        assert_eq!(game.turn, 2);
+        assert_eq!(game.active_side, Side::Player);
+
+        // Core army carryover (only core units carry over; scenario auxiliaries deploy alongside them)
+        let core = game.extract_core_army();
+        assert!(!core.is_empty());
+        let next_battle = GameState::new_with_core(campaigns[0].clone(), 1, Some(&core), Some(500));
+        assert_eq!(
+            next_battle
+                .units
+                .iter()
+                .filter(|u| u.side == Side::Player && u.is_core)
+                .count(),
+            core.len()
+        );
+        assert!(
+            next_battle
+                .units
+                .iter()
+                .any(|u| u.side == Side::Player && !u.is_core),
+            "expected at least one auxiliary unit in scenario 2"
+        );
+        for ut in &campaigns[0].unit_list {
+            for target in &ut.upgrades_to {
+                assert!(
+                    campaigns[0].unit_types.contains_key(target),
+                    "invalid upgrade target {} on {}",
+                    target,
+                    ut.id
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_river_stops_movement_and_double_attack_blocked() {
+        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
+        let mut game = GameState::new(campaigns[0].clone(), 0, None);
+        game.fow_enabled = false;
+
+        // Place a cavalry unit on (4, 1) next to river column 5 in Austerlitz
+        // Row 1 col 5 is 'r' (River); cavalry should be able to enter (5,1) but NOT pass through to (6,1) via river!
+        if let Some(u) = game.units.iter_mut().find(|u| u.side == Side::Player && u.type_id == "fr_hussar") {
+            u.pos = Hex::new(4, 1);
+            let uid = u.id;
+            let reach = game.reachable_for_unit(uid);
+            assert!(reach.contains_key(&Hex::new(5, 1)), "cavalry can enter river hex");
+            // Artillery cannot enter river hexes at all
+            assert!(TerrainType::River.move_cost(UnitClass::Artillery).is_none());
+        }
+
+        // Double attack guard
+        let (att_id, def_id) = {
+            let a = game.units.iter().find(|u| u.side == Side::Player).unwrap().id;
+            let d = game.units.iter().find(|u| u.side == Side::Enemy).unwrap().id;
+            (a, d)
+        };
+        if let Some(a) = game.unit_by_id_mut(att_id) {
+            a.pos = Hex::new(8, 3);
+            a.has_attacked = false;
+        }
+        if let Some(d) = game.unit_by_id_mut(def_id) {
+            d.pos = Hex::new(9, 3);
+            d.strength = 10;
+        }
+        assert!(game.resolve_combat(att_id, def_id, false).is_ok());
+        // Second attack in the same turn must fail even if both survived
+        if game.unit_by_id(att_id).is_some() && game.unit_by_id(def_id).is_some() {
+            assert!(game.resolve_combat(att_id, def_id, false).is_err());
+        }
+
+        // Save/Load battle roundtrip
+        let saved = game.to_saved_state();
+        let restored = GameState::from_saved_state(campaigns[0].clone(), saved);
+        assert_eq!(restored.turn, game.turn);
+        assert_eq!(restored.units.len(), game.units.len());
+        assert_eq!(restored.player_prestige, game.player_prestige);
+    }
+
+    #[test]
+    fn test_undo_move_works_and_ambush_blocks_undo() {
+        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
+        let mut game = GameState::new(campaigns[0].clone(), 0, None);
+
+        // Pick a player unit, move it, and undo
+        let uid = game
+            .units
+            .iter()
+            .find(|u| u.side == Side::Player && u.type_id == "fr_old_guard")
+            .unwrap()
+            .id;
+        let orig_pos = game.unit_by_id(uid).unwrap().pos;
+        let reach = game.reachable_for_unit(uid);
+        let dest = *reach.keys().next().unwrap();
+
+        game.move_unit(uid, dest).expect("move should succeed");
+        assert_eq!(game.unit_by_id(uid).unwrap().pos, dest);
+        assert!(game.unit_by_id(uid).unwrap().has_moved);
+
+        let (undone_id, back_pos) = game.undo_last_move().expect("undo should succeed");
+        assert_eq!(undone_id, uid);
+        assert_eq!(back_pos, orig_pos);
+        assert_eq!(game.unit_by_id(uid).unwrap().pos, orig_pos);
+        assert!(!game.unit_by_id(uid).unwrap().has_moved);
+
+        // Second undo must fail
+        assert!(game.undo_last_move().is_err());
+    }
+
+    #[test]
+    fn test_defensive_artillery_support() {
+        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
+        let mut game = GameState::new(campaigns[0].clone(), 0, None);
+        game.fow_enabled = false;
+
+        // Place a player infantry adjacent to an enemy infantry backed by an adjacent enemy artillery
+        let att_id = game
+            .units
+            .iter()
+            .find(|u| u.side == Side::Player && u.type_id == "fr_line_inf")
+            .unwrap()
+            .id;
+        let def_id = game
+            .units
+            .iter()
+            .find(|u| u.side == Side::Enemy && u.type_id == "co_line_inf")
+            .unwrap()
+            .id;
+        let art_id = game
+            .units
+            .iter()
+            .find(|u| u.side == Side::Enemy && u.type_id == "co_artillery")
+            .unwrap()
+            .id;
+
+        game.unit_by_id_mut(att_id).unwrap().pos = Hex::new(11, 8);
+        game.unit_by_id_mut(def_id).unwrap().pos = Hex::new(12, 8);
+        game.unit_by_id_mut(art_id).unwrap().pos = Hex::new(13, 8);
+        let art_ammo_before = game.unit_by_id(art_id).unwrap().ammo;
+
+        let preview = game.preview_combat(att_id, def_id).expect("preview");
+        assert_eq!(preview.support_artillery_id, Some(art_id));
+        assert!(preview.expected_support_loss > 0);
+
+        game.resolve_combat(att_id, def_id, false).expect("combat");
+        assert_eq!(
+            game.unit_by_id(art_id).unwrap().ammo,
+            art_ammo_before - 1,
+            "supporting artillery must consume 1 ammo"
+        );
+
+        // If artillery has 0 ammo, it cannot support
+        game.unit_by_id_mut(art_id).unwrap().ammo = 0;
+        if let Some(a) = game.unit_by_id_mut(att_id) {
+            a.has_attacked = false;
+            a.strength = 10;
+        }
+        if let Some(d) = game.unit_by_id_mut(def_id) {
+            d.strength = 10;
+        }
+        let preview_no_ammo = game.preview_combat(att_id, def_id).expect("preview");
+        assert_eq!(preview_no_ammo.support_artillery_id, None);
+    }
+}

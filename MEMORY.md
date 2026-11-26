@@ -1,0 +1,98 @@
+# BlitzTerm — Pamięć Projektu (`MEMORY.md`)
+
+> Ten plik stanowi lokalną pamięć projektu. Wszelkie nowe decyzje projektowe, ustalenia, pomysły i postępy należy dopisywać tutaj.
+
+---
+
+## 1. Wizja projektu
+- **Nazwa:** `BlitzTerm` (komenda/binarka: `blitzterm`)
+- **Gatunek:** Turowa strategia operacyjna w trybie tekstowym w terminalu, wzorowana na klasycznym *Panzer General*.
+- **Założenie wieloepokowe:** Gra składa się z wielu niezależnych, historycznie spójnych kampanii (osobne katalogi w `campaigns/<id>/`, każda z własnymi historycznymi jednostkami i sekwencją rzeczywistych bitew).
+
+---
+
+## 2. Stack technologiczny i zasady budowania
+- **Język:** Rust (edition 2021)
+- **Biblioteki:** `ratatui` 0.29, `crossterm` 0.28 (z `EnableMouseCapture`), `serde` 1.0, `toml` 0.8, `anyhow` 1.0
+- **Kompilacja i testy:** `cargo test -j8 && cargo build -j8` (zawsze limit równoległości `-j8`).
+- **Argumenty CLI:** `--dev` / `-d` (tryb deweloperski: pozwala w Menu Głównym wybrać dowolny scenariusz klawiszami `←/→` lub `1`–`9`), `--help` / `-h`.
+
+---
+
+## 3. Struktura projektu
+- [Cargo.toml](Cargo.toml) — zależności i konfiguracja pakietu.
+- [src/main.rs](src/main.rs) — inicjalizacja terminala (`EnterAlternateScreen`, `EnableMouseCapture`), pętla zdarzeń klawiatury i myszy.
+- [src/hex.rs](src/hex.rs) — siatka heksagonalna *odd-q* (odległości, sąsiedzi, `line_to` dla LOS, pathfinding Dijkstry z ZoC i zatrzymywaniem ruchu na przeszkodach).
+- [src/data.rs](src/data.rs) — ładowanie kampanii z TOML (`CampaignMeta`, `UnitType`, `UnitClass` z ikonami UTF-8, `TerrainType`, `ScenarioDef`).
+- [src/game.rs](src/game.rs) — silnik gry: ruch, Strefa Kontroli (ZoC), walka (atak M/T, obrona O/B, teren, okopanie, inicjatywa, doświadczenie, artyleria bez kontrataku, twarda blokada podwójnego ataku), prognoza walki, Mgła Wojny (FoW) z LOS i zasadzkami, prestiż, uzupełnienia, werbunek, ulepszenia (`upgrades_to`), `CoreUnit` i `SavedBattleState`.
+- [src/ai.rs](src/ai.rs) — taktyczne AI przeciwnika (werbunek, uzupełnienia, ocena ataków, marsz na cele).
+- [src/save.rs](src/save.rs) — zapis/odczyt gry w formacie TOML (`saves/blitzterm_save.toml`), podsumowanie zapisu w Menu Głównym.
+- [src/app.rs](src/app.rs) — maszyna stanów UI (`MainMenu`, `CampaignHQ`, `Briefing`, `Playing`, `PurchaseModal`, `UpgradeModal`, `HelpModal`, `ScenarioEnd`), obsługa klawiatury i myszki (`screen_to_hex`).
+- [src/ui.rs](src/ui.rs) — renderowanie Ratatui z zaokrąglonymi ramkami (`BorderType::Rounded`), gładkimi heksami UTF-8 (`╱ ╲ ─ ━`), naturalną paletą tła RGB terenu, ikonami jednostek i paskami stanu.
+- `campaigns/` — katalog kampanii (dane rozgrywki).
+- `saves/blitzterm_save.toml` — lokalny plik zapisu stanu gry (tworzony podczas gry).
+
+---
+
+## 4. Ustalenia projektowe i mechanika
+1. **Kampanie sekwencyjne i Armia Rdzeniowa:**
+   - Scenariusze kampanii rozgrywane są po kolei.
+   - Ocalałe oddziały gracza zachowują doświadczenie i przechodzą do **Sztabu Kampanii (`CampaignHQ`)** między bitwami.
+   - Podział na jednostki **Rdzeniowe (`is_core = true`, `[RDZEŃ]`)** i **Pomocnicze (`is_core = false`, `[POMOCN.]`)** jak w *Panzer General*: tylko ocalałe oddziały rdzeniowe przechodzą do Sztabu Kampanii; pomocnicze (np. lokalne korpusy osłonowe, korpus saski, posiłki turowe) walczą tylko w bieżącej bitwie. Na heksie rdzeniowe mają **złoty kolor siły**, a pomocnicze **srebrno-szary** (oraz etykietę `[RDZEŃ]` / `[POMOCN.]` w Inspektorze).
+   - W Sztabie (limit 15 jednostek rdzeniowych) można uzupełniać straty (`r`/`e`), ulepszać oddziały zgodnie z `upgrades_to` (`u`), kupować nowe (`p`) lub rozwiązywać stare (`x`, zwrot 30%).
+   - Obsługa historycznych posiłków turowych (`[[reinforcements]]` w plikach scenariuszy TOML) — pojawiają się w określonej turze z historycznym meldunkiem w dzienniku (np. Davout w turze 3 pod Austerlitz, Ney/Rüchel pod Jeną, Victor pod Frydlandem, Klenau pod Wagram, rajd Płatowa pod Borodino, Prusacy Bülowa/Zietena pod Waterloo w turach 6 i 8).
+   - W trakcie bitwy można też ulepszyć jednostkę (`u`), jeśli stoi przy własnym punkcie mobilizacji (`✚`).
+2. **Zasady terenu i walki:**
+   - **Rzeka (`≈≈`):** zatrzymuje ruch piechoty/kawalerii (kara `-2` do obrony w nurcie), nieprzejezdna dla artylerii i jednostek pancernych; **Most (`╞══╡`)** kosztuje 1 pkt ruchu.
+   - **Jeden atak na turę:** twardo egzekwowany w `resolve_combat` (wyjątek: zasadzka wroga podczas ruchu gracza w FoW).
+   - **Cofnięcie ostatniego ruchu (`z` / `Backspace`):** cofa ostatni ruch gracza (wraz z okopaniem, flagą i prestiżem); zablokowane po zasadzce, po ataku lub po zakończeniu tury.
+   - **Defensywne wsparcie artylerii (jak w *Panzer General*):** przy ataku bezpośrednim (zasięg 1) najsilniejsza przyjazna artyleria sąsiadująca z obrońcą (amunicja > 0, maks. 1 bateria) otwiera ogień zaporowy przed głównym starciem, zużywając 1 amunicję i osłabiając atakującego; widoczne w Prognozie Walki (`✹ Wsparcie artylerii obrońcy!`).
+3. **Zapis i odczyt:**
+   - Działa zarówno w trakcie trwającej bitwy, jak i w Sztabie Kampanii (`F5` / `Shift+S` zapis, `F9` / `Shift+L` odczyt).
+   - Wyraźny, klikalny panel odczytu gry zawsze widoczny na ekranie startowym (`[w / F9]`).
+   - Autozapis przy wejściu do Sztabu Kampanii po wygranej bitwie.
+4. **Grafika UTF-8 i UX:**
+   - Wyłącznie jednokolumnowe znaki UTF-8 na siatce heksów, aby zachować idealne wyrównanie kolumn:
+     - Ramki heksów: `╱`, `╲`, `─`, `━` (grube dla kursora/zaznaczenia/celu ataku).
+     - Ikony klas jednostek: `♟` Piechota, `♛` Elita/Gwardia, `⌖` Tyralierzy/Strzelcy, `♞` Kawaleria, `✹` Artyleria, `♜` Fortyfikacja, `▣` Pancerne.
+     - **TWARDA ZASADA FORMATOWANIA:** ZAWSZE wstawiać spację bezpośrednio po KAŻDYM symbolu/ikonie UTF-8 (`♟`, `♛`, `⌖`, `♞`, `✹`, `♜`, `▣`, `✚`, `★`, `⚑`, `⚔`, `⛨`, `╬`, `»`, `◉`, `▲`, `⬡`, `◈`, `●` itd. — np. `✚ Mobiliz.`, `★ Cel`, `♟ 2`, `♞ KIR`, nigdy `✚Mobiliz.` ani `♟2`), ponieważ te znaki UTF-8 renderują się szerzej w terminalu i bez spacji nachodzą na kolejny znak!
+     - Ikony statystyk i UI poza siatką heksów (opisane w Pomocy `?`): `🧱` Okopanie, `🥾` Ruch, `🎯` Zasięg, `👀` Wzrok, `⚔` Atak (M/T), `🛡` Obrona (O/B), `⚡` Inicjatywa + etykieta `[CIĘŻKA]` / `[LEKKA]` (`is_hard_target`); HUD: `🚩`, `⏳`, `⭐`, `🟢`/`⚫`, `👑`, `💰`, `🌫`/`☀`; panele: `🗺 Teren` (z emoji terenu), `🎖 Jednostka`, `⚔ Prognoza Walki`, `📜 Dziennik`, `💾 Odczyt`, `🏛 Sztab`, `🏆`/`💀`. Sama siatka heksów zachowuje jednokolumnowe znaki `♟ ♛ ⌖ ♞ ✹ ♜ ▣`.
+   - Estetyczne zaznaczenie kursora: delikatne rozjaśnienie koloru terenu + czysta, gruba złota ramka (bez nachodzących znaków na tekst jednostki).
+   - Pełna obsługa myszy (LPM akcja, PPM odznacz, najechanie = podgląd terenu i prognozy walki, kółko = przewijanie mapy i list).
+   - Bezpieczne wychodzenie: `Esc` nigdy nie zamyka programu ani scenariusza (służy tylko do odznaczania / zamykania okien modalnych); `Ctrl+Q` pyta o potwierdzenie wyjścia z programu, a `q` w bitwie/Sztabie pyta o potwierdzenie powrotu do Menu Głównego.
+   - Układ ekranu bitwy: panel boczny (Inspektor: interaktywna **🧭 Minimapa** z półblokami `▀`, skalowaniem dla dowolnie dużych map, ramką kamery i kliknięciem/przeciągnięciem myszy; Teren z kosztami ruchu per klasa jednostki `♟ ⌖ ♞ ✹`, Jednostka, Prognoza Walki, Dziennik) po **lewej stronie**, Mapa Operacyjna po **prawej stronie**.
+   - Wskaźniki akcji jednostek gracza: ikona ze spacją przed skrótem (`♟ LIN`), kolorowa kropka `●` (zielona = nieruszona, czerwona = możliwy atak po ruchu, czarna = brak wolnych akcji), kolorowa gwiazdka doświadczenia `★` na heksie (1★ brąz, 2★ srebro, 3★ złoto, 4★ cyjan, 5★ purpura), licznik `● Akcje: X/Y` oraz `♛ Rdzeń: X/15` na górnym HUD (i w oknie Werbunku `p`), a także rotacja klawisza `n`/`Tab` wyłącznie po jednostkach z wolną akcją (`unit_can_act`).
+   - Animowana tura przeciwnika (`AiTurnRunner` w `src/ai.rs` + `App::tick()`): widoczne ruchy (1440 ms) i ataki (2320 ms) wroga są odtwarzane krok po kroku ze śledzeniem kamery, podświetleniem śladu ruchu / błyskiem starcia i banerem na HUD; ukryte akcje w FoW są pomijane bez opóźnień; `Spacja`/`Enter`/`Klik` pomija animację.
+   - Wielostronicowy Podręcznik Dowódcy (`?` — 6 zakładek: Sterowanie, Walka, Dystans/Zasadzki/Wsparcie, Teren/FoW, Prestiż, Kampania; nawigacja `←/→`, `1–6`, LPM/kółko). **Zasada:** treści pomocy i całego silnika są w 100% uniwersalne (ponadepokowe — bez odwołań do konkretnych historycznych jednostek czy bitew).
+
+---
+
+## 5. Stan kampanii historycznych (Roadmap)
+- [x] **Wojny Napoleońskie (1805–1815)** (`campaigns/napoleonic/`) — 6 historycznie odwzorowanych bitew o zróżnicowanych rozmiarach i proporcjach map + historyczny OOB i posiłki turowe:
+  1. Bitwa pod Austerlitz (1805) — **22×17** (rozciągnięty front N–S: Santon, Goldbach, Sokolnice, Telnitz, Wzgórza Prackie, stawy Satschan, posiłki Davouta w t. 3)
+  2. Bitwa pod Jeną (1806) — **24×14** (szeroki płaskowyż: Sala, Jena, Landgrafenberg, Closewitz, Vierzehnheiligen, Isserstedt, Kapellendorf, posiłki Neya t. 3 i Rüchela t. 5)
+  3. Bitwa pod Frydlandem (1807) — **20×12** (ciasna pułapka w zakolu Łyny: Potok Młyński, Heinrichsdorf, Postehnen, Las Sortlack, posiłki Victora w t. 4)
+  4. Bitwa pod Wagram (1809) — **28×15** (największa mapa: Dunaj/Lobau, Marchfeld, Aderklaa, Russbach, Baumersdorf, Markgrafneusiedl, Deutsch-Wagram, posiłki Klenaua w t. 4)
+  5. Bitwa pod Borodino (1812) — **23×15** (głęboki front: Kołocza, Borodino, Szewardino, Wielka Reduta Rajewskiego, Flecze Bagrationa, Utica, Gorki, rajd Płatowa w t. 5)
+  6. Bitwa pod Waterloo (1815) — **21×13** (zwarte pole bitwy: Las Soignes, Mont-Saint-Jean, Hougoumont, La Haye Sainte, Papelotte, La Belle Alliance, Plancenoit, Prusacy Bülowa/Zietena w t. 6 i 8)
+- [ ] **Wojna Krymska (1853–1856)** (`campaigns/crimean/`) — planowana
+- [ ] **Wojna Secesyjna (1861–1865)** (`campaigns/civil_war/`) — planowana
+- [ ] **I Wojna Światowa (1914–1918)** (`campaigns/ww1/`) — planowana
+
+---
+
+## 6. Backlog mechanik z *Panzer General* (do przyszłego wdrożenia)
+
+### Uniwersalne (dla wszystkich epok)
+- [ ] **Odwrót i poddanie się w kotle (*Retreat & Surrender*):** mocno rozbita/przygwożdżona jednostka cofa się o 1 heks (oddając pozycję); jeśli jest okrążona bez drogi odwrotu — poddaje się (+ premia prestiżu).
+- [ ] **Ruch wieloetapowy zwiadu (*Recon Move*):** jednostki zwiadowcze mogą poruszać się odcinkami w jednej turze, stopniowo odsłaniając Mgłę Wojny do wyczerpania punktów ruchu.
+- [ ] **Faza rozstawienia (*Deployment Phase*):** ręczne rozstawienie Armii Rdzeniowej na polach startowych przed 1. turą bitwy.
+- [ ] **Przepełnienie weteranów (*Overstrength*, siła 11–15):** w Sztabie HQ jednostki rdzeniowe mogą mieć siłę powyżej 10 (+1 za każdą gwiazdkę doświadczenia `★`, za prestiż).
+- [ ] **Ograniczenie uzupełnień przy wrogu (*Supply / Encirclement*):** blokada lub ograniczenie uzupełnień i zaopatrzenia dla jednostek w Strefie Kontroli wroga / okrążonych.
+- [ ] **Pogoda (*Weather*):** Słonecznie / Mgła / Deszcz / Błoto / Śnieg wpływające na zasięg wzroku, koszty ruchu i ostrzał.
+- [ ] **Rozgałęziona kampania (*Branching*):** różne kolejne bitwy zależnie od Wielkiego vs Zwykłego Zwycięstwa.
+
+### Epokowe (Wojna Krymska / I WŚ / II WŚ)
+- [ ] **Okręty wojenne i ostrzał z morza** (m.in. pod Sewastopol w Wojnie Krymskiej).
+- [ ] **Lotnictwo i obrona przeciwlotnicza** (druga warstwa powietrzna nad mapą — od I WŚ).
+- [ ] **Paliwo i transport organiczny** (dla jednostek zmechanizowanych).

@@ -1,0 +1,25 @@
+id = "napoleonic"
+name = "Wojny Napoleońskie"
+era = "Epoka Napoleońska"
+years = "1805–1815"
+description = "Poprowadź Wielką Armię Cesarstwa Francuskiego przez sześć przełomowych bitew epoki napoleońskiej — od triumfu pod Austerlitz, przez Jenę, Frydland, Wagram i Borodino, aż po decydujące starcie pod Waterloo. Twoja armia rdzeniowa przechodzi z bitwy do bitwy!"
+scenarios = [
+  "01_austerlitz.toml",
+  "02_jena.toml",
+  "03_friedland.toml",
+  "04_wagram.toml",
+  "05_borodino.toml",
+  "06_waterloo.toml",
+]
+
+[player_faction]
+id = "france"
+name = "Cesarstwo Francuskie"
+short = "FR"
+color = "blue"
+
+[enemy_faction]
+id = "coalition"
+name = "Koalicja Antyfrancuska"
+short = "KOA"
+color = "red"

@@ -1,0 +1,300 @@
+id = "wagram_1809"
+name = "Bitwa pod Wagram"
+date = "5–6 lipca 1809"
+location = "Równina Marchfeld (Lobau / Russbach / Wagram)"
+briefing = "Najrozleglejsze pole bitwy epoki (~16 km szerokości)! Po nocnej przeprawie z wyspy Lobau przez Dunaj Wielka Armia rozwinęła się na równinie Marchfeld. Arcyksiążę Karol obsadził długą linię potoku i wzgórz Russbach — od Deutsch-Wagram przez Baumersdorf po Markgrafneusiedl — i szykuje kontratak na nasze lewe skrzydło (Masséna pod Aspern/Aderklaa). Powstrzymaj Austriaków (uwaga na VI Korpus Klenaua w turze 4!), skrusz centrum ogniem Wielkiej Baterii i oskrzydl Markgrafneusiedl korpusem Davouta!"
+historical_note = "Dwudniowa bitwa pod Wagram (5–6 lipca 1809) zgromadziła ponad 300 tys. żołnierzy na ogromnej równinie Marchfeld. Decydujące okazało się oskrzydlenie Markgrafneusiedl przez Davouta oraz kolumna Macdonalda wsparta Wielką Baterią 112 dział."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 290
+enemy_prestige = 250
+prestige_per_turn = 45
+
+# Mapa 28x15 (największa i najszersza mapa w kampanii — rozległa równina Marchfeld!)
+map = [
+  "......h......+.......hh.....",
+  ".....hh.....h+h.....hhh..h..",
+  "......h......C...hh...hh....",
+  "....r===rrrr=r=t=rrrrr=t=r..",
+  ".....r.......+..........r...",
+  ".....r.......+..............",
+  "...f....t....+..............",
+  ".............+........t.....",
+  ".............C+.............",
+  ".............+..............",
+  "...f.........+.....f........",
+  ".....t.......+t.............",
+  ".............+..............",
+  "~~~~~~~~~~~~~=~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~===~~~~~~~~~~~~~",
+]
+
+[[objectives]]
+col = 13
+row = 8
+name = "Raasdorf (Sztab Napoleona)"
+owner = "france"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 8
+row = 6
+name = "Aderklaa"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+[[objectives]]
+col = 15
+row = 3
+name = "Baumersdorf"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 23
+row = 3
+name = "Markgrafneusiedl"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 120
+
+[[objectives]]
+col = 13
+row = 2
+name = "Deutsch-Wagram"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 160
+
+# === ARMIA NIEMIEC ===
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 5
+row = 9
+name = "IV Korpus (Masséna - Aspern/Lewe Skrzydło)"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 9
+row = 8
+name = "VII Korpus Saski (Bernadotte)"
+strength = 10
+experience = 100
+is_core = false
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 13
+row = 6
+name = "Armia Włoch (Macdonald - Kolumna)"
+strength = 10
+experience = 150
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 16
+row = 6
+name = "II Korpus (Oudinot - Baumersdorf)"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 20
+row = 7
+name = "III Korpus (Davout - 1. Dyw.)"
+strength = 10
+experience = 180
+
+[[units]]
+unit_type = "fr_voltigeur"
+faction = "france"
+col = 23
+row = 6
+name = "III Korpus (Davout - Dyw. Friant)"
+strength = 10
+experience = 160
+
+[[units]]
+unit_type = "fr_old_guard"
+faction = "france"
+col = 13
+row = 10
+name = "Stara Gwardia Cesarska"
+strength = 10
+experience = 270
+
+[[units]]
+unit_type = "fr_lancer"
+faction = "france"
+col = 18
+row = 7
+name = "Polscy Szwoleżerowie Gwardii"
+strength = 10
+experience = 200
+
+[[units]]
+unit_type = "fr_cuirassier"
+faction = "france"
+col = 11
+row = 8
+name = "Kirasjerzy Bessièresa (Nansouty)"
+strength = 10
+experience = 150
+
+[[units]]
+unit_type = "fr_field_art"
+faction = "france"
+col = 14
+row = 7
+name = "Wielka Bateria Drouota (112 dział)"
+strength = 10
+experience = 170
+
+[[units]]
+unit_type = "fr_horse_art"
+faction = "france"
+col = 21
+row = 8
+name = "Artyleria Konna Davouta"
+strength = 10
+experience = 130
+
+[[reinforcements]]
+turn = 4
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 1
+row = 10
+name = "VI Korpus Austriacki (Gen. Klenau)"
+strength = 10
+experience = 110
+message = "ALARM! Austriacki VI Korpus gen. Klenaua uderza z zachodu wzdłuż Dunaju na lewe skrzydło Massény!"
+
+# === ARMIA AUSTRIACKA ===
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 8
+row = 6
+name = "I Korpus (Bellegarde - Aderklaa)"
+strength = 10
+experience = 110
+entrenchment = 2
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 6
+row = 4
+name = "III Korpus (Kołowrat)"
+strength = 10
+entrenchment = 1
+
+[[units]]
+unit_type = "co_jaeger"
+faction = "coalition"
+col = 10
+row = 2
+name = "Strzelcy Tyrolscy"
+strength = 10
+entrenchment = 2
+
+[[units]]
+unit_type = "co_grenadier"
+faction = "coalition"
+col = 13
+row = 2
+name = "Korpus Grenadierów (Deutsch-Wagram)"
+strength = 10
+experience = 160
+entrenchment = 3
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 15
+row = 3
+name = "II Korpus (Hohenzollern - Baumersdorf)"
+strength = 10
+entrenchment = 2
+
+[[units]]
+unit_type = "co_artillery"
+faction = "coalition"
+col = 18
+row = 2
+name = "Austriacka Bateria Wzgórz Russbach"
+strength = 10
+entrenchment = 2
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 20
+row = 2
+name = "IV Korpus (Rosenberg - Centrum)"
+strength = 10
+entrenchment = 2
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 23
+row = 3
+name = "IV Korpus (Rosenberg - Markgrafneusiedl)"
+strength = 10
+experience = 120
+entrenchment = 3
+
+[[units]]
+unit_type = "co_artillery"
+faction = "coalition"
+col = 24
+row = 2
+name = "Bateria Wieży Markgrafneusiedl"
+strength = 10
+entrenchment = 2
+
+[[units]]
+unit_type = "co_heavy_cav"
+faction = "coalition"
+col = 17
+row = 4
+name = "Kirasjerzy ks. Liechtensteina"
+strength = 10
+experience = 130
+
+[[units]]
+unit_type = "co_cossack"
+faction = "coalition"
+col = 25
+row = 5
+name = "Austriaccy Huzarzy (Nordmann)"
+strength = 9
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 14
+row = 0
+name = "Rezerwa Arcyksięcia Karola"
+strength = 9
+entrenchment = 1

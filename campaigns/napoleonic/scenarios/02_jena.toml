@@ -1,0 +1,271 @@
+id = "jena_1806"
+name = "Bitwa pod Jeną"
+date = "14 października 1806"
+location = "Turyngia (Jena / Landgrafenberg / Vierzehnheiligen)"
+briefing = "W nocy z 13 na 14 października V Korpus Lannesa wspiął się na stromy płaskowyż Landgrafenberg ponad doliną Sali, a saperzy wykuli drogę dla artylerii. O świcie wyjdź z mgły, odrzuć dywizję Tauentziena z Closewitz, przełam pruskie centrum księcia Hohenlohe w Vierzehnheiligen oraz saską obronę pod Isserstedt, a następnie zdobądź Kapellendorf na rozległym płaskowyżu, zanim pruski korpus Rüchela (tura 5) zdoła ustabilizować front!"
+historical_note = "14 października 1806 roku w równoległych bitwach pod Jeną i Auerstedt armia pruska Fryderyka Wielkiego została doszczętnie rozbita."
+max_turns = 19
+major_victory_turns = 14
+player_prestige = 250
+enemy_prestige = 215
+prestige_per_turn = 40
+
+# Mapa 24x14 (rozległy płaskowyż od rzeki Sali po trakt weimarski)
+map = [
+  ".....f.......f.......r..",
+  "...........f........r...",
+  "...............f...r=...",
+  ".......t..........rr....",
+  "...........t....t.r.....",
+  "+++++t........t..r......",
+  ".......f....hh..r.......",
+  "........ft..hhh.r.......",
+  ".......ff..hhhh=........",
+  ".........f...hhr........",
+  ".............r=C........",
+  "............rr..........",
+  "...........rr...........",
+  "..........rr............",
+]
+
+[[objectives]]
+col = 15
+row = 10
+name = "Jena (Przyczółek nad Salą)"
+owner = "france"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 16
+row = 4
+name = "Closewitz"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 80
+
+[[objectives]]
+col = 11
+row = 4
+name = "Vierzehnheiligen"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 110
+
+[[objectives]]
+col = 9
+row = 7
+name = "Isserstedt"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 85
+
+[[objectives]]
+col = 5
+row = 5
+name = "Kapellendorf (Trakt Weimarski)"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 120
+
+# === WIELKA ARMIA ===
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 13
+row = 7
+name = "V Korpus (Lannes - Dyw. Suchet)"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "fr_voltigeur"
+faction = "france"
+col = 12
+row = 7
+name = "V Korpus (Lannes - Dyw. Gazan)"
+strength = 10
+experience = 130
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 14
+row = 6
+name = "IV Korpus (Soult - Dyw. St-Hilaire)"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 11
+row = 8
+name = "VII Korpus (Augereau)"
+strength = 10
+experience = 110
+is_core = false
+
+[[units]]
+unit_type = "fr_old_guard"
+faction = "france"
+col = 13
+row = 8
+name = "Gwardia Cesarska (Landgrafenberg)"
+strength = 10
+experience = 250
+
+[[units]]
+unit_type = "fr_field_art"
+faction = "france"
+col = 12
+row = 8
+name = "Bateria Landgrafenberg 12-funt."
+strength = 10
+experience = 130
+
+[[units]]
+unit_type = "fr_horse_art"
+faction = "france"
+col = 14
+row = 8
+name = "Artyleria Konna Gwardii"
+strength = 10
+experience = 100
+
+[[units]]
+unit_type = "fr_hussar"
+faction = "france"
+col = 15
+row = 7
+name = "Huzarzy Lasalle'a"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "fr_cuirassier"
+faction = "france"
+col = 14
+row = 9
+name = "Kirasjerzy Murata"
+strength = 10
+experience = 140
+
+[[reinforcements]]
+turn = 3
+unit_type = "fr_voltigeur"
+faction = "france"
+col = 14
+row = 10
+name = "VI Korpus (Ney - Awangarda)"
+strength = 10
+experience = 140
+message = "POSIŁKI! Awangarda VI Korpusu Marszałka Neya wspina się z Jeny na płaskowyż!"
+
+[[reinforcements]]
+turn = 5
+unit_type = "co_grenadier"
+faction = "coalition"
+col = 1
+row = 5
+name = "Korpus Gen. Rüchela (z Weimaru)"
+strength = 10
+experience = 140
+message = "ALARM! Pruski korpus posiłkowy generała Rüchela nadciąga traktem z Weimaru pod Kapellendorf!"
+
+# === ARMIA PRUSKO-SASKA ===
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 16
+row = 4
+name = "Awangarda Tauentziena (Closewitz)"
+strength = 10
+entrenchment = 2
+
+[[units]]
+unit_type = "co_jaeger"
+faction = "coalition"
+col = 14
+row = 5
+name = "Pruscy Fizylierzy (Lützeroda)"
+strength = 9
+entrenchment = 1
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 11
+row = 4
+name = "Dywizja Grawerta (Vierzehnheiligen)"
+strength = 10
+experience = 100
+entrenchment = 2
+
+[[units]]
+unit_type = "co_artillery"
+faction = "coalition"
+col = 10
+row = 3
+name = "Pruska Bateria Polowa"
+strength = 10
+entrenchment = 1
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 9
+row = 7
+name = "Korpus Saski (Zezschwitz - Isserstedt)"
+strength = 10
+entrenchment = 2
+
+[[units]]
+unit_type = "co_jaeger"
+faction = "coalition"
+col = 8
+row = 8
+name = "Sascy Strzelcy (Las Isserstedt)"
+strength = 9
+entrenchment = 1
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 7
+row = 3
+name = "Oddział Holtzendorffa"
+strength = 9
+
+[[units]]
+unit_type = "co_heavy_cav"
+faction = "coalition"
+col = 8
+row = 5
+name = "Pruscy Kirasjerzy i Dragoni"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "co_cossack"
+faction = "coalition"
+col = 12
+row = 2
+name = "Pruscy Huzarzy (Rozpoznanie)"
+strength = 9
+
+[[units]]
+unit_type = "co_artillery"
+faction = "coalition"
+col = 5
+row = 5
+name = "Bateria Rezerwowa (Kapellendorf)"
+strength = 9
+entrenchment = 2

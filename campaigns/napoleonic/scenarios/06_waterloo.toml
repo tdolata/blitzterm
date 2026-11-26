@@ -1,0 +1,320 @@
+id = "waterloo_1815"
+name = "Bitwa pod Waterloo"
+date = "18 czerwca 1815"
+location = "Brabancja (Mont-Saint-Jean / La Belle Alliance / Plancenoit)"
+briefing = "Finałowa bitwa Stu Dni na słynnie zwartym, gęstym polu bitwy! Książę Wellington ukrył armię anglo-aliancką za grzbietem Mont-Saint-Jean, opierając obronę o trzy ufortyfikowane folwarki: Hougoumont na zachodzie, La Haye Sainte w centrum i Papelotte na wschodzie. Zdobądź folwarki, złam centrum Wellingtona i opanuj Mont-Saint-Jean/Waterloo — lecz miej w odwodzie VI Korpus Lobau na prawym skrzydle, bo w turze 6 z Lasu Paryskiego wyjdą Prusacy feldmarszałka Blüchera!"
+historical_note = "18 czerwca 1815 roku na kompaktowym polu pod Waterloo (~4×3 km) uporczywa obrona folwarków i przybycie pruskiego IV Korpusu Bülowa pod Plancenoit przesądziły o końcu epoki napoleońskiej."
+max_turns = 19
+major_victory_turns = 14
+player_prestige = 300
+enemy_prestige = 250
+prestige_per_turn = 45
+
+# Mapa 21x13 (historycznie zwarte, gęste pole bitwy + wschodnia flanka z Lasem Paryskim)
+map = [
+  "fffff....+....fffffff",
+  "ffff....C+.....ffffff",
+  "ff.......+.........ff",
+  ".hhhhhhh++hhhhhh....f",
+  "...f.....+.........ff",
+  "..fF.....F....t....ff",
+  "...f.....+........fff",
+  ".........+.......ffff",
+  ".hhh....h+hh......fff",
+  "........C+...t....fff",
+  ".........+.......ffff",
+  ".........+........fff",
+  ".........+...........",
+]
+
+[[objectives]]
+col = 8
+row = 9
+name = "La Belle Alliance (Sztab)"
+owner = "france"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 13
+row = 9
+name = "Plancenoit"
+owner = "france"
+is_victory_hex = false
+is_deploy_hex = false
+prestige_bonus = 60
+
+[[objectives]]
+col = 3
+row = 5
+name = "Zamek Hougoumont"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 9
+row = 5
+name = "Folwark La Haye Sainte"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 110
+
+[[objectives]]
+col = 14
+row = 5
+name = "Papelotte / Smohain"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+[[objectives]]
+col = 8
+row = 1
+name = "Waterloo (Mont-Saint-Jean)"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 160
+
+# === ARMIA PÓŁNOCY ===
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 3
+row = 8
+name = "II Korpus (Reille - Dyw. Hieronima)"
+strength = 10
+experience = 130
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 5
+row = 8
+name = "II Korpus (Reille - Dyw. Foy)"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 10
+row = 8
+name = "I Korpus (d'Erlon - Dyw. Donzelot)"
+strength = 10
+experience = 130
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 12
+row = 8
+name = "I Korpus (d'Erlon - Dyw. Marcognet)"
+strength = 10
+experience = 130
+
+[[units]]
+unit_type = "fr_voltigeur"
+faction = "france"
+col = 13
+row = 9
+name = "VI Korpus (Lobau - Osłona Plancenoit)"
+strength = 10
+experience = 150
+entrenchment = 1
+is_core = false
+
+[[units]]
+unit_type = "fr_old_guard"
+faction = "france"
+col = 8
+row = 10
+name = "Stara Gwardia Cesarska"
+strength = 10
+experience = 300
+
+[[units]]
+unit_type = "fr_cuirassier"
+faction = "france"
+col = 6
+row = 9
+name = "Kirasjerzy Kellermanna (Ney)"
+strength = 10
+experience = 170
+
+[[units]]
+unit_type = "fr_cuirassier"
+faction = "france"
+col = 10
+row = 9
+name = "Kirasjerzy Milhauda"
+strength = 10
+experience = 160
+
+[[units]]
+unit_type = "fr_lancer"
+faction = "france"
+col = 11
+row = 10
+name = "Lansjerzy Gwardii (Lefebvre-Desnouettes)"
+strength = 10
+experience = 200
+
+[[units]]
+unit_type = "fr_field_art"
+faction = "france"
+col = 9
+row = 8
+name = "Wielka Bateria 12-funt. (80 dział)"
+strength = 10
+experience = 180
+
+[[units]]
+unit_type = "fr_horse_art"
+faction = "france"
+col = 7
+row = 8
+name = "Artyleria Konna Gwardii"
+strength = 10
+experience = 150
+
+# === POSIŁKI PRUSKIE ===
+
+[[reinforcements]]
+turn = 6
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 18
+row = 9
+name = "IV Korpus Pruski (Gen. von Bülow)"
+strength = 10
+experience = 140
+message = "ALARM! IV Korpus Pruski gen. Bülowa wychodzi z Lasu Paryskiego i uderza na Plancenoit!"
+
+[[reinforcements]]
+turn = 6
+unit_type = "co_cossack"
+faction = "coalition"
+col = 18
+row = 6
+name = "I Korpus Pruski (Awangarda Zietena)"
+strength = 10
+experience = 130
+message = "ALARM! Pruscy huzarzy gen. Zietena zbliżają się do Papelotte, aby połączyć się z Wellingtonem!"
+
+[[reinforcements]]
+turn = 8
+unit_type = "co_artillery"
+faction = "coalition"
+col = 18
+row = 10
+name = "Pruska Artyleria Polowa (Bülow)"
+strength = 10
+experience = 120
+message = "ALARM! Baterie artylerii pruskiej rozwinęły się pod Plancenoit!"
+
+# === ARMIA ANGLO-ALIANCKA ===
+
+[[units]]
+unit_type = "co_redoubt"
+faction = "coalition"
+col = 3
+row = 5
+name = "Coldstream Guards (Hougoumont)"
+strength = 10
+experience = 180
+entrenchment = 4
+
+[[units]]
+unit_type = "co_redoubt"
+faction = "coalition"
+col = 9
+row = 5
+name = "King's German Legion (La Haye Sainte)"
+strength = 10
+experience = 160
+entrenchment = 4
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 14
+row = 5
+name = "Brygada Nassau (Papelotte)"
+strength = 10
+entrenchment = 2
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 5
+row = 3
+name = "3. Dywizja (Alten - Grzbiet)"
+strength = 10
+experience = 130
+entrenchment = 2
+
+[[units]]
+unit_type = "co_jaeger"
+faction = "coalition"
+col = 10
+row = 3
+name = "95th Rifles (Zieloni Strzelcy)"
+strength = 10
+experience = 180
+entrenchment = 2
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 12
+row = 3
+name = "5. Dywizja (Sir Thomas Picton)"
+strength = 10
+experience = 150
+entrenchment = 2
+
+[[units]]
+unit_type = "co_artillery"
+faction = "coalition"
+col = 7
+row = 3
+name = "Artyleria Królewska (RHA)"
+strength = 10
+experience = 140
+entrenchment = 1
+
+[[units]]
+unit_type = "co_heavy_cav"
+faction = "coalition"
+col = 11
+row = 2
+name = "Scots Greys (Union Brigade — Uxbridge)"
+strength = 10
+experience = 170
+
+[[units]]
+unit_type = "co_grenadier"
+faction = "coalition"
+col = 8
+row = 2
+name = "Brytyjska Gwardia (Maitland)"
+strength = 10
+experience = 220
+entrenchment = 2
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 8
+row = 1
+name = "Rezerwa Wellingtona (Mont-Saint-Jean)"
+strength = 10
+experience = 130
+entrenchment = 2

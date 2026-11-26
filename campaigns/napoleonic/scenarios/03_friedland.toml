@@ -1,0 +1,278 @@
+id = "friedland_1807"
+name = "Bitwa pod Frydlandem"
+date = "14 czerwca 1807"
+location = "Prusy Wschodnie (Frydland nad rzeką Łyną)"
+briefing = "Rosyjski generał Bennigsen stłoczył swoją armię na ciasnym terenie w zakolu krętej rzeki Łyny (Alle), mając za plecami wyłącznie kilka mostów! Utrzymaj przyczółek Lannesa w Postehnen, opanuj Heinrichsdorf kawalerią Grouchy'ego na północy, a następnie uderz VI Korpusem Neya i Wielką Baterią Sénarmonta przez Las Sortlack na południu prosto na mosty we Frydlandzie!"
+historical_note = "14 czerwca 1807 roku Napoleon zmiażdżył armię rosyjską przyciśniętą do ciasnego zakola Łyny. Zwycięstwo zmusiło cara Aleksandra I do pokoju w Tylży."
+max_turns = 16
+major_victory_turns = 12
+player_prestige = 240
+enemy_prestige = 215
+prestige_per_turn = 40
+
+# Mapa 20x12 (kompaktowa, ciasna pułapka w zakolu rzeki Łyny!)
+map = [
+  "...f.....+.......r..",
+  "........++......r...",
+  ".....f..t+.....r....",
+  ".........+....r.....",
+  "....f....+.rr.r.....",
+  ".C++++++++t==rr.....",
+  "....t....+...=C=r...",
+  ".........+....r=r...",
+  "...ff....+...r..r...",
+  "..fff....+..r.......",
+  "..ff.....t.r........",
+  "...f......rr........",
+]
+
+[[objectives]]
+col = 1
+row = 5
+name = "Postehnen (Sztab Napoleona)"
+owner = "france"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 8
+row = 2
+name = "Heinrichsdorf"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 85
+
+[[objectives]]
+col = 10
+row = 5
+name = "Młyn nad Potokiem"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+[[objectives]]
+col = 9
+row = 10
+name = "Sortlack"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 14
+row = 6
+name = "Frydland (Mosty na Łynie)"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+# === WIELKA ARMIA ===
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 4
+row = 2
+name = "VIII Korpus (Mortier)"
+strength = 10
+experience = 120
+is_core = false
+
+[[units]]
+unit_type = "fr_hussar"
+faction = "france"
+col = 5
+row = 1
+name = "Kawaleria Grouchy'ego (Dragoni)"
+strength = 10
+experience = 130
+
+[[units]]
+unit_type = "fr_cuirassier"
+faction = "france"
+col = 4
+row = 4
+name = "Kirasjerzy Nansouty'ego"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "fr_old_guard"
+faction = "france"
+col = 2
+row = 5
+name = "Gwardia Cesarska (Rezerwa)"
+strength = 10
+experience = 260
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 5
+row = 6
+name = "Korpus Rezerwowy (Lannes - Oudinot)"
+strength = 10
+experience = 160
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 5
+row = 8
+name = "VI Korpus (Ney - Dyw. Marchand)"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "fr_voltigeur"
+faction = "france"
+col = 5
+row = 10
+name = "VI Korpus (Ney - Dyw. Bisson / Sortlack)"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "fr_lancer"
+faction = "france"
+col = 3
+row = 7
+name = "Jazda Latour-Maubourga"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "fr_field_art"
+faction = "france"
+col = 4
+row = 9
+name = "Wielka Bateria Sénarmonta (12-funt.)"
+strength = 10
+experience = 170
+
+[[units]]
+unit_type = "fr_horse_art"
+faction = "france"
+col = 3
+row = 3
+name = "Artyleria Konna Mortiera"
+strength = 10
+experience = 110
+
+[[reinforcements]]
+turn = 4
+unit_type = "fr_line_inf"
+faction = "france"
+col = 2
+row = 6
+name = "I Korpus (Victor - Dyw. Dupont)"
+strength = 10
+experience = 150
+message = "POSIŁKI! I Korpus Marszałka Victora nadciąga z Postehnen, gotów wesprzeć natarcie na Frydland!"
+
+# === ARMIA ROSYJSKA ===
+
+[[units]]
+unit_type = "co_cossack"
+faction = "coalition"
+col = 8
+row = 2
+name = "Kawaleria Uwarowa (Heinrichsdorf)"
+strength = 10
+experience = 100
+
+[[units]]
+unit_type = "co_heavy_cav"
+faction = "coalition"
+col = 10
+row = 2
+name = "Kirasjerzy ks. Golicyna"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 11
+row = 3
+name = "Prawe Skrzydło (Gorczakow - 1. Dyw.)"
+strength = 10
+entrenchment = 1
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 10
+row = 5
+name = "Centrum Gorczakowa (Młyn)"
+strength = 10
+entrenchment = 2
+
+[[units]]
+unit_type = "co_artillery"
+faction = "coalition"
+col = 13
+row = 4
+name = "Bateria Nadbrzeżna Łyny"
+strength = 10
+entrenchment = 1
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 10
+row = 8
+name = "Lewe Skrzydło (Bagration - 1. Dyw.)"
+strength = 10
+experience = 130
+entrenchment = 1
+
+[[units]]
+unit_type = "co_jaeger"
+faction = "coalition"
+col = 9
+row = 10
+name = "Strzelcy Bagrationa (Sortlack)"
+strength = 10
+entrenchment = 2
+
+[[units]]
+unit_type = "co_cossack"
+faction = "coalition"
+col = 8
+row = 11
+name = "Kozacy Płatowa"
+strength = 9
+
+[[units]]
+unit_type = "co_artillery"
+faction = "coalition"
+col = 12
+row = 7
+name = "Bateria Południowa Bagrationa"
+strength = 10
+entrenchment = 1
+
+[[units]]
+unit_type = "co_grenadier"
+faction = "coalition"
+col = 14
+row = 6
+name = "Rosyjska Gwardia Cesarska (Frydland)"
+strength = 10
+experience = 180
+entrenchment = 2
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 17
+row = 6
+name = "Rezerwa za Łyną"
+strength = 9
+entrenchment = 1

@@ -1,0 +1,462 @@
+use anyhow::{Context, Result};
+use serde::Deserialize;
+use std::collections::HashMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct FactionInfo {
+    pub id: String,
+    pub name: String,
+    pub short: String,
+    pub color: String,
+}
+
+#[allow(dead_code)]
+#[derive(Debug, Clone, Deserialize)]
+pub struct CampaignMeta {
+    pub id: String,
+    pub name: String,
+    pub era: String,
+    pub years: String,
+    pub description: String,
+    pub player_faction: FactionInfo,
+    pub enemy_faction: FactionInfo,
+    pub scenarios: Vec<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum UnitClass {
+    Infantry,
+    EliteInfantry,
+    Skirmisher,
+    Cavalry,
+    Armor,
+    Artillery,
+    Fortification,
+}
+
+impl UnitClass {
+    pub fn label(self) -> &'static str {
+        match self {
+            UnitClass::Infantry => "Piechota",
+            UnitClass::EliteInfantry => "Elita",
+            UnitClass::Skirmisher => "Tyralierzy",
+            UnitClass::Cavalry => "Kawaleria",
+            UnitClass::Armor => "Pancerne",
+            UnitClass::Artillery => "Artyleria",
+            UnitClass::Fortification => "Fortyfikacja",
+        }
+    }
+
+    /// Single-width UTF-8 tactical icon representing the unit class.
+    pub fn icon(self) -> char {
+        match self {
+            UnitClass::Infantry => '♟',
+            UnitClass::EliteInfantry => '♛',
+            UnitClass::Skirmisher => '⌖',
+            UnitClass::Cavalry => '♞',
+            UnitClass::Armor => '▣',
+            UnitClass::Artillery => '✹',
+            UnitClass::Fortification => '♜',
+        }
+    }
+
+    pub fn is_foot(self) -> bool {
+        matches!(
+            self,
+            UnitClass::Infantry | UnitClass::EliteInfantry | UnitClass::Skirmisher
+        )
+    }
+}
+
+#[allow(dead_code)]
+#[derive(Debug, Clone, Deserialize)]
+pub struct UnitType {
+    pub id: String,
+    pub name: String,
+    pub short: String,
+    pub faction: String,
+    pub class: UnitClass,
+    pub cost: i32,
+    pub movement: i32,
+    pub spotting: i32,
+    pub range: i32,
+    pub ammo: i32,
+    pub soft_attack: i32,
+    pub hard_attack: i32,
+    pub defense: i32,
+    pub close_defense: i32,
+    pub initiative: i32,
+    #[serde(default)]
+    pub is_hard_target: bool,
+    #[serde(default = "default_true")]
+    pub can_capture: bool,
+    #[serde(default)]
+    pub upgrades_to: Vec<String>,
+    #[serde(default)]
+    pub description: String,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct UnitsFile {
+    pub units: Vec<UnitType>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TerrainType {
+    Clear,
+    Forest,
+    Hill,
+    Mountain,
+    Town,
+    City,
+    Fort,
+    River,
+    Bridge,
+    Swamp,
+    Road,
+    Water,
+}
+
+impl TerrainType {
+    pub fn from_char(c: char) -> Self {
+        match c {
+            '.' => TerrainType::Clear,
+            'f' => TerrainType::Forest,
+            'h' => TerrainType::Hill,
+            'm' => TerrainType::Mountain,
+            't' => TerrainType::Town,
+            'C' => TerrainType::City,
+            'F' => TerrainType::Fort,
+            'r' => TerrainType::River,
+            '=' => TerrainType::Bridge,
+            's' => TerrainType::Swamp,
+            '+' => TerrainType::Road,
+            '~' => TerrainType::Water,
+            _ => TerrainType::Clear,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            TerrainType::Clear => "Równina",
+            TerrainType::Forest => "Las",
+            TerrainType::Hill => "Wzgórze",
+            TerrainType::Mountain => "Góry",
+            TerrainType::Town => "Miasteczko",
+            TerrainType::City => "Miasto",
+            TerrainType::Fort => "Fort/Reduta",
+            TerrainType::River => "Rzeka",
+            TerrainType::Bridge => "Most",
+            TerrainType::Swamp => "Bagno",
+            TerrainType::Road => "Trakt",
+            TerrainType::Water => "Woda",
+        }
+    }
+
+    /// Expressive emoji icon (with trailing spacing) for the Inspector panel.
+    pub fn inspector_icon(self) -> &'static str {
+        match self {
+            TerrainType::Clear => "🌿 ",
+            TerrainType::Forest => "🌲 ",
+            TerrainType::Hill => "⛰  ",
+            TerrainType::Mountain => "🏔  ",
+            TerrainType::Town => "🏘  ",
+            TerrainType::City => "🏙  ",
+            TerrainType::Fort => "🏰 ",
+            TerrainType::River => "🌊 ",
+            TerrainType::Bridge => "🌉 ",
+            TerrainType::Swamp => "🪴 ",
+            TerrainType::Road => "🛣  ",
+            TerrainType::Water => "🌊 ",
+        }
+    }
+
+    pub fn glyph(self) -> &'static str {
+        match self {
+            TerrainType::Clear => " ·· ",
+            TerrainType::Forest => "♣♠♣ ",
+            TerrainType::Hill => "▲△▲ ",
+            TerrainType::Mountain => "▲█▲ ",
+            TerrainType::Town => " ⌂⌂ ",
+            TerrainType::City => "▓⌂▓ ",
+            TerrainType::Fort => "╬█╬ ",
+            TerrainType::River => "≈≈≈≈",
+            TerrainType::Bridge => "╞══╡",
+            TerrainType::Swamp => "░≈░ ",
+            TerrainType::Road => "─══─",
+            TerrainType::Water => "~~~~",
+        }
+    }
+
+    /// Secondary decorative UTF-8 pattern shown on empty hexes.
+    pub fn ground_pattern(self) -> &'static str {
+        match self {
+            TerrainType::Clear => "  ·   ",
+            TerrainType::Forest => " ♠♣♠♣ ",
+            TerrainType::Hill => " ╱▲╲  ",
+            TerrainType::Mountain => " ╱█╲▲ ",
+            TerrainType::Town => " ⌂▪▪⌂ ",
+            TerrainType::City => " ▓⌂⌂▓ ",
+            TerrainType::Fort => " ╬▓▓╬ ",
+            TerrainType::River => " ≈≈≈≈ ",
+            TerrainType::Bridge => " ╞══╡ ",
+            TerrainType::Swamp => " ░≈░≈ ",
+            TerrainType::Road => " ──═─ ",
+            TerrainType::Water => " ~~~~ ",
+        }
+    }
+
+    /// Movement cost for a given unit class; None means impassable.
+    pub fn move_cost(self, class: UnitClass) -> Option<i32> {
+        if class == UnitClass::Fortification {
+            return None;
+        }
+        match self {
+            TerrainType::Water => None,
+            TerrainType::Mountain => {
+                if class == UnitClass::Skirmisher {
+                    Some(3)
+                } else {
+                    None
+                }
+            }
+            TerrainType::Road | TerrainType::Bridge => Some(1),
+            TerrainType::Clear => Some(1),
+            TerrainType::Town | TerrainType::City | TerrainType::Fort => Some(1),
+            TerrainType::Hill => {
+                if class == UnitClass::Artillery {
+                    Some(2)
+                } else {
+                    Some(2)
+                }
+            }
+            TerrainType::Forest => {
+                if class == UnitClass::Skirmisher {
+                    Some(1)
+                } else if class.is_foot() {
+                    Some(2)
+                } else {
+                    Some(3)
+                }
+            }
+            TerrainType::River => {
+                if matches!(class, UnitClass::Artillery | UnitClass::Armor) {
+                    None
+                } else {
+                    Some(2)
+                }
+            }
+            TerrainType::Swamp => {
+                if class == UnitClass::Skirmisher {
+                    Some(2)
+                } else if class.is_foot() {
+                    Some(3)
+                } else {
+                    Some(4)
+                }
+            }
+        }
+    }
+
+    /// Defense bonus added to defending unit.
+    pub fn defense_bonus(self) -> i32 {
+        match self {
+            TerrainType::Clear | TerrainType::Road | TerrainType::Bridge => 0,
+            TerrainType::River => -2, // Crossing river is dangerous
+            TerrainType::Swamp => 1,
+            TerrainType::Forest => 2,
+            TerrainType::Hill => 2,
+            TerrainType::Town => 3,
+            TerrainType::City => 4,
+            TerrainType::Fort => 5,
+            TerrainType::Mountain => 4,
+            TerrainType::Water => 0,
+        }
+    }
+
+    /// Whether close-defense stat is used instead of regular defense (like Panzer General).
+    pub fn is_close_terrain(self) -> bool {
+        matches!(
+            self,
+            TerrainType::Forest | TerrainType::Town | TerrainType::City | TerrainType::Fort | TerrainType::Swamp
+        )
+    }
+
+    /// Whether this terrain blocks line of sight for hexes behind it.
+    pub fn blocks_los(self) -> bool {
+        matches!(self, TerrainType::Forest | TerrainType::Mountain | TerrainType::City)
+    }
+
+    /// Max entrenchment allowed on this terrain.
+    pub fn max_entrenchment(self) -> i32 {
+        match self {
+            TerrainType::Clear | TerrainType::Road | TerrainType::Bridge | TerrainType::River | TerrainType::Water => 1,
+            TerrainType::Swamp => 2,
+            TerrainType::Forest | TerrainType::Hill => 3,
+            TerrainType::Town => 4,
+            TerrainType::City | TerrainType::Mountain => 5,
+            TerrainType::Fort => 6,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ObjectiveDef {
+    pub col: i32,
+    pub row: i32,
+    pub name: String,
+    pub owner: String,
+    #[serde(default)]
+    pub is_victory_hex: bool,
+    #[serde(default)]
+    pub is_deploy_hex: bool,
+    #[serde(default = "default_prestige_bonus")]
+    pub prestige_bonus: i32,
+}
+
+fn default_prestige_bonus() -> i32 {
+    50
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct UnitPlacement {
+    pub unit_type: String,
+    pub faction: String,
+    pub col: i32,
+    pub row: i32,
+    #[serde(default)]
+    pub name: String,
+    #[serde(default = "default_strength")]
+    pub strength: i32,
+    #[serde(default)]
+    pub experience: i32,
+    #[serde(default)]
+    pub entrenchment: i32,
+    #[serde(default = "default_true")]
+    pub is_core: bool,
+}
+
+fn default_strength() -> i32 {
+    10
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ReinforcementDef {
+    pub turn: u32,
+    pub unit_type: String,
+    pub faction: String,
+    pub col: i32,
+    pub row: i32,
+    #[serde(default)]
+    pub name: String,
+    #[serde(default = "default_strength")]
+    pub strength: i32,
+    #[serde(default)]
+    pub experience: i32,
+    #[serde(default)]
+    pub is_core: bool,
+    #[serde(default)]
+    pub message: String,
+}
+
+#[allow(dead_code)]
+#[derive(Debug, Clone, Deserialize)]
+pub struct ScenarioDef {
+    pub id: String,
+    pub name: String,
+    pub date: String,
+    pub location: String,
+    pub briefing: String,
+    #[serde(default)]
+    pub historical_note: String,
+    pub max_turns: u32,
+    pub major_victory_turns: u32,
+    pub player_prestige: i32,
+    pub enemy_prestige: i32,
+    #[serde(default = "default_turn_prestige")]
+    pub prestige_per_turn: i32,
+    pub map: Vec<String>,
+    pub objectives: Vec<ObjectiveDef>,
+    pub units: Vec<UnitPlacement>,
+    #[serde(default)]
+    pub reinforcements: Vec<ReinforcementDef>,
+}
+
+fn default_turn_prestige() -> i32 {
+    30
+}
+
+#[allow(dead_code)]
+#[derive(Debug, Clone)]
+pub struct LoadedCampaign {
+    pub dir: PathBuf,
+    pub meta: CampaignMeta,
+    pub unit_types: HashMap<String, UnitType>,
+    pub unit_list: Vec<UnitType>,
+    pub scenarios: Vec<ScenarioDef>,
+}
+
+pub fn load_all_campaigns(root: &Path) -> Result<Vec<LoadedCampaign>> {
+    let mut campaigns = Vec::new();
+    if !root.exists() {
+        return Ok(campaigns);
+    }
+
+    let mut entries: Vec<PathBuf> = fs::read_dir(root)
+        .with_context(|| format!("Nie można odczytać katalogu kampanii: {}", root.display()))?
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.is_dir())
+        .collect();
+    entries.sort();
+
+    for dir in entries {
+        let meta_path = dir.join("campaign.toml");
+        if !meta_path.exists() {
+            continue;
+        }
+        campaigns.push(load_campaign(&dir)?);
+    }
+    Ok(campaigns)
+}
+
+pub fn load_campaign(dir: &Path) -> Result<LoadedCampaign> {
+    let meta_str = fs::read_to_string(dir.join("campaign.toml"))
+        .with_context(|| format!("Błąd odczytu campaign.toml w {}", dir.display()))?;
+    let meta: CampaignMeta = toml::from_str(&meta_str)
+        .with_context(|| format!("Błąd parsowania campaign.toml w {}", dir.display()))?;
+
+    let units_str = fs::read_to_string(dir.join("units.toml"))
+        .with_context(|| format!("Błąd odczytu units.toml w {}", dir.display()))?;
+    let units_file: UnitsFile = toml::from_str(&units_str)
+        .with_context(|| format!("Błąd parsowania units.toml w {}", dir.display()))?;
+
+    let mut unit_types = HashMap::new();
+    for u in &units_file.units {
+        unit_types.insert(u.id.clone(), u.clone());
+    }
+
+    let mut scenarios = Vec::new();
+    for sc_file in &meta.scenarios {
+        let sc_path = dir.join("scenarios").join(sc_file);
+        let sc_str = fs::read_to_string(&sc_path)
+            .with_context(|| format!("Błąd odczytu scenariusza {}", sc_path.display()))?;
+        let sc: ScenarioDef = toml::from_str(&sc_str)
+            .with_context(|| format!("Błąd parsowania scenariusza {}", sc_path.display()))?;
+        scenarios.push(sc);
+    }
+
+    Ok(LoadedCampaign {
+        dir: dir.to_path_buf(),
+        meta,
+        unit_types,
+        unit_list: units_file.units,
+        scenarios,
+    })
+}

@@ -1,0 +1,2278 @@
+use crate::app::{App, ConfirmAction, HqMode, Screen, MAX_CORE_UNITS};
+use crate::data::{TerrainType, UnitClass};
+use crate::game::{GameState, ScenarioOutcome, Side};
+use crate::hex::Hex;
+use ratatui::buffer::Buffer;
+use ratatui::layout::{Alignment, Constraint, Direction, Layout, Rect};
+use ratatui::style::{Color, Modifier, Style};
+use ratatui::text::{Line, Span};
+use ratatui::widgets::{Block, BorderType, Borders, Clear, List, ListItem, Paragraph, Wrap};
+use ratatui::Frame;
+
+pub fn draw(frame: &mut Frame, app: &mut App) {
+    match app.screen {
+        Screen::MainMenu => draw_main_menu(frame, app),
+        Screen::CampaignHQ => draw_campaign_hq(frame, app),
+        Screen::Briefing => draw_briefing(frame, app),
+        Screen::Playing => draw_playing(frame, app),
+        Screen::PurchaseModal => {
+            draw_playing(frame, app);
+            draw_purchase_modal(frame, app);
+        }
+        Screen::UpgradeModal => {
+            draw_playing(frame, app);
+            draw_upgrade_modal(frame, app);
+        }
+        Screen::HelpModal => {
+            draw_playing(frame, app);
+            draw_help_modal(frame, app.help_page);
+        }
+        Screen::ScenarioEnd => {
+            draw_playing(frame, app);
+            draw_scenario_end(frame, app);
+        }
+    }
+
+    if let Some(action) = app.confirm_dialog {
+        draw_confirm_modal(frame, action);
+    }
+}
+
+fn rounded_block(title: impl Into<String>, border_color: Color) -> Block<'static> {
+    Block::default()
+        .title(title.into())
+        .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
+        .border_style(Style::default().fg(border_color))
+}
+
+fn parse_color(name: &str) -> Color {
+    match name.to_lowercase().as_str() {
+        "blue" => Color::Rgb(110, 185, 255),
+        "red" => Color::Rgb(255, 115, 115),
+        "green" => Color::Rgb(110, 230, 130),
+        "yellow" | "gold" => Color::Rgb(255, 220, 95),
+        "cyan" => Color::Rgb(95, 225, 240),
+        "magenta" => Color::Rgb(230, 135, 235),
+        "white" => Color::White,
+        _ => Color::White,
+    }
+}
+
+fn terrain_bg_rgb(t: TerrainType) -> (u8, u8, u8) {
+    match t {
+        TerrainType::Clear => (24, 38, 25),
+        TerrainType::Forest => (14, 46, 22),
+        TerrainType::Hill => (52, 44, 26),
+        TerrainType::Mountain => (46, 46, 54),
+        TerrainType::Town => (54, 42, 32),
+        TerrainType::City => (64, 50, 38),
+        TerrainType::Fort => (58, 32, 48),
+        TerrainType::River => (16, 48, 86),
+        TerrainType::Bridge => (62, 48, 28),
+        TerrainType::Swamp => (20, 44, 42),
+        TerrainType::Road => (46, 40, 30),
+        TerrainType::Water => (12, 34, 68),
+    }
+}
+
+fn terrain_fg(t: TerrainType) -> Color {
+    match t {
+        TerrainType::Clear => Color::Rgb(82, 115, 80),
+        TerrainType::Forest => Color::Rgb(85, 200, 100),
+        TerrainType::Hill => Color::Rgb(220, 190, 110),
+        TerrainType::Mountain => Color::Rgb(210, 215, 225),
+        TerrainType::Town => Color::Rgb(245, 205, 145),
+        TerrainType::City => Color::Rgb(255, 230, 175),
+        TerrainType::Fort => Color::Rgb(240, 155, 220),
+        TerrainType::River => Color::Rgb(105, 195, 255),
+        TerrainType::Bridge => Color::Rgb(240, 205, 125),
+        TerrainType::Swamp => Color::Rgb(95, 185, 165),
+        TerrainType::Road => Color::Rgb(195, 175, 130),
+        TerrainType::Water => Color::Rgb(75, 155, 240),
+    }
+}
+
+fn blend_rgb(a: (u8, u8, u8), b: (u8, u8, u8), t: f32) -> (u8, u8, u8) {
+    let inv = 1.0 - t;
+    (
+        (a.0 as f32 * inv + b.0 as f32 * t).round().clamp(0.0, 255.0) as u8,
+        (a.1 as f32 * inv + b.1 as f32 * t).round().clamp(0.0, 255.0) as u8,
+        (a.2 as f32 * inv + b.2 as f32 * t).round().clamp(0.0, 255.0) as u8,
+    )
+}
+
+fn dim_rgb(c: (u8, u8, u8)) -> (u8, u8, u8) {
+    (c.0 / 2, c.1 / 2, c.2 / 2)
+}
+
+fn brighten_rgb(c: (u8, u8, u8), delta: u8) -> (u8, u8, u8) {
+    (
+        c.0.saturating_add(delta),
+        c.1.saturating_add(delta),
+        c.2.saturating_add(delta / 2),
+    )
+}
+
+fn draw_main_menu(frame: &mut Frame, app: &mut App) {
+    let area = frame.area();
+    let chunks = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([
+            Constraint::Length(7),
+            Constraint::Min(10),
+            Constraint::Length(4),
+            Constraint::Length(2),
+        ])
+        .split(area);
+
+    let title_lines = vec![
+        Line::from(Span::styled(
+            " ██████╗ ██╗     ██╗████████╗███████╗████████╗███████╗██████╗ ███╗   ███╗",
+            Style::default().fg(Color::Rgb(255, 215, 85)).add_modifier(Modifier::BOLD),
+        )),
+        Line::from(Span::styled(
+            " ██╔══██╗██║     ██║╚══██╔══╝╚══███╔╝╚══██╔══╝██╔════╝██╔══██╗████╗ ████║",
+            Style::default().fg(Color::Rgb(255, 195, 70)).add_modifier(Modifier::BOLD),
+        )),
+        Line::from(Span::styled(
+            " ██████╔╝██║     ██║   ██║     ███╔╝    ██║   █████╗  ██████╔╝██╔████╔██║",
+            Style::default().fg(Color::Rgb(245, 130, 80)).add_modifier(Modifier::BOLD),
+        )),
+        Line::from(Span::styled(
+            " ██╔══██╗██║     ██║   ██║    ███╔╝     ██║   ██╔══╝  ██╔══██╗██║╚██╔╝██║",
+            Style::default().fg(Color::Rgb(235, 95, 75)),
+        )),
+        Line::from(Span::styled(
+            " ██████╔╝███████╗██║   ██║   ███████╗   ██║   ███████╗██║  ██║██║ ╚═╝ ██║",
+            Style::default().fg(Color::Rgb(210, 65, 65)),
+        )),
+        Line::from(Span::styled(
+            "   ♟ ♞ ✹ ♛  Turowa strategia operacyjna na mapie heksagonalnej  ♛ ✹ ♞ ♟",
+            Style::default().fg(Color::Gray),
+        )),
+    ];
+    let header = Paragraph::new(title_lines).alignment(Alignment::Center);
+    frame.render_widget(header, chunks[0]);
+
+    let body = Layout::default()
+        .direction(Direction::Horizontal)
+        .constraints([Constraint::Percentage(42), Constraint::Percentage(58)])
+        .split(chunks[1]);
+
+    let items: Vec<ListItem> = if app.campaigns.is_empty() {
+        vec![ListItem::new("Brak kampanii w katalogu ./campaigns/")]
+    } else {
+        app.campaigns
+            .iter()
+            .enumerate()
+            .map(|(i, c)| {
+                let marker = if i == app.selected_campaign { "◆ " } else { "  " };
+                let style = if i == app.selected_campaign {
+                    Style::default()
+                        .fg(Color::Rgb(255, 220, 95))
+                        .add_modifier(Modifier::BOLD)
+                } else {
+                    Style::default().fg(Color::White)
+                };
+                ListItem::new(vec![
+                    Line::from(Span::styled(
+                        format!("{}{} ({})", marker, c.meta.name, c.meta.years),
+                        style,
+                    )),
+                    Line::from(Span::styled(
+                        format!("    {} • {} bitew po kolei", c.meta.era, c.scenarios.len()),
+                        Style::default().fg(Color::Gray),
+                    )),
+                ])
+            })
+            .collect()
+    };
+    let list = List::new(items).block(rounded_block(" ⚑ Kampanie ", Color::Cyan));
+    frame.render_widget(list, body[0]);
+
+    let mut detail_lines = Vec::new();
+    if let Some(camp) = app.campaigns.get(app.selected_campaign) {
+        detail_lines.push(Line::from(Span::styled(
+            format!("{} ({})", camp.meta.name, camp.meta.years),
+            Style::default()
+                .fg(Color::Rgb(255, 220, 95))
+                .add_modifier(Modifier::BOLD),
+        )));
+        detail_lines.push(Line::from(""));
+        detail_lines.push(Line::from(camp.meta.description.clone()));
+        detail_lines.push(Line::from(""));
+        detail_lines.push(Line::from(vec![
+            Span::styled("Strona gracza: ", Style::default().fg(Color::Gray)),
+            Span::styled(
+                camp.meta.player_faction.name.clone(),
+                Style::default()
+                    .fg(parse_color(&camp.meta.player_faction.color))
+                    .add_modifier(Modifier::BOLD),
+            ),
+            Span::raw("   ⚔   "),
+            Span::styled(
+                camp.meta.enemy_faction.name.clone(),
+                Style::default()
+                    .fg(parse_color(&camp.meta.enemy_faction.color))
+                    .add_modifier(Modifier::BOLD),
+            ),
+        ]));
+        detail_lines.push(Line::from(format!(
+            "Historycznych typów jednostek: {}",
+            camp.unit_list.len()
+        )));
+        detail_lines.push(Line::from(""));
+        detail_lines.push(Line::from(Span::styled(
+            if app.dev_mode {
+                "Szlak bojowy kampanii [DEV — wybierz scenariusz: ←/→ lub 1–9]:"
+            } else {
+                "Szlak bojowy kampanii (rozgrywany po kolei):"
+            },
+            Style::default()
+                .fg(if app.dev_mode { Color::LightMagenta } else { Color::Cyan })
+                .add_modifier(Modifier::BOLD),
+        )));
+        let active_sc = if app.dev_mode { app.selected_scenario } else { 0 };
+        for (i, sc) in camp.scenarios.iter().enumerate() {
+            let is_active = i == active_sc;
+            let prefix = if is_active { "  ★ " } else { "  ▸ " };
+            detail_lines.push(Line::from(Span::styled(
+                format!("{}{}. {} ({}) — {} tur", prefix, i + 1, sc.name, sc.date, sc.max_turns),
+                if is_active {
+                    Style::default()
+                        .fg(Color::LightGreen)
+                        .add_modifier(Modifier::BOLD)
+                } else {
+                    Style::default().fg(Color::Gray)
+                },
+            )));
+        }
+    }
+
+    let details_title = if app.dev_mode {
+        " ✦ Szczegóły kampanii [TRYB DEWELOPERSKI] "
+    } else {
+        " ✦ Szczegóły kampanii "
+    };
+    let details = Paragraph::new(detail_lines)
+        .wrap(Wrap { trim: true })
+        .block(rounded_block(
+            details_title,
+            if app.dev_mode { Color::LightMagenta } else { Color::Gray },
+        ));
+    frame.render_widget(details, body[1]);
+
+    // Prominent, always-visible Load Game panel (clickable!)
+    app.menu_load_rect = chunks[2];
+    let (load_border, load_lines) = if let Some(summary) = &app.save_summary {
+        (
+            Color::LightGreen,
+            vec![Line::from(vec![
+                Span::styled(
+                    " [w / F9 / Klik] WCZYTAJ ZAPISANĄ GRĘ ",
+                    Style::default()
+                        .fg(Color::Black)
+                        .bg(Color::LightGreen)
+                        .add_modifier(Modifier::BOLD),
+                ),
+                Span::raw("   "),
+                Span::styled(
+                    summary.clone(),
+                    Style::default()
+                        .fg(Color::Rgb(255, 225, 110))
+                        .add_modifier(Modifier::BOLD),
+                ),
+            ])],
+        )
+    } else {
+        (
+            Color::DarkGray,
+            vec![Line::from(vec![
+                Span::styled(
+                    " [w / F9] Wczytaj zapisaną grę ",
+                    Style::default().fg(Color::DarkGray),
+                ),
+                Span::styled(
+                    "  —  Brak pliku zapisu (w trakcie gry lub w Sztabie użyj F5 lub Shift+S)",
+                    Style::default().fg(Color::DarkGray),
+                ),
+            ])],
+        )
+    };
+    let load_box = Paragraph::new(load_lines)
+        .alignment(Alignment::Center)
+        .block(rounded_block(" 💾 Odczyt stanu gry ", load_border));
+    frame.render_widget(load_box, chunks[2]);
+
+    let footer_line = if let Some(msg) = &app.status_message {
+        Line::from(Span::styled(
+            format!(" ! {} ", msg),
+            Style::default()
+                .fg(Color::Black)
+                .bg(Color::Yellow)
+                .add_modifier(Modifier::BOLD),
+        ))
+    } else {
+        let footer_str = if app.dev_mode {
+            " [DEV] [↑/↓] Kampania  [←/→ lub 1-9] Scenariusz  [Enter/Klik] Start  [w/F9] Wczytaj  [Ctrl+Q] Wyjście "
+        } else {
+            " [↑/↓] Kampania   [Enter / Klik] Nowa kampania   [w / F9] Wczytaj zapis   [Ctrl+Q] Wyjście "
+        };
+        Line::from(Span::styled(
+            footer_str,
+            Style::default().fg(Color::Black).bg(Color::Gray),
+        ))
+    };
+    let footer = Paragraph::new(footer_line).alignment(Alignment::Center);
+    frame.render_widget(footer, chunks[3]);
+}
+
+fn draw_campaign_hq(frame: &mut Frame, app: &App) {
+    let area = frame.area();
+    let Some(prog) = &app.progress else { return };
+    let Some(camp) = app.current_campaign() else { return };
+    let next_sc = camp.scenarios.get(prog.scenario_idx);
+
+    let chunks = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([
+            Constraint::Length(3),
+            Constraint::Min(10),
+            Constraint::Length(2),
+        ])
+        .split(area);
+
+    let next_name = next_sc
+        .map(|s| format!("{}. {} ({})", prog.scenario_idx + 1, s.name, s.date))
+        .unwrap_or_else(|| "Koniec kampanii".to_string());
+
+    let header = Paragraph::new(Line::from(vec![
+        Span::styled(
+            format!(" 🏛  SZTAB KAMPANII — {} ", camp.meta.name.to_uppercase()),
+            Style::default()
+                .fg(Color::Black)
+                .bg(Color::Rgb(255, 215, 85))
+                .add_modifier(Modifier::BOLD),
+        ),
+        Span::raw("   "),
+        Span::styled(
+            format!("💰 {} ", prog.prestige),
+            Style::default()
+                .fg(Color::Rgb(255, 220, 95))
+                .add_modifier(Modifier::BOLD),
+        ),
+        Span::raw(" │ "),
+        Span::styled(
+            format!("👑 {}/{} ", prog.core_army.len(), MAX_CORE_UNITS),
+            Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD),
+        ),
+        Span::raw(" │ Następna bitwa: "),
+        Span::styled(
+            next_name,
+            Style::default()
+                .fg(Color::LightGreen)
+                .add_modifier(Modifier::BOLD),
+        ),
+    ]))
+    .block(rounded_block("", Color::DarkGray));
+    frame.render_widget(header, chunks[0]);
+
+    let body = Layout::default()
+        .direction(Direction::Horizontal)
+        .constraints([Constraint::Percentage(56), Constraint::Percentage(44)])
+        .split(chunks[1]);
+
+    let roster_items: Vec<ListItem> = prog
+        .core_army
+        .iter()
+        .enumerate()
+        .map(|(i, cu)| {
+            let selected = i == app.hq_unit_idx;
+            let (icon, ut_name) = camp
+                .unit_types
+                .get(&cu.type_id)
+                .map(|u| (u.class.icon(), u.name.as_str()))
+                .unwrap_or(('♟', cu.type_id.as_str()));
+            let stars = (cu.experience / 100).clamp(0, 5);
+            let prefix = if selected { "◆ " } else { "  " };
+            let style = if selected {
+                Style::default()
+                    .fg(Color::Rgb(255, 220, 95))
+                    .add_modifier(Modifier::BOLD)
+            } else {
+                Style::default().fg(Color::White)
+            };
+            ListItem::new(Line::from(Span::styled(
+                format!(
+                    "{}{} {:<22} [{:<18}] {:>2}/10  {}★",
+                    prefix,
+                    icon,
+                    cu.name.chars().take(22).collect::<String>(),
+                    ut_name.chars().take(18).collect::<String>(),
+                    cu.strength,
+                    stars
+                ),
+                style,
+            )))
+        })
+        .collect();
+
+    let roster_list = List::new(roster_items).block(rounded_block(
+        " Twoja Armia Rdzeniowa (przechodzi do kolejnej bitwy) ",
+        if app.hq_mode == HqMode::Roster {
+            Color::Rgb(255, 215, 85)
+        } else {
+            Color::DarkGray
+        },
+    ));
+    frame.render_widget(roster_list, body[0]);
+
+    match app.hq_mode {
+        HqMode::Roster => {
+            let mut lines = Vec::new();
+            if let Some(cu) = prog.core_army.get(app.hq_unit_idx) {
+                if let Some(ut) = camp.unit_types.get(&cu.type_id) {
+                    lines.push(Line::from(Span::styled(
+                        format!("{} {} ({})", ut.class.icon(), cu.name, ut.name),
+                        Style::default()
+                            .fg(Color::Cyan)
+                            .add_modifier(Modifier::BOLD),
+                    )));
+                    lines.push(Line::from(format!(
+                        "Klasa: {}  •  Siła: {}/10  •  Doświadczenie: {}",
+                        ut.class.label(),
+                        cu.strength,
+                        cu.experience
+                    )));
+                    lines.push(Line::from(format!(
+                        "Atak(M/T): {}/{}  Obr(O/B): {}/{}  Ruch: {}  Zas: {}",
+                        ut.soft_attack,
+                        ut.hard_attack,
+                        ut.defense,
+                        ut.close_defense,
+                        ut.movement,
+                        ut.range
+                    )));
+                    lines.push(Line::from(""));
+                    lines.push(Line::from(Span::styled(
+                        ut.description.clone(),
+                        Style::default().fg(Color::Gray),
+                    )));
+                    lines.push(Line::from(""));
+
+                    let missing = 10 - cu.strength;
+                    if missing > 0 {
+                        let base = ((ut.cost * missing) as f64 / 10.0).ceil() as i32;
+                        let reg = base.max(10);
+                        let elite = ((base * 3) / 2).max(10);
+                        lines.push(Line::from(Span::styled(
+                            format!(
+                                "[r] Uzupełnienia regularne: {}P   [e] Elitarne: {}P",
+                                reg, elite
+                            ),
+                            Style::default().fg(Color::Rgb(255, 220, 95)),
+                        )));
+                    } else {
+                        lines.push(Line::from(Span::styled(
+                            "✓ Jednostka ma pełny stan osobowy (10/10).",
+                            Style::default().fg(Color::LightGreen),
+                        )));
+                    }
+
+                    let upgs = app.hq_current_upgrade_options();
+                    if !upgs.is_empty() {
+                        lines.push(Line::from(Span::styled(
+                            format!("[u] Dostępne ulepszenia ({}):", upgs.len()),
+                            Style::default()
+                                .fg(Color::LightGreen)
+                                .add_modifier(Modifier::BOLD),
+                        )));
+                        for (tid, uname, cost) in upgs {
+                            let icon = camp
+                                .unit_types
+                                .get(&tid)
+                                .map(|u| u.class.icon())
+                                .unwrap_or('▸');
+                            lines.push(Line::from(format!("    ▸ {} {} ({}P)", icon, uname, cost)));
+                        }
+                    } else {
+                        lines.push(Line::from(Span::styled(
+                            "Najwyższy poziom wyposażenia w tej linii.",
+                            Style::default().fg(Color::DarkGray),
+                        )));
+                    }
+                }
+            }
+            lines.push(Line::from(""));
+            lines.push(Line::from(Span::styled(
+                "[p] Kup nową jednostkę do armii",
+                Style::default().fg(Color::Cyan),
+            )));
+            lines.push(Line::from(Span::styled(
+                "[x] Rozwiąż wybraną jednostkę (+30% prestiżu)",
+                Style::default().fg(Color::DarkGray),
+            )));
+            lines.push(Line::from(""));
+            lines.push(Line::from(Span::styled(
+                " [Enter] Przejdź do odprawy kolejnej bitwy ▸ ",
+                Style::default()
+                    .fg(Color::Black)
+                    .bg(Color::LightGreen)
+                    .add_modifier(Modifier::BOLD),
+            )));
+
+            frame.render_widget(
+                Paragraph::new(lines)
+                    .wrap(Wrap { trim: true })
+                    .block(rounded_block(" Akcje Sztabowe ", Color::Gray)),
+                body[1],
+            );
+        }
+        HqMode::Upgrade => {
+            let opts = app.hq_current_upgrade_options();
+            let items: Vec<ListItem> = opts
+                .iter()
+                .enumerate()
+                .map(|(i, (tid, name, cost))| {
+                    let sel = i == app.hq_sub_idx;
+                    let afford = prog.prestige >= *cost;
+                    let icon = camp
+                        .unit_types
+                        .get(tid)
+                        .map(|u| u.class.icon())
+                        .unwrap_or('▸');
+                    let style = if sel {
+                        Style::default()
+                            .fg(if afford { Color::Yellow } else { Color::LightRed })
+                            .add_modifier(Modifier::BOLD)
+                    } else if afford {
+                        Style::default().fg(Color::White)
+                    } else {
+                        Style::default().fg(Color::DarkGray)
+                    };
+                    ListItem::new(Line::from(Span::styled(
+                        format!(
+                            "{}{} {:<25} {:>4}P",
+                            if sel { "◆ " } else { "  " },
+                            icon,
+                            name,
+                            cost
+                        ),
+                        style,
+                    )))
+                })
+                .collect();
+            frame.render_widget(
+                List::new(items).block(rounded_block(
+                    " Wybierz ulepszenie (Enter: Zatwierdź, Esc: Anuluj) ",
+                    Color::LightGreen,
+                )),
+                body[1],
+            );
+        }
+        HqMode::Purchase => {
+            let list = app.hq_purchasable_units();
+            let items: Vec<ListItem> = list
+                .iter()
+                .enumerate()
+                .map(|(i, (tid, name, cost))| {
+                    let sel = i == app.hq_sub_idx;
+                    let afford = prog.prestige >= *cost;
+                    let icon = camp
+                        .unit_types
+                        .get(tid)
+                        .map(|u| u.class.icon())
+                        .unwrap_or('♟');
+                    let style = if sel {
+                        Style::default()
+                            .fg(if afford { Color::Yellow } else { Color::LightRed })
+                            .add_modifier(Modifier::BOLD)
+                    } else if afford {
+                        Style::default().fg(Color::White)
+                    } else {
+                        Style::default().fg(Color::DarkGray)
+                    };
+                    ListItem::new(Line::from(Span::styled(
+                        format!(
+                            "{}{} {:<26} {:>4}P",
+                            if sel { "◆ " } else { "  " },
+                            icon,
+                            name,
+                            cost
+                        ),
+                        style,
+                    )))
+                })
+                .collect();
+            frame.render_widget(
+                List::new(items).block(rounded_block(
+                    " Werbunek do Armii Rdzeniowej (Enter: Kup, Esc: Anuluj) ",
+                    Color::Cyan,
+                )),
+                body[1],
+            );
+        }
+    }
+
+    let status_line = if let Some(msg) = &app.status_message {
+        Line::from(Span::styled(
+            format!(" {} ", msg),
+            Style::default()
+                .fg(Color::Black)
+                .bg(Color::Yellow)
+                .add_modifier(Modifier::BOLD),
+        ))
+    } else {
+        Line::from(Span::styled(
+            " [↑/↓] Oddział  [r/e] Uzupełnij  [u] Ulepsz  [p] Kup  [x] Rozwiąż  [F5/S] Zapisz  [F9/L] Wczytaj  [Enter] Następna bitwa",
+            Style::default().fg(Color::Gray),
+        ))
+    };
+    frame.render_widget(Paragraph::new(status_line), chunks[2]);
+}
+
+fn draw_briefing(frame: &mut Frame, app: &App) {
+    let area = centered_rect(76, 78, frame.area());
+    let Some(camp) = app.current_campaign() else {
+        return;
+    };
+    let sc_idx = app.current_scenario_idx();
+    let Some(sc) = camp.scenarios.get(sc_idx) else {
+        return;
+    };
+    let prestige = app
+        .progress
+        .as_ref()
+        .map(|p| p.prestige)
+        .unwrap_or(sc.player_prestige);
+
+    let mut lines = vec![
+        Line::from(Span::styled(
+            format!(
+                "📜 ODPRAWA SZTABOWA ({}/{}) — {}",
+                sc_idx + 1,
+                camp.scenarios.len(),
+                sc.name.to_uppercase()
+            ),
+            Style::default()
+                .fg(Color::Rgb(255, 220, 95))
+                .add_modifier(Modifier::BOLD),
+        )),
+        Line::from(Span::styled(
+            format!("Data: {}  •  Miejsce: {}", sc.date, sc.location),
+            Style::default().fg(Color::Cyan),
+        )),
+        Line::from(""),
+        Line::from(sc.briefing.clone()),
+        Line::from(""),
+        Line::from(vec![
+            Span::styled("Limit tur: ", Style::default().fg(Color::Gray)),
+            Span::styled(
+                format!(
+                    "{} (Wielkie Zwycięstwo do tury {})",
+                    sc.max_turns, sc.major_victory_turns
+                ),
+                Style::default()
+                    .fg(Color::White)
+                    .add_modifier(Modifier::BOLD),
+            ),
+        ]),
+        Line::from(vec![
+            Span::styled("Dostępny prestiż: ", Style::default().fg(Color::Gray)),
+            Span::styled(
+                format!("{} (+{}/turę)", prestige, sc.prestige_per_turn),
+                Style::default()
+                    .fg(Color::Rgb(255, 220, 95))
+                    .add_modifier(Modifier::BOLD),
+            ),
+        ]),
+        Line::from(""),
+        Line::from(Span::styled(
+            "Cele strategiczne (★):",
+            Style::default()
+                .fg(Color::LightGreen)
+                .add_modifier(Modifier::BOLD),
+        )),
+    ];
+
+    for obj in sc.objectives.iter().filter(|o| o.is_victory_hex) {
+        lines.push(Line::from(format!(
+            "  ★ {} ({},{}) — premia +{} prestiżu",
+            obj.name, obj.col, obj.row, obj.prestige_bonus
+        )));
+    }
+
+    if !sc.historical_note.is_empty() {
+        lines.push(Line::from(""));
+        lines.push(Line::from(Span::styled(
+            "Tło historyczne:",
+            Style::default()
+                .fg(Color::Magenta)
+                .add_modifier(Modifier::BOLD),
+        )));
+        lines.push(Line::from(Span::styled(
+            sc.historical_note.clone(),
+            Style::default().fg(Color::Gray),
+        )));
+    }
+
+    lines.push(Line::from(""));
+    lines.push(Line::from(Span::styled(
+        " [Enter / Spacja / Klik] Rozpocznij bitwę     [Esc] Wróć ",
+        Style::default()
+            .fg(Color::Black)
+            .bg(Color::Rgb(255, 220, 95))
+            .add_modifier(Modifier::BOLD),
+    )));
+
+    let p = Paragraph::new(lines)
+        .wrap(Wrap { trim: true })
+        .block(rounded_block(
+            format!(" {} ", camp.meta.name),
+            Color::Rgb(255, 215, 85),
+        ));
+    frame.render_widget(p, area);
+}
+
+fn draw_playing(frame: &mut Frame, app: &mut App) {
+    let area = frame.area();
+    let root = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([
+            Constraint::Length(1),
+            Constraint::Min(10),
+            Constraint::Length(2),
+        ])
+        .split(area);
+
+    if let Some(g) = &app.game {
+        if let Some(banner) = &app.ai_banner {
+            let hud = Line::from(vec![
+                Span::styled(
+                    " ⚔ TURA PRZECIWNIKA ",
+                    Style::default()
+                        .fg(Color::White)
+                        .bg(Color::Rgb(190, 40, 45))
+                        .add_modifier(Modifier::BOLD),
+                ),
+                Span::raw("  "),
+                Span::styled(
+                    banner.clone(),
+                    Style::default()
+                        .fg(Color::Rgb(255, 195, 105))
+                        .add_modifier(Modifier::BOLD),
+                ),
+                Span::styled(
+                    "   [Spacja / Klik: Pomiń animację]",
+                    Style::default().fg(Color::Gray),
+                ),
+            ]);
+            frame.render_widget(Paragraph::new(hud), root[0]);
+        } else {
+            let (owned, total) = g.victory_hex_counts();
+            let (ready_u, total_u) = g.player_action_counts();
+            let core_u = g.player_core_count();
+            let fow_tag = if g.fow_enabled { "🌫  ON" } else { "☀  OFF" };
+            let ready_icon = if ready_u > 0 { "🟢 " } else { "⚫ " };
+            let ready_color = if ready_u > 0 {
+                Color::LightGreen
+            } else {
+                Color::DarkGray
+            };
+            let hud = Line::from(vec![
+                Span::styled(
+                    format!(
+                        " 🚩 [{}/{}] {} ",
+                        g.scenario_index + 1,
+                        g.campaign.scenarios.len(),
+                        g.scenario.name
+                    ),
+                    Style::default()
+                        .fg(Color::Black)
+                        .bg(Color::Rgb(255, 215, 85))
+                        .add_modifier(Modifier::BOLD),
+                ),
+                Span::raw(format!("  ⏳ {}/{} │ ", g.turn, g.max_turns)),
+                Span::styled(
+                    format!("⭐ {}/{} │ ", owned, total),
+                    Style::default()
+                        .fg(Color::LightGreen)
+                        .add_modifier(Modifier::BOLD),
+                ),
+                Span::styled(
+                    format!("{}{}/{} │ ", ready_icon, ready_u, total_u),
+                    Style::default()
+                        .fg(ready_color)
+                        .add_modifier(Modifier::BOLD),
+                ),
+                Span::styled(
+                    format!("👑 {}/{} │ ", core_u, MAX_CORE_UNITS),
+                    Style::default()
+                        .fg(Color::Rgb(255, 220, 95))
+                        .add_modifier(Modifier::BOLD),
+                ),
+                Span::styled(
+                    format!("💰 {} (+{}/t) │ ", g.player_prestige, g.prestige_per_turn),
+                    Style::default()
+                        .fg(Color::Rgb(255, 220, 95))
+                        .add_modifier(Modifier::BOLD),
+                ),
+                Span::styled(format!("[{}]", fow_tag), Style::default().fg(Color::Cyan)),
+            ]);
+            frame.render_widget(Paragraph::new(hud), root[0]);
+        }
+    }
+
+    let main_cols = Layout::default()
+        .direction(Direction::Horizontal)
+        .constraints([Constraint::Length(37), Constraint::Min(44)])
+        .split(root[1]);
+
+    let map_block = rounded_block(
+        " ⬡ Mapa Operacyjna (LPM: akcja │ PPM: odznacz │ Kółko: przewijaj) ",
+        Color::Rgb(110, 125, 140),
+    );
+    let map_inner = map_block.inner(main_cols[1]);
+    app.map_rect = map_inner;
+    frame.render_widget(map_block, main_cols[1]);
+
+    let vis_cols = ((map_inner.width as i32).saturating_sub(2) / 6).max(1);
+    let vis_rows = ((map_inner.height as i32).saturating_sub(3) / 4).max(1);
+    app.ensure_camera_visible(vis_cols, vis_rows);
+
+    let mut new_minimap_rect = Rect::default();
+    if let Some(g) = &app.game {
+        new_minimap_rect = draw_inspector(frame, main_cols[0], app, g, vis_cols, vis_rows);
+        render_hex_map(frame.buffer_mut(), map_inner, app, g);
+    }
+    app.minimap_rect = new_minimap_rect;
+
+    let status_line = if let Some(msg) = &app.status_message {
+        Line::from(Span::styled(
+            format!(" ✦ {} ", msg),
+            Style::default()
+                .fg(Color::Black)
+                .bg(Color::Rgb(255, 200, 90))
+                .add_modifier(Modifier::BOLD),
+        ))
+    } else {
+        Line::from(Span::styled(
+            " [LPM/Enter] Akcja  [z] Cofnij ruch  [n] Nast.  [r/e] Uzupeł.  [u] Ulepsz  [s] Amun.  [p] Werbunek  [t] Koniec tury  [F5/S] Zapisz  [?] Pomoc",
+            Style::default().fg(Color::Gray),
+        ))
+    };
+    frame.render_widget(Paragraph::new(status_line).wrap(Wrap { trim: true }), root[2]);
+}
+
+/// Renders an interlocking flat-top odd-q hex grid using smooth UTF-8 box-drawing diagonals
+/// (`╱`, `╲`, `─`, `━`), natural RGB terrain fills, unit class icons, and clean highlights.
+fn render_hex_map(buf: &mut Buffer, area: Rect, app: &App, game: &GameState) {
+    let player_color = parse_color(&game.campaign.meta.player_faction.color);
+    let enemy_color = parse_color(&game.campaign.meta.enemy_faction.color);
+
+    let max_vis_cols = ((area.width as i32) / 6 + 2).min(game.width as i32);
+    let max_vis_rows = ((area.height as i32) / 4 + 2).min(game.height as i32);
+
+    // Collect highlighted borders to draw in strict priority order on top of base grid
+    let mut border_overlays: Vec<(Hex, Color, bool)> = Vec::new();
+
+    for r_off in 0..max_vis_rows {
+        let row = app.camera_row + r_off;
+        if row < 0 || row >= game.height as i32 {
+            continue;
+        }
+        for c_off in 0..max_vis_cols {
+            let col = app.camera_col + c_off;
+            if col < 0 || col >= game.width as i32 {
+                continue;
+            }
+            let hex = Hex::new(col, row);
+            let x = area.x as i32 + c_off * 6;
+            let y = area.y as i32 + r_off * 4 + (col & 1) * 2;
+
+            let is_cursor = hex == app.cursor && !app.is_ai_animating();
+            let is_ai_actor = app.ai_highlight_actor == Some(hex);
+            let is_ai_target = app.ai_highlight_target == Some(hex);
+            let is_selected = app
+                .selected_unit_id
+                .and_then(|id| game.unit_by_id(id))
+                .map(|u| u.pos == hex)
+                .unwrap_or(false);
+            let is_attackable = app.attackable_hexes.contains(&hex);
+            let is_reachable = app.reachable.contains_key(&hex);
+
+            let visible = game.is_visible_to_player(hex);
+            let explored = game.is_explored_by_player(hex);
+            let terrain = game.terrain_at(hex);
+
+            let mut bg_rgb = if !explored {
+                (16, 18, 22)
+            } else if !visible {
+                dim_rgb(terrain_bg_rgb(terrain))
+            } else {
+                terrain_bg_rgb(terrain)
+            };
+
+            if is_reachable {
+                bg_rgb = blend_rgb(bg_rgb, (28, 125, 160), 0.36);
+            }
+            if is_attackable {
+                bg_rgb = blend_rgb(bg_rgb, (185, 34, 42), 0.48);
+            }
+            if is_selected {
+                bg_rgb = blend_rgb(bg_rgb, (30, 145, 78), 0.42);
+            }
+            if is_ai_target {
+                if app.ai_highlight_is_attack {
+                    bg_rgb = blend_rgb(bg_rgb, (220, 45, 45), 0.58);
+                } else {
+                    bg_rgb = blend_rgb(bg_rgb, (170, 110, 35), 0.32);
+                }
+            }
+            if is_ai_actor {
+                if app.ai_highlight_is_attack {
+                    bg_rgb = blend_rgb(bg_rgb, (225, 95, 30), 0.52);
+                } else {
+                    bg_rgb = blend_rgb(bg_rgb, (210, 125, 35), 0.45);
+                }
+            }
+            if is_cursor {
+                bg_rgb = brighten_rgb(bg_rgb, 34);
+            }
+
+            let bg_color = Color::Rgb(bg_rgb.0, bg_rgb.1, bg_rgb.2);
+
+            draw_single_hex(
+                buf,
+                area,
+                x,
+                y,
+                hex,
+                game,
+                bg_color,
+                player_color,
+                enemy_color,
+            );
+
+            if is_reachable {
+                border_overlays.push((hex, Color::Rgb(75, 210, 235), false));
+            }
+            if is_attackable {
+                border_overlays.push((hex, Color::Rgb(255, 85, 85), true));
+            }
+            if is_selected {
+                border_overlays.push((hex, Color::Rgb(95, 240, 130), true));
+            }
+            if is_ai_target {
+                let col = if app.ai_highlight_is_attack {
+                    Color::Rgb(255, 75, 75)
+                } else {
+                    Color::Rgb(200, 145, 65)
+                };
+                border_overlays.push((hex, col, app.ai_highlight_is_attack));
+            }
+            if is_ai_actor {
+                let col = if app.ai_highlight_is_attack {
+                    Color::Rgb(255, 130, 50)
+                } else {
+                    Color::Rgb(255, 175, 65)
+                };
+                border_overlays.push((hex, col, true));
+            }
+            if is_cursor {
+                border_overlays.push((hex, Color::Rgb(255, 230, 105), true));
+            }
+        }
+    }
+
+    for (hex, border_color, thick) in border_overlays {
+        let c_off = hex.col - app.camera_col;
+        let r_off = hex.row - app.camera_row;
+        let x = area.x as i32 + c_off * 6;
+        let y = area.y as i32 + r_off * 4 + (hex.col & 1) * 2;
+        draw_hex_border(buf, area, x, y, border_color, thick);
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn draw_single_hex(
+    buf: &mut Buffer,
+    area: Rect,
+    x: i32,
+    y: i32,
+    hex: Hex,
+    game: &GameState,
+    bg: Color,
+    player_color: Color,
+    enemy_color: Color,
+) {
+    // Subtle base border
+    draw_hex_border(buf, area, x, y, Color::Rgb(62, 72, 78), false);
+
+    let visible = game.is_visible_to_player(hex);
+    let explored = game.is_explored_by_player(hex);
+
+    if !explored {
+        let fog = Style::default().fg(Color::Rgb(42, 46, 56)).bg(bg);
+        put_str(buf, area, x + 2, y + 1, "░░░░", fog);
+        put_str(buf, area, x + 1, y + 2, "░░░░░░", fog);
+        put_str(buf, area, x + 1, y + 3, "░░░░░░", fog);
+        return;
+    }
+
+    let terrain = game.terrain_at(hex);
+    let dim_mod = if visible { Modifier::empty() } else { Modifier::DIM };
+
+    // Line 1 (4 chars): objective flag or terrain icon
+    if let Some(obj) = game.objectives.get(&hex) {
+        let owner_color = match obj.owner {
+            Some(Side::Player) => player_color,
+            Some(Side::Enemy) => enemy_color,
+            None => Color::White,
+        };
+        let badge = match (obj.is_victory_hex, obj.is_deploy_hex) {
+            (true, true) => "★ ✚ ",
+            (true, false) => " ★  ",
+            (false, true) => " ✚  ",
+            (false, false) => " ⚑  ",
+        };
+        put_str(
+            buf,
+            area,
+            x + 2,
+            y + 1,
+            badge,
+            Style::default()
+                .fg(owner_color)
+                .bg(bg)
+                .add_modifier(Modifier::BOLD | dim_mod),
+        );
+    } else {
+        put_str(
+            buf,
+            area,
+            x + 2,
+            y + 1,
+            terrain.glyph(),
+            Style::default()
+                .fg(terrain_fg(terrain))
+                .bg(bg)
+                .add_modifier(dim_mod),
+        );
+    }
+
+    let shown_unit = game
+        .unit_at(hex)
+        .filter(|u| u.side == Side::Player || visible);
+
+    if let Some(unit) = shown_unit {
+        let ut = game.unit_type(&unit.type_id);
+        let ucolor = if unit.side == Side::Player {
+            if unit.is_core {
+                player_color
+            } else {
+                Color::Rgb(165, 210, 225)
+            }
+        } else {
+            enemy_color
+        };
+        let icon = ut.class.icon();
+        let short3: String = ut.short.chars().take(3).collect();
+        let line2 = format!("{} {:<3} ", icon, short3);
+        let can_act = unit.side == Side::Player && game.unit_can_act(unit);
+        let bold = if can_act {
+            Modifier::BOLD
+        } else {
+            Modifier::empty()
+        };
+        put_str(
+            buf,
+            area,
+            x + 1,
+            y + 2,
+            &line2,
+            Style::default().fg(ucolor).bg(bg).add_modifier(bold),
+        );
+
+        // Classic Panzer General cue: Gold strength = Core unit, Silver/White = Auxiliary/Enemy
+        let str_color = if unit.strength <= 3 {
+            Color::Rgb(255, 110, 110)
+        } else if unit.side == Side::Player && unit.is_core {
+            Color::Rgb(255, 220, 95)
+        } else if unit.side == Side::Player {
+            Color::Rgb(195, 205, 215)
+        } else if unit.strength >= 7 {
+            Color::White
+        } else {
+            Color::Rgb(255, 220, 95)
+        };
+        put_str(
+            buf,
+            area,
+            x + 1,
+            y + 3,
+            &format!(" {:>2}", unit.strength),
+            Style::default().fg(str_color).bg(bg).add_modifier(bold),
+        );
+
+        // Action status dot for player units:
+        // Green = unmoved, Red = moved but can still attack, Black = no actions left
+        if unit.side == Side::Player {
+            let dot_color = if !unit.has_moved {
+                Color::LightGreen
+            } else if !unit.has_attacked && !game.attackable_targets(unit.id).is_empty() {
+                Color::LightRed
+            } else {
+                Color::Black
+            };
+            put_str(
+                buf,
+                area,
+                x + 4,
+                y + 3,
+                "●",
+                Style::default().fg(dot_color).bg(bg).add_modifier(Modifier::BOLD),
+            );
+        } else {
+            put_str(buf, area, x + 4, y + 3, " ", Style::default().bg(bg));
+        }
+
+        let stars = unit.stars();
+        let (star_mark, star_color) = if stars > 0 {
+            ("★ ", star_tier_color(stars))
+        } else {
+            ("  ", Color::Reset)
+        };
+        put_str(
+            buf,
+            area,
+            x + 5,
+            y + 3,
+            star_mark,
+            Style::default()
+                .fg(star_color)
+                .bg(bg)
+                .add_modifier(Modifier::BOLD),
+        );
+    } else {
+        // Decorative UTF-8 terrain fill on empty hexes
+        put_str(
+            buf,
+            area,
+            x + 1,
+            y + 2,
+            if visible {
+                terrain.ground_pattern()
+            } else {
+                "  ··  "
+            },
+            Style::default()
+                .fg(terrain_fg(terrain))
+                .bg(bg)
+                .add_modifier(Modifier::DIM),
+        );
+        put_str(
+            buf,
+            area,
+            x + 1,
+            y + 3,
+            "      ",
+            Style::default().bg(bg),
+        );
+    }
+}
+
+/// Draws smooth UTF-8 diagonal hex borders (`╱`, `╲`, `─` / `━`).
+/// Preserves existing background colors on border cells for a seamless look.
+fn draw_hex_border(buf: &mut Buffer, area: Rect, x: i32, y: i32, color: Color, thick: bool) {
+    let mut st = Style::default().fg(color);
+    if thick {
+        st = st.add_modifier(Modifier::BOLD);
+    }
+    let horiz = if thick { "━━━━" } else { "────" };
+    put_border_str(buf, area, x + 2, y, horiz, st);
+    put_border_str(buf, area, x + 1, y + 1, "╱", st);
+    put_border_str(buf, area, x + 6, y + 1, "╲", st);
+    put_border_str(buf, area, x, y + 2, "╱", st);
+    put_border_str(buf, area, x + 7, y + 2, "╲", st);
+    put_border_str(buf, area, x, y + 3, "╲", st);
+    put_border_str(buf, area, x + 7, y + 3, "╱", st);
+    put_border_str(buf, area, x + 1, y + 4, "╲", st);
+    put_border_str(buf, area, x + 2, y + 4, horiz, st);
+    put_border_str(buf, area, x + 6, y + 4, "╱", st);
+}
+
+fn put_border_str(buf: &mut Buffer, area: Rect, x: i32, y: i32, s: &str, style: Style) {
+    if y < area.y as i32 || y >= (area.y + area.height) as i32 {
+        return;
+    }
+    for (i, ch) in s.chars().enumerate() {
+        let cx = x + i as i32;
+        if cx >= area.x as i32 && cx < (area.x + area.width) as i32 {
+            let cell = &mut buf[(cx as u16, y as u16)];
+            cell.set_char(ch);
+            cell.set_fg(style.fg.unwrap_or(Color::Reset));
+            cell.modifier = style.add_modifier;
+        }
+    }
+}
+
+fn put_str(buf: &mut Buffer, area: Rect, x: i32, y: i32, s: &str, style: Style) {
+    if y < area.y as i32 || y >= (area.y + area.height) as i32 {
+        return;
+    }
+    for (i, ch) in s.chars().enumerate() {
+        let cx = x + i as i32;
+        if cx >= area.x as i32 && cx < (area.x + area.width) as i32 {
+            let cell = &mut buf[(cx as u16, y as u16)];
+            cell.set_char(ch);
+            cell.set_style(style);
+        }
+    }
+}
+
+fn star_tier_color(tier: i32) -> Color {
+    match tier {
+        1 => Color::Rgb(205, 135, 75),  // Miedziana / brązowa (1★)
+        2 => Color::Rgb(215, 225, 235), // Srebrna (2★)
+        3 => Color::Rgb(255, 215, 65),  // Złota (3★)
+        4 => Color::Rgb(85, 235, 245),  // Cyjanowa / platynowa (4★)
+        5 => Color::Rgb(235, 115, 255), // Purpurowa elita (5★)
+        _ => Color::Reset,
+    }
+}
+
+fn make_bar(cur: i32, max: i32, filled: char, empty: char) -> String {
+    let m = max.max(1) as usize;
+    let c = cur.clamp(0, max) as usize;
+    let mut s = String::with_capacity(m * 3);
+    for _ in 0..c {
+        s.push(filled);
+    }
+    for _ in c..m {
+        s.push(empty);
+    }
+    s
+}
+
+fn draw_inspector(
+    frame: &mut Frame,
+    area: Rect,
+    app: &App,
+    game: &GameState,
+    vis_cols: i32,
+    vis_rows: i32,
+) -> Rect {
+    let minimap_rows = ((game.height.div_ceil(2) as u16) + 2).clamp(6, 11);
+    let chunks = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([
+            Constraint::Length(minimap_rows),
+            Constraint::Length(8),
+            Constraint::Length(11),
+            Constraint::Length(6),
+            Constraint::Min(4),
+        ])
+        .split(area);
+
+    // 0. Interactive Half-Block UTF-8 Minimap (click/drag to jump camera!)
+    let mm_block = rounded_block(" 🧭 Minimapa (LPM: skocz) ", Color::Rgb(110, 125, 140));
+    let mm_inner = mm_block.inner(chunks[0]);
+    frame.render_widget(mm_block, chunks[0]);
+    render_minimap(frame.buffer_mut(), mm_inner, app, game, vis_cols, vis_rows);
+
+    let h = app.cursor;
+    let visible = game.is_visible_to_player(h);
+    let explored = game.is_explored_by_player(h);
+    let mut hex_lines = vec![Line::from(Span::styled(
+        format!("⬡ Heks ({}, {})", h.col, h.row),
+        Style::default()
+            .fg(Color::Rgb(255, 220, 95))
+            .add_modifier(Modifier::BOLD),
+    ))];
+    if !explored {
+        hex_lines.push(Line::from(Span::styled(
+            "Teren niezbadany (Mgła wojny)",
+            Style::default().fg(Color::DarkGray),
+        )));
+    } else {
+        let t = game.terrain_at(h);
+        hex_lines.push(Line::from(vec![
+            Span::raw(t.inspector_icon()),
+            Span::styled(
+                t.name(),
+                Style::default()
+                    .fg(terrain_fg(t))
+                    .add_modifier(Modifier::BOLD),
+            ),
+            Span::raw(format!("  (🛡  {:+})", t.defense_bonus())),
+        ]));
+        let fmt_cost = |c: UnitClass| -> String {
+            match t.move_cost(c) {
+                Some(v) => v.to_string(),
+                None => "×".to_string(),
+            }
+        };
+        let stop_note = if t == TerrainType::River { " STOP" } else { "" };
+        hex_lines.push(Line::from(vec![
+            Span::styled("Ruch: ", Style::default().fg(Color::Gray)),
+            Span::styled(
+                format!(
+                    "♟ {}  ⌖ {}  ♞ {}  ✹ {}{}",
+                    fmt_cost(UnitClass::Infantry),
+                    fmt_cost(UnitClass::Skirmisher),
+                    fmt_cost(UnitClass::Cavalry),
+                    fmt_cost(UnitClass::Artillery),
+                    stop_note
+                ),
+                Style::default().fg(Color::Cyan),
+            ),
+        ]));
+        let path_note = app
+            .reachable
+            .get(&h)
+            .map(|c| format!(" │ Koszt tu: {}", c))
+            .unwrap_or_default();
+        hex_lines.push(Line::from(format!(
+            "Okop. maks: {}{}{}",
+            t.max_entrenchment(),
+            path_note,
+            if visible { "" } else { " [FoW]" }
+        )));
+        if let Some(obj) = game.objectives.get(&h) {
+            let owner_txt = match obj.owner {
+                Some(Side::Player) => game.campaign.meta.player_faction.short.as_str(),
+                Some(Side::Enemy) => game.campaign.meta.enemy_faction.short.as_str(),
+                None => "Neutralny",
+            };
+            let tags = format!(
+                "{}{}",
+                if obj.is_victory_hex { "⭐ Cel  " } else { "" },
+                if obj.is_deploy_hex { "⛺ Mobiliz." } else { "" }
+            );
+            hex_lines.push(Line::from(Span::styled(
+                format!("{} [{}] {}", obj.name, owner_txt, tags),
+                Style::default().fg(Color::Cyan),
+            )));
+        }
+    }
+    frame.render_widget(
+        Paragraph::new(hex_lines)
+            .wrap(Wrap { trim: true })
+            .block(rounded_block(" 🗺  Teren ", Color::Rgb(110, 125, 140))),
+        chunks[1],
+    );
+
+    let inspected = game
+        .unit_at(h)
+        .filter(|u| u.side == Side::Player || visible)
+        .or_else(|| app.selected_unit_id.and_then(|id| game.unit_by_id(id)));
+
+    let mut unit_lines = Vec::new();
+    if let Some(u) = inspected {
+        let ut = game.unit_type(&u.type_id);
+        let side_color = if u.side == Side::Player {
+            parse_color(&game.campaign.meta.player_faction.color)
+        } else {
+            parse_color(&game.campaign.meta.enemy_faction.color)
+        };
+        let str_color = if u.strength >= 7 {
+            Color::LightGreen
+        } else if u.strength >= 4 {
+            Color::Rgb(255, 220, 95)
+        } else {
+            Color::LightRed
+        };
+
+        // Line 1: Icon + unit name (always single line, cleanly ellipsized if too long)
+        let max_name = 30;
+        let display_name: String = if u.name.chars().count() > max_name {
+            let mut s: String = u.name.chars().take(max_name - 1).collect();
+            s.push('…');
+            s
+        } else {
+            u.name.clone()
+        };
+        unit_lines.push(Line::from(Span::styled(
+            format!("{} {}", ut.class.icon(), display_name),
+            Style::default().fg(side_color).add_modifier(Modifier::BOLD),
+        )));
+
+        // Line 2: Class · Heavy/Light │ Core/Aux
+        let mut meta_spans = vec![
+            Span::styled(ut.class.label(), Style::default().fg(Color::White)),
+            Span::styled(" · ", Style::default().fg(Color::DarkGray)),
+            if ut.is_hard_target {
+                Span::styled(
+                    "CIĘŻKA",
+                    Style::default()
+                        .fg(Color::Rgb(245, 165, 85))
+                        .add_modifier(Modifier::BOLD),
+                )
+            } else {
+                Span::styled("LEKKA", Style::default().fg(Color::Gray))
+            },
+        ];
+        if u.side == Side::Player {
+            meta_spans.push(Span::styled(" │ ", Style::default().fg(Color::DarkGray)));
+            if u.is_core {
+                meta_spans.push(Span::styled(
+                    "👑 RDZEŃ",
+                    Style::default()
+                        .fg(Color::Rgb(255, 215, 85))
+                        .add_modifier(Modifier::BOLD),
+                ));
+            } else {
+                meta_spans.push(Span::styled(
+                    "🛡  POMOCN.",
+                    Style::default().fg(Color::Rgb(175, 190, 205)),
+                ));
+            }
+        }
+        unit_lines.push(Line::from(meta_spans));
+
+        // Line 3: Strength bar + per-tier color-coded Experience stars (filled & empty)
+        let mut str_spans = vec![
+            Span::styled("Siła ", Style::default().fg(Color::Gray)),
+            Span::styled(
+                make_bar(u.strength, 10, '█', '░'),
+                Style::default().fg(str_color),
+            ),
+            Span::raw(format!(" {:>2}/10  ", u.strength)),
+        ];
+        let u_stars = u.stars();
+        for tier in 1..=5 {
+            let color = star_tier_color(tier);
+            if tier <= u_stars {
+                str_spans.push(Span::styled(
+                    "★",
+                    Style::default().fg(color).add_modifier(Modifier::BOLD),
+                ));
+            } else {
+                str_spans.push(Span::styled(
+                    "☆",
+                    Style::default().fg(color).add_modifier(Modifier::DIM),
+                ));
+            }
+        }
+        unit_lines.push(Line::from(str_spans));
+
+        // Line 4: Ammo bar
+        unit_lines.push(Line::from(vec![
+            Span::styled("Amun ", Style::default().fg(Color::Gray)),
+            Span::styled(
+                make_bar(u.ammo, ut.ammo, '●', '○'),
+                Style::default().fg(Color::Cyan),
+            ),
+            Span::raw(format!(" {}/{}", u.ammo, ut.ammo)),
+        ]));
+        // Line 5: Subtle separator
+        unit_lines.push(Line::from(Span::styled(
+            "─────────────────────────────────",
+            Style::default().fg(Color::DarkGray),
+        )));
+
+        // Line 6: Combat stats (Attack, Defense, Initiative)
+        unit_lines.push(Line::from(vec![
+            Span::styled("⚔  ", Style::default().fg(Color::LightRed)),
+            Span::raw(format!(
+                "{:<6}  ",
+                format!("{}/{}", ut.soft_attack, ut.hard_attack)
+            )),
+            Span::styled("🛡  ", Style::default().fg(Color::Rgb(120, 190, 255))),
+            Span::raw(format!(
+                "{:<6}  ",
+                format!("{}/{}", ut.defense, ut.close_defense)
+            )),
+            Span::raw("⚡ "),
+            Span::styled(
+                format!("{}", ut.initiative),
+                Style::default().fg(Color::Rgb(255, 220, 95)),
+            ),
+        ]));
+
+        // Line 7: Maneuver & tactical stats (Move, Range, Spotting, Entrenchment)
+        unit_lines.push(Line::from(vec![
+            Span::raw("🥾 "),
+            Span::styled(
+                format!("{:<3} ", ut.movement),
+                Style::default().fg(Color::LightGreen),
+            ),
+            Span::raw("🎯 "),
+            Span::styled(
+                format!("{:<3} ", ut.range),
+                Style::default().fg(Color::LightRed),
+            ),
+            Span::raw("👀 "),
+            Span::styled(
+                format!("{:<3} ", ut.spotting),
+                Style::default().fg(Color::Cyan),
+            ),
+            Span::raw("🧱 "),
+            Span::styled(
+                format!("{}", u.entrenchment),
+                Style::default().fg(Color::Rgb(225, 195, 120)),
+            ),
+        ]));
+
+        // Line 8 & 9: Compact single-line action hints for player units
+        if u.side == Side::Player {
+            let mut action_spans = Vec::new();
+            if let Some(rc) = game.reinforce_cost(u.id, false) {
+                let ec = game.reinforce_cost(u.id, true).unwrap_or(rc);
+                action_spans.push(Span::styled(
+                    format!("[r] {}P  [e] {}P", rc, ec),
+                    Style::default().fg(Color::Rgb(255, 220, 95)),
+                ));
+            }
+            if !ut.upgrades_to.is_empty() {
+                if !action_spans.is_empty() {
+                    action_spans.push(Span::styled(" │ ", Style::default().fg(Color::DarkGray)));
+                }
+                action_spans.push(Span::styled(
+                    "[u] Ulepsz",
+                    Style::default().fg(Color::LightGreen),
+                ));
+            }
+            if !action_spans.is_empty() {
+                unit_lines.push(Line::from(Span::styled(
+                    "─────────────────────────────────",
+                    Style::default().fg(Color::DarkGray),
+                )));
+                unit_lines.push(Line::from(action_spans));
+            }
+        }
+    } else {
+        unit_lines.push(Line::from(Span::styled(
+            "Brak jednostki na tym polu.",
+            Style::default().fg(Color::DarkGray),
+        )));
+        unit_lines.push(Line::from(""));
+        unit_lines.push(Line::from("Kliknij jednostkę lub naciśnij [n]."));
+    }
+    frame.render_widget(
+        Paragraph::new(unit_lines)
+            .block(rounded_block(" 🎖  Jednostka ", Color::Rgb(110, 125, 140))),
+        chunks[2],
+    );
+
+    let mut combat_lines = Vec::new();
+    if let Some(sel_id) = app.selected_unit_id {
+        if app.attackable_hexes.contains(&h) {
+            if let Some(def) = game.unit_at(h) {
+                if let Some(p) = game.preview_combat(sel_id, def.id) {
+                    combat_lines.push(Line::from(Span::styled(
+                        "⚔ PRZEWIDYWANY WYNIK WALKI",
+                        Style::default()
+                            .fg(Color::LightRed)
+                            .add_modifier(Modifier::BOLD),
+                    )));
+                    combat_lines.push(Line::from(vec![
+                        Span::raw("Twoje straty: "),
+                        Span::styled(
+                            format!("-{}", p.expected_attacker_loss),
+                            Style::default()
+                                .fg(Color::LightRed)
+                                .add_modifier(Modifier::BOLD),
+                        ),
+                        Span::raw(" │ Wróg: "),
+                        Span::styled(
+                            format!("-{}", p.expected_defender_loss),
+                            Style::default()
+                                .fg(Color::LightGreen)
+                                .add_modifier(Modifier::BOLD),
+                        ),
+                    ]));
+                    combat_lines.push(Line::from(format!(
+                        "Teren: {:+} │ Okopanie wroga: {}",
+                        p.terrain_bonus, p.entrenchment
+                    )));
+                    let art_visible = p
+                        .support_artillery_id
+                        .and_then(|aid| game.unit_by_id(aid))
+                        .map(|a| game.is_visible_to_player(a.pos))
+                        .unwrap_or(false);
+                    if art_visible {
+                        combat_lines.push(Line::from(Span::styled(
+                            format!("✹ Wsparcie artylerii obrońcy (-{})!", p.expected_support_loss),
+                            Style::default()
+                                .fg(Color::Rgb(255, 165, 65))
+                                .add_modifier(Modifier::BOLD),
+                        )));
+                    } else {
+                        combat_lines.push(Line::from(if p.retaliates {
+                            "Wróg odpowie ogniem!"
+                        } else {
+                            "Ostrzał bez kontrataku!"
+                        }));
+                    }
+                }
+            }
+        }
+    }
+    if combat_lines.is_empty() {
+        combat_lines.push(Line::from(Span::styled(
+            "Wybierz jednostkę i najedź na",
+            Style::default().fg(Color::DarkGray),
+        )));
+        combat_lines.push(Line::from(Span::styled(
+            "wroga (czerwone pole), aby",
+            Style::default().fg(Color::DarkGray),
+        )));
+        combat_lines.push(Line::from(Span::styled(
+            "zobaczyć prognozę starcia.",
+            Style::default().fg(Color::DarkGray),
+        )));
+    }
+    frame.render_widget(
+        Paragraph::new(combat_lines)
+            .wrap(Wrap { trim: true })
+            .block(rounded_block(
+                " ⚔  Prognoza Walki ",
+                if app.attackable_hexes.contains(&h) {
+                    Color::LightRed
+                } else {
+                    Color::Rgb(110, 125, 140)
+                },
+            )),
+        chunks[3],
+    );
+
+    let log_height = chunks[4].height.saturating_sub(2) as usize;
+    let start = game.log.len().saturating_sub(log_height.max(1));
+    let log_lines: Vec<Line> = game.log[start..]
+        .iter()
+        .map(|s| Line::from(Span::styled(s.clone(), Style::default().fg(Color::Gray))))
+        .collect();
+    frame.render_widget(
+        Paragraph::new(log_lines)
+            .wrap(Wrap { trim: true })
+            .block(rounded_block(" 📜 Dziennik ", Color::Rgb(110, 125, 140))),
+        chunks[4],
+    );
+    mm_inner
+}
+
+fn minimap_pixel_rgb(
+    app: &App,
+    game: &GameState,
+    hex: Hex,
+    vis_cols: i32,
+    vis_rows: i32,
+) -> (u8, u8, u8) {
+    let visible = game.is_visible_to_player(hex);
+    let explored = game.is_explored_by_player(hex);
+
+    // Cursor pixel stands out brightly
+    if hex == app.cursor {
+        return (255, 240, 110);
+    }
+
+    // Visible / friendly units
+    if let Some(u) = game.unit_at(hex) {
+        if u.side == Side::Player {
+            return if u.is_core {
+                (80, 180, 255)
+            } else {
+                (145, 215, 240)
+            };
+        } else if visible {
+            return (255, 75, 75);
+        }
+    }
+
+    // Objectives (victory hexes in gold/owner tint)
+    if explored {
+        if let Some(obj) = game.objectives.get(&hex) {
+            if obj.is_victory_hex {
+                return match obj.owner {
+                    Some(Side::Player) => (90, 235, 130),
+                    Some(Side::Enemy) => (255, 195, 55),
+                    None => (240, 240, 240),
+                };
+            }
+        }
+    }
+
+    // Base terrain / FoW color
+    let mut rgb = if !explored {
+        (16, 18, 24)
+    } else {
+        let base = match game.terrain_at(hex) {
+            TerrainType::Clear => (46, 74, 46),
+            TerrainType::Forest => (24, 92, 38),
+            TerrainType::Hill => (118, 98, 54),
+            TerrainType::Mountain => (108, 108, 120),
+            TerrainType::Town => (135, 104, 74),
+            TerrainType::City => (165, 128, 88),
+            TerrainType::Fort => (150, 82, 125),
+            TerrainType::River => (35, 105, 185),
+            TerrainType::Bridge => (175, 140, 75),
+            TerrainType::Swamp => (38, 88, 82),
+            TerrainType::Road => (108, 94, 68),
+            TerrainType::Water => (22, 68, 138),
+        };
+        if visible { base } else { dim_rgb(base) }
+    };
+
+    // Subtle viewport rectangle outline showing what's currently on screen
+    let c0 = app.camera_col;
+    let c1 = (app.camera_col + vis_cols - 1).min(game.width as i32 - 1);
+    let r0 = app.camera_row;
+    let r1 = (app.camera_row + vis_rows - 1).min(game.height as i32 - 1);
+    let on_vp_edge = ((hex.col == c0 || hex.col == c1) && hex.row >= r0 && hex.row <= r1)
+        || ((hex.row == r0 || hex.row == r1) && hex.col >= c0 && hex.col <= c1);
+    if on_vp_edge {
+        rgb = blend_rgb(rgb, (235, 240, 250), 0.35);
+    }
+
+    rgb
+}
+
+fn render_minimap(
+    buf: &mut Buffer,
+    area: Rect,
+    app: &App,
+    game: &GameState,
+    vis_cols: i32,
+    vis_rows: i32,
+) {
+    if area.width == 0 || area.height == 0 || game.width == 0 || game.height == 0 {
+        return;
+    }
+
+    let disp_w = (game.width as u16).min(area.width) as usize;
+    let disp_h_cells = ((game.height.div_ceil(2)) as u16).min(area.height) as usize;
+    let off_x = (area.width as usize).saturating_sub(disp_w) / 2;
+    let off_y = (area.height as usize).saturating_sub(disp_h_cells) / 2;
+
+    for cy in 0..disp_h_cells {
+        let top_row = ((cy * 2) * game.height) / (disp_h_cells * 2);
+        let bot_row = ((cy * 2 + 1) * game.height) / (disp_h_cells * 2);
+        let has_bot = bot_row < game.height && (cy * 2 + 1) < game.height.max(disp_h_cells * 2);
+
+        for cx in 0..disp_w {
+            let col = (cx * game.width) / disp_w;
+            let top_rgb = minimap_pixel_rgb(
+                app,
+                game,
+                Hex::new(col as i32, top_row.min(game.height - 1) as i32),
+                vis_cols,
+                vis_rows,
+            );
+            let bot_rgb = if has_bot && bot_row < game.height {
+                minimap_pixel_rgb(
+                    app,
+                    game,
+                    Hex::new(col as i32, bot_row as i32),
+                    vis_cols,
+                    vis_rows,
+                )
+            } else {
+                (12, 14, 18)
+            };
+
+            let x = area.x + (off_x + cx) as u16;
+            let y = area.y + (off_y + cy) as u16;
+            if x < area.x + area.width && y < area.y + area.height {
+                let cell = &mut buf[(x, y)];
+                cell.set_char('▀');
+                cell.set_fg(Color::Rgb(top_rgb.0, top_rgb.1, top_rgb.2));
+                cell.set_bg(Color::Rgb(bot_rgb.0, bot_rgb.1, bot_rgb.2));
+            }
+        }
+    }
+}
+
+fn draw_purchase_modal(frame: &mut Frame, app: &App) {
+    let area = centered_rect(74, 70, frame.area());
+    frame.render_widget(Clear, area);
+
+    let Some(g) = &app.game else { return };
+    let units = g.purchasable_units(Side::Player);
+    let deploy_str = app
+        .purchase_deploy_hex
+        .map(|h| format!("({}, {})", h.col, h.row))
+        .unwrap_or_else(|| "-".to_string());
+
+    let items: Vec<ListItem> = units
+        .iter()
+        .enumerate()
+        .map(|(i, ut)| {
+            let selected = i == app.purchase_index;
+            let can_afford = g.player_prestige >= ut.cost;
+            let prefix = if selected { "◆ " } else { "  " };
+            let style = if selected {
+                Style::default()
+                    .fg(if can_afford { Color::Yellow } else { Color::LightRed })
+                    .add_modifier(Modifier::BOLD)
+            } else if can_afford {
+                Style::default().fg(Color::White)
+            } else {
+                Style::default().fg(Color::DarkGray)
+            };
+            ListItem::new(Line::from(Span::styled(
+                format!(
+                    "{}{} {:<23} {:>4}P │ Ruch:{} Zas:{} At:{}/{} Obr:{} Wzr:{}",
+                    prefix,
+                    ut.class.icon(),
+                    ut.name,
+                    ut.cost,
+                    ut.movement,
+                    ut.range,
+                    ut.soft_attack,
+                    ut.hard_attack,
+                    ut.defense,
+                    ut.spotting
+                ),
+                style,
+            )))
+        })
+        .collect();
+
+    let core_u = g.player_core_count();
+    let recruit_kind = if core_u < MAX_CORE_UNITS {
+        "RDZEŃ"
+    } else {
+        "POMOCN."
+    };
+    let title = format!(
+        " Werbunek — Prestiż: {} │ Rdzeń: {}/{} (nowy: {}) │ Punkt: {} ",
+        g.player_prestige, core_u, MAX_CORE_UNITS, recruit_kind, deploy_str
+    );
+    let list = List::new(items).block(rounded_block(title, Color::Rgb(255, 215, 85)));
+    frame.render_widget(list, area);
+}
+
+fn draw_upgrade_modal(frame: &mut Frame, app: &App) {
+    let area = centered_rect(66, 50, frame.area());
+    frame.render_widget(Clear, area);
+
+    let (Some(g), Some(uid)) = (&app.game, app.upgrade_unit_id) else {
+        return;
+    };
+    let opts = g.upgrade_options(uid);
+
+    let items: Vec<ListItem> = opts
+        .iter()
+        .enumerate()
+        .map(|(i, (tid, cost))| {
+            let ut = g.unit_type(tid);
+            let selected = i == app.upgrade_index;
+            let afford = g.player_prestige >= *cost;
+            let style = if selected {
+                Style::default()
+                    .fg(if afford { Color::Yellow } else { Color::LightRed })
+                    .add_modifier(Modifier::BOLD)
+            } else if afford {
+                Style::default().fg(Color::White)
+            } else {
+                Style::default().fg(Color::DarkGray)
+            };
+            ListItem::new(Line::from(Span::styled(
+                format!(
+                    "{}▸ {} {:<23} {:>4}P │ Ruch:{} At:{}/{} Obr:{}",
+                    if selected { "◆ " } else { "  " },
+                    ut.class.icon(),
+                    ut.name,
+                    cost,
+                    ut.movement,
+                    ut.soft_attack,
+                    ut.hard_attack,
+                    ut.defense
+                ),
+                style,
+            )))
+        })
+        .collect();
+
+    let title = format!(
+        " Ulepszenie jednostki — Prestiż: {} (Enter: Ulepsz, Esc: Zamknij) ",
+        g.player_prestige
+    );
+    frame.render_widget(
+        List::new(items).block(rounded_block(title, Color::LightGreen)),
+        area,
+    );
+}
+
+fn draw_help_modal(frame: &mut Frame, page: usize) {
+    let area = centered_rect(82, 86, frame.area());
+    frame.render_widget(Clear, area);
+
+    let tabs = [
+        "1:Sterowanie",
+        "2:Walka",
+        "3:Dystans/Zasadzki",
+        "4:Teren/FoW",
+        "5:Prestiż",
+        "6:Kampania",
+    ];
+
+    let mut tab_spans = Vec::new();
+    for (i, label) in tabs.iter().enumerate() {
+        if i == page {
+            tab_spans.push(Span::styled(
+                format!(" {} ", label),
+                Style::default()
+                    .fg(Color::Black)
+                    .bg(Color::Rgb(255, 215, 85))
+                    .add_modifier(Modifier::BOLD),
+            ));
+        } else {
+            tab_spans.push(Span::styled(
+                format!(" {} ", label),
+                Style::default().fg(Color::Gray),
+            ));
+        }
+        tab_spans.push(Span::raw(" "));
+    }
+
+    let mut lines = vec![
+        Line::from(tab_spans),
+        Line::from(Span::styled(
+            "────────────────────────────────────────────────────────────────────────────",
+            Style::default().fg(Color::DarkGray),
+        )),
+    ];
+
+    let sec = Style::default()
+        .fg(Color::Cyan)
+        .add_modifier(Modifier::BOLD);
+    let hi = Style::default()
+        .fg(Color::Rgb(255, 220, 95))
+        .add_modifier(Modifier::BOLD);
+
+    match page {
+        0 => {
+            lines.extend([
+                Line::from(Span::styled("STEROWANIE (KLAWIATURA I MYSZ):", sec)),
+                Line::from("  Mysz (LPM / PPM) — LPM wybierz / ruch / atak (i skok na minimapie); PPM odznacz"),
+                Line::from("  Strzałki / hjkl  — przesuwanie kursora po mapie"),
+                Line::from("  Enter / Spacja   — wybór jednostki / ruch (cyjan) / atak (czerwony)"),
+                Line::from("  n / Tab          — przejście do kolejnej jednostki z wolną akcją"),
+                Line::from("  z / Backspace    — cofnij ostatni ruch (niemożliwe po zasadzce lub ataku)"),
+                Line::from("  r / e            — uzupełnienia regularne / elitarne (za prestiż)"),
+                Line::from("  u                — ulepszenie (przezbrojenie) jednostki przy bazie"),
+                Line::from("  s                — uzupełnienie amunicji (darmowe, zużywa turę)"),
+                Line::from("  p                — werbunek nowej jednostki na wolnym punkcie mobilizacji"),
+                Line::from("  t                — zakończenie tury (animowana tura AI; Spacja pomija)"),
+                Line::from("  F5 / Shift+S     — zapisz grę (w bitwie i w Sztabie)   F9 / Shift+L — wczytaj"),
+                Line::from("  f                — przełącz Mgłę Wojny   Esc — odznacz   q — menu   Ctrl+Q — wyjście"),
+                Line::from(""),
+                Line::from(Span::styled("IKONY NA MAPIE I W INSPEKTORZE:", sec)),
+                Line::from("  Klasy:      ♟ Piechota   ♛ Elita   ⌖ Lekkie/Zwiad   ♞ Kawaleria"),
+                Line::from("              ✹ Artyleria  ♜ Fortyfikacje   ▣ Pancerne"),
+                Line::from("  Kropka ● :  zielona = nieruszona  │  czerwona = może atakować  │  czarna = koniec"),
+                Line::from("  Gwiazda ★ : 1★ brąz  │  2★ srebro  │  3★ złoto  │  4★ cyjan  │  5★ purpura"),
+                Line::from("  Statystyki: 🧱 Okopanie  🥾 Ruch  🎯 Zasięg  👀 Wzrok (FoW)"),
+                Line::from("              ⚔  Atak (miękki/twardy)  🛡  Obrona (otwarta/bliska)  ⚡ Inicjatywa"),
+                Line::from("  HUD i mapa: ⏳ Tura  ⭐ Cel  🟢 Akcje  👑 Rdzeń  💰 Prestiż  ⛺ Mobilizacja"),
+            ]);
+        }
+        1 => {
+            lines.extend([
+                Line::from(Span::styled("ZASADY WALKI — ATAK, OBRONA I INICJATYWA:", sec)),
+                Line::from(""),
+                Line::from(vec![
+                    Span::styled("⚔  Atak miękki / twardy (M/T): ", hi),
+                    Span::raw("zależy od klasy celu w Inspektorze."),
+                ]),
+                Line::from("  • Atak miękki: przeciw oddziałom nieopancerzonym (oznaczonym jako LEKKA)."),
+                Line::from("  • Atak twardy: przeciw oddziałom opancerzonym/ufortyfikowanym (CIĘŻKA)."),
+                Line::from(""),
+                Line::from(vec![
+                    Span::styled("🛡  Obrona otwarta / bliska (O/B): ", hi),
+                    Span::raw("zależy od TERENU, na którym stoi obrońca."),
+                ]),
+                Line::from("  • Obrona otwarta: Równina, Wzgórze, Trakt, Most, Rzeka, Góry."),
+                Line::from("  • Obrona bliska: Las, Miasteczko, Miasto, Fort, Bagno."),
+                Line::from("  • Do obrony bazowej dodaje się: bonus terenu + okopanie (🧱) + gwiazdki (★)."),
+                Line::from(""),
+                Line::from(vec![
+                    Span::styled("⚡ Inicjatywa (kolejność ognia): ", hi),
+                    Span::raw("strona z WYŻSZĄ inicjatywą strzela PIERWSZA!"),
+                ]),
+                Line::from("  • Straty zadane w pierwszej salwie natychmiast osłabiają kontratak przeciwnika."),
+                Line::from("  • Okopany obrońca (🧱 ≥ 1) otrzymuje premię +1 do inicjatywy."),
+                Line::from(""),
+                Line::from(vec![
+                    Span::styled("★  Doświadczenie, Siła i Amunicja: ", hi),
+                    Span::raw("każde 100 pkt = 1★ (maks. 5★)."),
+                ]),
+                Line::from("  • Każda gwiazdka daje +1 do ataku, obrony i inicjatywy. Siła (1–10) skaluje ogień."),
+                Line::from("  • Atak i kontratak zużywają po 1 szt. amunicji; brak amunicji = brak kontrataku!"),
+                Line::from("  • Wynik starcia ma niewielki rozrzut (±1) wokół ⚔  Prognozy Walki."),
+            ]);
+        }
+        2 => {
+            lines.extend([
+                Line::from(Span::styled("DYSTANS, WSPARCIE ARTYLERII, OKOPANIE I ZASADZKI:", sec)),
+                Line::from(""),
+                Line::from(vec![
+                    Span::styled("🎯 Atak z dystansu (zasięg ≥ 2): ", hi),
+                    Span::raw("ogień pośredni z bezpiecznej odległości."),
+                ]),
+                Line::from("  • Obrońca NIE odpowiada ogniem (brak kontrataku, chyba że sam ma taki zasięg)."),
+                Line::from("  • Ostrzał artyleryjski niszczy umocnienia (-1 🧱 okopania) i PRZYGWOŻDŻA cel"),
+                Line::from("    (osłabia siłę ognia trafionego oddziału do końca tej tury — idealne przed szturmem!)."),
+                Line::from(""),
+                Line::from(vec![
+                    Span::styled("✹ Defensywne wsparcie artylerii: ", hi),
+                    Span::raw("klasyczny ogień zaporowy w obronie!"),
+                ]),
+                Line::from("  • Przy ataku Z BLISKA (zasięg 1) najsilniejsza przyjazna artyleria stojąca OBOK"),
+                Line::from("    obrońcy (z amunicją > 0, maks. 1 bateria na starcie) strzela JAKO PIERWSZA!"),
+                Line::from("  • Osłabia atakującego przed właściwym starciem, zużywa 1 amunicję, nie dostaje kontrataku."),
+                Line::from("  • Ostrzał z dystansu NIE uruchamia wsparcia. Widoczne w ⚔  Prognozie Walki!"),
+                Line::from(""),
+                Line::from(vec![
+                    Span::styled("🧱 Okopywanie i redukcja okopania: ", hi),
+                    Span::raw("brak ruchu w turze daje +1 🧱 (do limitu terenu)."),
+                ]),
+                Line::from("  • Każdy udany atak zadający straty (lub ostrzał artylerii) zmniejsza okopanie o 1."),
+                Line::from(""),
+                Line::from(vec![
+                    Span::styled("⚠  Zasadzki (Mgła Wojny): ", hi),
+                    Span::raw("wejście na pole z ukrytym wrogiem zatrzymuje ruch!"),
+                ]),
+                Line::from("  • Ukryty wróg wykonuje darmowy atak z zaskoczenia BEZ kontrataku z Twojej strony."),
+                Line::from("  • Ruchu zakończonego zasadzką NIE MOŻNA cofnąć klawiszem [z]. Wysyłaj zwiad przodem!"),
+            ]);
+        }
+        3 => {
+            lines.extend([
+                Line::from(Span::styled("TEREN, KOSZTY RUCHU I OBRONA:", sec)),
+                Line::from("  Teren             Obrona  Okop.  ♟ Piech.  ⌖ Lekkie  ♞ Mobil.  ✹ Art."),
+                Line::from("  🌿 Równina/Trakt    +0      1        1         1         1        1"),
+                Line::from("  🌉 Most             +0      1        1         1         1        1"),
+                Line::from("  🌲 Las (bliska)     +2      3        2         1         3        3"),
+                Line::from("  ⛰  Wzgórze (+1 👀)  +2      3        2         2         2        2"),
+                Line::from("  🏘  Miasteczko       +3      4        1         1         1        1"),
+                Line::from("  🏙  Miasto (bliska)  +4      5        1         1         1        1"),
+                Line::from("  🏰 Fort / Umocn.    +5      6        1         1         1        1"),
+                Line::from("  🌊 Rzeka            -2      1     2(STOP)   2(STOP)   2(STOP)    ×"),
+                Line::from("  🪴 Bagno (bliska)   +1      2        3         2         4        4"),
+                Line::from(""),
+                Line::from(Span::styled("KLUCZOWE ZASADY MANEWRU I MGŁY WOJNY:", sec)),
+                Line::from("  • Rzeka (🌊): zatrzymuje ruch większości oddziałów (kara -2 obrony w nurcie) i blokuje"),
+                Line::from("    ciężki sprzęt/artylerię — walcz o kontrolę nad mostami (🌉)!"),
+                Line::from("  • Strefa Kontroli (ZoC): wejście na pole sąsiadujące z wrogiem kończy ruch."),
+                Line::from("  • Mgła Wojny (🌫): lasy, miasta i góry zasłaniają linię wzroku (LOS). Wzgórza dają +1 👀."),
+                Line::from("  • Klawisz [f] pozwala włączyć/wyłączyć Mgłę Wojny w dowolnym momencie."),
+            ]);
+        }
+        4 => {
+            lines.extend([
+                Line::from(Span::styled("💰 PRESTIŻ — SKĄD GO BRAĆ:", sec)),
+                Line::from("  • Pula startowa kampanii + stały dochód na początku każdej tury."),
+                Line::from("  • Zdobywanie celów strategicznych (⭐) i punktów kluczowych (⚑) na mapie."),
+                Line::from("  • Zwycięstwo w bitwie: Wielkie Zwycięstwo +150, Zwykłe Zwycięstwo +80."),
+                Line::from("  • Rozwiązanie oddziału w Sztabie Kampanii [x]: zwrot 30% kosztu jednostki."),
+                Line::from(""),
+                Line::from(Span::styled("NA CO WYDAWAĆ PRESTIŻ (W BITWIE I W SZTABIE HQ):", sec)),
+                Line::from(vec![
+                    Span::styled("  [r] Uzupełnienia regularne: ", hi),
+                    Span::raw("przywraca siłę do 10/10 i amunicję; tańsze, ale"),
+                ]),
+                Line::from("      proporcjonalnie rozcieńcza zdobyte doświadczenie (gwiazdki)."),
+                Line::from(vec![
+                    Span::styled("  [e] Uzupełnienia elitarne: ", hi),
+                    Span::raw("kosztuje 1,5× więcej, ale ZACHOWUJE 100% doświadczenia!"),
+                ]),
+                Line::from("      Idealne dla doświadczonych weteranów (2★–5★)."),
+                Line::from(vec![
+                    Span::styled("  [u] Ulepszenie / Przezbrojenie: ", hi),
+                    Span::raw("zmienia oddział na silniejszy lub specjalistyczny"),
+                ]),
+                Line::from("      wariant w jego ścieżce rozwoju Z ZACHOWANIEM GWIAZDEK! Koszt: różnica + 40."),
+                Line::from("      W Sztabie dostępne zawsze; w trakcie bitwy wymaga stania przy bazie (⛺)."),
+                Line::from(vec![
+                    Span::styled("  [p] Werbunek nowej jednostki: ", hi),
+                    Span::raw("kupuje nowy oddział na wolnym punkcie mobilizacji (⛺)."),
+                ]),
+                Line::from("      Uwaga: w trakcie bitwy [r], [e], [u], [s] wymagają, by oddział jeszcze nie działał."),
+            ]);
+        }
+        _ => {
+            lines.extend([
+                Line::from(Span::styled("👑 ARMIA RDZENIOWA vs 🛡  JEDNOSTKI POMOCNICZE:", sec)),
+                Line::from("  • 👑 RDZEŃ (złoty numer siły na heksie, limit 15 — licznik 👑 X/15 na HUD):"),
+                Line::from("    To Twoja stała armia. Ocalałe oddziały przechodzą do Sztabu Kampanii (HQ)"),
+                Line::from("    i walczą w kolejnych bitwach ze wszystkimi gwiazdkami i ulepszeniami!"),
+                Line::from("    Stracony oddział rdzeniowy znika na stałe — chroń swoich weteranów."),
+                Line::from("  • 🛡  POMOCN. (srebrno-szary numer siły na heksie):"),
+                Line::from("    Oddziały przydzielone tylko na bieżący scenariusz (np. wsparcie lokalne,"),
+                Line::from("    posiłki turowe lub werbunek ponad limit 15). Po bitwie znikają,"),
+                Line::from("    więc można nimi śmielej przełamywać trudne pozycje!"),
+                Line::from(""),
+                Line::from(Span::styled("PRZEBIEG KAMPANII, POSIŁKI I ZAPIS GRY:", sec)),
+                Line::from("  • Zwycięstwo: zdobądź wszystkie cele strategiczne (⭐) przed upływem limitu tur."),
+                Line::from("    Ukończenie w krótszym czasie daje Wielkie Zwycięstwo (+150 💰)."),
+                Line::from("  • Posiłki turowe: w trakcie scenariuszy na mapę mogą wejść zaplanowane posiłki"),
+                Line::from("    Twoje lub przeciwnika — obserwuj meldunki w 📜 Dzienniku!"),
+                Line::from("  • Zapis/Odczyt: [F5] / [Shift+S] zapisuje bitwę lub Sztab; [F9] / [Shift+L] wczytuje."),
+                Line::from("    Gra robi też automatyczny zapis przy wejściu do Sztabu po wygranej bitwie."),
+            ]);
+        }
+    }
+
+    lines.push(Line::from(""));
+    lines.push(Line::from(Span::styled(
+        format!(
+            " Strona {}/6  │  [←/→ / 1–6 / LPM] Zmień stronę  │  [Esc / ? / PPM] Zamknij ",
+            page + 1
+        ),
+        Style::default()
+            .fg(Color::Black)
+            .bg(Color::Gray)
+            .add_modifier(Modifier::BOLD),
+    )));
+
+    let p = Paragraph::new(lines)
+        .wrap(Wrap { trim: true })
+        .block(rounded_block(" 📖 Podręcznik Dowódcy — Pomoc ", Color::Cyan));
+    frame.render_widget(p, area);
+}
+
+fn draw_scenario_end(frame: &mut Frame, app: &App) {
+    let area = centered_rect(64, 58, frame.area());
+    frame.render_widget(Clear, area);
+
+    let Some(g) = &app.game else { return };
+    let (headline, color, bonus) = match g.outcome {
+        ScenarioOutcome::MajorVictory => ("🏆 WIELKIE ZWYCIĘSTWO! 🏆", Color::Rgb(255, 220, 95), 150),
+        ScenarioOutcome::MinorVictory => ("⭐ ZWYCIĘSTWO! ⭐", Color::LightGreen, 80),
+        ScenarioOutcome::Defeat => ("💀 PORAŻKA", Color::LightRed, 0),
+        ScenarioOutcome::Ongoing => ("", Color::White, 0),
+    };
+
+    let has_next = g.scenario_index + 1 < g.campaign.scenarios.len();
+    let won = matches!(
+        g.outcome,
+        ScenarioOutcome::MajorVictory | ScenarioOutcome::MinorVictory
+    );
+
+    let mut lines = vec![
+        Line::from(Span::styled(
+            headline,
+            Style::default().fg(color).add_modifier(Modifier::BOLD),
+        )),
+        Line::from(""),
+        Line::from(format!("Bitwa: {} ({})", g.scenario.name, g.scenario.date)),
+        Line::from(format!(
+            "Ukończono w turze: {} / {}",
+            g.turn.min(g.max_turns),
+            g.max_turns
+        )),
+        Line::from(format!(
+            "Prestiż po bitwie: {} (+{} premii za zwycięstwo)",
+            g.player_prestige, bonus
+        )),
+        Line::from(""),
+    ];
+
+    if !g.scenario.historical_note.is_empty() {
+        lines.push(Line::from(Span::styled(
+            g.scenario.historical_note.clone(),
+            Style::default().fg(Color::Gray),
+        )));
+        lines.push(Line::from(""));
+    }
+
+    let action_hint = if won && has_next {
+        " [Enter / Klik] Przejdź do Sztabu Kampanii (ulepszenia i zakupy)   [r] Powtórz "
+    } else if won {
+        " GRATULACJE! Ukończono całą kampanię!  [Enter / Esc] Powrót do menu "
+    } else {
+        " [r] Powtórz bitwę   [Enter / Esc] Powrót do menu "
+    };
+    lines.push(Line::from(Span::styled(
+        action_hint,
+        Style::default()
+            .fg(Color::Black)
+            .bg(color)
+            .add_modifier(Modifier::BOLD),
+    )));
+
+    let p = Paragraph::new(lines)
+        .alignment(Alignment::Center)
+        .wrap(Wrap { trim: true })
+        .block(rounded_block(" Podsumowanie Bitwy ", color));
+    frame.render_widget(p, area);
+}
+
+fn draw_confirm_modal(frame: &mut Frame, action: ConfirmAction) {
+    let area = centered_rect(54, 28, frame.area());
+    frame.render_widget(Clear, area);
+
+    let (title, question, hint) = match action {
+        ConfirmAction::QuitApp => (
+            " ⚠  Wyjście z programu ",
+            "Czy na pewno chcesz zamknąć BlitzTerm?",
+            "Niezapisany postęp zostanie utracony (F5 zapisuje grę).",
+        ),
+        ConfirmAction::LeaveScenario => (
+            " ⚠  Opuszczenie scenariusza ",
+            "Czy na pewno chcesz wrócić do Menu Głównego?",
+            "Niezapisany postęp bitwy zostanie utracony (F5 zapisuje grę).",
+        ),
+    };
+
+    let lines = vec![
+        Line::from(""),
+        Line::from(Span::styled(
+            question,
+            Style::default()
+                .fg(Color::Rgb(255, 220, 95))
+                .add_modifier(Modifier::BOLD),
+        )),
+        Line::from(""),
+        Line::from(Span::styled(hint, Style::default().fg(Color::Gray))),
+        Line::from(""),
+        Line::from(vec![
+            Span::styled(
+                " [t / Enter] Tak ",
+                Style::default()
+                    .fg(Color::Black)
+                    .bg(Color::LightRed)
+                    .add_modifier(Modifier::BOLD),
+            ),
+            Span::raw("     "),
+            Span::styled(
+                " [n / Esc] Nie, zostań ",
+                Style::default()
+                    .fg(Color::Black)
+                    .bg(Color::LightGreen)
+                    .add_modifier(Modifier::BOLD),
+            ),
+        ]),
+    ];
+
+    let p = Paragraph::new(lines)
+        .alignment(Alignment::Center)
+        .wrap(Wrap { trim: true })
+        .block(rounded_block(title, Color::LightRed));
+    frame.render_widget(p, area);
+}
+
+fn centered_rect(percent_x: u16, percent_y: u16, r: Rect) -> Rect {
+    let popup_layout = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([
+            Constraint::Percentage((100 - percent_y) / 2),
+            Constraint::Percentage(percent_y),
+            Constraint::Percentage((100 - percent_y) / 2),
+        ])
+        .split(r);
+
+    Layout::default()
+        .direction(Direction::Horizontal)
+        .constraints([
+            Constraint::Percentage((100 - percent_x) / 2),
+            Constraint::Percentage(percent_x),
+            Constraint::Percentage((100 - percent_x) / 2),
+        ])
+        .split(popup_layout[1])[1]
+}

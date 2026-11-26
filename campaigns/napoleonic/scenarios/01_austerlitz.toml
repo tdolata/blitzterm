@@ -1,0 +1,293 @@
+id = "austerlitz_1805"
+name = "Bitwa pod Austerlitz"
+date = "2 grudnia 1805"
+location = "Morawy (Sławków / Pratzen / Goldbach)"
+briefing = "Front pod Austerlitz ciągnie się na 12 km z północy na południe. Armia rosyjsko-austriacka opuściła Wzgórza Prackie, rzucając główne kolumny (Dochturow, Langeron, Przybyszewski) na nasze słabe prawe skrzydło nad potokiem Goldbach pod Sokolnicami i Telnitz. Wykorzystaj plan Napoleona: utrzymaj linię nad Goldbachem do przybycia III Korpusu Davouta (tura 3), powstrzymaj Bagrationa pod Santonem, a korpusem Soulta i Gwardią uderz prosto na Wzgórza Prackie, rozcinając Koalicję na pół i zdobywając Austerlitz!"
+historical_note = "Bitwa Trzech Cesarzy (2 grudnia 1805) rozegrała się na rozciągniętym z północy na południe polu między traktem ołomunieckim a zamarzniętymi stawami Satschan. 73 tys. Francuzów rozbiło 85 tys. żołnierzy Koalicji."
+max_turns = 20
+major_victory_turns = 15
+player_prestige = 250
+enemy_prestige = 210
+prestige_per_turn = 40
+
+# Mapa 22x17 (historycznie rozciągnięta północ-południe ~12 km!)
+map = [
+  "....f..r...f..t.......",
+  "+++h+++=+++++++++++t..",
+  "..hh...r...........+..",
+  ".......r...h.......+..",
+  ".......r..hh.......+..",
+  "..Ch...r..hhh.....+C..",
+  ".......r..hhhh....f...",
+  ".....t.=..hhhhh.......",
+  ".......r..hhthh.......",
+  "....f..r..hhhhh...f...",
+  ".......r...hhhh.......",
+  ".......=t..hhh........",
+  "......sr...hh....f....",
+  "......sr...h..........",
+  "......s=t.....ss......",
+  "......sr...ss~~~s.....",
+  ".....ssr..s~~~~~ss....",
+]
+
+[[objectives]]
+col = 2
+row = 5
+name = "Wzgórze Żuráň (Sztab)"
+owner = "france"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 3
+row = 1
+name = "Wzgórze Santon"
+owner = "france"
+is_victory_hex = false
+is_deploy_hex = false
+prestige_bonus = 40
+
+[[objectives]]
+col = 12
+row = 8
+name = "Wzgórza Prackie (Pratzen)"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 110
+
+[[objectives]]
+col = 8
+row = 11
+name = "Sokolnice"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 80
+
+[[objectives]]
+col = 8
+row = 14
+name = "Telnitz"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 80
+
+[[objectives]]
+col = 19
+row = 5
+name = "Austerlitz (Sławków)"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+# === WIELKA ARMIA ===
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 4
+row = 1
+name = "V Korpus (Lannes - Dyw. Suchet)"
+strength = 10
+experience = 120
+entrenchment = 1
+
+[[units]]
+unit_type = "fr_hussar"
+faction = "france"
+col = 6
+row = 1
+name = "Huzarzy Kellermanna"
+strength = 10
+experience = 100
+
+[[units]]
+unit_type = "fr_cuirassier"
+faction = "france"
+col = 5
+row = 3
+name = "Kirasjerzy Murata (Nansouty)"
+strength = 10
+experience = 130
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 5
+row = 5
+name = "I Korpus (Bernadotte)"
+strength = 10
+experience = 100
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 6
+row = 7
+name = "IV Korpus (Soult - Dyw. Vandamme)"
+strength = 10
+experience = 150
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 6
+row = 8
+name = "IV Korpus (Soult - Dyw. St-Hilaire)"
+strength = 10
+experience = 150
+
+[[units]]
+unit_type = "fr_voltigeur"
+faction = "france"
+col = 6
+row = 11
+name = "Dywizja Legranda (Goldbach)"
+strength = 9
+experience = 120
+entrenchment = 1
+is_core = false
+
+[[units]]
+unit_type = "fr_old_guard"
+faction = "france"
+col = 3
+row = 5
+name = "Stara Gwardia Cesarska"
+strength = 10
+experience = 260
+
+[[units]]
+unit_type = "fr_field_art"
+faction = "france"
+col = 3
+row = 1
+name = "Bateria Santon (12-funt.)"
+strength = 10
+experience = 120
+entrenchment = 1
+
+[[units]]
+unit_type = "fr_horse_art"
+faction = "france"
+col = 4
+row = 7
+name = "Artyleria Konna Gwardii"
+strength = 10
+experience = 110
+
+[[reinforcements]]
+turn = 3
+unit_type = "fr_line_inf"
+faction = "france"
+col = 3
+row = 14
+name = "III Korpus (Davout - Dyw. Friant)"
+strength = 10
+experience = 180
+message = "POSIŁKI! III Korpus Marszałka Davouta (Dywizja Frianta) dociera po forsownym marszu pod Telnitz!"
+
+# === ARMIA KOALICJI ===
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 13
+row = 1
+name = "Awangarda ks. Bagrationa"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "co_cossack"
+faction = "coalition"
+col = 11
+row = 0
+name = "Kozacy i Huzarzy Bagrationa"
+strength = 9
+
+[[units]]
+unit_type = "co_heavy_cav"
+faction = "coalition"
+col = 13
+row = 3
+name = "Kawaleria ks. Liechtensteina"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 12
+row = 8
+name = "4. Kolumna (Kołowrat / Miłoradowicz)"
+strength = 10
+entrenchment = 2
+
+[[units]]
+unit_type = "co_artillery"
+faction = "coalition"
+col = 13
+row = 7
+name = "Bateria Wzgórz Prackich"
+strength = 10
+entrenchment = 1
+
+[[units]]
+unit_type = "co_grenadier"
+faction = "coalition"
+col = 15
+row = 7
+name = "Rosyjska Gwardia Cesarska (Konstanty)"
+strength = 10
+experience = 180
+entrenchment = 1
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 9
+row = 11
+name = "3. Kolumna (Przybyszewski - Sokolnice)"
+strength = 10
+entrenchment = 1
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 10
+row = 13
+name = "2. Kolumna (Langeron)"
+strength = 10
+
+[[units]]
+unit_type = "co_jaeger"
+faction = "coalition"
+col = 8
+row = 14
+name = "1. Kolumna (Dochturow - Telnitz)"
+strength = 10
+entrenchment = 1
+
+[[units]]
+unit_type = "co_artillery"
+faction = "coalition"
+col = 17
+row = 5
+name = "Artyleria Rezerwowa Koalicji"
+strength = 9
+entrenchment = 1
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 19
+row = 5
+name = "Garnizon Austerlitz"
+strength = 9
+entrenchment = 2
