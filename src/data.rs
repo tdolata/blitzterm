@@ -178,41 +178,6 @@ impl TerrainType {
         }
     }
 
-    pub fn glyph(self) -> &'static str {
-        match self {
-            TerrainType::Clear => " ·· ",
-            TerrainType::Forest => "♣♠♣ ",
-            TerrainType::Hill => "▲△▲ ",
-            TerrainType::Mountain => "▲█▲ ",
-            TerrainType::Town => " ⌂⌂ ",
-            TerrainType::City => "▓⌂▓ ",
-            TerrainType::Fort => "╬█╬ ",
-            TerrainType::River => "≈≈≈≈",
-            TerrainType::Bridge => "╞══╡",
-            TerrainType::Swamp => "░≈░ ",
-            TerrainType::Road => "─══─",
-            TerrainType::Water => "~~~~",
-        }
-    }
-
-    /// Secondary decorative UTF-8 pattern shown on empty hexes.
-    pub fn ground_pattern(self) -> &'static str {
-        match self {
-            TerrainType::Clear => "  ·   ",
-            TerrainType::Forest => " ♠♣♠♣ ",
-            TerrainType::Hill => " ╱▲╲  ",
-            TerrainType::Mountain => " ╱█╲▲ ",
-            TerrainType::Town => " ⌂▪▪⌂ ",
-            TerrainType::City => " ▓⌂⌂▓ ",
-            TerrainType::Fort => " ╬▓▓╬ ",
-            TerrainType::River => " ≈≈≈≈ ",
-            TerrainType::Bridge => " ╞══╡ ",
-            TerrainType::Swamp => " ░≈░≈ ",
-            TerrainType::Road => " ──═─ ",
-            TerrainType::Water => " ~~~~ ",
-        }
-    }
-
     /// Movement cost for a given unit class; None means impassable.
     pub fn move_cost(self, class: UnitClass) -> Option<i32> {
         if class == UnitClass::Fortification {

@@ -596,7 +596,7 @@ impl App {
                 self.camera_col = (self.camera_col - 1).max(0);
             }
             MouseEventKind::ScrollRight => {
-                let vis_cols = ((mr.width as i32).saturating_sub(2) / 6).max(1);
+                let vis_cols = ((mr.width as i32).saturating_sub(2) / 8).max(1);
                 let max_col = (g.width as i32 - vis_cols).max(0);
                 self.camera_col = (self.camera_col + 1).min(max_col);
             }
@@ -644,7 +644,7 @@ impl App {
         let rx = (mx - mr.x) as f64;
         let ry = (my - mr.y) as f64;
 
-        let approx_c = (rx / 6.0).floor() as i32 + self.camera_col;
+        let approx_c = (rx / 8.0).floor() as i32 + self.camera_col;
         let approx_r = (ry / 4.0).floor() as i32 + self.camera_row;
 
         let mut best: Option<(Hex, f64)> = None;
@@ -654,9 +654,9 @@ impl App {
                 if !g.in_bounds(h) {
                     continue;
                 }
-                let cx = ((c - self.camera_col) * 6) as f64 + 3.5;
+                let cx = ((c - self.camera_col) * 8) as f64 + 4.5;
                 let cy = ((r - self.camera_row) * 4 + (c & 1) * 2) as f64 + 2.0;
-                let dx = (rx - cx) / 3.6;
+                let dx = (rx - cx) / 4.6;
                 let dy = (ry - cy) / 2.2;
                 let dist2 = dx * dx + dy * dy;
                 if dist2 <= 1.25 && best.map(|b| dist2 < b.1).unwrap_or(true) {
@@ -706,7 +706,7 @@ impl App {
     fn jump_camera_to(&mut self, hex: Hex) {
         self.cursor = hex;
         let mr = self.map_rect;
-        let vis_cols = ((mr.width as i32).saturating_sub(2) / 6).max(1);
+        let vis_cols = ((mr.width as i32).saturating_sub(2) / 8).max(1);
         let vis_rows = ((mr.height as i32).saturating_sub(3) / 4).max(1);
         if let Some(g) = &self.game {
             let max_col = (g.width as i32 - vis_cols).max(0);
