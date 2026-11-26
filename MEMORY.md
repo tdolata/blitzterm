@@ -13,9 +13,9 @@
 
 ## 2. Stack technologiczny i zasady budowania
 - **Język:** Rust (edition 2021)
-- **Biblioteki:** `ratatui` 0.29, `crossterm` 0.28 (z `EnableMouseCapture`), `serde` 1.0, `toml` 0.8, `anyhow` 1.0
+- **Biblioteki:** `ratatui` 0.29, `crossterm` 0.28 (z `EnableMouseCapture`), `ratatui-image` 8.1 (Sixel/Kitty/iTerm2/Halfblocks), `image` 0.25, `serde` 1.0, `toml` 0.8, `anyhow` 1.0
 - **Kompilacja i testy:** `cargo test -j8 && cargo build -j8` (zawsze limit równoległości `-j8`).
-- **Argumenty CLI:** `--dev` / `-d` (tryb deweloperski: pozwala w Menu Głównym wybrać dowolny scenariusz klawiszami `←/→` lub `1`–`9`), `--help` / `-h`.
+- **Argumenty CLI:** `--dev` / `-d` (tryb deweloperski: wybór dowolnego scenariusza w menu), `--gfx` / `--pixel` / `--gfx=sixel|kitty|iterm2|halfblocks` (wymuszenie grafiki pikselowej), `--text` / `--ascii` (wymuszenie trybu tekstowego UTF-8), `--help` / `-h`. Klawisz `g` w bitwie przełącza tryb Grafika ↔ Tekst w locie.
 
 ---
 
@@ -28,7 +28,8 @@
 - [src/ai.rs](src/ai.rs) — taktyczne AI przeciwnika (werbunek, uzupełnienia, ocena ataków, marsz na cele).
 - [src/save.rs](src/save.rs) — zapis/odczyt gry w formacie TOML (`saves/blitzterm_save.toml`), podsumowanie zapisu w Menu Głównym.
 - [src/app.rs](src/app.rs) — maszyna stanów UI (`MainMenu`, `CampaignHQ`, `Briefing`, `Playing`, `PurchaseModal`, `UpgradeModal`, `HelpModal`, `ScenarioEnd`), obsługa klawiatury i myszki (`screen_to_hex`).
-- [src/ui.rs](src/ui.rs) — renderowanie Ratatui z zaokrąglonymi ramkami (`BorderType::Rounded`), gładkimi heksami UTF-8 (`╱ ╲ ─ ━`), naturalną paletą tła RGB terenu, ikonami jednostek i paskami stanu.
+- [src/ui.rs](src/ui.rs) — renderowanie Ratatui z zaokrąglonymi ramkami (`BorderType::Rounded`), ulepszoną mapą tekstową 10×5 (bezszwowy teren RGB, pełnokolorowe żetony sztabowe, ciągłe rzeki/drogi) oraz integracją trybu pikselowego (hybrydowe Menu Główne i mapa bitwy).
+- [src/gfx.rs](src/gfx.rs) — proceduralny renderer pikselowy (`GfxRenderer`, `ratatui-image` Sixel/Kitty/iTerm2/Halfblocks): skalowalne heksy i żetony (`+`/`-`/`0`, 5 poziomów 85%–200%, domyślnie 130%), sprajty terenu i klas jednostek, cache klatek oraz pikselowy baner `BLITZTERM` i ilustracja kampanii w Menu Głównym.
 - `campaigns/` — katalog kampanii (dane rozgrywki).
 - `saves/blitzterm_save.toml` — lokalny plik zapisu stanu gry (tworzony podczas gry).
 
@@ -58,6 +59,7 @@
      - **TWARDA ZASADA FORMATOWANIA:** ZAWSZE wstawiać spację bezpośrednio po KAŻDYM symbolu/ikonie UTF-8 (`♟`, `♛`, `⌖`, `♞`, `✹`, `♜`, `▣`, `✚`, `★`, `⚑`, `⚔`, `⛨`, `╬`, `»`, `◉`, `▲`, `⬡`, `◈`, `●` itd. — np. `✚ Mobiliz.`, `★ Cel`, `♟ 2`, `♞ KIR`, nigdy `✚Mobiliz.` ani `♟2`), ponieważ te znaki UTF-8 renderują się szerzej w terminalu i bez spacji nachodzą na kolejny znak!
      - Ikony statystyk i UI poza siatką heksów (opisane w Pomocy `?`): `🧱` Okopanie, `🥾` Ruch, `🎯` Zasięg, `👀` Wzrok, `⚔` Atak (M/T), `🛡` Obrona (O/B), `⚡` Inicjatywa + etykieta `[CIĘŻKA]` / `[LEKKA]` (`is_hard_target`); HUD: `🚩`, `⏳`, `⭐`, `🟢`/`⚫`, `👑`, `💰`, `🌫`/`☀`; panele: `🗺 Teren` (z emoji terenu), `🎖 Jednostka`, `⚔ Prognoza Walki`, `📜 Dziennik`, `💾 Odczyt`, `🏛 Sztab`, `🏆`/`💀`. Sama siatka heksów zachowuje jednokolumnowe znaki `♟ ♛ ⌖ ♞ ✹ ♜ ▣`.
    - Estetyczne zaznaczenie kursora: delikatne rozjaśnienie koloru terenu + czysta, gruba złota ramka (bez nachodzących znaków na tekst jednostki).
+   - **Tryb grafiki pikselowej (`src/gfx.rs`):** automatyczne wykrywanie protokołu terminala lub wymuszenie przez `--gfx` / `--gfx=sixel|kitty|iterm2|halfblocks` / `--text`, przełączanie w locie klawiszem `g`. Obsługuje 5 poziomów powiększenia (`+`/`=` przybliż, `-` oddal, `0` reset do domyślnych 130%; zakres 85%–200%) z przeliczeniem kliknięć myszy. Hybrydowe Menu Główne wyświetla w trybie GFX pikselowy baner `BLITZTERM` i ilustrację kampanii (w trybie tekstowym automatyczny fallback ASCII). Pętla `run_loop` przerysowuje terminal wyłącznie na żądanie (`needs_redraw` + filtrowanie ruchu myszy na tym samym heksie), co eliminuje opóźnienia Sixel w Windows Terminal.
    - Pełna obsługa myszy (LPM akcja, PPM odznacz, najechanie = podgląd terenu i prognozy walki, kółko = przewijanie mapy i list).
    - Bezpieczne wychodzenie: `Esc` nigdy nie zamyka programu ani scenariusza (służy tylko do odznaczania / zamykania okien modalnych); `Ctrl+Q` pyta o potwierdzenie wyjścia z programu, a `q` w bitwie/Sztabie pyta o potwierdzenie powrotu do Menu Głównego.
    - Układ ekranu bitwy: panel boczny (Inspektor: interaktywna **🧭 Minimapa** z półblokami `▀`, skalowaniem dla dowolnie dużych map, ramką kamery i kliknięciem/przeciągnięciem myszy; Teren z kosztami ruchu per klasa jednostki `♟ ⌖ ♞ ✹`, Jednostka, Prognoza Walki, Dziennik) po **lewej stronie**, Mapa Operacyjna po **prawej stronie**.

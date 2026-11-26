@@ -2,6 +2,7 @@ mod ai;
 mod app;
 mod data;
 mod game;
+mod gfx;
 mod hex;
 mod save;
 mod ui;
@@ -13,8 +14,10 @@ use crossterm::execute;
 use crossterm::terminal::{
     disable_raw_mode, enable_raw_mode, EnterAlternateScreen, LeaveAlternateScreen,
 };
+use gfx::{GfxRenderer, GraphicsArg};
 use ratatui::backend::CrosstermBackend;
 use ratatui::Terminal;
+use ratatui_image::picker::ProtocolType;
 use std::io;
 use std::path::PathBuf;
 use std::time::Duration;
@@ -37,15 +40,33 @@ fn find_campaigns_dir() -> PathBuf {
 
 fn main() -> Result<()> {
     let mut dev_mode = false;
+    let mut gfx_arg = GraphicsArg::Auto;
+
     for arg in std::env::args().skip(1) {
         match arg.as_str() {
             "--dev" | "-d" => dev_mode = true,
+            "--gfx" | "--pixel" => gfx_arg = GraphicsArg::ForcePixel(None),
+            "--gfx=sixel" | "--sixel" => gfx_arg = GraphicsArg::ForcePixel(Some(ProtocolType::Sixel)),
+            "--gfx=kitty" | "--kitty" => gfx_arg = GraphicsArg::ForcePixel(Some(ProtocolType::Kitty)),
+            "--gfx=iterm2" | "--iterm2" => {
+                gfx_arg = GraphicsArg::ForcePixel(Some(ProtocolType::Iterm2))
+            }
+            "--gfx=halfblocks" | "--halfblocks" => {
+                gfx_arg = GraphicsArg::ForcePixel(Some(ProtocolType::Halfblocks))
+            }
+            "--text" | "--ascii" => gfx_arg = GraphicsArg::ForceText,
             "--help" | "-h" => {
                 println!("BlitzTerm — turowa strategia operacyjna na mapie heksagonalnej\n");
                 println!("Użycie: blitzterm [OPCJE]\n");
                 println!("Opcje:");
-                println!("  -d, --dev    Tryb deweloperski (wybór dowolnego scenariusza w menu)");
-                println!("  -h, --help   Wyświetla tę pomoc");
+                println!("  -d, --dev              Tryb deweloperski (wybór dowolnego scenariusza w menu)");
+                println!("      --gfx, --pixel     Wymuś grafikę pikselową (auto-wykryty protokół)");
+                println!("      --gfx=sixel        Wymuś protokół Sixel (np. Windows Terminal, Konsole)");
+                println!("      --gfx=kitty        Wymuś protokół Kitty (Kitty, Ghostty, WezTerm)");
+                println!("      --gfx=iterm2       Wymuś protokół iTerm2");
+                println!("      --gfx=halfblocks   Wymuś grafikę pikselową na półblokach UTF-8");
+                println!("      --text, --ascii    Wymuś tryb tekstowy UTF-8");
+                println!("  -h, --help             Wyświetla tę pomoc");
                 return Ok(());
             }
             other => {
@@ -58,14 +79,17 @@ fn main() -> Result<()> {
     let campaigns_dir = find_campaigns_dir();
     let campaigns = data::load_all_campaigns(&campaigns_dir)?;
 
+    // Query terminal graphics capabilities BEFORE entering alternate screen
+    let mut gfx = GfxRenderer::init(gfx_arg);
+
     enable_raw_mode()?;
     let mut stdout = io::stdout();
     execute!(stdout, EnterAlternateScreen, EnableMouseCapture)?;
     let backend = CrosstermBackend::new(stdout);
     let mut terminal = Terminal::new(backend)?;
 
-    let mut app = App::new(campaigns, dev_mode);
-    let res = run_loop(&mut terminal, &mut app);
+    let mut app = App::new(campaigns, dev_mode, gfx.pixel_mode, gfx.font_size(), gfx.protocol_label);
+    let res = run_loop(&mut terminal, &mut app, &mut gfx);
 
     disable_raw_mode()?;
     execute!(
@@ -78,18 +102,41 @@ fn main() -> Result<()> {
     res
 }
 
-fn run_loop(terminal: &mut Terminal<CrosstermBackend<io::Stdout>>, app: &mut App) -> Result<()> {
+fn run_loop(
+    terminal: &mut Terminal<CrosstermBackend<io::Stdout>>,
+    app: &mut App,
+    gfx: &mut GfxRenderer,
+) -> Result<()> {
+    let mut needs_redraw = true;
+
     while !app.should_quit {
-        app.tick();
-        terminal.draw(|f| ui::draw(f, app))?;
+        if app.tick() {
+            needs_redraw = true;
+        }
+        if gfx.pixel_mode != app.pixel_mode {
+            gfx.pixel_mode = app.pixel_mode;
+            gfx.invalidate();
+            needs_redraw = true;
+        }
+        if needs_redraw {
+            terminal.draw(|f| ui::draw(f, app, gfx))?;
+            needs_redraw = false;
+        }
 
         if event::poll(Duration::from_millis(40))? {
             match event::read()? {
                 Event::Key(key) if key.kind == KeyEventKind::Press => {
                     app.handle_key(key);
+                    needs_redraw = true;
                 }
                 Event::Mouse(mouse) => {
-                    app.handle_mouse(mouse);
+                    if app.handle_mouse(mouse) {
+                        needs_redraw = true;
+                    }
+                }
+                Event::Resize(_, _) => {
+                    gfx.invalidate();
+                    needs_redraw = true;
                 }
                 _ => {}
             }

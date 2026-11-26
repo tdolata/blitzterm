@@ -1,6 +1,10 @@
 use crate::ai::{AiStepResult, AiTurnRunner};
 use crate::data::LoadedCampaign;
 use crate::game::{upgrade_cost, CoreUnit, GameState, ScenarioOutcome, Side};
+use crate::gfx::{
+    pixel_screen_to_hex, BASE_HEX_DX, BASE_HEX_DY, DEFAULT_ZOOM_IDX, MARGIN_X, MARGIN_Y,
+    ZOOM_LEVELS,
+};
 use crate::hex::Hex;
 use crate::save::{default_save_path, read_save, read_save_summary, write_save, SaveGame, SavedScreen};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
@@ -48,6 +52,10 @@ pub struct CampaignProgress {
 pub struct App {
     pub campaigns: Vec<LoadedCampaign>,
     pub dev_mode: bool,
+    pub pixel_mode: bool,
+    pub gfx_zoom_idx: usize,
+    pub gfx_font_size: (u16, u16),
+    pub gfx_protocol_label: &'static str,
     pub selected_campaign: usize,
     pub selected_scenario: usize,
     pub progress: Option<CampaignProgress>,
@@ -87,11 +95,21 @@ pub struct App {
 }
 
 impl App {
-    pub fn new(campaigns: Vec<LoadedCampaign>, dev_mode: bool) -> Self {
+    pub fn new(
+        campaigns: Vec<LoadedCampaign>,
+        dev_mode: bool,
+        pixel_mode: bool,
+        gfx_font_size: (u16, u16),
+        gfx_protocol_label: &'static str,
+    ) -> Self {
         let save_summary = read_save_summary(&default_save_path());
         Self {
             campaigns,
             dev_mode,
+            pixel_mode,
+            gfx_zoom_idx: DEFAULT_ZOOM_IDX,
+            gfx_font_size,
+            gfx_protocol_label,
             selected_campaign: 0,
             selected_scenario: 0,
             progress: None,
@@ -127,6 +145,10 @@ impl App {
         }
     }
 
+    pub fn gfx_zoom(&self) -> f32 {
+        ZOOM_LEVELS[self.gfx_zoom_idx.min(ZOOM_LEVELS.len() - 1)]
+    }
+
     pub fn is_ai_animating(&self) -> bool {
         self.ai_runner.is_some()
     }
@@ -140,19 +162,19 @@ impl App {
         self.ai_banner = None;
     }
 
-    /// Advances animated AI turn when its timer fires. Called every frame from main loop.
-    pub fn tick(&mut self) {
+    /// Advances animated AI turn when its timer fires. Returns true if state changed and needs redraw.
+    pub fn tick(&mut self) -> bool {
         if self.ai_runner.is_none() {
-            return;
+            return false;
         }
         if let Some(next_at) = self.ai_next_step_at {
             if Instant::now() < next_at {
-                return;
+                return false;
             }
         }
 
         let Some(mut runner) = self.ai_runner.take() else {
-            return;
+            return false;
         };
 
         if let Some(g) = self.game.as_mut() {
@@ -176,7 +198,7 @@ impl App {
                             self.ai_next_step_at =
                                 Some(Instant::now() + Duration::from_millis(delay_ms));
                             self.ai_runner = Some(runner);
-                            return;
+                            return true;
                         }
                     }
                     AiStepResult::Done => {
@@ -193,6 +215,7 @@ impl App {
                 self.screen = Screen::ScenarioEnd;
             }
         }
+        true
     }
 
     fn skip_ai_animation(&mut self) {
@@ -442,23 +465,30 @@ impl App {
         }
     }
 
-    pub fn handle_mouse(&mut self, mouse: MouseEvent) {
+    /// Returns true if the mouse event changed UI state and requires a redraw.
+    pub fn handle_mouse(&mut self, mouse: MouseEvent) -> bool {
         if self.confirm_dialog.is_some() {
             if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Right)) {
                 self.confirm_dialog = None;
+                return true;
             }
-            return;
+            return false;
+        }
+        if matches!(mouse.kind, MouseEventKind::Moved) && self.screen != Screen::Playing {
+            return false;
         }
         match self.screen {
             Screen::Playing => self.handle_playing_mouse(mouse),
             Screen::MainMenu => match mouse.kind {
                 MouseEventKind::ScrollUp => {
                     self.selected_campaign = self.selected_campaign.saturating_sub(1);
+                    true
                 }
                 MouseEventKind::ScrollDown => {
                     if self.selected_campaign + 1 < self.campaigns.len() {
                         self.selected_campaign += 1;
                     }
+                    true
                 }
                 MouseEventKind::Down(MouseButton::Left) => {
                     let r = self.menu_load_rect;
@@ -472,41 +502,51 @@ impl App {
                             self.load_saved_game();
                         } else {
                             self.status_message = Some(
-                                "Brak zapisanej gry — zapisz grę klawiszem F5 lub Shift+S.".to_string(),
+                                "Brak zapisanej gry — zapisz grę klawiszem F5 lub Shift+S."
+                                    .to_string(),
                             );
                         }
                     } else if !self.campaigns.is_empty() {
                         self.start_new_campaign(self.selected_campaign);
                     }
+                    true
                 }
-                _ => {}
+                _ => false,
             },
             Screen::Briefing => {
                 if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left)) {
                     self.launch_current_battle();
+                    true
                 } else if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Right)) {
                     if self.progress.as_ref().map(|p| p.scenario_idx > 0).unwrap_or(false) {
                         self.screen = Screen::CampaignHQ;
                     } else {
                         self.screen = Screen::MainMenu;
                     }
+                    true
+                } else {
+                    false
                 }
             }
             Screen::HelpModal => match mouse.kind {
                 MouseEventKind::Down(MouseButton::Left) | MouseEventKind::ScrollDown => {
                     self.help_page = (self.help_page + 1) % 6;
+                    true
                 }
                 MouseEventKind::ScrollUp => {
                     self.help_page = (self.help_page + 5) % 6;
+                    true
                 }
                 MouseEventKind::Down(MouseButton::Right) => {
                     self.screen = Screen::Playing;
+                    true
                 }
-                _ => {}
+                _ => false,
             },
             Screen::PurchaseModal => match mouse.kind {
                 MouseEventKind::ScrollUp => {
                     self.purchase_index = self.purchase_index.saturating_sub(1);
+                    true
                 }
                 MouseEventKind::ScrollDown => {
                     if let Some(g) = &self.game {
@@ -515,15 +555,18 @@ impl App {
                             self.purchase_index += 1;
                         }
                     }
+                    true
                 }
                 MouseEventKind::Down(MouseButton::Right) => {
                     self.screen = Screen::Playing;
+                    true
                 }
-                _ => {}
+                _ => false,
             },
             Screen::UpgradeModal => match mouse.kind {
                 MouseEventKind::ScrollUp => {
                     self.upgrade_index = self.upgrade_index.saturating_sub(1);
+                    true
                 }
                 MouseEventKind::ScrollDown => {
                     if let (Some(g), Some(uid)) = (&self.game, self.upgrade_unit_id) {
@@ -532,11 +575,13 @@ impl App {
                             self.upgrade_index += 1;
                         }
                     }
+                    true
                 }
                 MouseEventKind::Down(MouseButton::Right) => {
                     self.screen = Screen::Playing;
+                    true
                 }
-                _ => {}
+                _ => false,
             },
             Screen::CampaignHQ => match mouse.kind {
                 MouseEventKind::ScrollUp => {
@@ -545,6 +590,7 @@ impl App {
                     } else {
                         self.hq_sub_idx = self.hq_sub_idx.saturating_sub(1);
                     }
+                    true
                 }
                 MouseEventKind::ScrollDown => {
                     if self.hq_mode == HqMode::Roster {
@@ -557,59 +603,78 @@ impl App {
                         self.hq_sub_idx += 1;
                         self.clamp_hq_sub_idx();
                     }
+                    true
                 }
                 MouseEventKind::Down(MouseButton::Right) => {
                     if self.hq_mode != HqMode::Roster {
                         self.hq_mode = HqMode::Roster;
+                        true
+                    } else {
+                        false
                     }
                 }
-                _ => {}
+                _ => false,
             },
             Screen::ScenarioEnd => {
                 if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left)) {
                     self.advance_after_battle();
+                    true
+                } else {
+                    false
                 }
             }
         }
     }
 
-    fn handle_playing_mouse(&mut self, mouse: MouseEvent) {
+    fn handle_playing_mouse(&mut self, mouse: MouseEvent) -> bool {
         if self.is_ai_animating() {
             if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left)) {
                 self.skip_ai_animation();
+                return true;
             }
-            return;
+            return false;
         }
-        let Some(g) = &self.game else { return };
-        let mr = self.map_rect;
+        let Some(g) = &self.game else { return false };
+        let (vis_cols, vis_rows) = self.visible_map_grid();
 
         match mouse.kind {
             MouseEventKind::ScrollUp => {
+                let prev = self.camera_row;
                 self.camera_row = (self.camera_row - 1).max(0);
+                self.camera_row != prev
             }
             MouseEventKind::ScrollDown => {
-                let vis_rows = ((mr.height as i32).saturating_sub(3) / 4).max(1);
+                let prev = self.camera_row;
                 let max_row = (g.height as i32 - vis_rows).max(0);
                 self.camera_row = (self.camera_row + 1).min(max_row);
+                self.camera_row != prev
             }
             MouseEventKind::ScrollLeft => {
+                let prev = self.camera_col;
                 self.camera_col = (self.camera_col - 1).max(0);
+                self.camera_col != prev
             }
             MouseEventKind::ScrollRight => {
-                let vis_cols = ((mr.width as i32).saturating_sub(2) / 8).max(1);
+                let prev = self.camera_col;
                 let max_col = (g.width as i32 - vis_cols).max(0);
                 self.camera_col = (self.camera_col + 1).min(max_col);
+                self.camera_col != prev
             }
             MouseEventKind::Moved => {
+                // Only redraw if the hovered hex actually changed! (Huge speed boost for Sixel)
                 if let Some(hex) = self.screen_to_hex(mouse.column, mouse.row) {
-                    self.cursor = hex;
+                    if hex != self.cursor {
+                        self.cursor = hex;
+                        return true;
+                    }
                 }
+                false
             }
             MouseEventKind::Down(MouseButton::Left) => {
                 self.status_message = None;
                 if let Some(hex) = self.minimap_to_hex(mouse.column, mouse.row) {
                     self.jump_camera_to(hex);
-                    return;
+                    return true;
                 }
                 if let Some(hex) = self.screen_to_hex(mouse.column, mouse.row) {
                     self.cursor = hex;
@@ -619,28 +684,68 @@ impl App {
                             self.screen = Screen::ScenarioEnd;
                         }
                     }
+                    return true;
                 }
+                false
             }
             MouseEventKind::Drag(MouseButton::Left) => {
                 if let Some(hex) = self.minimap_to_hex(mouse.column, mouse.row) {
-                    self.jump_camera_to(hex);
+                    if hex != self.cursor {
+                        self.jump_camera_to(hex);
+                        return true;
+                    }
                 }
+                false
             }
             MouseEventKind::Down(MouseButton::Right) => {
                 self.status_message = None;
+                let had = self.selected_unit_id.is_some();
                 self.clear_selection();
+                had
             }
-            _ => {}
+            _ => false,
+        }
+    }
+
+    fn visible_map_grid(&self) -> (i32, i32) {
+        let mr = self.map_rect;
+        if self.pixel_mode {
+            let zoom = self.gfx_zoom();
+            let (fw, fh) = (
+                self.gfx_font_size.0.max(6) as i32,
+                self.gfx_font_size.1.max(12) as i32,
+            );
+            let dx = (BASE_HEX_DX * zoom).round() as i32;
+            let dy = (BASE_HEX_DY * zoom).round() as i32;
+            let cols = (((mr.width as i32) * fw - MARGIN_X) / dx.max(1)).max(1);
+            let rows = (((mr.height as i32) * fh - MARGIN_Y) / dy.max(1)).max(1);
+            (cols, rows)
+        } else {
+            let cols = ((mr.width as i32).saturating_sub(2) / 8).max(1);
+            let rows = ((mr.height as i32).saturating_sub(3) / 4).max(1);
+            (cols, rows)
         }
     }
 
     /// Converts terminal (col, row) inside `self.map_rect` to exact odd-q Hex coordinates.
     pub fn screen_to_hex(&self, mx: u16, my: u16) -> Option<Hex> {
+        let g = self.game.as_ref()?;
+        if self.pixel_mode {
+            return pixel_screen_to_hex(
+                mx,
+                my,
+                self.map_rect,
+                self.gfx_font_size,
+                self.camera_col,
+                self.camera_row,
+                self.gfx_zoom(),
+                g,
+            );
+        }
         let mr = self.map_rect;
         if mx < mr.x || mx >= mr.x + mr.width || my < mr.y || my >= mr.y + mr.height {
             return None;
         }
-        let g = self.game.as_ref()?;
         let rx = (mx - mr.x) as f64;
         let ry = (my - mr.y) as f64;
 
@@ -705,9 +810,7 @@ impl App {
 
     fn jump_camera_to(&mut self, hex: Hex) {
         self.cursor = hex;
-        let mr = self.map_rect;
-        let vis_cols = ((mr.width as i32).saturating_sub(2) / 8).max(1);
-        let vis_rows = ((mr.height as i32).saturating_sub(3) / 4).max(1);
+        let (vis_cols, vis_rows) = self.visible_map_grid();
         if let Some(g) = &self.game {
             let max_col = (g.width as i32 - vis_cols).max(0);
             let max_row = (g.height as i32 - vis_rows).max(0);
@@ -1054,6 +1157,44 @@ impl App {
             KeyCode::Char('z') | KeyCode::Backspace => self.try_undo_move(),
             KeyCode::F(5) | KeyCode::Char('S') => self.save_current_game(),
             KeyCode::F(9) | KeyCode::Char('L') => self.load_saved_game(),
+            KeyCode::Char('g') => {
+                self.pixel_mode = !self.pixel_mode;
+                let label = if self.pixel_mode {
+                    format!(
+                        "Tryb grafiki pikselowej ({} {}%)",
+                        self.gfx_protocol_label,
+                        (self.gfx_zoom() * 100.0).round() as i32
+                    )
+                } else {
+                    "Tryb tekstowy UTF-8".to_string()
+                };
+                self.status_message = Some(label);
+            }
+            KeyCode::Char('+') | KeyCode::Char('=') if self.pixel_mode => {
+                if self.gfx_zoom_idx + 1 < ZOOM_LEVELS.len() {
+                    self.gfx_zoom_idx += 1;
+                    self.status_message = Some(format!(
+                        "Powiększenie mapy: {}%",
+                        (self.gfx_zoom() * 100.0).round() as i32
+                    ));
+                }
+            }
+            KeyCode::Char('-') | KeyCode::Char('_') if self.pixel_mode => {
+                if self.gfx_zoom_idx > 0 {
+                    self.gfx_zoom_idx -= 1;
+                    self.status_message = Some(format!(
+                        "Powiększenie mapy: {}%",
+                        (self.gfx_zoom() * 100.0).round() as i32
+                    ));
+                }
+            }
+            KeyCode::Char('0') if self.pixel_mode => {
+                self.gfx_zoom_idx = DEFAULT_ZOOM_IDX;
+                self.status_message = Some(format!(
+                    "Domyślne powiększenie: {}%",
+                    (self.gfx_zoom() * 100.0).round() as i32
+                ));
+            }
             KeyCode::Char('f') => {
                 if let Some(g) = self.game.as_mut() {
                     g.fow_enabled = !g.fow_enabled;

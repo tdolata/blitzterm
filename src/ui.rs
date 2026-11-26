@@ -1,6 +1,7 @@
 use crate::app::{App, ConfirmAction, HqMode, Screen, MAX_CORE_UNITS};
 use crate::data::{TerrainType, UnitClass};
 use crate::game::{GameState, ScenarioOutcome, Side};
+use crate::gfx::GfxRenderer;
 use crate::hex::Hex;
 use ratatui::buffer::Buffer;
 use ratatui::layout::{Alignment, Constraint, Direction, Layout, Rect};
@@ -8,27 +9,28 @@ use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Borders, Clear, List, ListItem, Paragraph, Wrap};
 use ratatui::Frame;
+use ratatui_image::StatefulImage;
 
-pub fn draw(frame: &mut Frame, app: &mut App) {
+pub fn draw(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer) {
     match app.screen {
-        Screen::MainMenu => draw_main_menu(frame, app),
+        Screen::MainMenu => draw_main_menu(frame, app, gfx),
         Screen::CampaignHQ => draw_campaign_hq(frame, app),
         Screen::Briefing => draw_briefing(frame, app),
-        Screen::Playing => draw_playing(frame, app),
+        Screen::Playing => draw_playing(frame, app, gfx),
         Screen::PurchaseModal => {
-            draw_playing(frame, app);
+            draw_playing(frame, app, gfx);
             draw_purchase_modal(frame, app);
         }
         Screen::UpgradeModal => {
-            draw_playing(frame, app);
+            draw_playing(frame, app, gfx);
             draw_upgrade_modal(frame, app);
         }
         Screen::HelpModal => {
-            draw_playing(frame, app);
+            draw_playing(frame, app, gfx);
             draw_help_modal(frame, app.help_page);
         }
         Screen::ScenarioEnd => {
-            draw_playing(frame, app);
+            draw_playing(frame, app, gfx);
             draw_scenario_end(frame, app);
         }
     }
@@ -171,46 +173,54 @@ fn is_road_connect(t: TerrainType) -> bool {
     )
 }
 
-fn draw_main_menu(frame: &mut Frame, app: &mut App) {
+fn draw_main_menu(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer) {
     let area = frame.area();
+    let header_h = if app.pixel_mode { 8 } else { 7 };
     let chunks = Layout::default()
         .direction(Direction::Vertical)
         .constraints([
-            Constraint::Length(7),
+            Constraint::Length(header_h),
             Constraint::Min(10),
             Constraint::Length(4),
             Constraint::Length(2),
         ])
         .split(area);
 
-    let title_lines = vec![
-        Line::from(Span::styled(
-            " ██████╗ ██╗     ██╗████████╗███████╗████████╗███████╗██████╗ ███╗   ███╗",
-            Style::default().fg(Color::Rgb(255, 215, 85)).add_modifier(Modifier::BOLD),
-        )),
-        Line::from(Span::styled(
-            " ██╔══██╗██║     ██║╚══██╔══╝╚══███╔╝╚══██╔══╝██╔════╝██╔══██╗████╗ ████║",
-            Style::default().fg(Color::Rgb(255, 195, 70)).add_modifier(Modifier::BOLD),
-        )),
-        Line::from(Span::styled(
-            " ██████╔╝██║     ██║   ██║     ███╔╝    ██║   █████╗  ██████╔╝██╔████╔██║",
-            Style::default().fg(Color::Rgb(245, 130, 80)).add_modifier(Modifier::BOLD),
-        )),
-        Line::from(Span::styled(
-            " ██╔══██╗██║     ██║   ██║    ███╔╝     ██║   ██╔══╝  ██╔══██╗██║╚██╔╝██║",
-            Style::default().fg(Color::Rgb(235, 95, 75)),
-        )),
-        Line::from(Span::styled(
-            " ██████╔╝███████╗██║   ██║   ███████╗   ██║   ███████╗██║  ██║██║ ╚═╝ ██║",
-            Style::default().fg(Color::Rgb(210, 65, 65)),
-        )),
-        Line::from(Span::styled(
-            "   ♟ ♞ ✹ ♛  Turowa strategia operacyjna na mapie heksagonalnej  ♛ ✹ ♞ ♟",
-            Style::default().fg(Color::Gray),
-        )),
-    ];
-    let header = Paragraph::new(title_lines).alignment(Alignment::Center);
-    frame.render_widget(header, chunks[0]);
+    if app.pixel_mode {
+        gfx.ensure_menu_banner(chunks[0]);
+        if let Some(proto) = gfx.menu_banner_proto.as_mut() {
+            frame.render_stateful_widget(StatefulImage::default(), chunks[0], proto);
+        }
+    } else {
+        let title_lines = vec![
+            Line::from(Span::styled(
+                " ██████╗ ██╗     ██╗████████╗███████╗████████╗███████╗██████╗ ███╗   ███╗",
+                Style::default().fg(Color::Rgb(255, 215, 85)).add_modifier(Modifier::BOLD),
+            )),
+            Line::from(Span::styled(
+                " ██╔══██╗██║     ██║╚══██╔══╝╚══███╔╝╚══██╔══╝██╔════╝██╔══██╗████╗ ████║",
+                Style::default().fg(Color::Rgb(255, 195, 70)).add_modifier(Modifier::BOLD),
+            )),
+            Line::from(Span::styled(
+                " ██████╔╝██║     ██║   ██║     ███╔╝    ██║   █████╗  ██████╔╝██╔████╔██║",
+                Style::default().fg(Color::Rgb(245, 130, 80)).add_modifier(Modifier::BOLD),
+            )),
+            Line::from(Span::styled(
+                " ██╔══██╗██║     ██║   ██║    ███╔╝     ██║   ██╔══╝  ██╔══██╗██║╚██╔╝██║",
+                Style::default().fg(Color::Rgb(235, 95, 75)),
+            )),
+            Line::from(Span::styled(
+                " ██████╔╝███████╗██║   ██║   ███████╗   ██║   ███████╗██║  ██║██║ ╚═╝ ██║",
+                Style::default().fg(Color::Rgb(210, 65, 65)),
+            )),
+            Line::from(Span::styled(
+                "   ♟ ♞ ✹ ♛  Turowa strategia operacyjna na mapie heksagonalnej  ♛ ✹ ♞ ♟",
+                Style::default().fg(Color::Gray),
+            )),
+        ];
+        let header = Paragraph::new(title_lines).alignment(Alignment::Center);
+        frame.render_widget(header, chunks[0]);
+    }
 
     let body = Layout::default()
         .direction(Direction::Horizontal)
@@ -312,13 +322,30 @@ fn draw_main_menu(frame: &mut Frame, app: &mut App) {
     } else {
         " ✦ Szczegóły kampanii "
     };
-    let details = Paragraph::new(detail_lines)
-        .wrap(Wrap { trim: true })
-        .block(rounded_block(
-            details_title,
-            if app.dev_mode { Color::LightMagenta } else { Color::Gray },
-        ));
-    frame.render_widget(details, body[1]);
+    let details_block = rounded_block(
+        details_title,
+        if app.dev_mode { Color::LightMagenta } else { Color::Gray },
+    );
+    if app.pixel_mode && body[1].height >= 16 {
+        let inner = details_block.inner(body[1]);
+        frame.render_widget(details_block, body[1]);
+        let right_split = Layout::default()
+            .direction(Direction::Vertical)
+            .constraints([Constraint::Length(6), Constraint::Min(6)])
+            .split(inner);
+        if let Some(camp) = app.campaigns.get(app.selected_campaign) {
+            gfx.ensure_campaign_preview(right_split[0], &camp.meta.id, &camp.meta.era);
+            if let Some(proto) = gfx.camp_preview_proto.as_mut() {
+                frame.render_stateful_widget(StatefulImage::default(), right_split[0], proto);
+            }
+        }
+        frame.render_widget(Paragraph::new(detail_lines).wrap(Wrap { trim: true }), right_split[1]);
+    } else {
+        let details = Paragraph::new(detail_lines)
+            .wrap(Wrap { trim: true })
+            .block(details_block);
+        frame.render_widget(details, body[1]);
+    }
 
     // Prominent, always-visible Load Game panel (clickable!)
     app.menu_load_rect = chunks[2];
@@ -792,7 +819,7 @@ fn draw_briefing(frame: &mut Frame, app: &App) {
     frame.render_widget(p, area);
 }
 
-fn draw_playing(frame: &mut Frame, app: &mut App) {
+fn draw_playing(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer) {
     let area = frame.area();
     let root = Layout::default()
         .direction(Direction::Vertical)
@@ -886,22 +913,47 @@ fn draw_playing(frame: &mut Frame, app: &mut App) {
         .constraints([Constraint::Length(37), Constraint::Min(44)])
         .split(root[1]);
 
+    let mode_tag = if app.pixel_mode {
+        format!(
+            "GFX: {} {}% │ +/- zoom",
+            app.gfx_protocol_label,
+            (app.gfx_zoom() * 100.0).round() as i32
+        )
+    } else {
+        "TEXT".to_string()
+    };
     let map_block = rounded_block(
-        " ⬡ Mapa Operacyjna (LPM: akcja │ PPM: odznacz │ Kółko: przewijaj) ",
+        format!(
+            " ⬡ Mapa Operacyjna [{} │ g: tryb] (LPM: akcja │ PPM: odznacz) ",
+            mode_tag
+        ),
         Color::Rgb(110, 125, 140),
     );
     let map_inner = map_block.inner(main_cols[1]);
     app.map_rect = map_inner;
     frame.render_widget(map_block, main_cols[1]);
 
-    let vis_cols = ((map_inner.width as i32).saturating_sub(2) / 8).max(1);
-    let vis_rows = ((map_inner.height as i32).saturating_sub(3) / 4).max(1);
+    let (vis_cols, vis_rows) = if app.pixel_mode {
+        gfx.visible_hex_grid(map_inner, app.gfx_zoom())
+    } else {
+        (
+            ((map_inner.width as i32).saturating_sub(2) / 8).max(1),
+            ((map_inner.height as i32).saturating_sub(3) / 4).max(1),
+        )
+    };
     app.ensure_camera_visible(vis_cols, vis_rows);
 
     let mut new_minimap_rect = Rect::default();
     if let Some(g) = &app.game {
         new_minimap_rect = draw_inspector(frame, main_cols[0], app, g, vis_cols, vis_rows);
-        render_hex_map(frame.buffer_mut(), map_inner, app, g);
+        if app.pixel_mode {
+            gfx.ensure_frame(map_inner, app, g);
+            if let Some(proto) = gfx.cached_protocol.as_mut() {
+                frame.render_stateful_widget(StatefulImage::default(), map_inner, proto);
+            }
+        } else {
+            render_hex_map(frame.buffer_mut(), map_inner, app, g);
+        }
     }
     app.minimap_rect = new_minimap_rect;
 
@@ -2160,7 +2212,8 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("  p                — werbunek nowej jednostki na wolnym punkcie mobilizacji"),
                 Line::from("  t                — zakończenie tury (animowana tura AI; Spacja pomija)"),
                 Line::from("  F5 / Shift+S     — zapisz grę (w bitwie i w Sztabie)   F9 / Shift+L — wczytaj"),
-                Line::from("  f                — przełącz Mgłę Wojny   Esc — odznacz   q — menu   Ctrl+Q — wyjście"),
+                Line::from("  f                — przełącz Mgłę Wojny   g — Grafika/Tekst   +/- / 0 — Zoom GFX"),
+                Line::from("  Esc              — odznacz jednostkę   q — menu   Ctrl+Q — wyjście z programu"),
                 Line::from(""),
                 Line::from(Span::styled("IKONY NA MAPIE I W INSPEKTORZE:", sec)),
                 Line::from("  Klasy:      ♟ Piechota   ♛ Elita   ⌖ Lekkie/Zwiad   ♞ Kawaleria"),
