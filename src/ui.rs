@@ -175,7 +175,11 @@ fn is_road_connect(t: TerrainType) -> bool {
 
 fn draw_main_menu(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer) {
     let area = frame.area();
-    let header_h = if app.pixel_mode { 8 } else { 7 };
+    let header_h = if app.pixel_mode {
+        (area.height / 4).clamp(8, 12)
+    } else {
+        7
+    };
     let chunks = Layout::default()
         .direction(Direction::Vertical)
         .constraints([
@@ -329,9 +333,10 @@ fn draw_main_menu(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer) {
     if app.pixel_mode && body[1].height >= 16 {
         let inner = details_block.inner(body[1]);
         frame.render_widget(details_block, body[1]);
+        let preview_h = (inner.height / 2).clamp(7, 13);
         let right_split = Layout::default()
             .direction(Direction::Vertical)
-            .constraints([Constraint::Length(6), Constraint::Min(6)])
+            .constraints([Constraint::Length(preview_h), Constraint::Min(6)])
             .split(inner);
         if let Some(camp) = app.campaigns.get(app.selected_campaign) {
             gfx.ensure_campaign_preview(right_split[0], &camp.meta.id, &camp.meta.era);

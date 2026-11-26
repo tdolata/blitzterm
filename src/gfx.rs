@@ -431,149 +431,131 @@ fn render_pixel_map(img_w: u32, img_h: u32, app: &App, game: &GameState) -> Rgba
     img
 }
 
-/// Renders a crisp pixel-art title banner for the Main Menu (`BLITZTERM` over sunset battlefield).
+const EMBEDDED_TITLE_BANNER: &[u8] = include_bytes!("../assets/title_banner.jpg");
+const EMBEDDED_NAPOLEONIC_PREVIEW: &[u8] = include_bytes!("../campaigns/napoleonic/preview.jpg");
+
+/// Renders the Main Menu title banner from the high-craft pixel-art asset, cleanly cropped and
+/// fitted to the terminal banner rectangle so the "BLITZTERM" logo stays centered and crisp.
 fn render_title_banner(w: u32, h: u32) -> RgbaImage {
+    let loaded = image::open("assets/title_banner.jpg")
+        .or_else(|_| image::load_from_memory(EMBEDDED_TITLE_BANNER));
+
+    if let Ok(src) = loaded {
+        let sw = src.width();
+        let sh = src.height();
+        // Crop vertical band keeping the BLITZTERM title, golden sunset, hex ridge, cannons & cavalry
+        let crop_y = (sh as f32 * 0.12) as u32;
+        let crop_h = ((sh as f32 * 0.68) as u32).min(sh.saturating_sub(crop_y)).max(1);
+        let cropped = src.crop_imm(0, crop_y, sw, crop_h);
+
+        // Fit inside target (w, h) preserving aspect ratio if banner is extra wide,
+        // otherwise cover-crop gently so it fills the header without distortion.
+        let mut rgba = if (w as f32 / h.max(1) as f32) > (sw as f32 / crop_h as f32) * 1.15 {
+            // Very wide terminal: scale to match height and center on twilight sky backdrop
+            let scaled = cropped.resize(w, h, image::imageops::FilterType::Lanczos3).to_rgba8();
+            let mut canvas = RgbaImage::new(w, h);
+            for y in 0..h {
+                let k = y as f32 / h.max(1) as f32;
+                let bg = Rgba([
+                    (22.0 + 36.0 * k) as u8,
+                    (18.0 + 20.0 * k) as u8,
+                    (36.0 - 10.0 * k) as u8,
+                    255,
+                ]);
+                for x in 0..w {
+                    canvas.put_pixel(x, y, bg);
+                }
+            }
+            let ox = (w.saturating_sub(scaled.width())) / 2;
+            let oy = (h.saturating_sub(scaled.height())) / 2;
+            image::imageops::overlay(&mut canvas, &scaled, ox as i64, oy as i64);
+            canvas
+        } else {
+            cropped
+                .resize_to_fill(w, h, image::imageops::FilterType::Lanczos3)
+                .to_rgba8()
+        };
+
+        // Subtle golden top/bottom border accent
+        let wi = w as i32;
+        let hi = h as i32;
+        fill_rect(&mut rgba, 0, 0, wi, 1, [210, 170, 72, 220]);
+        fill_rect(&mut rgba, 0, hi - 1, wi, 1, [210, 170, 72, 220]);
+        return rgba;
+    }
+
+    // Fallback if asset decoding fails
     let mut img = RgbaImage::new(w, h);
     let wi = w as i32;
     let hi = h as i32;
-
-    // Dramatic sunset gradient sky + distant rolling hills
     for y in 0..hi {
-        let t = y as f32 / hi.max(1) as f32;
-        let sky = if t < 0.65 {
-            let k = t / 0.65;
-            [
-                (28.0 + 95.0 * k) as u8,
-                (26.0 + 48.0 * k) as u8,
-                (52.0 + 18.0 * (1.0 - k)) as u8,
-            ]
-        } else {
-            let k = (t - 0.65) / 0.35;
-            [
-                (123.0 - 75.0 * k) as u8,
-                (74.0 - 38.0 * k) as u8,
-                (34.0 - 14.0 * k) as u8,
-            ]
-        };
         for x in 0..wi {
-            img.put_pixel(x as u32, y as u32, Rgba([sky[0], sky[1], sky[2], 255]));
+            img.put_pixel(x as u32, y as u32, Rgba([28, 26, 48, 255]));
         }
     }
-
-    // Distant silhouette hills + foreground ridge
-    for x in 0..wi {
-        let xf = x as f32 / wi.max(1) as f32;
-        let hill1 = (hi as f32 * (0.64 + 0.08 * (xf * 7.5).sin() + 0.04 * (xf * 15.0).cos())) as i32;
-        let hill2 = (hi as f32 * (0.78 + 0.06 * (xf * 5.2 + 1.2).sin())) as i32;
-        for y in hill1.clamp(0, hi)..hi {
-            img.put_pixel(x as u32, y as u32, Rgba([44, 38, 46, 255]));
-        }
-        for y in hill2.clamp(0, hi)..hi {
-            img.put_pixel(x as u32, y as u32, Rgba([26, 36, 28, 255]));
-        }
-    }
-
-    // Subtle battlefield cannon silhouettes & flags on left and right edges
-    let ground_y = (hi as f32 * 0.78) as i32;
-    for side_x in [wi / 10, wi - wi / 10] {
-        // Flagpole & fluttering banner
-        draw_line(&mut img, side_x, ground_y - 22, side_x, ground_y + 2, [220, 210, 185, 255], 1);
-        let flag_col = if side_x < wi / 2 {
-            [42, 108, 225, 255]
-        } else {
-            [215, 52, 56, 255]
-        };
-        fill_rect(&mut img, side_x + 1, ground_y - 22, 14, 9, flag_col);
-        fill_rect(&mut img, side_x + 1, ground_y - 19, 14, 3, [245, 245, 245, 220]);
-    }
-
-    // Crisp pixel-art "BLITZTERM" title centered with drop shadow
     let title = "BLITZTERM";
     let scale = ((hi / 14).clamp(2, 6)).min((wi / (title.len() as i32 * 7)).max(2));
-    let char_adv = 6 * scale;
-    let total_w = title.len() as i32 * char_adv - scale;
-    let start_x = (wi - total_w) / 2;
-    let start_y = (hi - 7 * scale) / 2 - (hi / 16);
-
-    draw_text_5x7(&mut img, start_x + scale / 2 + 1, start_y + scale / 2 + 1, title, scale, [16, 12, 18, 220]);
-    draw_text_5x7(&mut img, start_x, start_y, title, scale, [255, 218, 82, 255]);
-
+    let total_w = title.len() as i32 * 6 * scale - scale;
+    draw_text_5x7(
+        &mut img,
+        (wi - total_w) / 2,
+        (hi - 7 * scale) / 2,
+        title,
+        scale,
+        [255, 218, 82, 255],
+    );
     img
 }
 
 /// Renders a thematic pixel-art campaign preview card for the Main Menu details panel.
+/// Automatically loads `campaigns/<id>/preview.jpg` (or `.png`) when present.
 fn render_campaign_card(w: u32, h: u32, campaign_id: &str, _era: &str) -> RgbaImage {
+    let jpg_path = format!("campaigns/{}/preview.jpg", campaign_id);
+    let png_path = format!("campaigns/{}/preview.png", campaign_id);
+    let loaded = image::open(&jpg_path)
+        .or_else(|_| image::open(&png_path))
+        .or_else(|e| {
+            if campaign_id == "napoleonic" {
+                image::load_from_memory(EMBEDDED_NAPOLEONIC_PREVIEW)
+            } else {
+                Err(e)
+            }
+        });
+
+    if let Ok(src) = loaded {
+        let mut rgba = src
+            .resize_to_fill(w, h, image::imageops::FilterType::Lanczos3)
+            .to_rgba8();
+        let wi = w as i32;
+        let hi = h as i32;
+        fill_rect(&mut rgba, 0, 0, wi, 1, [160, 140, 92, 220]);
+        fill_rect(&mut rgba, 0, hi - 1, wi, 1, [160, 140, 92, 220]);
+        fill_rect(&mut rgba, 0, 0, 1, hi, [160, 140, 92, 220]);
+        fill_rect(&mut rgba, wi - 1, 0, 1, hi, [160, 140, 92, 220]);
+        return rgba;
+    }
+
+    // Procedural fallback for future campaigns without a custom preview image yet
     let mut img = RgbaImage::new(w, h);
     let wi = w as i32;
     let hi = h as i32;
-
-    // Sky + battlefield ground
     let horizon = (hi as f32 * 0.56) as i32;
     for y in 0..hi {
         let col = if y < horizon {
             let k = y as f32 / horizon.max(1) as f32;
-            [
-                (48.0 + 70.0 * k) as u8,
-                (76.0 + 52.0 * k) as u8,
-                (126.0 + 36.0 * k) as u8,
-            ]
+            [(48.0 + 70.0 * k) as u8, (76.0 + 52.0 * k) as u8, (126.0 + 36.0 * k) as u8]
         } else {
             let k = (y - horizon) as f32 / (hi - horizon).max(1) as f32;
-            [
-                (76.0 - 26.0 * k) as u8,
-                (112.0 - 34.0 * k) as u8,
-                (58.0 - 18.0 * k) as u8,
-            ]
+            [(76.0 - 26.0 * k) as u8, (112.0 - 34.0 * k) as u8, (58.0 - 18.0 * k) as u8]
         };
         for x in 0..wi {
             img.put_pixel(x as u32, y as u32, Rgba([col[0], col[1], col[2], 255]));
         }
     }
-
-    // Rolling Pratzen-like hills
-    for x in 0..wi {
-        let xf = x as f32 / wi.max(1) as f32;
-        let hy = horizon - (hi as f32 * 0.14 * (xf * 4.2).sin().abs()) as i32;
-        for y in hy.clamp(0, hi)..horizon {
-            img.put_pixel(x as u32, y as u32, Rgba([64, 92, 54, 255]));
-        }
-    }
-
-    // Gunsmoke clouds
-    for (cx, cy, r) in [
-        (wi / 4, horizon - 4, hi / 8),
-        (wi / 2, horizon - 8, hi / 7),
-        ((wi * 3) / 4, horizon - 3, hi / 9),
-    ] {
-        fill_circle(&mut img, cx, cy, r.max(4), [225, 222, 214, 155]);
-        fill_circle(&mut img, cx + r / 2, cy + 2, (r * 3 / 4).max(3), [240, 238, 232, 130]);
-    }
-
-    // Mini marching infantry lines & cannons (blue left vs red right)
-    let row_y = horizon + (hi - horizon) / 2;
-    for i in 0..4 {
-        let lx = wi / 6 + i * (wi / 14);
-        fill_rect(&mut img, lx, row_y - 6, 8, 10, [26, 68, 156, 255]);
-        fill_rect(&mut img, lx + 1, row_y - 9, 6, 3, [235, 215, 185, 255]);
-        let rx = wi - wi / 6 - i * (wi / 14);
-        fill_rect(&mut img, rx, row_y - 6, 8, 10, [166, 34, 42, 255]);
-        fill_rect(&mut img, rx + 1, row_y - 9, 6, 3, [235, 215, 185, 255]);
-    }
-
-    // Campaign-specific tricolor / flag emblem on top-left
-    if campaign_id == "napoleonic" {
-        fill_rect(&mut img, 10, 8, 8, 16, [24, 68, 168, 255]);
-        fill_rect(&mut img, 18, 8, 8, 16, [242, 244, 248, 255]);
-        fill_rect(&mut img, 26, 8, 8, 16, [202, 38, 46, 255]);
-        draw_line(&mut img, 9, 7, 9, 28, [230, 210, 140, 255], 1);
-    }
-
-    // Crisp dark frame around preview card
     fill_rect(&mut img, 0, 0, wi, 1, [90, 100, 115, 255]);
     fill_rect(&mut img, 0, hi - 1, wi, 1, [90, 100, 115, 255]);
     fill_rect(&mut img, 0, 0, 1, hi, [90, 100, 115, 255]);
     fill_rect(&mut img, wi - 1, 0, 1, hi, [90, 100, 115, 255]);
-
     img
 }
 
@@ -964,24 +946,25 @@ fn draw_unit_counter(
     };
 
     // Larger, bolder counter proportional to zoom!
-    let w = sc(38, zoom).max(30);
-    let h = sc(28, zoom).max(22);
-    let top_h = (h * 60) / 100;
+    let w = sc(40, zoom).max(32);
+    let h = sc(30, zoom).max(24);
+    let top_h = (h * 64) / 100;
     let bot_h = h - top_h;
     let x0 = cx - w / 2;
-    let y0 = cy - h / 2 + sc(3, zoom);
+    let y0 = cy - h / 2 + sc(2, zoom);
 
-    fill_rect(img, x0 + 2, y0 + 2, w, h, [0, 0, 0, 125]);
+    fill_rect(img, x0 + 2, y0 + 2, w, h, [0, 0, 0, 135]);
     fill_rect(img, x0, y0, w, top_h, top_col);
     fill_rect(img, x0, y0 + top_h, w, bot_h, bot_col);
-    // Crisp bevel
-    fill_rect(img, x0, y0, w, 1, [235, 240, 250, 175]);
-    fill_rect(img, x0, y0, 1, h, [235, 240, 250, 150]);
-    fill_rect(img, x0, y0 + h - 1, w, 1, [10, 12, 18, 220]);
-    fill_rect(img, x0 + w - 1, y0, 1, h, [10, 12, 18, 220]);
+    // Crisp bevel & divider
+    fill_rect(img, x0, y0, w, 1, [235, 240, 250, 185]);
+    fill_rect(img, x0, y0, 1, h, [235, 240, 250, 155]);
+    fill_rect(img, x0 + 1, y0 + top_h, w - 2, 1, [12, 14, 20, 140]);
+    fill_rect(img, x0, y0 + h - 1, w, 1, [10, 12, 18, 225]);
+    fill_rect(img, x0 + w - 1, y0, 1, h, [10, 12, 18, 225]);
 
-    // Bold scaled pixel-art unit class sprite
-    draw_class_sprite(img, cx, y0 + top_h / 2, ut.class, [248, 250, 255, 255], zoom);
+    // High-contrast handcrafted 20x12 pixel-art unit class sprite with 1px dark outline
+    draw_class_sprite(img, cx, y0 + top_h / 2, ut.class, top_h - 2, w - 4);
 
     // Strength digits in bottom-left (scaled 1x or 2x for crisp readability!)
     let str_col = if unit.strength <= 3 {
@@ -1029,52 +1012,159 @@ fn draw_unit_counter(
     }
 }
 
+/// Draws a handcrafted 20x12 pixel-art unit class icon with crisp dark outline and shading,
+/// nearest-neighbor scaled to fit cleanly inside the counter's top badge area.
 fn draw_class_sprite(
     img: &mut RgbaImage,
     cx: i32,
     cy: i32,
     class: UnitClass,
-    col: [u8; 4],
-    zoom: f32,
+    max_h: i32,
+    max_w: i32,
 ) {
-    let th = if zoom >= 1.25 { 2 } else { 1 };
-    let gold = [255, 224, 85, 255];
-    match class {
-        UnitClass::Infantry => {
-            draw_line(img, cx - sc(9, zoom), cy - sc(5, zoom), cx + sc(9, zoom), cy + sc(5, zoom), col, th);
-            draw_line(img, cx - sc(9, zoom), cy + sc(5, zoom), cx + sc(9, zoom), cy - sc(5, zoom), col, th);
-            fill_rect(img, cx - sc(10, zoom), cy - sc(6, zoom), sc(21, zoom), 1, [255, 255, 255, 130]);
-            fill_rect(img, cx - sc(10, zoom), cy + sc(6, zoom), sc(21, zoom), 1, [255, 255, 255, 130]);
-        }
-        UnitClass::EliteInfantry => {
-            fill_rect(img, cx - sc(8, zoom), cy + sc(2, zoom), sc(17, zoom), sc(3, zoom).max(2), gold);
-            fill_rect(img, cx - sc(8, zoom), cy - sc(3, zoom), sc(3, zoom).max(2), sc(5, zoom), gold);
-            fill_rect(img, cx - sc(1, zoom), cy - sc(6, zoom), sc(3, zoom).max(2), sc(8, zoom), gold);
-            fill_rect(img, cx + sc(6, zoom), cy - sc(3, zoom), sc(3, zoom).max(2), sc(5, zoom), gold);
-        }
-        UnitClass::Skirmisher => {
-            draw_line(img, cx - sc(8, zoom), cy, cx + sc(8, zoom), cy, col, th);
-            draw_line(img, cx, cy - sc(6, zoom), cx, cy + sc(6, zoom), col, th);
-            fill_circle(img, cx, cy, sc(4, zoom).max(3), [255, 255, 255, 110]);
-        }
-        UnitClass::Cavalry => {
-            draw_line(img, cx - sc(10, zoom), cy + sc(5, zoom), cx + sc(10, zoom), cy - sc(5, zoom), col, th + 1);
-            fill_rect(img, cx + sc(6, zoom), cy - sc(6, zoom), sc(5, zoom).max(3), sc(4, zoom).max(3), gold);
-        }
-        UnitClass::Artillery => {
-            draw_line(img, cx - sc(9, zoom), cy + sc(1, zoom), cx + sc(9, zoom), cy - sc(4, zoom), col, th + 1);
-            fill_circle(img, cx - sc(2, zoom), cy + sc(2, zoom), sc(4, zoom).max(3), gold);
-        }
-        UnitClass::Armor => {
-            fill_rect(img, cx - sc(9, zoom), cy, sc(18, zoom), sc(5, zoom).max(3), col);
-            fill_rect(img, cx - sc(5, zoom), cy - sc(4, zoom), sc(10, zoom), sc(4, zoom).max(3), col);
-            fill_rect(img, cx + sc(3, zoom), cy - sc(3, zoom), sc(8, zoom), sc(2, zoom).max(2), col);
-        }
-        UnitClass::Fortification => {
-            fill_rect(img, cx - sc(8, zoom), cy - sc(2, zoom), sc(17, zoom), sc(8, zoom), col);
-            for ox in [-8, -2, 4, 7] {
-                fill_rect(img, cx + sc(ox, zoom), cy - sc(6, zoom), sc(3, zoom).max(2), sc(4, zoom).max(2), col);
-            }
+    // Legend:
+    // '.' transparent
+    // 'K' dark outline        [14, 16, 24]
+    // 'L' bright highlight    [252, 252, 255]
+    // 'M' mid steel / silver  [202, 212, 226]
+    // 'S' shaded steel / dark [112, 122, 138]
+    // 'G' rich gold / brass   [252, 206, 62]
+    // 'W' warm wood / bronze  [184, 122, 62]
+    // 'R' crimson accent      [235, 62, 68]
+    let sprite: [&str; 12] = match class {
+        // Crossed bayoneted rifles (timeless infantry emblem)
+        UnitClass::Infantry => [
+            ".KK..............KK.",
+            "KLLK............KLLK",
+            ".KLMK..........KMLK.",
+            "..KMMK........KMMK..",
+            "...KMMK......KMMK...",
+            "....KMMK....KMMK....",
+            ".....KMMK..KMMK.....",
+            "......KMMKKMMK......",
+            ".....KWWKKKKWWK.....",
+            "....KWWWKKKKWWWK....",
+            "...KWWWK....KWWWK...",
+            "...KKKK......KKKK...",
+        ],
+        // Imperial / Royal Crown with gold & crimson jewels (elite guard emblem)
+        UnitClass::EliteInfantry => [
+            ".........KK.........",
+            "........KLLK........",
+            "..KK....KGGK....KK..",
+            ".KLLK...KGGK...KLLK.",
+            ".KGGK..KGGGGK..KGGK.",
+            "..KGGKKGGRRGGKKGGK..",
+            "..KGGGGGGRRGGGGGGK..",
+            "...KGGRGGRRGGRGGK...",
+            "...KGGGGGGGGGGGGK...",
+            "...KLLLLLLLLLLLLK...",
+            "...KWWWWWWWWWWWWK...",
+            "....KKKKKKKKKKKK....",
+        ],
+        // Precision optic crosshair with glowing center dot (skirmisher / recon)
+        UnitClass::Skirmisher => [
+            "........KKKK........",
+            "......KKLLLLKK......",
+            ".....KLLKGGKLLK.....",
+            "....KLLK.KK.KLLK....",
+            "...KLLK..KK..KLLK...",
+            "..KLLKKKRRRRKKKLLK..",
+            "..KLLKKKRRRRKKKLLK..",
+            "...KLLK..KK..KLLK...",
+            "....KLLK.KK.KLLK....",
+            ".....KLLKGGKLLK.....",
+            "......KKLLLLKK......",
+            "........KKKK........",
+        ],
+        // Chess-knight horse head with golden bridle & shaded mane (cavalry)
+        UnitClass::Cavalry => [
+            "........KKKK........",
+            ".......KLLKK........",
+            "......KLLLLKK.......",
+            ".....KLLKLLWWK......",
+            "....KLLLLLLWWWK.....",
+            "...KLLLLGLLLWWWK....",
+            "...KLLKKGGLLLWWK....",
+            "...KKK..KGGLLWWK....",
+            "........KMMLLWWK....",
+            ".......KMMMMLLWK....",
+            "......KMMMMMMMMK....",
+            "......KKKKKKKKKK....",
+        ],
+        // Field cannon with brass barrel, spoked wooden wheel & trail (artillery)
+        UnitClass::Artillery => [
+            ".............KKKKKK.",
+            "...........KKGGGGGGK",
+            ".........KKGGLLLLGGK",
+            ".......KKGGGGGGGGKK.",
+            ".....KKGGGGGGKKKK...",
+            "....KGGKKWWKK.......",
+            "...KWWKWWLLWWK......",
+            "..KWWKWLLKKLLWK.....",
+            ".KWWKWWKKGGKKWWK....",
+            ".KKK.KWLLKKLLWK.....",
+            "......KWWLLWWK......",
+            ".......KKKKKK.......",
+        ],
+        // Armored tank profile with turret, barrel & roadwheels (armor)
+        UnitClass::Armor => [
+            "....................",
+            "......KKKKKK........",
+            ".....KLLLLLLKKKKKKKK",
+            "....KLLMMMMMGGGGGGGK",
+            "....KMMMMMMMKKKKKKKK",
+            "..KKKLLLLLLLLLKKK...",
+            ".KLLMMMMMMMMMMMMMK..",
+            ".KMMMMMMMMMMMMMMMK..",
+            ".KSSKKKKKKKKKKKKSSK.",
+            ".KSKGKGGKGGKGGKGKSK.",
+            "..KKKKKKKKKKKKKKKK..",
+            "....................",
+        ],
+        // Battlemented stone fortress tower with arched gate (fortification)
+        UnitClass::Fortification => [
+            "..KKK...KKKK...KKK..",
+            "..KLLK..KLLK..KLLK..",
+            "..KLLKKKKLLKKKKLLK..",
+            "..KLLLLLLLLLLLLLLK..",
+            "..KMMKMMMMMMKMMMMK..",
+            "..KMMMMMMMMMMMMMMK..",
+            "..KMMMMKKKKKKMMMMK..",
+            "..KMMMKSSSSSSKMMMK..",
+            "..KMMMKSSSSSSKMMMK..",
+            "..KMMMKSSSSSSKMMMK..",
+            "..KSSSKSSSSSSKSSSK..",
+            "..KKKKKKKKKKKKKKKK..",
+        ],
+    };
+
+    let src_w = 20i32;
+    let src_h = 12i32;
+    let scale_x = max_w.max(src_w) as f32 / src_w as f32;
+    let scale_y = max_h.max(src_h) as f32 / src_h as f32;
+    let scale = scale_x.min(scale_y).max(1.0);
+    let dst_w = ((src_w as f32) * scale).round() as i32;
+    let dst_h = ((src_h as f32) * scale).round() as i32;
+    let x0 = cx - dst_w / 2;
+    let y0 = cy - dst_h / 2;
+
+    for dy in 0..dst_h {
+        let sy = ((dy * src_h) / dst_h).clamp(0, src_h - 1) as usize;
+        let row_bytes = sprite[sy].as_bytes();
+        for dx in 0..dst_w {
+            let sx = ((dx * src_w) / dst_w).clamp(0, src_w - 1) as usize;
+            let col = match row_bytes[sx] {
+                b'K' => [14, 16, 24, 255],
+                b'L' => [252, 252, 255, 255],
+                b'M' => [202, 212, 226, 255],
+                b'S' => [92, 102, 118, 255],
+                b'G' => [252, 206, 62, 255],
+                b'W' => [186, 124, 62, 255],
+                b'R' => [235, 62, 68, 255],
+                _ => continue,
+            };
+            blend_px(img, x0 + dx, y0 + dy, col);
         }
     }
 }
@@ -1134,5 +1224,44 @@ fn draw_text_5x7(img: &mut RgbaImage, x: i32, y: i32, text: &str, scale: i32, co
             }
         }
         cx += 6 * scale;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_menu_assets_and_unit_sprites_render() {
+        let banner = render_title_banner(640, 160);
+        assert_eq!(banner.dimensions(), (640, 160));
+        let card = render_campaign_card(480, 220, "napoleonic", "Napoleonic");
+        assert_eq!(card.dimensions(), (480, 220));
+
+        let classes = [
+            UnitClass::Infantry,
+            UnitClass::EliteInfantry,
+            UnitClass::Skirmisher,
+            UnitClass::Cavalry,
+            UnitClass::Artillery,
+            UnitClass::Armor,
+            UnitClass::Fortification,
+        ];
+        // Render crisp preview sheet of all 7 unit classes on blue & red counters
+        let mut sheet = RgbaImage::from_pixel(620, 180, Rgba([46, 72, 42, 255]));
+        for (i, &cls) in classes.iter().enumerate() {
+            let cx = 48 + i as i32 * 86;
+            // Blue counter (1.3x scale)
+            fill_rect(&mut sheet, cx - 26, 20, 52, 40, [24, 68, 156, 255]);
+            fill_rect(&mut sheet, cx - 26, 46, 52, 14, [14, 40, 114, 255]);
+            draw_class_sprite(&mut sheet, cx, 33, cls, 24, 48);
+            // Red counter (1.8x scale)
+            fill_rect(&mut sheet, cx - 34, 82, 68, 52, [156, 30, 38, 255]);
+            fill_rect(&mut sheet, cx - 34, 116, 68, 18, [96, 18, 22, 255]);
+            draw_class_sprite(&mut sheet, cx, 99, cls, 32, 62);
+        }
+        if let Ok(path) = std::env::var("BLITZTERM_DUMP_PREVIEW") {
+            let _ = sheet.save(&path);
+        }
     }
 }

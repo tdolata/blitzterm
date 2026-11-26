@@ -431,11 +431,15 @@ impl App {
             return;
         }
 
-        // Global Ctrl+Q asks to quit the entire application
+        // Global Ctrl+Q: on MainMenu asks to quit the app; from any scenario/campaign screen asks to return to MainMenu
         if key.modifiers.contains(KeyModifiers::CONTROL)
             && matches!(key.code, KeyCode::Char('q') | KeyCode::Char('Q'))
         {
-            self.confirm_dialog = Some(ConfirmAction::QuitApp);
+            self.confirm_dialog = Some(if self.screen == Screen::MainMenu {
+                ConfirmAction::QuitApp
+            } else {
+                ConfirmAction::LeaveScenario
+            });
             return;
         }
 
