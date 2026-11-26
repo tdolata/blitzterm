@@ -233,7 +233,7 @@ fn compute_render_hash(area: Rect, app: &App, game: &GameState) -> u64 {
     game.fow_enabled.hash(&mut h);
     game.visible_hexes.len().hash(&mut h);
     game.explored_hexes.len().hash(&mut h);
-    app.cursor.hash(&mut h);
+    app.gfx_cursor.hash(&mut h);
     app.camera_col.hash(&mut h);
     app.camera_row.hash(&mut h);
     app.selected_unit_id.hash(&mut h);
@@ -351,7 +351,7 @@ fn render_pixel_map(img_w: u32, img_h: u32, app: &App, game: &GameState) -> Rgba
             let visible = game.is_visible_to_player(hex);
             let explored = game.is_explored_by_player(hex);
 
-            let is_cursor = hex == app.cursor && !app.is_ai_animating();
+            let is_cursor = app.gfx_cursor == Some(hex) && !app.is_ai_animating();
             let is_ai_actor = app.ai_highlight_actor == Some(hex);
             let is_ai_target = app.ai_highlight_target == Some(hex);
             let is_selected = app

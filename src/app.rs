@@ -65,6 +65,9 @@ pub struct App {
     pub screen: Screen,
     pub game: Option<GameState>,
     pub cursor: Hex,
+    /// Cursor hex rendered on the pixel-art map (updated on clicks/keyboard, NOT on mouse hover,
+    /// so hovering over hexes updates the text Inspector instantaneously without re-encoding Sixel).
+    pub gfx_cursor: Option<Hex>,
     pub camera_col: i32,
     pub camera_row: i32,
     pub selected_unit_id: Option<u32>,
@@ -119,6 +122,7 @@ impl App {
             screen: Screen::MainMenu,
             game: None,
             cursor: Hex::new(0, 0),
+            gfx_cursor: None,
             camera_col: 0,
             camera_row: 0,
             selected_unit_id: None,
@@ -319,6 +323,7 @@ impl App {
             (SavedScreen::InBattle, Some(battle)) if battle.scenario_index < camp.scenarios.len() => {
                 let state = GameState::from_saved_state(camp, battle);
                 self.cursor = save.cursor.unwrap_or(Hex::new(0, 0));
+                self.gfx_cursor = Some(self.cursor);
                 self.camera_col = save.camera_col;
                 self.camera_row = save.camera_row;
                 self.game = Some(state);
@@ -396,6 +401,7 @@ impl App {
             .map(|u| u.pos)
             .unwrap_or(Hex::new(0, 0));
         self.cursor = start_hex;
+        self.gfx_cursor = Some(start_hex);
         self.camera_col = (start_hex.col - 3).max(0);
         self.camera_row = (start_hex.row - 2).max(0);
         self.selected_unit_id = None;
@@ -447,7 +453,10 @@ impl App {
             Screen::MainMenu => self.handle_menu_key(key),
             Screen::CampaignHQ => self.handle_hq_key(key),
             Screen::Briefing => self.handle_briefing_key(key),
-            Screen::Playing => self.handle_playing_key(key),
+            Screen::Playing => {
+                self.handle_playing_key(key);
+                self.gfx_cursor = Some(self.cursor);
+            }
             Screen::PurchaseModal => self.handle_purchase_key(key),
             Screen::UpgradeModal => self.handle_upgrade_key(key),
             Screen::HelpModal => match key.code {
@@ -682,6 +691,7 @@ impl App {
                 }
                 if let Some(hex) = self.screen_to_hex(mouse.column, mouse.row) {
                     self.cursor = hex;
+                    self.gfx_cursor = Some(hex);
                     self.activate_cursor();
                     if let Some(g) = &self.game {
                         if g.outcome != ScenarioOutcome::Ongoing {
@@ -703,8 +713,9 @@ impl App {
             }
             MouseEventKind::Down(MouseButton::Right) => {
                 self.status_message = None;
-                let had = self.selected_unit_id.is_some();
+                let had = self.selected_unit_id.is_some() || self.gfx_cursor.is_some();
                 self.clear_selection();
+                self.gfx_cursor = None;
                 had
             }
             _ => false,
@@ -814,6 +825,7 @@ impl App {
 
     fn jump_camera_to(&mut self, hex: Hex) {
         self.cursor = hex;
+        self.gfx_cursor = Some(hex);
         let (vis_cols, vis_rows) = self.visible_map_grid();
         if let Some(g) = &self.game {
             let max_col = (g.width as i32 - vis_cols).max(0);

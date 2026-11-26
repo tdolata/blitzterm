@@ -124,21 +124,27 @@ fn run_loop(
         }
 
         if event::poll(Duration::from_millis(40))? {
-            match event::read()? {
-                Event::Key(key) if key.kind == KeyEventKind::Press => {
-                    app.handle_key(key);
-                    needs_redraw = true;
-                }
-                Event::Mouse(mouse) => {
-                    if app.handle_mouse(mouse) {
+            // Drain all queued input events before redrawing so fast mouse sweeps coalesce cleanly
+            loop {
+                match event::read()? {
+                    Event::Key(key) if key.kind == KeyEventKind::Press => {
+                        app.handle_key(key);
                         needs_redraw = true;
                     }
+                    Event::Mouse(mouse) => {
+                        if app.handle_mouse(mouse) {
+                            needs_redraw = true;
+                        }
+                    }
+                    Event::Resize(_, _) => {
+                        gfx.invalidate();
+                        needs_redraw = true;
+                    }
+                    _ => {}
                 }
-                Event::Resize(_, _) => {
-                    gfx.invalidate();
-                    needs_redraw = true;
+                if app.should_quit || !event::poll(Duration::ZERO)? {
+                    break;
                 }
-                _ => {}
             }
         }
     }
