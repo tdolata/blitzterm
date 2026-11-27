@@ -8,7 +8,7 @@
 - **Nazwa:** `BlitzTerm` (komenda/binarka: `blitzterm`)
 - **Gatunek:** Turowa strategia operacyjna w trybie tekstowym w terminalu, wzorowana na klasycznym *Panzer General*.
 - **Założenie wieloepokowe:** Gra składa się z wielu niezależnych, historycznie spójnych kampanii (osobne katalogi w `campaigns/<id>/`, każda z własnymi historycznymi jednostkami i sekwencją rzeczywistych bitew).
-- **TWARDA ZASADA HISTORYCZNOŚCI SCENARIUSZY:** Każdy scenariusz — w tym ukształtowanie terenu, rozmiar i proporcje mapy, pogoda startowa, historyczny skład wojsk (OOB), ich wyjściowe rozstawienie oraz harmonogram posiłków/uzupełnień — musi być zawsze możliwie najwierniej zgodny z przekazami historycznymi.
+- **TWARDA ZASADA HISTORYCZNOŚCI SCENARIUSZY I TOPOGRAFII:** Każdy scenariusz — w tym ukształtowanie terenu (realistyczny przebieg meandrujących rzek, linii brzegowych, wzgórz, lasów, bagien i sieci dróg zgodny z rzeczywistym przekazem historycznym — **bezwzględny zakaz prostokątnych kratownic dróg**), rozmiar i proporcje mapy, pogoda startowa, historyczny skład wojsk (OOB), ich wyjściowe rozstawienie oraz harmonogram posiłków/uzupełnień — musi być zawsze możliwie najwierniej zgodny z przekazami historycznymi.
 
 ---
 

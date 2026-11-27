@@ -2,6 +2,7 @@
 
 ## Historyczność scenariuszy i kampanii
 - Każdy scenariusz — ukształtowanie terenu, rozmiar i proporcje mapy, pogoda startowa, historyczny skład wojsk (OOB), wyjściowe rozstawienie oraz harmonogram posiłków i uzupełnień — musi być zawsze możliwie najwierniej zgodny z przekazami historycznymi.
+- **Wierna topografia i zakaz kratownic:** w bitwach historycznych teren (przebieg rzek i ich zakola, linia brzegowa, pasma wzgórz i gór, kompleksy leśne, bagna oraz sieć dróg) musi zawsze możliwie wiernie odzwierciedlać rzeczywiste pole bitwy z przekazów historycznych. Nigdy nie twórz sztucznych prostokątnych kratownic dróg ani prostych pionowych kresek rzek (również w kampaniach sci-fi/fantasy — zwłaszcza w kosmosie, gdzie zamiast siatki dróg stosuj naturalne pasy asteroid i mgławice).
 - Cała zawartość historyczna (jednostki, mapy, daty, nazwy bitew, ilustracje kampanii) mieszka wyłącznie w `campaigns/<id>/`.
 
 ## Ponadepokowość silnika i Pomoc (`?`)

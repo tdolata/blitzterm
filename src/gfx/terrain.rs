@@ -230,16 +230,32 @@ pub(super) fn draw_pixel_connections(
     }
 
     let dim = if visible { 1.0 } else { 0.5 };
-    let is_space = game.active_theme() == CampaignTheme::Space;
-    let river_col = if is_space {
-        [(145.0 * dim) as u8, (55.0 * dim) as u8, (95.0 * dim) as u8, 220]
+    let theme = game.active_theme();
+    let is_space = theme == CampaignTheme::Space;
+    let is_desert = theme == CampaignTheme::Desert;
+    let river_bank_col = if is_space {
+        [(110.0 * dim) as u8, (35.0 * dim) as u8, (72.0 * dim) as u8, 170]
+    } else if is_desert {
+        [(132.0 * dim) as u8, (112.0 * dim) as u8, (76.0 * dim) as u8, 220]
     } else {
-        [(38.0 * dim) as u8, (112.0 * dim) as u8, (192.0 * dim) as u8, 255]
+        [(28.0 * dim) as u8, (78.0 * dim) as u8, (140.0 * dim) as u8, 230]
+    };
+    let river_col = if is_space {
+        [(155.0 * dim) as u8, (58.0 * dim) as u8, (102.0 * dim) as u8, 210]
+    } else {
+        [(46.0 * dim) as u8, (124.0 * dim) as u8, (204.0 * dim) as u8, 255]
+    };
+    let road_edge_col = if is_desert {
+        [(136.0 * dim) as u8, (106.0 * dim) as u8, (64.0 * dim) as u8, 200]
+    } else {
+        [(112.0 * dim) as u8, (96.0 * dim) as u8, (64.0 * dim) as u8, 210]
     };
     let road_col = if is_space {
-        [(55.0 * dim) as u8, (165.0 * dim) as u8, (215.0 * dim) as u8, 220]
+        [(65.0 * dim) as u8, (175.0 * dim) as u8, (225.0 * dim) as u8, 125]
+    } else if is_desert {
+        [(198.0 * dim) as u8, (168.0 * dim) as u8, (118.0 * dim) as u8, 240]
     } else {
-        [(175.0 * dim) as u8, (152.0 * dim) as u8, (104.0 * dim) as u8, 255]
+        [(176.0 * dim) as u8, (154.0 * dim) as u8, (108.0 * dim) as u8, 245]
     };
     let rw = (7.0 * zoom).round().max(4.0) as i32;
     let rdw = (4.0 * zoom).round().max(2.0) as i32;
@@ -254,6 +270,7 @@ pub(super) fn draw_pixel_connections(
         let my = (cy + ny) / 2;
 
         if is_water && matches!(nt, TerrainType::River | TerrainType::Water | TerrainType::Bridge) {
+            draw_line(img, cx, cy, mx, my, river_bank_col, rw + 2);
             draw_line(img, cx, cy, mx, my, river_col, rw);
         }
         if is_road
@@ -262,7 +279,19 @@ pub(super) fn draw_pixel_connections(
                 TerrainType::Road | TerrainType::Bridge | TerrainType::Town | TerrainType::City
             )
         {
-            draw_line(img, cx, cy, mx, my, road_col, rdw);
+            if is_space {
+                // Subtle dashed navigation vector in space
+                let steps = ((mx - cx).abs().max((my - cy).abs())).max(1);
+                for i in (0..=steps).step_by(4) {
+                    let t = i as f32 / steps as f32;
+                    let px = (cx as f32 + (mx - cx) as f32 * t).round() as i32;
+                    let py = (cy as f32 + (my - cy) as f32 * t).round() as i32;
+                    fill_rect(img, px, py, 2, 2, road_col);
+                }
+            } else {
+                draw_line(img, cx, cy, mx, my, road_edge_col, rdw + 2);
+                draw_line(img, cx, cy, mx, my, road_col, rdw);
+            }
         }
     }
 }
@@ -371,40 +400,70 @@ pub(super) fn draw_terrain_art(
         return;
     }
 
+    let is_desert = theme == CampaignTheme::Desert;
+    let seed = (hex.col.wrapping_mul(73) ^ hex.row.wrapping_mul(151)).abs();
+
     match terrain {
         TerrainType::Forest => {
-            let trees = [(-10, -4), (8, -6), (-2, 6), (11, 5)];
-            for (ox, oy) in trees {
-                let tx = cx + sc(ox, zoom) + ((hex.col + oy) % 2);
-                let ty = cy + sc(oy, zoom);
-                fill_rect(img, tx - 1, ty + sc(2, zoom), sc(2, zoom).max(2), sc(4, zoom).max(3), d([72, 48, 30]));
-                fill_circle(img, tx, ty - 1, sc(5, zoom).max(3), d([22, 68, 28]));
-                fill_circle(img, tx - 1, ty - sc(3, zoom), sc(3, zoom).max(2), d([48, 122, 46]));
+            if is_desert {
+                // Desert oasis: small blue pool + palm trees with curved fronds
+                fill_circle(img, cx, cy + sc(4, zoom), sc(5, zoom).max(3), d([46, 128, 178]));
+                let palms = [(-8, -2), (7, -3), (-1, -5)];
+                for (ox, oy) in palms {
+                    let px = cx + sc(ox, zoom) + ((seed + ox) % 2);
+                    let py = cy + sc(oy, zoom);
+                    fill_rect(img, px - 1, py, sc(2, zoom).max(2), sc(6, zoom).max(4), d([118, 82, 46]));
+                    fill_rect(img, px - sc(4, zoom), py - sc(1, zoom), sc(8, zoom).max(5), sc(2, zoom).max(2), d([58, 128, 52]));
+                    fill_rect(img, px - sc(2, zoom), py - sc(3, zoom), sc(5, zoom).max(3), sc(2, zoom).max(2), d([82, 152, 66]));
+                }
+            } else {
+                let trees = [(-10, -4), (8, -6), (-2, 6), (11, 5), (2, -2)];
+                let count = if seed % 3 == 0 { 5 } else { 4 };
+                for &(ox, oy) in &trees[..count] {
+                    let tx = cx + sc(ox, zoom) + ((hex.col + oy) % 3) - 1;
+                    let ty = cy + sc(oy, zoom) + ((hex.row + ox) % 2);
+                    fill_rect(img, tx - 1, ty + sc(2, zoom), sc(2, zoom).max(2), sc(4, zoom).max(3), d([72, 48, 30]));
+                    fill_circle(img, tx, ty - 1, sc(5, zoom).max(3), d([22, 68, 28]));
+                    let canopy = if (seed + ox) % 2 == 0 { [48, 122, 46] } else { [38, 108, 42] };
+                    fill_circle(img, tx - 1, ty - sc(3, zoom), sc(3, zoom).max(2), d(canopy));
+                }
             }
         }
         TerrainType::Hill => {
-            fill_circle(img, cx - sc(5, zoom), cy + sc(3, zoom), sc(9, zoom).max(5), d([114, 96, 56]));
-            fill_circle(img, cx + sc(6, zoom), cy + sc(4, zoom), sc(7, zoom).max(4), d([118, 100, 60]));
-            fill_circle(img, cx - sc(6, zoom), cy + sc(1, zoom), sc(6, zoom).max(3), d([164, 144, 92]));
-            fill_circle(img, cx + sc(5, zoom), cy + sc(2, zoom), sc(5, zoom).max(3), d([158, 138, 88]));
+            if is_desert {
+                // Warm ochre sand dunes & wadi ridges
+                fill_circle(img, cx - sc(5, zoom), cy + sc(3, zoom), sc(9, zoom).max(5), d([152, 112, 64]));
+                fill_circle(img, cx + sc(6, zoom), cy + sc(4, zoom), sc(7, zoom).max(4), d([158, 118, 68]));
+                fill_circle(img, cx - sc(6, zoom), cy + sc(1, zoom), sc(6, zoom).max(3), d([212, 174, 112]));
+                fill_circle(img, cx + sc(5, zoom), cy + sc(2, zoom), sc(5, zoom).max(3), d([204, 166, 106]));
+            } else {
+                fill_circle(img, cx - sc(5, zoom), cy + sc(3, zoom), sc(9, zoom).max(5), d([114, 96, 56]));
+                fill_circle(img, cx + sc(6, zoom), cy + sc(4, zoom), sc(7, zoom).max(4), d([118, 100, 60]));
+                fill_circle(img, cx - sc(6, zoom), cy + sc(1, zoom), sc(6, zoom).max(3), d([164, 144, 92]));
+                fill_circle(img, cx + sc(5, zoom), cy + sc(2, zoom), sc(5, zoom).max(3), d([158, 138, 88]));
+            }
         }
         TerrainType::Mountain => {
             let h = sc(16, zoom).max(10);
+            let rock_col = if is_desert { [134, 82, 58] } else { [98, 100, 112] };
+            let cap_col = if is_desert { [176, 122, 86] } else { [228, 234, 244] };
             for dy in 0..h {
-                fill_rect(img, cx - dy, cy - sc(10, zoom) + dy, dy * 2 + 1, 1, d([98, 100, 112]));
+                fill_rect(img, cx - dy, cy - sc(10, zoom) + dy, dy * 2 + 1, 1, d(rock_col));
                 if dy < h / 3 {
-                    fill_rect(img, cx - dy / 2, cy - sc(10, zoom) + dy, dy + 1, 1, d([228, 234, 244]));
+                    fill_rect(img, cx - dy / 2, cy - sc(10, zoom) + dy, dy + 1, 1, d(cap_col));
                 }
             }
         }
         TerrainType::Town | TerrainType::City => {
             let count = if terrain == TerrainType::City { 4 } else { 2 };
             let spots = [(-10, -2), (4, -4), (-4, 6), (9, 5)];
+            let wall_col = if is_desert { [218, 194, 148] } else { [210, 194, 164] };
+            let roof_col = if is_desert { [176, 138, 88] } else { [168, 62, 48] };
             for &(ox, oy) in &spots[..count] {
                 let bx = cx + sc(ox, zoom);
                 let by = cy + sc(oy, zoom);
-                fill_rect(img, bx - sc(4, zoom), by, sc(8, zoom).max(6), sc(6, zoom).max(5), d([210, 194, 164]));
-                fill_rect(img, bx - sc(5, zoom), by - sc(3, zoom), sc(10, zoom).max(8), sc(3, zoom).max(2), d([168, 62, 48]));
+                fill_rect(img, bx - sc(4, zoom), by, sc(8, zoom).max(6), sc(6, zoom).max(5), d(wall_col));
+                fill_rect(img, bx - sc(5, zoom), by - sc(3, zoom), sc(10, zoom).max(8), sc(3, zoom).max(2), d(roof_col));
                 fill_rect(img, bx - 1, by + sc(2, zoom), sc(2, zoom).max(2), sc(3, zoom).max(2), d([72, 54, 42]));
             }
         }
@@ -450,7 +509,8 @@ pub(super) fn draw_terrain_art(
             }
         }
         TerrainType::Road => {
-            fill_circle(img, cx, cy, sc(3, zoom).max(2), d([182, 160, 112]));
+            let dot_col = if is_desert { [198, 168, 118] } else { [182, 160, 112] };
+            fill_circle(img, cx, cy, sc(2, zoom).max(2), d(dot_col));
         }
         TerrainType::Airfield => {
             // Concrete runway with dashed white centerline + small hangar
@@ -460,7 +520,33 @@ pub(super) fn draw_terrain_art(
             }
             fill_rect(img, cx - sc(6, zoom), cy - sc(9, zoom), sc(10, zoom).max(6), sc(5, zoom).max(3), d([164, 158, 146]));
         }
-        TerrainType::Clear => {}
+        TerrainType::Clear => {
+            // Subtle organic micro-landscape details (grass tufts / desert sand ripples & pebbles)
+            let ox1 = ((seed % 15) - 7) as i32;
+            let oy1 = (((seed / 7) % 11) - 5) as i32;
+            let ox2 = (((seed / 13) % 15) - 7) as i32;
+            let oy2 = (((seed / 19) % 11) - 5) as i32;
+            if is_desert {
+                draw_line(
+                    img,
+                    cx + sc(ox1 - 4, zoom),
+                    cy + sc(oy1, zoom),
+                    cx + sc(ox1 + 4, zoom),
+                    cy + sc(oy1, zoom),
+                    d([212, 182, 126]),
+                    1,
+                );
+                if seed % 3 == 0 {
+                    fill_rect(img, cx + sc(ox2, zoom), cy + sc(oy2, zoom), sc(2, zoom).max(2), sc(2, zoom).max(1), d([152, 118, 78]));
+                }
+            } else {
+                fill_rect(img, cx + sc(ox1, zoom), cy + sc(oy1, zoom), sc(2, zoom).max(1), sc(2, zoom).max(2), d([64, 108, 54]));
+                fill_rect(img, cx + sc(ox1 + 2, zoom), cy + sc(oy1 + 1, zoom), sc(2, zoom).max(1), sc(2, zoom).max(1), d([98, 142, 78]));
+                if seed % 4 == 0 {
+                    fill_rect(img, cx + sc(ox2, zoom), cy + sc(oy2, zoom), sc(2, zoom).max(2), sc(1, zoom).max(1), d([116, 120, 112]));
+                }
+            }
+        }
     }
 }
 
