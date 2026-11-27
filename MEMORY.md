@@ -101,7 +101,7 @@
 
 ### Uniwersalne (dla wszystkich epok)
 - [x] **Odwrót i poddanie się w kotle (*Retreat & Surrender*):** mocno rozbita jednostka cofa się o 1 heks (`find_retreat_hex`, traci okopanie); jeśli jest okrążona bez drogi odwrotu — poddaje się (+ premia prestiżu); widoczne ostrzeżenie `🏳` w Prognozie Walki.
-- [x] **Ruch wieloetapowy zwiadu (*Recon Move*):** jednostki zwiadowcze (`UnitType::has_recon_move()`: `Skirmisher` oraz lekka kawaleria `Cavalry` ze wzrokiem `👀 ≥ 4`) zużywają `movement_left` krok po kroku; wyróżnione **cyjanową kropką `●`** na mapie (GFX i tekst) oraz etykietą **`[ZWIAD]`** w Inspektorze.
+- [x] **Ruch wieloetapowy zwiadu (*Recon Move*):** jednostki zwiadowcze (`UnitType::has_recon_move()`: `Skirmisher` oraz lekka kawaleria `Cavalry` ze wzrokiem `👀 ≥ 4`) zużywają `movement_left` krok po kroku; wyróżnione **purpurową kropką `●`** (`#F55FFF`) na mapie (GFX i tekst) oraz etykietą **`[ZWIAD]`** w Inspektorze.
 - [x] **Faza rozstawienia (*Deployment Phase*):** przed 1. turą bitwy gracz może przestawiać i zamieniać miejscami jednostki w fioletowej strefie rozstawienia (`redeploy_unit`), a `[t]` rozpoczyna bitwę.
 - [x] **Przepełnienie weteranów (*Overstrength*, siła 11–15):** w Sztabie HQ klawisz `[o]` pozwala zwiększyć siłę jednostek rdzeniowych powyżej 10 (do `10 + ★`, maks. 15) za prestiż; siła przenosi się do kolejnych bitew.
 - [x] **Ograniczenie uzupełnień przy wrogu (*Supply / Encirclement*):** `supply_level` — 1 sąsiedni wróg ogranicza uzupełnienia i amunicję do 50%, ≥2 sąsiednich wrogów (okrążenie) całkowicie blokuje uzupełnienia (0%); wskaźnik `📦` w Inspektorze.

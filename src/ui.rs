@@ -1345,7 +1345,7 @@ fn draw_single_hex(
         if unit.side == Side::Player {
             let dot_color = if !unit.has_moved {
                 if ut.has_recon_move() {
-                    Color::Rgb(75, 235, 255)
+                    Color::Rgb(245, 95, 255)
                 } else {
                     Color::LightGreen
                 }
@@ -1746,7 +1746,7 @@ fn draw_inspector(
             meta_spans.push(Span::styled(
                 " [ZWIAD]",
                 Style::default()
-                    .fg(Color::Rgb(75, 235, 255))
+                    .fg(Color::Rgb(245, 95, 255))
                     .add_modifier(Modifier::BOLD),
             ));
         }
@@ -2340,7 +2340,7 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from(Span::styled("IKONY NA MAPIE I W INSPEKTORZE:", sec)),
                 Line::from("  Klasy:      ♟ Piechota   ♛ Elita   ⌖ Lekkie/Zwiad   ♞ Kawaleria"),
                 Line::from("              ✹ Artyleria  ♜ Fortyfikacje   ▣ Pancerne   ⚓ Flota"),
-                Line::from("  Kropka ● :  zielona = ruch │ cyjan = zwiad │ czerwona = atak │ czarna = koniec"),
+                Line::from("  Kropka ● :  zielona = ruch │ purpurowa = zwiad │ czerwona = atak │ czarna = koniec"),
                 Line::from("  Gwiazda ★ : 1★ brąz  │  2★ srebro  │  3★ złoto  │  4★ cyjan  │  5★ purpura"),
                 Line::from("  Statystyki: 🧱 Okopanie  🥾 Ruch  🎯 Zasięg  👀 Wzrok  📦 Zaopatrzenie"),
                 Line::from("              ⚔  Atak (miękki/twardy)  🛡  Obrona (otwarta/bliska)  ⚡ Inicjatywa"),
@@ -2522,7 +2522,7 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
                     Span::styled("  ⌖ / ♞ Ruch wieloetapowy zwiadu (Recon Move): ", hi),
                     Span::raw("jednostki [ZWIAD] (strzelcy ⌖ oraz lekka"),
                 ]),
-                Line::from("    kawaleria o wzroku 👀 ≥ 4; cyjanowa kropka ● na mapie) poruszają się odcinkami,"),
+                Line::from("    kawaleria o wzroku 👀 ≥ 4; purpurowa kropka ● na mapie) poruszają się odcinkami,"),
                 Line::from("    stopniowo odsłaniając Mgłę Wojny (zatrzymuje je dopiero ZoC wroga lub rzeka)."),
                 Line::from(vec![
                     Span::styled("  📦 Zaopatrzenie i okrążenie: ", hi),
