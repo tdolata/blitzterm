@@ -238,6 +238,7 @@ fn compute_render_hash(area: Rect, app: &App, game: &GameState) -> u64 {
     app.gfx_cursor.hash(&mut h);
     app.camera_col.hash(&mut h);
     app.camera_row.hash(&mut h);
+    app.air_layer.hash(&mut h);
     app.selected_unit_id.hash(&mut h);
     app.reachable.len().hash(&mut h);
     app.attackable_hexes.len().hash(&mut h);
@@ -439,10 +440,14 @@ fn render_pixel_map(img_w: u32, img_h: u32, app: &App, game: &GameState) -> Rgba
             }
 
             if let Some(unit) = game
-                .unit_at(hex)
+                .unit_at_layer(hex, app.air_layer)
                 .filter(|u| u.side == Side::Player || visible)
             {
-                draw_unit_counter(&mut img, cx, cy, unit, game, zoom);
+                let has_other_layer = game
+                    .unit_at_exact_layer(hex, !game.unit_is_air(unit))
+                    .filter(|u| u.side == Side::Player || visible)
+                    .is_some();
+                draw_unit_counter(&mut img, cx, cy, unit, game, zoom, has_other_layer);
             }
         }
     }
@@ -604,6 +609,7 @@ fn pixel_terrain_rgb(t: TerrainType, theme: CampaignTheme) -> [u8; 3] {
             TerrainType::Swamp => [22, 42, 48],
             TerrainType::Road => [18, 28, 46],
             TerrainType::Water => [6, 8, 16],
+            TerrainType::Airfield => [36, 46, 62],
         };
     }
     match t {
@@ -619,6 +625,7 @@ fn pixel_terrain_rgb(t: TerrainType, theme: CampaignTheme) -> [u8; 3] {
         TerrainType::Swamp => [58, 102, 92],
         TerrainType::Road => [144, 128, 92],
         TerrainType::Water => [30, 76, 146],
+        TerrainType::Airfield => [116, 126, 112],
     }
 }
 
@@ -925,6 +932,12 @@ fn draw_terrain_art(
             TerrainType::Road => {
                 fill_circle(img, cx, cy, sc(2, zoom).max(2), d([85, 205, 245]));
             }
+            TerrainType::Airfield => {
+                fill_rect(img, cx - sc(12, zoom), cy - sc(3, zoom), sc(24, zoom), sc(6, zoom).max(4), d([78, 92, 118]));
+                for ox in [-8, -2, 4] {
+                    fill_rect(img, cx + sc(ox, zoom), cy, sc(4, zoom).max(2), sc(1, zoom).max(1), d([140, 235, 255]));
+                }
+            }
             TerrainType::Clear | TerrainType::Water => {}
         }
         return;
@@ -1011,6 +1024,14 @@ fn draw_terrain_art(
         TerrainType::Road => {
             fill_circle(img, cx, cy, sc(3, zoom).max(2), d([182, 160, 112]));
         }
+        TerrainType::Airfield => {
+            // Concrete runway with dashed white centerline + small hangar
+            fill_rect(img, cx - sc(13, zoom), cy - sc(3, zoom), sc(26, zoom), sc(6, zoom).max(4), d([86, 90, 96]));
+            for ox in [-9, -2, 5] {
+                fill_rect(img, cx + sc(ox, zoom), cy, sc(4, zoom).max(2), sc(1, zoom).max(1), d([235, 238, 245]));
+            }
+            fill_rect(img, cx - sc(6, zoom), cy - sc(9, zoom), sc(10, zoom).max(6), sc(5, zoom).max(3), d([164, 158, 146]));
+        }
         TerrainType::Clear => {}
     }
 }
@@ -1049,6 +1070,7 @@ fn draw_unit_counter(
     unit: &crate::game::Unit,
     game: &GameState,
     zoom: f32,
+    has_other_layer: bool,
 ) {
     let ut = game.unit_type(&unit.type_id);
     let can_act = unit.side == Side::Player && game.unit_can_act(unit);
@@ -1128,6 +1150,15 @@ fn draw_unit_counter(
         if is_aura_source && r >= 2 {
             fill_rect(img, ax - 1, ay - 1, 3, 3, [235, 252, 255, 255]);
         }
+    }
+
+    // Top-left gold dual-layer badge if another unit shares this hex in the opposite (Ground/Air) layer
+    if has_other_layer {
+        let lx = x0 + sc(4, zoom).max(3);
+        let ly = y0 + sc(4, zoom).max(3);
+        let r = if zoom >= 1.4 { 3 } else { 2 };
+        fill_rect(img, lx - r, ly - r, 2 * r + 1, 2 * r + 1, [20, 22, 30, 235]);
+        fill_rect(img, lx - r + 1, ly - r + 1, 2 * r - 1, 2 * r - 1, [255, 228, 95, 255]);
     }
 
     // Strength digits in bottom-left (scaled 1x or 2x for crisp readability!)
@@ -1752,6 +1783,82 @@ fn draw_unit_sprite(
             "..........KCCCCCCK..........",
             "...........KKKKKK...........",
         ],
+        // Air Fighter (28x16): sleek swept-wing interceptor / prop fighter with cockpit & tailfin
+        SpriteKind::FighterPlane => &[
+            ".............KK.............",
+            "............KLLK............",
+            "...........KMMMMK...........",
+            "...........KMMCCK...........",
+            "..........KMMMMMMK..........",
+            "......KKKKMMRRRRMMKKKK......",
+            "...KKKMMMMMMMMMMMMMMMMKKK...",
+            ".KKLLMMMMMMMMMMMMMMMMMMLLKK.",
+            ".KKKKKKKKKKMMMMMMKKKKKKKKKK.",
+            "..........KMMMMMMK..........",
+            "..........KMMSSMMK..........",
+            "...........KMMMMK...........",
+            "........KKKKMMMMKKKK........",
+            ".......KMMMMMMMMMMMMK.......",
+            "........KKKKKMMKKKKK........",
+            ".............KK.............",
+        ],
+        // Air Bomber (28x16): wide twin-engine heavy bomber with wing nacelles & tail
+        SpriteKind::BomberPlane => &[
+            "............KKKK............",
+            "...........KLLLLK...........",
+            "...........KMCCMK...........",
+            ".......KK..KMMMMK..KK.......",
+            "..KKKKKGGKKMMMMMMKKGGKKKKK..",
+            ".KMMMMMMMMMMMMMMMMMMMMMMMMK.",
+            ".KMMMRRMMGGMMMMMMGGMMMRRMMK.",
+            ".KMMMMMMMMMMMMMMMMMMMMMMMMK.",
+            "..KKKKKSSKKMMMMMMKKSSKKKKK..",
+            ".......KK..KMMMMK..KK.......",
+            "...........KMMMMK...........",
+            "...........KMMMMK...........",
+            ".......KKKKKMMMMKKKKK.......",
+            "......KMMMMMMMMMMMMMMK......",
+            ".......KKKKKKKKKKKKKK.......",
+            "............................",
+        ],
+        // Anti-Air Gun / Flak (28x16): long high-elevation AA barrel aimed skyward on armored mount
+        SpriteKind::AntiAirGun => &[
+            ".....................KKK....",
+            "....................KLLK....",
+            "...................KMMK.....",
+            "..................KMMK......",
+            ".................KMMK.......",
+            "................KMMK........",
+            "...............KSSK.........",
+            "..............KSSK..........",
+            "...........KKKSSKK..........",
+            "..........KSSGGGGSK.........",
+            "........KKSSMMMMMSSKK.......",
+            ".......KSSMMMMMMMMMSSK......",
+            "....KKKKSSSSSSSSSSSSSKKKK...",
+            "...KGGGGSSSSSSSSSSSSSGGGGK..",
+            "....KKKKKKKKKKKKKKKKKKKKK...",
+            "............................",
+        ],
+        // Aircraft Carrier (28x16): broad flat flight deck with runway stripes, side island superstructure & waves
+        SpriteKind::AircraftCarrier => &[
+            "............................",
+            ".................KKKK.......",
+            "................KMMMMK......",
+            "................KMSSMK......",
+            "....KKKKKKKKKKKKKKKKKKKK....",
+            "..KKSSSSSSSSSSSSSMMMMMSSKK..",
+            ".KSSLLSSLLSSLLSSLLSSLLSSSSK.",
+            "KSSSSSSSSSSSSSSSSSSSSSSSSSSK",
+            ".KMMMMMMMMMMMMMMMMMMMMMMMMK.",
+            "..KSSSSSSSSSSSSSSSSSSSSSSK..",
+            "...KKKKKKKKKKKKKKKKKKKKKK...",
+            ".CCC..CCCC..CCCC..CCCC..CC..",
+            "............................",
+            "............................",
+            "............................",
+            "............................",
+        ],
     };
 
     let src_h = sprite.len() as i32;
@@ -1888,9 +1995,13 @@ mod tests {
             SpriteKind::SpaceDreadnought,
             SpriteKind::SpaceStealth,
             SpriteKind::SpaceStation,
+            SpriteKind::FighterPlane,
+            SpriteKind::BomberPlane,
+            SpriteKind::AntiAirGun,
+            SpriteKind::AircraftCarrier,
         ];
-        // Render crisp 4-row preview sheet of all 32 unit subtype icons on blue & red counters
-        let mut sheet = RgbaImage::from_pixel(720, 640, Rgba([22, 28, 42, 255]));
+        // Render crisp 5-row preview sheet of all 36 unit subtype icons on blue & red counters
+        let mut sheet = RgbaImage::from_pixel(720, 800, Rgba([22, 28, 42, 255]));
         for (i, &kind) in kinds.iter().enumerate() {
             let col_i = (i % 8) as i32;
             let row_i = (i / 8) as i32;

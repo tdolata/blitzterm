@@ -76,6 +76,7 @@ fn terrain_bg_rgb(t: TerrainType, theme: CampaignTheme) -> (u8, u8, u8) {
             TerrainType::Swamp => (20, 40, 46),
             TerrainType::Road => (18, 30, 48),
             TerrainType::Water => (6, 8, 16),
+            TerrainType::Airfield => (32, 44, 62),
         };
     }
     match t {
@@ -91,6 +92,7 @@ fn terrain_bg_rgb(t: TerrainType, theme: CampaignTheme) -> (u8, u8, u8) {
         TerrainType::Swamp => (20, 44, 42),
         TerrainType::Road => (46, 40, 30),
         TerrainType::Water => (12, 34, 68),
+        TerrainType::Airfield => (48, 52, 56),
     }
 }
 
@@ -108,6 +110,7 @@ fn terrain_fg(t: TerrainType) -> Color {
         TerrainType::Swamp => Color::Rgb(95, 185, 165),
         TerrainType::Road => Color::Rgb(195, 175, 130),
         TerrainType::Water => Color::Rgb(75, 155, 240),
+        TerrainType::Airfield => Color::Rgb(210, 220, 235),
     }
 }
 
@@ -987,6 +990,24 @@ fn draw_playing(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer) {
                     Style::default().fg(Color::Rgb(170, 215, 255)),
                 ),
                 Span::styled(format!("[{}]", fow_tag), Style::default().fg(Color::Cyan)),
+                if g.has_air_units() {
+                    Span::styled(
+                        if app.air_layer {
+                            " │ [✈  POWIETRZE: a]"
+                        } else {
+                            " │ [🗺  ZIEMIA: a]"
+                        },
+                        Style::default()
+                            .fg(if app.air_layer {
+                                Color::Rgb(115, 245, 255)
+                            } else {
+                                Color::Gray
+                            })
+                            .add_modifier(Modifier::BOLD),
+                    )
+                } else {
+                    Span::raw("")
+                },
             ]);
             frame.render_widget(Paragraph::new(hud), root[0]);
         }
@@ -1053,7 +1074,7 @@ fn draw_playing(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer) {
         let h = app.cursor;
         let vis = g.is_visible_to_player(h);
         let u = g
-            .unit_at(h)
+            .unit_at_layer(h, app.air_layer)
             .filter(|u| u.side == Side::Player || vis)
             .or_else(|| app.selected_unit_id.and_then(|id| g.unit_by_id(id)))?;
         let ut = g.unit_type(&u.type_id);
@@ -1176,6 +1197,7 @@ fn render_hex_map(buf: &mut Buffer, area: Rect, app: &App, game: &GameState) {
                 y,
                 hex,
                 game,
+                app.air_layer,
                 bg_rgb,
                 bg_color,
                 player_color,
@@ -1233,6 +1255,7 @@ fn draw_single_hex(
     y: i32,
     hex: Hex,
     game: &GameState,
+    air_layer: bool,
     bg_rgb: (u8, u8, u8),
     bg: Color,
     player_color: Color,
@@ -1304,6 +1327,7 @@ fn draw_single_hex(
             TerrainType::Swamp => " ░≈░  ",
             TerrainType::Road => " ─══─ ",
             TerrainType::Water => " ~~~~ ",
+            TerrainType::Airfield => "═✈ ══ ",
         };
         put_str(
             buf,
@@ -1319,8 +1343,12 @@ fn draw_single_hex(
     }
 
     let shown_unit = game
-        .unit_at(hex)
+        .unit_at_layer(hex, air_layer)
         .filter(|u| u.side == Side::Player || visible);
+    let other_layer_occupied = game
+        .unit_at_exact_layer(hex, !air_layer)
+        .filter(|u| u.side == Side::Player || visible)
+        .is_some();
 
     if let Some(unit) = shown_unit {
         let ut = game.unit_type(&unit.type_id);
@@ -1369,6 +1397,19 @@ fn draw_single_hex(
                 .bg(counter_top_bg)
                 .add_modifier(bold),
         );
+        if other_layer_occupied {
+            put_str(
+                buf,
+                area,
+                x + 8,
+                y + 2,
+                if air_layer { "▾" } else { "▴" },
+                Style::default()
+                    .fg(Color::Rgb(255, 220, 95))
+                    .bg(bg)
+                    .add_modifier(Modifier::BOLD),
+            );
+        }
         if ut.aura_bonus > 0 {
             put_str(
                 buf,
@@ -1484,6 +1525,7 @@ fn draw_single_hex(
                 TerrainType::Swamp => (" ◌░◌░◌  ", "  ░◌░◌  "),
                 TerrainType::Road => (" ──··── ", "        "),
                 TerrainType::Water => (" ·    · ", "   ·    "),
+                TerrainType::Airfield => (" ═✈ ═══ ", "  ─ ─ ─ "),
             }
         } else {
             match terrain {
@@ -1499,6 +1541,7 @@ fn draw_single_hex(
                 TerrainType::Swamp => (" ░≈░≈░  ", "  ≈░≈░  "),
                 TerrainType::Road => (" ──══── ", "        "),
                 TerrainType::Water => (" ~~~~~~ ", "  ~~~~  "),
+                TerrainType::Airfield => (" ═✈ ═══ ", "  ─ ─ ─ "),
             }
         };
         let fg_col = if theme == CampaignTheme::Space {
@@ -1512,6 +1555,7 @@ fn draw_single_hex(
                 TerrainType::River => Color::Rgb(245, 95, 105),
                 TerrainType::Bridge | TerrainType::Road => Color::Rgb(95, 225, 250),
                 TerrainType::Swamp => Color::Rgb(95, 215, 220),
+                TerrainType::Airfield => Color::Rgb(200, 235, 255),
             }
         } else {
             terrain_fg(terrain)
@@ -1846,7 +1890,7 @@ fn draw_inspector(
     );
 
     let inspected = game
-        .unit_at(h)
+        .unit_at_layer(h, app.air_layer)
         .filter(|u| u.side == Side::Player || visible)
         .or_else(|| app.selected_unit_id.and_then(|id| game.unit_by_id(id)));
 
@@ -1904,6 +1948,19 @@ fn draw_inspector(
                 Style::default()
                     .fg(Color::Rgb(245, 95, 255))
                     .add_modifier(Modifier::BOLD),
+            ));
+        }
+        if ut.is_carrier {
+            meta_spans.push(Span::styled(
+                " [LOTNISK.]",
+                Style::default()
+                    .fg(Color::Rgb(120, 225, 255))
+                    .add_modifier(Modifier::BOLD),
+            ));
+        } else if ut.carrier_capable {
+            meta_spans.push(Span::styled(
+                " [POKŁAD.]",
+                Style::default().fg(Color::Rgb(120, 225, 255)),
             ));
         }
         if ut.aura_bonus > 0 {
@@ -1985,7 +2042,17 @@ fn draw_inspector(
             ),
             Span::raw(format!(" {}/{}", u.ammo, ut.ammo)),
         ];
-        if supply < 100 {
+        if ut.fuel > 0 {
+            let f_col = if u.fuel <= ut.movement + 2 {
+                Color::LightRed
+            } else {
+                Color::Rgb(255, 215, 95)
+            };
+            ammo_spans.push(Span::styled(
+                format!("  ⛽ {}/{}", u.fuel, ut.fuel),
+                Style::default().fg(f_col).add_modifier(Modifier::BOLD),
+            ));
+        } else if supply < 100 {
             let (s_txt, s_col) = if supply == 0 {
                 ("  📦 0%!", Color::LightRed)
             } else {
@@ -2003,18 +2070,27 @@ fn draw_inspector(
             Style::default().fg(Color::DarkGray),
         )));
 
-        // Line 6: Combat stats (Attack, Defense, Initiative)
+        // Line 6: Combat stats (Attack M/T/L, Defense O/B/L, Initiative)
+        let atk_str = if ut.air_attack > 0 {
+            format!("{}/{}/{}", ut.soft_attack, ut.hard_attack, ut.air_attack)
+        } else {
+            format!("{}/{}", ut.soft_attack, ut.hard_attack)
+        };
+        let def_str = if ut.air_defense.is_some() || ut.is_air() || ut.air_attack > 0 {
+            format!(
+                "{}/{}/{}",
+                ut.defense,
+                ut.close_defense,
+                ut.effective_air_defense()
+            )
+        } else {
+            format!("{}/{}", ut.defense, ut.close_defense)
+        };
         unit_lines.push(Line::from(vec![
             Span::styled("⚔  ", Style::default().fg(Color::LightRed)),
-            Span::raw(format!(
-                "{:<6}  ",
-                format!("{}/{}", ut.soft_attack, ut.hard_attack)
-            )),
+            Span::raw(format!("{:<8} ", atk_str)),
             Span::styled("🛡  ", Style::default().fg(Color::Rgb(120, 190, 255))),
-            Span::raw(format!(
-                "{:<6}  ",
-                format!("{}/{}", ut.defense, ut.close_defense)
-            )),
+            Span::raw(format!("{:<8} ", def_str)),
             Span::raw("⚡ "),
             Span::styled(
                 format!("{}", ut.initiative),
@@ -2099,14 +2175,22 @@ fn draw_inspector(
     let mut combat_lines = Vec::new();
     if let Some(sel_id) = app.selected_unit_id {
         if app.attackable_hexes.contains(&h) {
-            if let Some(def) = game.unit_at(h) {
-                if let Some(p) = game.preview_combat(sel_id, def.id) {
-                    combat_lines.push(Line::from(Span::styled(
-                        "⚔ PRZEWIDYWANY WYNIK WALKI",
-                        Style::default()
-                            .fg(Color::LightRed)
-                            .add_modifier(Modifier::BOLD),
-                    )));
+            let preview_opt = game
+                .unit_at_exact_layer(h, app.air_layer)
+                .filter(|u| u.side == Side::Enemy)
+                .and_then(|d| game.preview_combat(sel_id, d.id))
+                .or_else(|| {
+                    game.unit_at_exact_layer(h, !app.air_layer)
+                        .filter(|u| u.side == Side::Enemy)
+                        .and_then(|d| game.preview_combat(sel_id, d.id))
+                });
+            if let Some(p) = preview_opt {
+                combat_lines.push(Line::from(Span::styled(
+                    "⚔  PRZEWIDYWANY WYNIK WALKI",
+                    Style::default()
+                        .fg(Color::LightRed)
+                        .add_modifier(Modifier::BOLD),
+                )));
                     combat_lines.push(Line::from(vec![
                         Span::raw("Twoje straty: "),
                         Span::styled(
@@ -2158,7 +2242,6 @@ fn draw_inspector(
                             "Ostrzał bez kontrataku!"
                         }));
                     }
-                }
             }
         }
     }
@@ -2263,6 +2346,7 @@ fn minimap_pixel_rgb(
             TerrainType::Swamp => (38, 88, 82),
             TerrainType::Road => (108, 94, 68),
             TerrainType::Water => (22, 68, 138),
+            TerrainType::Airfield => (142, 152, 168),
         };
         if visible { base } else { dim_rgb(base) }
     };
@@ -2582,6 +2666,16 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("    artyleria, okręt lub łucznicy/procarze) z amunicją > 0 strzela JAKO PIERWSZA!"),
                 Line::from("  • Okręty wojenne (⚓) pływają po wodzie (koszt 1) i rzekach (koszt 2), ostrzeliwują"),
                 Line::from("    brzeg z dystansu (niszcząc okopanie -1 🧱 i przygwożdżając cel), nie zajmują lądu."),
+                Line::from(""),
+                Line::from(vec![
+                    Span::styled("✈  Lotnictwo, Paliwo (⛽), Lotniska (A) i Lotniskowce: ", hi),
+                    Span::raw("druga warstwa mapy ([a])!"),
+                ]),
+                Line::from("  • Klawisz [a] przełącza warstwę Ziemia ↔ Powietrze (samolot może stać nad jednostką lądową)."),
+                Line::from("  • Statystyki ⚔ M/T/L i 🛡 O/B/L: jednostki lądowe bronią się przed nalotem (L), ale tylko"),
+                Line::from("    lotnictwo, Obrona Plot. (✛) i wybrane okręty mogą aktywnie atakować samoloty!"),
+                Line::from("  • Paliwo (⛽): samoloty zużywają paliwo w locie (brak = rozbicie!). Samoloty naziemne"),
+                Line::from("    tankują na Lotnisku (A), a pokładowe [POKŁAD.] także nad/obok Lotniskowca [LOTNISK.]!"),
                 Line::from(""),
                 Line::from(vec![
                     Span::styled("🧱 Okopywanie i redukcja okopania: ", hi),

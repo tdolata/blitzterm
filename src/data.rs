@@ -46,6 +46,9 @@ pub enum UnitClass {
     Artillery,
     Fortification,
     Naval,
+    AntiAir,
+    AirFighter,
+    AirBomber,
 }
 
 impl UnitClass {
@@ -59,6 +62,9 @@ impl UnitClass {
             UnitClass::Artillery => "Artyleria",
             UnitClass::Fortification => "Fortyfikacja",
             UnitClass::Naval => "Flota",
+            UnitClass::AntiAir => "Obrona Plot.",
+            UnitClass::AirFighter => "Myśliwiec",
+            UnitClass::AirBomber => "Bombowiec",
         }
     }
 
@@ -73,6 +79,9 @@ impl UnitClass {
                 UnitClass::Artillery => "Krążownik",
                 UnitClass::Fortification => "Platforma",
                 UnitClass::Naval => "Flota",
+                UnitClass::AntiAir => "Obrona PDC",
+                UnitClass::AirFighter => "Myśliwiec",
+                UnitClass::AirBomber => "Bombowiec",
             };
         }
         self.label()
@@ -89,6 +98,9 @@ impl UnitClass {
             UnitClass::Artillery => '✹',
             UnitClass::Fortification => '♜',
             UnitClass::Naval => '⚓',
+            UnitClass::AntiAir => '✛',
+            UnitClass::AirFighter => '▲',
+            UnitClass::AirBomber => '▼',
         }
     }
 
@@ -103,6 +115,9 @@ impl UnitClass {
                 UnitClass::Artillery => '✹',
                 UnitClass::Fortification => '╬',
                 UnitClass::Naval => '⚓',
+                UnitClass::AntiAir => '✛',
+                UnitClass::AirFighter => '▲',
+                UnitClass::AirBomber => '▼',
             };
         }
         self.icon()
@@ -113,6 +128,10 @@ impl UnitClass {
             self,
             UnitClass::Infantry | UnitClass::EliteInfantry | UnitClass::Skirmisher
         )
+    }
+
+    pub fn is_air(self) -> bool {
+        matches!(self, UnitClass::AirFighter | UnitClass::AirBomber)
     }
 }
 
@@ -151,6 +170,10 @@ pub enum SpriteKind {
     SpaceDreadnought,
     SpaceStealth,
     SpaceStation,
+    FighterPlane,
+    BomberPlane,
+    AntiAirGun,
+    AircraftCarrier,
 }
 
 #[allow(dead_code)]
@@ -168,10 +191,19 @@ pub struct UnitType {
     pub spotting: i32,
     pub range: i32,
     pub ammo: i32,
+    /// Optional fuel capacity (0 = unlimited; air units typically 25–50).
+    #[serde(default)]
+    pub fuel: i32,
     pub soft_attack: i32,
     pub hard_attack: i32,
+    /// Attack power against airborne targets (0 = cannot actively engage air unless overridden).
+    #[serde(default)]
+    pub air_attack: i32,
     pub defense: i32,
     pub close_defense: i32,
+    /// Defense against air attacks (if omitted, defaults to `defense` at runtime via `effective_air_defense()`).
+    #[serde(default)]
+    pub air_defense: Option<i32>,
     pub initiative: i32,
     #[serde(default)]
     pub is_hard_target: bool,
@@ -179,6 +211,12 @@ pub struct UnitType {
     pub can_capture: bool,
     #[serde(default)]
     pub aura_bonus: i32,
+    /// True for naval aircraft carriers that act as mobile airfields for carrier-capable aircraft.
+    #[serde(default)]
+    pub is_carrier: bool,
+    /// True for carrier-capable aircraft (can refuel/rearm/repair at carriers as well as land airfields).
+    #[serde(default)]
+    pub carrier_capable: bool,
     #[serde(default)]
     pub upgrades_to: Vec<String>,
     #[serde(default)]
@@ -190,6 +228,25 @@ impl UnitType {
     pub fn has_recon_move(&self) -> bool {
         self.class == UnitClass::Skirmisher
             || (self.class == UnitClass::Cavalry && self.spotting >= 4)
+    }
+
+    pub fn is_air(&self) -> bool {
+        self.class.is_air()
+    }
+
+    pub fn effective_air_defense(&self) -> i32 {
+        self.air_defense.unwrap_or(self.defense)
+    }
+
+    /// True if this unit can actively initiate an attack against an airborne target.
+    /// Ground infantry/armor may still defend against air via `air_defense` (and even retaliate if `air_attack > 0`),
+    /// but only aircraft, AntiAir units, or naval vessels with `air_attack > 0` can actively target air units.
+    pub fn can_actively_attack_air(&self) -> bool {
+        self.air_attack > 0
+            && matches!(
+                self.class,
+                UnitClass::AirFighter | UnitClass::AirBomber | UnitClass::AntiAir | UnitClass::Naval
+            )
     }
 
     /// Resolves the specific visual sprite subtype (explicit `sprite` override or smart era-agnostic inference).
@@ -226,7 +283,9 @@ impl UnitType {
                 }
             }
             UnitClass::Naval => {
-                if !self.is_hard_target {
+                if self.is_carrier {
+                    SpriteKind::AircraftCarrier
+                } else if !self.is_hard_target {
                     SpriteKind::Gunboat
                 } else if self.range >= 3 {
                     SpriteKind::Monitor
@@ -242,6 +301,9 @@ impl UnitType {
                 }
             }
             UnitClass::Armor => SpriteKind::Tank,
+            UnitClass::AntiAir => SpriteKind::AntiAirGun,
+            UnitClass::AirFighter => SpriteKind::FighterPlane,
+            UnitClass::AirBomber => SpriteKind::BomberPlane,
         }
     }
 }
@@ -269,6 +331,7 @@ pub enum TerrainType {
     Swamp,
     Road,
     Water,
+    Airfield,
 }
 
 impl TerrainType {
@@ -286,6 +349,7 @@ impl TerrainType {
             's' => TerrainType::Swamp,
             '+' => TerrainType::Road,
             '~' => TerrainType::Water,
+            'A' => TerrainType::Airfield,
             _ => TerrainType::Clear,
         }
     }
@@ -304,6 +368,7 @@ impl TerrainType {
             TerrainType::Swamp => "Bagno",
             TerrainType::Road => "Trakt",
             TerrainType::Water => "Woda",
+            TerrainType::Airfield => "Lotnisko",
         }
     }
 
@@ -322,6 +387,7 @@ impl TerrainType {
                 TerrainType::Swamp => "Pole Zakłóceń",
                 TerrainType::Road => "Szlak Trajektorii",
                 TerrainType::Water => "Głęboka Pustka",
+                TerrainType::Airfield => "Hangary / Dok Skrzydła",
             };
         }
         self.name()
@@ -342,6 +408,7 @@ impl TerrainType {
             TerrainType::Swamp => "🪴 ",
             TerrainType::Road => "🛣  ",
             TerrainType::Water => "🌊 ",
+            TerrainType::Airfield => "✈  ",
         }
     }
 
@@ -360,6 +427,7 @@ impl TerrainType {
                 TerrainType::Swamp => "🌀 ",
                 TerrainType::Road => "⚡ ",
                 TerrainType::Water => "🌑 ",
+                TerrainType::Airfield => "✈  ",
             };
         }
         self.inspector_icon()
@@ -369,6 +437,9 @@ impl TerrainType {
     pub fn move_cost(self, class: UnitClass) -> Option<i32> {
         if class == UnitClass::Fortification {
             return None;
+        }
+        if class.is_air() {
+            return Some(1);
         }
         if class == UnitClass::Naval {
             return match self {
@@ -386,11 +457,11 @@ impl TerrainType {
                     None
                 }
             }
-            TerrainType::Road | TerrainType::Bridge => Some(1),
+            TerrainType::Road | TerrainType::Bridge | TerrainType::Airfield => Some(1),
             TerrainType::Clear => Some(1),
             TerrainType::Town | TerrainType::City | TerrainType::Fort => Some(1),
             TerrainType::Hill => {
-                if class == UnitClass::Artillery {
+                if class == UnitClass::Artillery || class == UnitClass::AntiAir {
                     Some(2)
                 } else {
                     Some(2)
@@ -406,7 +477,7 @@ impl TerrainType {
                 }
             }
             TerrainType::River => {
-                if matches!(class, UnitClass::Artillery | UnitClass::Armor) {
+                if matches!(class, UnitClass::Artillery | UnitClass::Armor | UnitClass::AntiAir) {
                     None
                 } else {
                     Some(2)
@@ -436,7 +507,7 @@ impl TerrainType {
             TerrainType::City => 4,
             TerrainType::Fort => 5,
             TerrainType::Mountain => 4,
-            TerrainType::Water => 0,
+            TerrainType::Water | TerrainType::Airfield => 0,
         }
     }
 
@@ -456,7 +527,12 @@ impl TerrainType {
     /// Max entrenchment allowed on this terrain.
     pub fn max_entrenchment(self) -> i32 {
         match self {
-            TerrainType::Clear | TerrainType::Road | TerrainType::Bridge | TerrainType::River | TerrainType::Water => 1,
+            TerrainType::Clear
+            | TerrainType::Road
+            | TerrainType::Bridge
+            | TerrainType::River
+            | TerrainType::Water
+            | TerrainType::Airfield => 1,
             TerrainType::Swamp => 2,
             TerrainType::Forest | TerrainType::Hill => 3,
             TerrainType::Town => 4,

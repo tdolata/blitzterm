@@ -147,5 +147,11 @@
 
 ### Epokowe (Wojna Krymska / Wojna Secesyjna / I WŚ / II WŚ)
 - [x] **Okręty wojenne i ostrzał z morza (`UnitClass::Naval`, ikona `⚓`):** pływają po wodzie (`Water`, koszt 1) i rzekach/mostach (`River`/`Bridge`, koszt 2, nie zatrzymują się na rzece), nie mogą wchodzić na ląd; ostrzeliwują brzeg z dystansu 2–3 heksów (redukcja okopania `-1 🧱` i przygwożdżenie `+2`), wspierają obronę brzegu ogniem zaporowym, wodują się w portach (na polu wodnym lub sąsiadującym z przyjaznym punktem mobilizacji). Posiadają dedykowany sprajt pixel-art 20×12 oraz opis w Pomocy (`?`).
-- [ ] **Lotnictwo i obrona przeciwlotnicza** (druga warstwa powietrzna nad mapą — od I WŚ).
-- [ ] **Paliwo i transport organiczny** (dla jednostek zmechanizowanych).
+- [x] **Lotnictwo, Obrona Plot., Lotniskowce i Paliwo (wariant B — pełny *Panzer General*):**
+  - **Dwuwarstwowa mapa (`Ground` + `Air`):** na jednym heksie mogą jednocześnie stać 1 jednostka naziemna/morska oraz 1 powietrzna; przełączanie aktywnej warstwy klawiszem `[a]` (`app.air_layer`) z widocznym znacznikiem dwuwarstwowości (złoty wskaźnik w rogu żetonu GFX i `▴`/`▾` w trybie tekstowym).
+  - **Nowe klasy i teren:** `UnitClass::AirFighter` (`▲`), `UnitClass::AirBomber` (`▼`), `UnitClass::AntiAir` (`✛`), teren `TerrainType::Airfield` (`'A'`, pas startowy + hangar).
+  - **Trzecia para statystyk (M/T/L oraz O/B/L):** `air_attack` i `air_defense` (`Option<i32>`, domyślnie `defense` dla 100% wstecznej kompatybilności). Jednostki naziemne z `air_attack = 0` mogą bronić się przed nalotami przez `air_defense`, ale nie mogą aktywnie atakować lotnictwa ani kontratakować.
+  - **Paliwo (`fuel`), Lotniska (`A`) i mobilne Lotniskowce (`is_carrier` / `carrier_capable`):** podział samolotów na **pokładowe** (`carrier_capable = true`, tankują/uzupełniają się/startują na lotnisku lub na/obok przyjaznego lotniskowca) i **naziemne** (`carrier_capable = false`, wyłącznie lotnisko `A`). Wyczerpanie paliwa poza bazą powoduje rozbicie maszyny na koniec tury.
+  - **Wsparcie obronne Plot./Myśliwców:** jednostki `AntiAir` (w zasięgu) oraz myśliwce eskortujące (odl. 1) otwierają ogień zaporowy przed nalotem. Bombowce redukują okopanie (`-1 🧱`) i przygważdżają (`+2`).
+  - **4 nowe sprajty `28×16` (łącznie 36):** `FighterPlane`, `BomberPlane`, `AntiAirGun`, `AircraftCarrier`.
+- [ ] **Transport organiczny** (ciężarówki/transportery dla piechoty i artylerii).

@@ -149,8 +149,37 @@ impl AiTurnRunner {
                 continue;
             }
 
-            let unit_range = game.unit_type(&unit.type_id).range;
-            let can_capture = game.unit_type(&unit.type_id).can_capture;
+            // Air fuel safety: if low on fuel, return to nearest friendly Airfield or Carrier!
+            let ut_info = game.unit_type(&unit.type_id).clone();
+            if ut_info.is_air()
+                && ut_info.fuel > 0
+                && unit.fuel <= ut_info.movement + 3
+                && !game.can_air_resupply(&unit)
+            {
+                let refuel_hex = reachable.keys().copied().find(|&h| {
+                    game.is_friendly_airfield(h, Side::Enemy)
+                        || (ut_info.carrier_capable
+                            && game.is_friendly_carrier_nearby(h, Side::Enemy))
+                });
+                if let Some(dest) = refuel_hex {
+                    let from_pos = unit.pos;
+                    if game.move_unit(uid, dest).is_ok() {
+                        let visible = game.is_visible_to_player(from_pos)
+                            || game.is_visible_to_player(dest);
+                        return AiStepResult::Action {
+                            actor_hex: dest,
+                            target_hex: Some(from_pos),
+                            is_attack: false,
+                            visible,
+                            banner: format!("✈  {} wraca na lotnisko po paliwo", unit.name),
+                        };
+                    }
+                    continue;
+                }
+            }
+
+            let unit_range = ut_info.range;
+            let can_capture = ut_info.can_capture && !ut_info.is_air();
 
             // Capture a player objective directly if reachable
             if can_capture {

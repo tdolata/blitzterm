@@ -4,14 +4,14 @@ Turowa gra strategiczna w terminalu inspirowana klasycznym *Panzer General*, nap
 
 ## Cechy
 - **Dwa tryby graficzne (przełączane w locie klawiszem `g`):**
-  - **Tryb pikselowy (`--gfx=sixel|kitty|iterm2|halfblocks`):** 32 ręcznie projektowane sprajty podtypów jednostek (do `28×16`: od słoni bojowych, galer, trolli i magów przez pancerniki XIX w. aż po kosmiczne korwety, okręty stealth i drednoty) + dedykowany kosmiczny motyw mapy (`theme = "space"`), płynne skalowanie (`+` / `-` / `0`, 85%–200%), pikselowy baner i ilustracje kampanii w Menu Głównym.
+  - **Tryb pikselowy (`--gfx=sixel|kitty|iterm2|halfblocks`):** 36 ręcznie projektowanych sprajtów podtypów jednostek (do `28×16`: od słoni bojowych, galer, trolli i magów przez pancerniki XIX w., myśliwce, bombowce, działa plot. i lotniskowce aż po kosmiczne korwety, okręty stealth i drednoty) + dedykowany kosmiczny motyw mapy (`theme = "space"`), płynne skalowanie (`+` / `-` / `0`, 85%–200%), pikselowy baner i ilustracje kampanii w Menu Głównym.
   - **Tryb tekstowy (`--text`):** bezszwowy krajobraz RGB 10×5 z ciągłymi rzekami/drogami, pełnokolorowymi żetonami sztabowymi i interaktywną minimapą.
 - **Pełna obsługa myszy i klawiatury** (`LPM` wybierz/ruch/atak i skok na minimapie, `PPM` odznacz, kółko przewija mapę, najechanie aktualizuje Inspektor i Prognozę Walki).
 - **Rozgałęzione kampanie z Armią Rdzeniową (`Core` / `Aux`) i Sztabem (HQ):**
   - Ocalałe oddziały rdzeniowe (limit 15) przechodzą między bitwami z gwiazdkami doświadczenia (`1★–5★`), ulepszeniami i **Przepełnieniem weteranów (`[o]` Overstrength, siła 11–15)**.
   - **Faza rozstawienia** przed 1. turą bitwy (przestawianie i zamiana jednostek na polach rozstawienia).
   - **Rozgałęzienia kampanii** zależne od Wielkiego vs Zwykłego Zwycięstwa (`next_on_major` / `next_on_minor`).
-- **Pełna mechanika operacyjna:** teren, Strefa Kontroli (ZoC), okopywanie, **defensywne wsparcie artylerii**, **odwrót i poddanie się w kotle**, **wieloetapowy ruch zwiadu (*Recon Move*)**, **ograniczenie zaopatrzenia w kontakcie z wrogiem/okrążeniu (100% / 50% / 0%)**, **dynamiczna i historyczna pogoda między turami (`[[weather_events]]`)**, **okręty wojenne i ostrzał z morza/rzek (`⚓`)**, Mgła Wojny (FoW) z LOS i zasadzkami, cofnięcie ruchu (`z`), zapis/odczyt (`F5` / `F9`), animowana tura AI i 7-stronicowy Podręcznik Dowódcy (`?`).
+- **Pełna mechanika operacyjna:** teren, Strefa Kontroli (ZoC), okopywanie, **defensywne wsparcie artylerii i obrony plot.**, **odwrót i poddanie się w kotle**, **wieloetapowy ruch zwiadu (*Recon Move*)**, **ograniczenie zaopatrzenia w kontakcie z wrogiem/okrążeniu (100% / 50% / 0%)**, **dynamiczna i historyczna pogoda między turami (`[[weather_events]]`)**, **okręty wojenne i ostrzał z morza/rzek (`⚓`)**, **dwuwarstwowe lotnictwo (`[a]`), paliwo, lotniska (`A`), lotniskowce (`[LOTNISK.]`/`[POKŁAD.]`) oraz statystyki M/T/L i O/B/L**, Mgła Wojny (FoW) z LOS i zasadzkami, cofnięcie ruchu (`z`), zapis/odczyt (`F5` / `F9`), animowana tura AI i 7-stronicowy Podręcznik Dowódcy (`?`).
 - **Architektura wielokampanijna (data-driven):** każda kampania to niezależny katalog w `campaigns/<id>/`.
 
 ## Dostępne kampanie
@@ -56,6 +56,7 @@ Dostępne flagi CLI: `--gfx` / `--pixel`, `--gfx=sixel|kitty|iterm2|halfblocks`,
 - `p` — werbunek nowej jednostki
 - `t` — start bitwy (z Fazy Rozstawienia) lub zakończenie tury
 - `f` — przełączenie Mgły Wojny
+- `a` — przełączenie warstwy mapy Ziemia ↔ Powietrze (gdy na mapie jest lotnictwo)
 - `g` — przełączenie trybu Grafika ↔ Tekst; `+` / `-` / `0` — zoom mapy graficznej
 - `F5` / `Shift+S` — zapis gry; `F9` / `Shift+L` — wczytanie zapisu
 - `?` — 7-stronicowy Podręcznik Dowódcy

@@ -71,6 +71,7 @@ pub struct App {
     pub camera_col: i32,
     pub camera_row: i32,
     pub selected_unit_id: Option<u32>,
+    pub air_layer: bool,
     pub reachable: HashMap<Hex, i32>,
     pub attackable_hexes: HashSet<Hex>,
     pub purchase_index: usize,
@@ -126,6 +127,7 @@ impl App {
             camera_col: 0,
             camera_row: 0,
             selected_unit_id: None,
+            air_layer: false,
             reachable: HashMap::new(),
             attackable_hexes: HashSet::new(),
             purchase_index: 0,
@@ -1222,6 +1224,14 @@ impl App {
             KeyCode::Char('z') | KeyCode::Backspace => self.try_undo_move(),
             KeyCode::F(5) | KeyCode::Char('S') => self.save_current_game(),
             KeyCode::F(9) | KeyCode::Char('L') => self.load_saved_game(),
+            KeyCode::Char('a') => {
+                self.air_layer = !self.air_layer;
+                self.status_message = Some(if self.air_layer {
+                    "Warstwa mapy: ✈  POWIETRZE (naciśnij [a], aby wrócić na Ziemię)".to_string()
+                } else {
+                    "Warstwa mapy: 🗺  ZIEMIA (naciśnij [a], aby przełączyć na Powietrze)".to_string()
+                });
+            }
             KeyCode::Char('g') => {
                 self.pixel_mode = !self.pixel_mode;
                 let label = if self.pixel_mode {
@@ -1499,7 +1509,7 @@ impl App {
                     return;
                 }
             }
-            if let Some(unit) = g.unit_at(cursor) {
+            if let Some(unit) = g.unit_at_layer(cursor, self.air_layer) {
                 if unit.side == Side::Player {
                     self.selected_unit_id = Some(unit.id);
                     return;
@@ -1510,13 +1520,23 @@ impl App {
         }
 
         if let Some(sel_id) = self.selected_unit_id {
-            if g.unit_by_id(sel_id).map(|u| u.pos) == Some(cursor) {
-                self.clear_selection();
-                return;
-            }
-
+            // Check attack first (allows bombers to attack ground units directly underneath them on `cursor`!)
             if self.attackable_hexes.contains(&cursor) {
-                if let Some(target_id) = g.unit_at(cursor).map(|u| u.id) {
+                let targets_here: Vec<u32> = g
+                    .attackable_targets(sel_id)
+                    .into_iter()
+                    .filter(|&tid| g.unit_by_id(tid).map(|u| u.pos) == Some(cursor))
+                    .collect();
+                let preferred = targets_here
+                    .iter()
+                    .copied()
+                    .find(|&tid| {
+                        g.unit_by_id(tid)
+                            .map(|u| g.unit_is_air(u) == self.air_layer)
+                            .unwrap_or(false)
+                    })
+                    .or_else(|| targets_here.first().copied());
+                if let Some(target_id) = preferred {
                     match g.resolve_combat(sel_id, target_id, false) {
                         Ok(_) => {
                             self.clear_selection();
@@ -1525,6 +1545,11 @@ impl App {
                     }
                     return;
                 }
+            }
+
+            if g.unit_by_id(sel_id).map(|u| u.pos) == Some(cursor) {
+                self.clear_selection();
+                return;
             }
 
             if self.reachable.contains_key(&cursor) {
@@ -1547,7 +1572,7 @@ impl App {
             }
         }
 
-        if let Some(unit) = g.unit_at(cursor) {
+        if let Some(unit) = g.unit_at_layer(cursor, self.air_layer) {
             if unit.side == Side::Player {
                 self.selected_unit_id = Some(unit.id);
                 self.refresh_selection_overlays();

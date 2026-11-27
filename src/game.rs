@@ -57,6 +57,8 @@ pub struct Unit {
     pub is_core: bool,
     #[serde(default)]
     pub movement_left: i32,
+    #[serde(default)]
+    pub fuel: i32,
 }
 
 impl Unit {
@@ -112,6 +114,7 @@ pub struct UndoMove {
     pub prev_has_moved: bool,
     pub prev_objective: Option<Objective>,
     pub prev_player_prestige: i32,
+    pub prev_fuel: i32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -243,6 +246,7 @@ impl GameState {
             let ut = campaign.unit_types.get(&u.unit_type);
             let ammo = ut.map(|t| t.ammo).unwrap_or(6);
             let mov = ut.map(|t| t.movement).unwrap_or(3);
+            let fuel = ut.map(|t| t.fuel).unwrap_or(0);
             let default_name = ut.map(|t| t.name.clone()).unwrap_or_else(|| u.unit_type.clone());
             units.push(Unit {
                 id: next_unit_id,
@@ -263,6 +267,7 @@ impl GameState {
                 suppressed: 0,
                 is_core: side == Side::Player && u.is_core,
                 movement_left: mov,
+                fuel,
             });
             next_unit_id += 1;
         }
@@ -314,6 +319,7 @@ impl GameState {
                     };
 
                     occupied.insert(pos);
+                    let fuel = campaign.unit_types.get(&cu.type_id).map(|t| t.fuel).unwrap_or(0);
                     units.push(Unit {
                         id: next_unit_id,
                         type_id: cu.type_id.clone(),
@@ -329,6 +335,7 @@ impl GameState {
                         suppressed: 0,
                         is_core: true,
                         movement_left: mov,
+                        fuel,
                     });
                     next_unit_id += 1;
                 }
@@ -614,8 +621,84 @@ impl GameState {
             .expect("unit type must exist in campaign units.toml")
     }
 
+    pub fn unit_is_air(&self, unit: &Unit) -> bool {
+        self.unit_type(&unit.type_id).is_air()
+    }
+
+    pub fn has_air_units(&self) -> bool {
+        self.units
+            .iter()
+            .any(|u| u.strength > 0 && self.unit_is_air(u))
+    }
+
+    pub fn unit_at_ground(&self, h: Hex) -> Option<&Unit> {
+        self.units
+            .iter()
+            .find(|u| u.pos == h && u.strength > 0 && !self.unit_is_air(u))
+    }
+
+    pub fn unit_at_air(&self, h: Hex) -> Option<&Unit> {
+        self.units
+            .iter()
+            .find(|u| u.pos == h && u.strength > 0 && self.unit_is_air(u))
+    }
+
+    pub fn unit_at_exact_layer(&self, h: Hex, air: bool) -> Option<&Unit> {
+        if air {
+            self.unit_at_air(h)
+        } else {
+            self.unit_at_ground(h)
+        }
+    }
+
+    pub fn unit_at_layer(&self, h: Hex, prefer_air: bool) -> Option<&Unit> {
+        if prefer_air {
+            self.unit_at_air(h).or_else(|| self.unit_at_ground(h))
+        } else {
+            self.unit_at_ground(h).or_else(|| self.unit_at_air(h))
+        }
+    }
+
     pub fn unit_at(&self, h: Hex) -> Option<&Unit> {
-        self.units.iter().find(|u| u.pos == h && u.strength > 0)
+        self.unit_at_ground(h).or_else(|| self.unit_at_air(h))
+    }
+
+    /// True if `h` is a friendly-controlled Airfield (or uncontested neutral Airfield).
+    pub fn is_friendly_airfield(&self, h: Hex, side: Side) -> bool {
+        if self.terrain_at(h) != TerrainType::Airfield {
+            return false;
+        }
+        if let Some(obj) = self.objectives.get(&h) {
+            return obj.owner == Some(side);
+        }
+        !self.units.iter().any(|u| {
+            u.side != side
+                && u.strength > 0
+                && !self.unit_is_air(u)
+                && u.pos.distance(h) <= 1
+        })
+    }
+
+    /// True if a living friendly aircraft carrier is on or adjacent to `h`.
+    pub fn is_friendly_carrier_nearby(&self, h: Hex, side: Side) -> bool {
+        self.units.iter().any(|u| {
+            u.side == side
+                && u.strength > 0
+                && self.unit_type(&u.type_id).is_carrier
+                && u.pos.distance(h) <= 1
+        })
+    }
+
+    /// True if `unit` is currently at a valid air resupply point (friendly Airfield, or Carrier if `carrier_capable`).
+    pub fn can_air_resupply(&self, unit: &Unit) -> bool {
+        let ut = self.unit_type(&unit.type_id);
+        if !ut.is_air() {
+            return true;
+        }
+        if self.is_friendly_airfield(unit.pos, unit.side) {
+            return true;
+        }
+        ut.carrier_capable && self.is_friendly_carrier_nearby(unit.pos, unit.side)
     }
 
     pub fn unit_by_id(&self, id: u32) -> Option<&Unit> {
@@ -708,11 +791,18 @@ impl GameState {
             return HashMap::new();
         }
         let ut = self.unit_type(&unit.type_id);
-        let budget = if ut.has_recon_move() && unit.movement_left > 0 {
+        let is_air = ut.is_air();
+        let mut budget = if ut.has_recon_move() && unit.movement_left > 0 {
             unit.movement_left
         } else {
             ut.movement
         };
+        if is_air && matches!(self.weather, Weather::Rain | Weather::Snow) {
+            budget = (budget - 2).max(1);
+        }
+        if ut.fuel > 0 {
+            budget = budget.min(unit.fuel);
+        }
         if budget <= 0 {
             return HashMap::new();
         }
@@ -721,10 +811,11 @@ impl GameState {
         let respect_fow = side == Side::Player && self.fow_enabled;
         let weather = self.weather;
 
+        // Ground units only collide/ZoC with ground units; air units only collide/ZoC with air units!
         let enemy_positions: HashSet<Hex> = self
             .units
             .iter()
-            .filter(|u| u.side != side && u.strength > 0)
+            .filter(|u| u.side != side && u.strength > 0 && self.unit_is_air(u) == is_air)
             .filter(|u| !respect_fow || self.visible_hexes.contains(&u.pos))
             .map(|u| u.pos)
             .collect();
@@ -732,7 +823,12 @@ impl GameState {
         let friendly_positions: HashSet<Hex> = self
             .units
             .iter()
-            .filter(|u| u.side == side && u.strength > 0 && u.id != unit_id)
+            .filter(|u| {
+                u.side == side
+                    && u.strength > 0
+                    && u.id != unit_id
+                    && self.unit_is_air(u) == is_air
+            })
             .map(|u| u.pos)
             .collect();
 
@@ -744,12 +840,19 @@ impl GameState {
                 if enemy_positions.contains(&h) {
                     return None;
                 }
+                if is_air {
+                    return Some(1);
+                }
                 let t = self.terrain_at(h);
                 t.move_cost(class).map(|c| c + weather.extra_move_cost(t, class))
             },
             |h| {
-                (class != UnitClass::Naval && self.terrain_at(h) == TerrainType::River)
-                    || h.neighbors().iter().any(|n| enemy_positions.contains(n))
+                if is_air {
+                    h.neighbors().iter().any(|n| enemy_positions.contains(n))
+                } else {
+                    (class != UnitClass::Naval && self.terrain_at(h) == TerrainType::River)
+                        || h.neighbors().iter().any(|n| enemy_positions.contains(n))
+                }
             },
             |h| !friendly_positions.contains(&h),
         )
@@ -764,6 +867,7 @@ impl GameState {
             return Vec::new();
         }
         let ut = self.unit_type(&unit.type_id);
+        let att_air = ut.is_air();
         let respect_fow = unit.side == Side::Player && self.fow_enabled;
 
         self.units
@@ -771,8 +875,25 @@ impl GameState {
             .filter(|t| t.side != unit.side && t.strength > 0)
             .filter(|t| !respect_fow || self.visible_hexes.contains(&t.pos))
             .filter(|t| {
+                let dt = self.unit_type(&t.type_id);
+                let def_air = dt.is_air();
                 let d = unit.pos.distance(t.pos);
-                d >= 1 && d <= ut.range
+                if def_air {
+                    if !ut.can_actively_attack_air() {
+                        return false;
+                    }
+                    if att_air {
+                        d >= 1 && d <= ut.range.max(1)
+                    } else {
+                        // Ground AntiAir / Naval can engage air directly overhead (d==0) or in range
+                        d <= ut.range.max(1)
+                    }
+                } else if att_air {
+                    // Air units attack ground targets directly underneath (d==0) or adjacent (d<=range)
+                    d <= ut.range.max(1)
+                } else {
+                    d >= 1 && d <= ut.range
+                }
             })
             .map(|t| t.id)
             .collect()
@@ -820,8 +941,13 @@ impl GameState {
             .get(&dest)
             .ok_or_else(|| "Cel poza zasięgiem ruchu.".to_string())?;
 
-        // Check for ambush (hidden enemy on destination) — CANNOT be undone!
-        if let Some(enemy) = self.unit_at(dest).cloned() {
+        let is_air = self
+            .unit_by_id(unit_id)
+            .map(|u| self.unit_is_air(u))
+            .unwrap_or(false);
+
+        // Check for ambush (hidden enemy on destination in the same layer) — CANNOT be undone!
+        if let Some(enemy) = self.unit_at_exact_layer(dest, is_air).cloned() {
             if let Some(unit) = self.unit_by_id(unit_id).cloned() {
                 if enemy.side != unit.side {
                     self.last_move = None;
@@ -831,7 +957,7 @@ impl GameState {
                         .iter()
                         .rev()
                         .skip(1)
-                        .find(|&&h| h == unit.pos || self.unit_at(h).is_none())
+                        .find(|&&h| h == unit.pos || self.unit_at_exact_layer(h, is_air).is_none())
                         .copied()
                         .unwrap_or(unit.pos);
 
@@ -850,13 +976,13 @@ impl GameState {
             }
         }
 
-        let (side, can_capture, unit_name, from_pos, prev_entrenchment, prev_mov_left, prev_has_moved, has_recon, max_mov) = {
+        let (side, can_capture, unit_name, from_pos, prev_entrenchment, prev_mov_left, prev_has_moved, has_recon, max_mov, prev_fuel, uses_fuel) = {
             let u = self.unit_by_id(unit_id).ok_or("Nie znaleziono jednostki")?;
             let ut = self.unit_type(&u.type_id);
             let cur_left = if u.movement_left > 0 { u.movement_left } else { ut.movement };
             (
                 u.side,
-                ut.can_capture,
+                ut.can_capture && !ut.is_air(),
                 u.name.clone(),
                 u.pos,
                 u.entrenchment,
@@ -864,6 +990,8 @@ impl GameState {
                 u.has_moved,
                 ut.has_recon_move(),
                 ut.movement,
+                u.fuel,
+                ut.fuel > 0,
             )
         };
         let prev_objective = self.objectives.get(&dest).cloned();
@@ -871,11 +999,11 @@ impl GameState {
 
         // Recon Move (Skirmishers & light recon cavalry): can move in multiple hops per turn until movement_left == 0 or entering ZoC/River
         let entered_zoc = dest.neighbors().iter().any(|&nb| {
-            self.unit_at(nb)
+            self.unit_at_exact_layer(nb, is_air)
                 .map(|other| other.side != side)
                 .unwrap_or(false)
         });
-        let entered_river = self.terrain_at(dest) == TerrainType::River;
+        let entered_river = !is_air && self.terrain_at(dest) == TerrainType::River;
         let new_mov_left = (prev_mov_left - move_cost).max(0);
         let can_continue_recon = has_recon
             && max_mov > 0
@@ -886,6 +1014,9 @@ impl GameState {
         if let Some(u) = self.unit_by_id_mut(unit_id) {
             u.pos = dest;
             u.entrenchment = 0;
+            if uses_fuel {
+                u.fuel = (u.fuel - move_cost).max(0);
+            }
             if can_continue_recon {
                 u.movement_left = new_mov_left;
                 u.has_moved = false;
@@ -942,6 +1073,7 @@ impl GameState {
                 prev_has_moved,
                 prev_objective,
                 prev_player_prestige,
+                prev_fuel,
             });
         } else {
             self.last_move = None;
@@ -957,7 +1089,11 @@ impl GameState {
         if self.outcome != ScenarioOutcome::Ongoing || self.active_side != Side::Player {
             return Err("Nie można teraz cofnąć ruchu.".to_string());
         }
-        if self.unit_at(undo.from).is_some() {
+        let is_air = self
+            .unit_by_id(undo.unit_id)
+            .map(|u| self.unit_is_air(u))
+            .unwrap_or(false);
+        if self.unit_at_exact_layer(undo.from, is_air).is_some() {
             return Err("Poprzednie pole jest już zajęte.".to_string());
         }
         let unit_name = {
@@ -975,6 +1111,7 @@ impl GameState {
             u.has_moved = undo.prev_has_moved;
             u.movement_left = undo.prev_movement_left;
             u.entrenchment = undo.prev_entrenchment;
+            u.fuel = undo.prev_fuel;
         }
         if let Some(prev_obj) = undo.prev_objective {
             self.objectives.insert(undo.to, prev_obj);
@@ -985,24 +1122,54 @@ impl GameState {
         Ok((undo.unit_id, undo.from))
     }
 
-    /// Finds the strongest friendly Artillery adjacent to `defender` with ammo > 0
-    /// for classic Panzer General defensive artillery support (close assaults only, max 1 battery).
+    /// Finds the strongest friendly support unit adjacent to `defender` with ammo > 0:
+    /// - Against ground close assaults (dist == 1): strongest ranged unit (`range >= 2`, non-air).
+    /// - Against air attacks: strongest nearby AntiAir (in AA range) or adjacent friendly AirFighter escort.
     fn find_supporting_artillery(&self, attacker_id: u32, defender_id: u32) -> Option<u32> {
         let att = self.unit_by_id(attacker_id)?;
         let def = self.unit_by_id(defender_id)?;
+        let att_t = self.unit_type(&att.type_id);
+
+        if att_t.is_air() {
+            return self
+                .units
+                .iter()
+                .filter(|u| {
+                    if u.side != def.side || u.id == def.id || u.strength <= 0 || u.ammo <= 0 {
+                        return false;
+                    }
+                    let ut = self.unit_type(&u.type_id);
+                    if ut.air_attack <= 0 {
+                        return false;
+                    }
+                    let d = u.pos.distance(def.pos);
+                    match ut.class {
+                        UnitClass::AntiAir => d <= ut.range.max(1),
+                        UnitClass::AirFighter => d <= 1,
+                        _ => false,
+                    }
+                })
+                .max_by_key(|u| {
+                    let ut = self.unit_type(&u.type_id);
+                    u.strength * (ut.air_attack + u.stars())
+                })
+                .map(|u| u.id);
+        }
+
         if att.pos.distance(def.pos) != 1 {
             return None;
         }
-        let att_t = self.unit_type(&att.type_id);
 
         self.units
             .iter()
             .filter(|u| {
+                let ut = self.unit_type(&u.type_id);
                 u.side == def.side
                     && u.id != def.id
                     && u.strength > 0
                     && u.ammo > 0
-                    && self.unit_type(&u.type_id).range >= 2
+                    && !ut.is_air()
+                    && ut.range >= 2
                     && u.pos.distance(def.pos) == 1
             })
             .max_by_key(|u| {
@@ -1044,8 +1211,28 @@ impl GameState {
         let att_t = self.unit_type(&att.type_id);
         let def_t = self.unit_type(&def.type_id);
 
+        let att_air = att_t.is_air();
+        let def_air = def_t.is_air();
         let dist = att.pos.distance(def.pos);
-        if dist < 1 || dist > att_t.range || att.ammo <= 0 {
+        if att.ammo <= 0 {
+            return None;
+        }
+        if def_air {
+            if !att_t.can_actively_attack_air() {
+                return None;
+            }
+            if att_air {
+                if dist < 1 || dist > att_t.range.max(1) {
+                    return None;
+                }
+            } else if dist > att_t.range.max(1) {
+                return None;
+            }
+        } else if att_air {
+            if dist > att_t.range.max(1) {
+                return None;
+            }
+        } else if dist < 1 || dist > att_t.range {
             return None;
         }
 
@@ -1054,24 +1241,29 @@ impl GameState {
         let attacker_aura = self.aura_bonus_for(attacker_id);
         let defender_aura = self.aura_bonus_for(defender_id);
 
-        // Defensive artillery support fires FIRST before close assault (range 1)
+        // Defensive support fire (artillery/ranged vs ground, AntiAir/Fighter escort vs air) fires FIRST
         let support_artillery_id = self.find_supporting_artillery(attacker_id, defender_id);
         let expected_support_loss = if let Some(art_id) = support_artillery_id {
             if let Some(art) = self.unit_by_id(art_id) {
                 let art_t = self.unit_type(&art.type_id);
-                let art_power = if att_t.is_hard_target {
+                let art_power = if att_air {
+                    art_t.air_attack
+                } else if att_t.is_hard_target {
                     art_t.hard_attack
                 } else {
                     art_t.soft_attack
                 } + art.stars()
                     + self.aura_bonus_for(art_id);
-                let att_base = if att_terrain.is_close_terrain() {
-                    att_t.close_defense
+                let att_defense = if att_air {
+                    att_t.effective_air_defense() + att.stars() + attacker_aura
                 } else {
-                    att_t.defense
+                    let att_base = if att_terrain.is_close_terrain() {
+                        att_t.close_defense
+                    } else {
+                        att_t.defense
+                    };
+                    att_base + att_terrain.defense_bonus() + att.entrenchment + att.stars() + attacker_aura
                 };
-                let att_defense =
-                    att_base + att_terrain.defense_bonus() + att.entrenchment + att.stars() + attacker_aura;
                 let art_eff_str = (art.strength - art.suppressed).max(1);
                 calc_expected_damage(art_eff_str, art_power, att_defense).min(att.strength)
             } else {
@@ -1081,26 +1273,48 @@ impl GameState {
             0
         };
 
-        let retaliates = dist <= def_t.range && def.ammo > 0 && def.strength > 0;
+        let retaliates = def.ammo > 0
+            && def.strength > 0
+            && if att_air {
+                def_t.air_attack > 0 && dist <= def_t.range.max(1)
+            } else if def_air {
+                dist <= def_t.range.max(1) && (def_t.soft_attack > 0 || def_t.hard_attack > 0)
+            } else {
+                dist <= def_t.range
+            };
 
-        let att_power = (if def_t.is_hard_target {
+        let air_weather_penalty = if att_air && matches!(self.weather, Weather::Rain | Weather::Snow) {
+            2
+        } else {
+            0
+        };
+        let att_power = (if def_air {
+            att_t.air_attack
+        } else if def_t.is_hard_target {
             att_t.hard_attack
         } else {
             att_t.soft_attack
         } + att.stars()
             + attacker_aura
-            - self.weather.attack_penalty())
+            - self.weather.attack_penalty()
+            - air_weather_penalty)
         .max(1);
 
-        let def_base = if def_terrain.is_close_terrain() {
-            def_t.close_defense
+        let terrain_bonus = if def_air { 0 } else { def_terrain.defense_bonus() };
+        let def_defense = if def_air {
+            def_t.effective_air_defense() + def.stars() + defender_aura
+        } else if att_air {
+            def_t.effective_air_defense() + def.entrenchment + def.stars() + defender_aura
         } else {
-            def_t.defense
+            let def_base = if def_terrain.is_close_terrain() {
+                def_t.close_defense
+            } else {
+                def_t.defense
+            };
+            def_base + terrain_bonus + def.entrenchment + def.stars() + defender_aura
         };
-        let terrain_bonus = def_terrain.defense_bonus();
-        let def_defense = def_base + terrain_bonus + def.entrenchment + def.stars() + defender_aura;
 
-        // Attacker strength after surviving defensive artillery support fire
+        // Attacker strength after surviving defensive support fire
         let att_after_support = (att.strength - expected_support_loss).max(0);
         let att_eff_str = (att_after_support - att.suppressed).max(0);
         let exp_def_loss = if att_eff_str > 0 {
@@ -1112,7 +1326,7 @@ impl GameState {
         // Retaliation damage (accounting for initiative)
         let exp_retal_loss = if retaliates && att_after_support > 0 {
             let att_init = att_t.initiative + att.stars();
-            let def_init = def_t.initiative + def.stars() + if def.entrenchment > 0 { 1 } else { 0 };
+            let def_init = def_t.initiative + def.stars() + if !def_air && def.entrenchment > 0 { 1 } else { 0 };
 
             let def_firing_str = if att_init > def_init {
                 (def.strength - exp_def_loss - def.suppressed).max(0)
@@ -1123,26 +1337,35 @@ impl GameState {
             if def_firing_str == 0 {
                 0
             } else {
-                let def_power = if att_t.is_hard_target {
+                let def_power = if att_air {
+                    def_t.air_attack
+                } else if att_t.is_hard_target {
                     def_t.hard_attack
                 } else {
                     def_t.soft_attack
                 } + def.stars()
                     + defender_aura;
-                let att_base = if att_terrain.is_close_terrain() {
-                    att_t.close_defense
+                let att_defense = if att_air {
+                    att_t.effective_air_defense() + att.stars() + attacker_aura
+                } else if def_air {
+                    att_t.effective_air_defense() + att.entrenchment + att.stars() + attacker_aura
                 } else {
-                    att_t.defense
+                    let att_base = if att_terrain.is_close_terrain() {
+                        att_t.close_defense
+                    } else {
+                        att_t.defense
+                    };
+                    att_base + att_terrain.defense_bonus() + att.entrenchment + att.stars() + attacker_aura
                 };
-                let att_defense =
-                    att_base + att_terrain.defense_bonus() + att.entrenchment + att.stars() + attacker_aura;
                 calc_expected_damage(def_firing_str, def_power, att_defense)
             }
         } else {
             0
         };
 
-        let defender_trapped = dist == 1
+        let defender_trapped = !att_air
+            && !def_air
+            && dist == 1
             && def_t.class != UnitClass::Fortification
             && self.find_retreat_hex(defender_id, att.pos).is_none();
 
@@ -1249,7 +1472,7 @@ impl GameState {
                 d.ammo = (d.ammo - 1).max(0);
                 d.experience = (d.experience + att_loss * 12).min(500);
             }
-            if matches!(att_class, UnitClass::Artillery | UnitClass::Naval) {
+            if matches!(att_class, UnitClass::Artillery | UnitClass::Naval | UnitClass::AirBomber) {
                 d.entrenchment = (d.entrenchment - 1).max(0);
                 d.suppressed = (d.suppressed + 2).min(4);
             } else if def_loss > 0 {
@@ -1410,38 +1633,64 @@ impl GameState {
     }
 
     pub fn resupply_unit(&mut self, unit_id: u32) -> Result<(), String> {
-        let (has_acted, max_ammo, cur_ammo, name) = {
+        let (has_acted, max_ammo, cur_ammo, max_fuel, cur_fuel, is_air, can_air_sup, carrier_cap, name) = {
             let u = self.unit_by_id(unit_id).ok_or("Brak jednostki")?;
             let ut = self.unit_type(&u.type_id);
-            (u.has_moved || u.has_attacked, ut.ammo, u.ammo, u.name.clone())
+            (
+                u.has_moved || u.has_attacked,
+                ut.ammo,
+                u.ammo,
+                ut.fuel,
+                u.fuel,
+                ut.is_air(),
+                self.can_air_resupply(u),
+                ut.carrier_capable,
+                u.name.clone(),
+            )
         };
         if has_acted {
             return Err("Jednostka już działała w tej turze.".to_string());
         }
+        if is_air && !can_air_sup {
+            return Err(if carrier_cap {
+                "Samolot pokładowy może uzupełniać paliwo/amunicję wyłącznie nad własnym Lotniskiem lub Lotniskowcem!".to_string()
+            } else {
+                "Samolot naziemny może uzupełniać paliwo/amunicję wyłącznie nad własnym Lotniskiem!".to_string()
+            });
+        }
         let supply = self.supply_level(unit_id);
-        if supply == 0 {
+        if !is_air && supply == 0 {
             return Err("Brak zaopatrzenia — jednostka jest okrążona!".to_string());
         }
-        if cur_ammo >= max_ammo {
-            return Err("Amunicja jest już pełna.".to_string());
+        if cur_ammo >= max_ammo && (max_fuel <= 0 || cur_fuel >= max_fuel) {
+            return Err("Amunicja i paliwo są już pełne.".to_string());
         }
-        let new_ammo = if supply < 100 {
+        let new_ammo = if !is_air && supply < 100 {
             (cur_ammo + ((max_ammo - cur_ammo) + 1) / 2).min(max_ammo)
         } else {
             max_ammo
         };
         if let Some(u) = self.unit_by_id_mut(unit_id) {
             u.ammo = new_ammo;
+            if max_fuel > 0 {
+                u.fuel = max_fuel;
+            }
             u.has_moved = true;
             u.has_attacked = true;
             u.movement_left = 0;
         }
         self.push_log(format!(
-            "{}: uzupełniono amunicję ({}/{}){}.",
+            "{}: uzupełniono zapasy (amun. {}/{}{}).",
             name,
             new_ammo,
             max_ammo,
-            if supply < 100 { " [zaopatrzenie 50%]" } else { "" }
+            if max_fuel > 0 {
+                format!(", paliwo {}/{}", max_fuel, max_fuel)
+            } else if supply < 100 {
+                " [zaopatrzenie 50%]".to_string()
+            } else {
+                String::new()
+            }
         ));
         Ok(())
     }
@@ -1470,16 +1719,6 @@ impl GameState {
     }
 
     pub fn purchase_unit(&mut self, side: Side, type_id: &str, deploy_hex: Hex) -> Result<(), String> {
-        let obj = self
-            .objectives
-            .get(&deploy_hex)
-            .ok_or("To pole nie jest punktem mobilizacji.")?;
-        if obj.owner != Some(side) || !obj.is_deploy_hex {
-            return Err("To pole nie jest Twoim punktem mobilizacji.".to_string());
-        }
-        if self.unit_at(deploy_hex).is_some() {
-            return Err("Pole mobilizacji jest zajęte.".to_string());
-        }
         let ut = self
             .campaign
             .unit_types
@@ -1487,26 +1726,53 @@ impl GameState {
             .ok_or("Nieznany typ jednostki.")?
             .clone();
 
-        // Naval units launch directly on water/river deploy hexes or on an adjacent free water/river hex (port)
-        let actual_hex = if ut.class == UnitClass::Naval {
-            if self.terrain_at(deploy_hex).move_cost(UnitClass::Naval).is_some() {
-                deploy_hex
-            } else {
-                deploy_hex
-                    .neighbors()
-                    .into_iter()
-                    .find(|&nb| {
-                        self.in_bounds(nb)
-                            && self.unit_at(nb).is_none()
-                            && self.terrain_at(nb).move_cost(UnitClass::Naval).is_some()
-                    })
-                    .ok_or("Okręty można wodować wyłącznie w porcie (przy polu wody lub rzeki).")?
+        let actual_hex = if ut.is_air() {
+            // Aircraft launch over a friendly Airfield, or (if carrier_capable) over a friendly Carrier
+            let valid_airfield = self.is_friendly_airfield(deploy_hex, side);
+            let valid_carrier = ut.carrier_capable && self.is_friendly_carrier_nearby(deploy_hex, side);
+            if !valid_airfield && !valid_carrier {
+                return Err(if ut.carrier_capable {
+                    "Samoloty pokładowe można wystawiać wyłącznie na własnym Lotnisku lub przy Lotniskowcu.".to_string()
+                } else {
+                    "Samoloty naziemne można wystawiać wyłącznie na własnym Lotnisku.".to_string()
+                });
             }
-        } else {
-            if self.terrain_at(deploy_hex).move_cost(ut.class).is_none() {
-                return Err("To pole mobilizacji jest nieprzejezdne dla tego typu jednostki.".to_string());
+            if self.unit_at_exact_layer(deploy_hex, true).is_some() {
+                return Err("Przestrzeń powietrzna nad tym polem jest już zajęta.".to_string());
             }
             deploy_hex
+        } else {
+            let obj = self
+                .objectives
+                .get(&deploy_hex)
+                .ok_or("To pole nie jest punktem mobilizacji.")?;
+            if obj.owner != Some(side) || !obj.is_deploy_hex {
+                return Err("To pole nie jest Twoim punktem mobilizacji.".to_string());
+            }
+            if self.unit_at_exact_layer(deploy_hex, false).is_some() {
+                return Err("Pole mobilizacji jest zajęte.".to_string());
+            }
+            // Naval units launch directly on water/river deploy hexes or on an adjacent free water/river hex (port)
+            if ut.class == UnitClass::Naval {
+                if self.terrain_at(deploy_hex).move_cost(UnitClass::Naval).is_some() {
+                    deploy_hex
+                } else {
+                    deploy_hex
+                        .neighbors()
+                        .into_iter()
+                        .find(|&nb| {
+                            self.in_bounds(nb)
+                                && self.unit_at_exact_layer(nb, false).is_none()
+                                && self.terrain_at(nb).move_cost(UnitClass::Naval).is_some()
+                        })
+                        .ok_or("Okręty można wodować wyłącznie w porcie (przy polu wody lub rzeki).")?
+                }
+            } else {
+                if self.terrain_at(deploy_hex).move_cost(ut.class).is_none() {
+                    return Err("To pole mobilizacji jest nieprzejezdne dla tego typu jednostki.".to_string());
+                }
+                deploy_hex
+            }
         };
 
         let prestige = match side {
@@ -1542,6 +1808,7 @@ impl GameState {
             suppressed: 0,
             is_core,
             movement_left: 0,
+            fuel: ut.fuel,
         });
 
         let tag = if side == Side::Player {
@@ -1734,13 +2001,66 @@ impl GameState {
         state
     }
 
+    /// Handles end-of-turn air fuel consumption, automatic airfield/carrier refueling, and out-of-fuel crashes.
+    fn process_turn_end_fuel(&mut self, side: Side) {
+        let air_states: Vec<(u32, String, bool, bool, i32, i32)> = self
+            .units
+            .iter()
+            .filter(|u| u.side == side && u.strength > 0)
+            .filter_map(|u| {
+                let ut = self.unit_type(&u.type_id);
+                if ut.fuel <= 0 {
+                    return None;
+                }
+                Some((
+                    u.id,
+                    u.name.clone(),
+                    self.can_air_resupply(u),
+                    u.has_moved,
+                    ut.fuel,
+                    ut.ammo,
+                ))
+            })
+            .collect();
+
+        for (id, name, can_refuel, has_moved, max_fuel, max_ammo) in air_states {
+            if can_refuel {
+                if let Some(u) = self.unit_by_id_mut(id) {
+                    u.fuel = max_fuel;
+                    if !u.has_attacked {
+                        u.ammo = max_ammo;
+                    }
+                }
+            } else {
+                let crashed = if let Some(u) = self.unit_by_id_mut(id) {
+                    if !has_moved {
+                        u.fuel = (u.fuel - 1).max(0);
+                    }
+                    if u.fuel <= 0 {
+                        u.strength = 0;
+                        true
+                    } else {
+                        false
+                    }
+                } else {
+                    false
+                };
+                if crashed {
+                    self.push_log(format!("✈  {}: brak paliwa — maszyna rozbita!", name));
+                }
+            }
+        }
+        self.units.retain(|u| u.strength > 0);
+    }
+
     pub fn end_player_turn(&mut self) {
         self.last_move = None;
-        // Dig in units that didn't move
+        self.process_turn_end_fuel(Side::Player);
+        // Dig in ground units that didn't move
         let terrain_caps: Vec<(u32, i32)> = self
             .units
             .iter()
-            .filter(|u| u.side == Side::Player && !u.has_moved)
+            .filter(|u| u.side == Side::Player && !u.has_moved && !self.unit_is_air(u))
             .map(|u| (u.id, self.terrain_at(u.pos).max_entrenchment()))
             .collect();
         for (id, cap) in terrain_caps {
@@ -1770,11 +2090,12 @@ impl GameState {
     }
 
     pub fn end_enemy_turn(&mut self) {
-        // Dig in enemy units that didn't move
+        self.process_turn_end_fuel(Side::Enemy);
+        // Dig in enemy ground units that didn't move
         let terrain_caps: Vec<(u32, i32)> = self
             .units
             .iter()
-            .filter(|u| u.side == Side::Enemy && !u.has_moved)
+            .filter(|u| u.side == Side::Enemy && !u.has_moved && !self.unit_is_air(u))
             .map(|u| (u.id, self.terrain_at(u.pos).max_entrenchment()))
             .collect();
         for (id, cap) in terrain_caps {
@@ -1919,6 +2240,7 @@ impl GameState {
                 suppressed: 0,
                 is_core: side == Side::Player && r.is_core,
                 movement_left: ut.movement,
+                fuel: ut.fuel,
             });
 
             if !r.message.is_empty() {
@@ -2778,5 +3100,225 @@ mod tests {
                 battle_num += 1;
             }
         }
+    }
+
+    #[test]
+    fn test_air_layer_fuel_carriers_and_aa_mechanics() {
+        use crate::data::{
+            CampaignMeta, FactionInfo, LoadedCampaign, ObjectiveDef, ScenarioDef, SpriteKind,
+            TerrainType, UnitClass, UnitType, Weather,
+        };
+        use std::collections::HashMap;
+        use std::path::PathBuf;
+
+        let make_ut = |id: &str,
+                       faction: &str,
+                       class: UnitClass,
+                       soft: i32,
+                       hard: i32,
+                       air_att: i32,
+                       def: i32,
+                       air_def: Option<i32>,
+                       mov: i32,
+                       range: i32,
+                       fuel: i32,
+                       is_carrier: bool,
+                       carrier_capable: bool,
+                       sprite: SpriteKind| UnitType {
+            id: id.to_string(),
+            name: id.to_string(),
+            short: id.chars().take(3).collect(),
+            faction: faction.to_string(),
+            class,
+            cost: 150,
+            soft_attack: soft,
+            hard_attack: hard,
+            air_attack: air_att,
+            defense: def,
+            close_defense: def,
+            air_defense: air_def,
+            initiative: 5,
+            movement: mov,
+            range,
+            spotting: 3,
+            ammo: 6,
+            fuel,
+            is_hard_target: false,
+            can_capture: false,
+            aura_bonus: 0,
+            is_carrier,
+            carrier_capable,
+            sprite: Some(sprite),
+            upgrades_to: Vec::new(),
+            description: String::new(),
+        };
+
+        let unit_list = vec![
+            make_ut("p_fighter", "p", UnitClass::AirFighter, 4, 2, 12, 8, Some(10), 6, 1, 8, false, true, SpriteKind::FighterPlane),
+            make_ut("p_bomber", "p", UnitClass::AirBomber, 12, 10, 2, 7, Some(7), 5, 1, 8, false, false, SpriteKind::BomberPlane),
+            make_ut("p_carrier", "p", UnitClass::Naval, 2, 2, 6, 9, Some(8), 4, 1, 0, true, false, SpriteKind::AircraftCarrier),
+            make_ut("e_inf", "e", UnitClass::Infantry, 8, 3, 0, 8, Some(7), 3, 1, 0, false, false, SpriteKind::LineInfantry),
+            make_ut("e_aa", "e", UnitClass::AntiAir, 4, 4, 11, 6, Some(8), 2, 2, 0, false, false, SpriteKind::AntiAirGun),
+        ];
+        let mut unit_types = HashMap::new();
+        for u in &unit_list {
+            unit_types.insert(u.id.clone(), u.clone());
+        }
+
+        let scenario = ScenarioDef {
+            id: "air_test".to_string(),
+            name: "Air Test".to_string(),
+            date: "1940".to_string(),
+            location: "Test Sector".to_string(),
+            briefing: "Test".to_string(),
+            historical_note: String::new(),
+            max_turns: 10,
+            major_victory_turns: 6,
+            player_prestige: 500,
+            enemy_prestige: 500,
+            prestige_per_turn: 20,
+            weather: Weather::Clear,
+            weather_changes: false,
+            weather_events: Vec::new(),
+            next_on_major: None,
+            next_on_minor: None,
+            map: vec![
+                "A.......".to_string(),
+                "........".to_string(),
+                "~~~~....".to_string(),
+                "~~~~....".to_string(),
+            ],
+            objectives: vec![ObjectiveDef {
+                col: 0,
+                row: 0,
+                name: "Airbase".to_string(),
+                owner: "p".to_string(),
+                is_victory_hex: true,
+                is_deploy_hex: true,
+                prestige_bonus: 50,
+            }],
+            units: Vec::new(),
+            reinforcements: Vec::new(),
+        };
+
+        let camp = LoadedCampaign {
+            dir: PathBuf::from("."),
+            meta: CampaignMeta {
+                id: "test_air".to_string(),
+                name: "Test Air".to_string(),
+                era: "Modern".to_string(),
+                years: "1940".to_string(),
+                description: String::new(),
+                theme: crate::data::CampaignTheme::Land,
+                player_faction: FactionInfo {
+                    id: "p".to_string(),
+                    name: "Player".to_string(),
+                    short: "PLR".to_string(),
+                    color: "blue".to_string(),
+                },
+                enemy_faction: FactionInfo {
+                    id: "e".to_string(),
+                    name: "Enemy".to_string(),
+                    short: "ENM".to_string(),
+                    color: "red".to_string(),
+                },
+                scenarios: vec!["air_test".to_string()],
+            },
+            unit_types,
+            unit_list,
+            scenarios: vec![scenario],
+        };
+
+        let mut gs = GameState::new_with_core(camp, 0, None, Some(500));
+        gs.fow_enabled = false;
+        gs.deployment_phase = false;
+
+        let push_u = |gs: &mut GameState, type_id: &str, side: Side, pos: Hex, fuel: i32| -> u32 {
+            let id = gs.next_unit_id;
+            gs.next_unit_id += 1;
+            let ut = gs.unit_type(type_id).clone();
+            gs.units.push(Unit {
+                id,
+                type_id: type_id.to_string(),
+                name: type_id.to_string(),
+                side,
+                pos,
+                strength: 10,
+                ammo: ut.ammo,
+                fuel,
+                experience: 0,
+                entrenchment: 0,
+                suppressed: 0,
+                has_moved: false,
+                movement_left: ut.movement,
+                has_attacked: false,
+                is_core: false,
+            });
+            id
+        };
+
+        let _carrier_id = push_u(&mut gs, "p_carrier", Side::Player, Hex::new(1, 2), 0);
+        let fighter_id = push_u(&mut gs, "p_fighter", Side::Player, Hex::new(2, 2), 3);
+        let bomber_id = push_u(&mut gs, "p_bomber", Side::Player, Hex::new(2, 3), 3);
+        let inf_id = push_u(&mut gs, "e_inf", Side::Enemy, Hex::new(4, 1), 0);
+        let aa_id = push_u(&mut gs, "e_aa", Side::Enemy, Hex::new(5, 1), 0);
+
+        // 1. Carrier-based fighter CAN resupply adjacent to carrier, land-based bomber CANNOT
+        assert!(
+            gs.can_air_resupply(gs.unit_by_id(fighter_id).unwrap()),
+            "Carrier-based fighter should be able to resupply next to a friendly carrier"
+        );
+        assert!(
+            !gs.can_air_resupply(gs.unit_by_id(bomber_id).unwrap()),
+            "Land-based bomber must NOT resupply at an aircraft carrier"
+        );
+        gs.resupply_unit(fighter_id).expect("fighter resupply at carrier");
+        assert_eq!(gs.unit_by_id(fighter_id).unwrap().fuel, 8);
+
+        // 2. Dual-layer stacking: bomber flies directly onto enemy infantry hex (4, 1)
+        assert_eq!(gs.terrain_at(Hex::new(0, 0)), TerrainType::Airfield);
+        let reachable = gs.reachable_for_unit(bomber_id);
+        assert!(
+            reachable.contains_key(&Hex::new(4, 1)),
+            "Bomber should be able to fly directly onto an occupied ground hex"
+        );
+        gs.move_unit(bomber_id, Hex::new(4, 1)).expect("bomber moves over infantry");
+        assert_eq!(gs.unit_at_ground(Hex::new(4, 1)).map(|u| u.id), Some(inf_id));
+        assert_eq!(gs.unit_at_air(Hex::new(4, 1)).map(|u| u.id), Some(bomber_id));
+
+        // 3. Third stat pair & AA defensive support:
+        //    - Enemy infantry (air_attack = 0) CANNOT actively attack the bomber
+        //    - Bomber CAN attack the infantry underneath it; infantry does NOT retaliate
+        //    - Adjacent enemy AA gun provides defensive support fire against the bomber!
+        assert!(
+            gs.attackable_targets(inf_id).is_empty(),
+            "Ground infantry with air_attack = 0 must not actively attack aircraft"
+        );
+        let preview = gs
+            .preview_combat(bomber_id, inf_id)
+            .expect("bomber should be able to strike ground unit underneath");
+        assert!(!preview.retaliates, "Infantry with air_attack=0 must not retaliate vs bomber");
+        assert_eq!(
+            preview.support_artillery_id,
+            Some(aa_id),
+            "Adjacent AntiAir gun should provide defensive support fire against attacking bomber"
+        );
+        assert!(preview.expected_support_loss > 0, "AA defensive support should inflict damage");
+
+        // 4. Out-of-fuel crash: loitering aircraft with fuel = 1 away from airfield/carrier loses 1 fuel on turn end -> crashes
+        if let Some(b) = gs.unit_by_id_mut(bomber_id) {
+            b.fuel = 1;
+            b.has_moved = false;
+        }
+        gs.end_player_turn();
+        assert!(
+            gs.unit_by_id(bomber_id).is_none(),
+            "Aircraft running out of fuel away from airfield/carrier must crash"
+        );
+        // Fighter next to carrier should survive and stay refueled
+        assert!(
+            gs.unit_by_id(fighter_id).is_some(),
+            "Carrier-based fighter next to friendly carrier must survive turn end"
+        );
     }
 }
