@@ -23,6 +23,23 @@ pub(super) fn pixel_terrain_rgb(t: TerrainType, theme: CampaignTheme) -> [u8; 3]
             TerrainType::Airfield => [36, 46, 62],
         };
     }
+    if theme == CampaignTheme::Desert {
+        return match t {
+            TerrainType::Clear => [196, 166, 112],
+            TerrainType::Forest => [86, 128, 66],
+            TerrainType::Hill => [174, 134, 82],
+            TerrainType::Mountain => [146, 98, 72],
+            TerrainType::Town => [182, 146, 102],
+            TerrainType::City => [194, 158, 114],
+            TerrainType::Fort => [148, 112, 92],
+            TerrainType::River => [46, 118, 174],
+            TerrainType::Bridge => [164, 132, 86],
+            TerrainType::Swamp => [124, 138, 104],
+            TerrainType::Road => [176, 146, 98],
+            TerrainType::Water => [26, 86, 152],
+            TerrainType::Airfield => [168, 152, 118],
+        };
+    }
     match t {
         TerrainType::Clear => [82, 126, 68],
         TerrainType::Forest => [46, 94, 48],

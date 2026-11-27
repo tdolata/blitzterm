@@ -1,0 +1,195 @@
+id = "01_tanga"
+name = "Bitwa pod Tangą (Afryka Wschodnia)"
+date = "3 XI 1914"
+location = "Wybrzeże Tangi, Niemiecka Afryka Wschodnia"
+briefing = "Listopad 1914! Korpus Indyjski „B” ląduje na wybrzeżu Niemieckiej Afryki Wschodniej pod osłoną krążownika HMS Fox (⚓), by zająć port i węzeł kolejowy Tanga. W gęstym buszu i plantacjach sizalu czeka jednak genialny dowódca kolonialny — płk Paul von Lettow-Vorbeck i jego elitarni Askarysi Schutztruppe! Opanuj plaże, plantacje i miasto Tanga!"
+historical_note = "Bitwa pod Tangą (3–5 XI 1914), zwana „Bitwą Pszczół”, była początkiem 4-letniej kampanii partyzancko-manewrowej płk. von Lettow-Vorbecka w Afryce Wschodniej."
+max_turns = 20
+major_victory_turns = 15
+player_prestige = 360
+enemy_prestige = 160
+prestige_per_turn = 40
+weather = "clear"
+weather_changes = true
+next_on_major = "02_suez_canal"
+next_on_minor = "02_suez_canal"
+
+# 32x18 East Africa Coast map: Indian Ocean (E ~), landing beaches (SE), sisal bush/forest (f), Tanga port (NW C), railway
+map = [
+  "....ff......C=======t===~~~~~~~~",
+  "...ffff.....C.......=...~~~~~~~~",
+  "....ff......=..ff...=..~~~~~~~~~",
+  "============t.ffff..=..~~~~~~~~~",
+  "............=..ff...=..~~~~~~~~~",
+  "....hh......=.......=...~~~~~~~~",
+  "...hhhh=====t===ff==t...~~~~~~~~",
+  "....hh......=..ffff.=...~~~~~~~~",
+  "............=...ff..=...~~~~~~~~",
+  "....ff......=.......=..~~~~~~~~~",
+  "...ffff=====t=======t..~~~~~~~~~",
+  "....ff......=.......=...~~~~~~~~",
+  "............=..ff...=...~~~~~~~~",
+  "....hh......=.ffff..t...~~~~~~~~",
+  "...hhhh=====t==ff===t...~~~~~~~~",
+  "....hh..............=...~~~~~~~~",
+  "====================t..~~~~~~~~~",
+  ".......................~~~~~~~~~",
+]
+
+[[objectives]]
+col = 20
+row = 14
+name = "Plaża Desantowa „A”"
+owner = "empire"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 12
+row = 10
+name = "Plantacje Sizalu"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 80
+
+[[objectives]]
+col = 12
+row = 0
+name = "Port i Miasto Tanga"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+[[objectives]]
+col = 20
+row = 0
+name = "Dworzec Kolejowy Tanga"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 90
+
+# Player Core Army (Indian Expeditionary Force B)
+[[units]]
+unit_type = "emp_inf_1914"
+faction = "empire"
+col = 19
+row = 14
+name = "2. Pułk Loyal North Lancashire"
+is_core = true
+
+[[units]]
+unit_type = "emp_anzac_inf"
+faction = "empire"
+col = 17
+row = 14
+name = "101. Grenadierzy / Gurkhowie"
+is_core = true
+
+[[units]]
+unit_type = "emp_inf_1914"
+faction = "empire"
+col = 15
+row = 14
+name = "27. Brygada Bangalore"
+is_core = true
+
+[[units]]
+unit_type = "emp_inf_1914"
+faction = "empire"
+col = 18
+row = 16
+name = "98. Pułk Indyjski"
+is_core = true
+
+[[units]]
+unit_type = "emp_camel_raiders"
+faction = "empire"
+col = 16
+row = 12
+name = "Zwiad Kolonialny"
+is_core = true
+
+[[units]]
+unit_type = "emp_light_horse"
+faction = "empire"
+col = 14
+row = 16
+name = "Kawaleria Indyjska"
+is_core = true
+
+[[units]]
+unit_type = "emp_art_18pdr"
+faction = "empire"
+col = 19
+row = 15
+name = "Bateria Górska 18-pdr"
+is_core = true
+
+[[units]]
+unit_type = "emp_art_18pdr"
+faction = "empire"
+col = 16
+row = 16
+name = "Artyleria Desantowa"
+is_core = true
+
+# Auxiliary Royal Navy Support
+[[units]]
+unit_type = "emp_cruiser"
+faction = "empire"
+col = 25
+row = 7
+name = "HMS Fox (Krążownik)"
+is_core = false
+
+# Enemy (German East Africa Schutztruppe — Lettow-Vorbeck)
+[[units]]
+unit_type = "osm_schutztruppe"
+faction = "ottoman"
+col = 12
+row = 10
+name = "6. Kompania Askarisów"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_schutztruppe"
+faction = "ottoman"
+col = 17
+row = 6
+name = "17. Kompania (Busz)"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_schutztruppe"
+faction = "ottoman"
+col = 12
+row = 0
+name = "Sztab Lettow-Vorbecka (Tanga)"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_inf_1914"
+faction = "ottoman"
+col = 20
+row = 0
+name = "7. i 8. Kompania (Dworzec)"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_inf_1914"
+faction = "ottoman"
+col = 12
+row = 6
+name = "Odwód Plantacji"
+entrenchment = 1
+
+[[units]]
+unit_type = "osm_art_75"
+faction = "ottoman"
+col = 15
+row = 2
+name = "Bateria Polowa Tangi"

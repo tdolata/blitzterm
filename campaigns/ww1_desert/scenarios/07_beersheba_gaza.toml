@@ -1,0 +1,266 @@
+id = "07_beersheba_gaza"
+name = "III Bitwa o Gazę i Szarża na Beerszebę"
+date = "31 X 1917"
+location = "Południowa Palestyna — Gaza, Tel el-Saba i Beerszeba"
+briefing = "31 października 1917! Gen. Edmund Allenby przejmuje dowodzenie i planuje genialny manewr oskrzydlający: podczas gdy czołgi Mark IV i piechota wiążą Turków pod Gazą na wybrzeżu, australijska 4. Brygada Light Horse i Korpus Pustynny uderzają przez pustynię na studnie Beerszeby! Zdobądź Beerszebę przed zapadnięciem zmroku i przełam linię Gazy!"
+historical_note = "31 października 1917 r. 4. Brygada Australijskiej Lekkiej Kawalerii przeprowadziła pod Beerszebą jedną z ostatnich wielkich zwycięskich szarż kawalerii w historii wojen, biorąc tureckie okopy i bezcenne studnie szturmem z konia."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 540
+enemy_prestige = 230
+prestige_per_turn = 45
+weather = "clear"
+weather_changes = true
+next_on_major = "08_jerusalem"
+next_on_minor = "08_jerusalem"
+
+# 36x19 Southern Palestine map: Mediterranean coast (NW ~), Gaza fortress (N C), Wadi Ghuzze, Tel el-Saba (h), Beersheba wells (SE C)
+map = [
+  "~~~~~~~~~~~~~.......C=========t=====",
+  "~~~~~~~~~~~.........C.........=..A..",
+  "~~~~~~~~~.....FF....=....hh...=.....",
+  "~~~~~~~..A..........=...hhhh..=.....",
+  "~~~~~...............=....hh...=.....",
+  "===t=========t======t=========t=====",
+  "...=.........=......=.........=.....",
+  "...=....hh...=..FF..=....ff...=.....",
+  "...=...hhhh..=......=...ffff..=.....",
+  "===t====hh===t======t====ff===t=====",
+  "...=.........=......=.........=.....",
+  "...=.........=......=....hh...=.....",
+  "...=....ff...=......=...hhhh..=..C..",
+  "===t===ffff==t======t====hh===t==C==",
+  "...=....ff...=......=.........=..=..",
+  "...=.........=......=....FF...=..=..",
+  "===t=========t======t=========t==t==",
+  "....................................",
+  "....................................",
+]
+
+[[objectives]]
+col = 3
+row = 5
+name = "Sztab Gen. Allenby'ego"
+owner = "empire"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 9
+row = 3
+name = "Lotnisko Rafa"
+owner = "empire"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 20
+row = 0
+name = "Twierdza Gaza"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 115
+
+[[objectives]]
+col = 20
+row = 9
+name = "Tel el-Saba"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 33
+row = 12
+name = "Studnie Beerszeby"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 120
+
+# Player Core slots
+[[units]]
+unit_type = "emp_inf_1916"
+faction = "empire"
+col = 9
+row = 5
+name = "XXI Korpus (Gaza)"
+is_core = true
+
+[[units]]
+unit_type = "emp_mark1"
+faction = "empire"
+col = 11
+row = 5
+name = "Oddział Czołgów Mark IV (Gaza)"
+is_core = true
+
+[[units]]
+unit_type = "emp_anzac_inf"
+faction = "empire"
+col = 9
+row = 9
+name = "XX Korpus (Tel el-Saba)"
+is_core = true
+
+[[units]]
+unit_type = "emp_light_horse"
+faction = "empire"
+col = 11
+row = 13
+name = "4. Brygada Light Horse (Beerszeba)"
+experience = 100
+is_core = true
+
+[[units]]
+unit_type = "emp_camel_raiders"
+faction = "empire"
+col = 11
+row = 16
+name = "Korpus Pustynny Chauvela"
+is_core = true
+
+[[units]]
+unit_type = "emp_rolls_royce"
+faction = "empire"
+col = 13
+row = 13
+name = "Dywizjon Rolls-Royce"
+is_core = true
+
+[[units]]
+unit_type = "emp_art_6in"
+faction = "empire"
+col = 7
+row = 6
+name = "Haubice 6-calowe"
+is_core = true
+
+[[units]]
+unit_type = "emp_aa"
+faction = "empire"
+col = 7
+row = 4
+name = "Obrona Plot."
+is_core = true
+
+# Auxiliary Air & Naval Support
+[[units]]
+unit_type = "emp_bristol_f2b"
+faction = "empire"
+col = 9
+row = 3
+name = "Eskadra Bristol Fighter"
+is_core = false
+
+[[units]]
+unit_type = "emp_bomber"
+faction = "empire"
+col = 10
+row = 3
+name = "Bombowce DH.4"
+is_core = false
+
+[[units]]
+unit_type = "emp_cruiser"
+faction = "empire"
+col = 10
+row = 0
+name = "HMS Raglan (Ostrzał Gazy)"
+is_core = false
+
+# Enemy (Ottoman Yildirim Army Group + German Asien-Korps)
+[[units]]
+unit_type = "osm_fort"
+faction = "ottoman"
+col = 14
+row = 2
+name = "Linia Gazy (Ali Muntar)"
+entrenchment = 3
+
+[[units]]
+unit_type = "osm_asienkorps"
+faction = "ottoman"
+col = 20
+row = 0
+name = "Garnizon Gazy (Asien-Korps)"
+entrenchment = 3
+
+[[units]]
+unit_type = "osm_fort"
+faction = "ottoman"
+col = 16
+row = 7
+name = "Reduta Hareira"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_inf_1916"
+faction = "ottoman"
+col = 20
+row = 9
+name = "27. Dywizja (Tel el-Saba)"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_inf_1916"
+faction = "ottoman"
+col = 33
+row = 12
+name = "III Korpus (Beerszeba)"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_cavalry"
+faction = "ottoman"
+col = 28
+row = 14
+name = "3. Dywizja Kawalerii"
+
+[[units]]
+unit_type = "osm_art_150"
+faction = "ottoman"
+col = 23
+row = 1
+name = "Haubice 150mm (Gaza)"
+
+[[units]]
+unit_type = "osm_art_75"
+faction = "ottoman"
+col = 31
+row = 13
+name = "Artyleria Beerszeby"
+
+[[units]]
+unit_type = "osm_flak"
+faction = "ottoman"
+col = 29
+row = 2
+name = "Flak 88mm"
+
+[[units]]
+unit_type = "osm_fighter_1917"
+faction = "ottoman"
+col = 33
+row = 1
+name = "Eskadra Albatros (Jildirim)"
+
+[[units]]
+unit_type = "osm_inf_1916"
+faction = "ottoman"
+col = 22
+row = 3
+name = "53. Dywizja Osmańska (Odwód Gazy)"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_inf_1916"
+faction = "ottoman"
+col = 29
+row = 12
+name = "Obrona Studni Beerszeby"
+entrenchment = 2

@@ -1,0 +1,30 @@
+id = "ww1_desert"
+name = "I Wojna Światowa: Bliski Wschód i Kolonie"
+era = "Wielka Wojna (1914–1918)"
+years = "1914–1918"
+theme = "desert"
+description = "Pustynna i kolonialna kampania Imperium Brytyjskiego oraz Powstańców Arabskich (Lawrence z Arabii): od buszu Tangi i Kanału Sueskiego (1914–1915), przez Tygrys, Synaj, rajd na Akabę i Bagdad (1916–1917), aż po szarżę pod Beerszebą, Jerozolimę i wielki finał pod Megiddo i Damaszkiem (1918)!"
+scenarios = [
+  "01_tanga.toml",
+  "02_suez_canal.toml",
+  "03_ctesiphon_kut.toml",
+  "04_romani.toml",
+  "05a_baghdad.toml",
+  "05b_aqaba.toml",
+  "06_mahiwa.toml",
+  "07_beersheba_gaza.toml",
+  "08_jerusalem.toml",
+  "09_megiddo_damascus.toml",
+]
+
+[player_faction]
+id = "empire"
+name = "Imperium Brytyjskie i Sojusznicy"
+short = "EMP"
+color = "blue"
+
+[enemy_faction]
+id = "ottoman"
+name = "Imperium Osmańskie / Schutztruppe"
+short = "OSM"
+color = "red"

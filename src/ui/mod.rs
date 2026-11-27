@@ -88,6 +88,23 @@ pub(super) fn terrain_bg_rgb(t: TerrainType, theme: CampaignTheme) -> (u8, u8, u
             TerrainType::Airfield => (32, 44, 62),
         };
     }
+    if theme == CampaignTheme::Desert {
+        return match t {
+            TerrainType::Clear => (68, 56, 36),
+            TerrainType::Forest => (28, 52, 26),
+            TerrainType::Hill => (76, 56, 32),
+            TerrainType::Mountain => (68, 42, 30),
+            TerrainType::Town => (82, 62, 40),
+            TerrainType::City => (92, 72, 46),
+            TerrainType::Fort => (74, 46, 38),
+            TerrainType::River => (16, 54, 88),
+            TerrainType::Bridge => (78, 60, 34),
+            TerrainType::Swamp => (44, 54, 42),
+            TerrainType::Road => (72, 58, 38),
+            TerrainType::Water => (12, 40, 74),
+            TerrainType::Airfield => (72, 66, 50),
+        };
+    }
     match t {
         TerrainType::Clear => (24, 38, 25),
         TerrainType::Forest => (14, 46, 22),

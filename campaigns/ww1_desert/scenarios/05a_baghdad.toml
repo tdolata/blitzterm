@@ -1,0 +1,243 @@
+id = "05a_baghdad"
+name = "Zdobycie Bagdadu (Mezopotamia)"
+date = "11 III 1917"
+location = "Rzeka Tygrys, Diyala i Bagdad, Mezopotamia"
+briefing = "Marzec 1917! Po starannych przygotowaniach gen. Stanley Maude rusza w górę Tygrysu z nowoczesnymi myśliwcami Bristol Fighter, ciężkimi haubicami i flotyllą kanonierek (⚓)! Sforsuj rzekę Diyala, złam turecką 6. Armię Chalila Paszy i wkrocz zwycięsko do Bagdadu!"
+historical_note = "11 marca 1917 r. wojska brytyjsko-indyjskie gen. Maude'a wkroczyły do Bagdadu, odwracając losy kampanii mezopotamskiej."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 500
+enemy_prestige = 220
+prestige_per_turn = 45
+weather = "clear"
+weather_changes = true
+next_on_major = "06_mahiwa"
+next_on_minor = "06_mahiwa"
+
+# 36x19 Baghdad map: Tigris & Diyala rivers (r/B), palm groves (f), Ottoman forts, Baghdad (E C)
+map = [
+  "....ff................rr....A.......",
+  "...ffff...............r.............",
+  "===t==ff======t=======B=======t=====",
+  "...=..A.......=.......r.......=.....",
+  "...=..........=..FF...r..ff...=.....",
+  "...=..........=.......r.ffff..=..C..",
+  "===t==========t=======B==ff===t==C==",
+  "..............=.......r.......=..=..",
+  "rrrrrrrrrrrrrBrrrrrrrrr.......=..=..",
+  "rrrrrrrrrrrrrBrrrrrrrrB=======t==C==",
+  "===t==========t=======r.......=..C..",
+  "...=....ff....=..FF...r..ff...=.....",
+  "...=...ffff...=.......r.ffff..=.....",
+  "===t====ff====t=======B==ff===t=====",
+  "...=..........=.......r.......=.....",
+  "...=....hh....=.......r..hh...=.....",
+  "...=...hhhh===t=======B=hhhh==t=====",
+  "........hh............r..hh.........",
+  "......................r.............",
+]
+
+[[objectives]]
+col = 3
+row = 6
+name = "Baza Gen. Maude'a"
+owner = "empire"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 3
+name = "Lotnisko Tygrys"
+owner = "empire"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 33
+row = 5
+name = "Bagdad Północny (Cytadela)"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 115
+
+[[objectives]]
+col = 33
+row = 9
+name = "Bagdad Centralny"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 120
+
+[[objectives]]
+col = 30
+row = 13
+name = "Przeprawa Diyala"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+# Player Core slots
+[[units]]
+unit_type = "emp_inf_1916"
+faction = "empire"
+col = 8
+row = 2
+name = "13. Dywizja Zachodnia"
+is_core = true
+
+[[units]]
+unit_type = "emp_anzac_inf"
+faction = "empire"
+col = 8
+row = 6
+name = "3. Dywizja Lahore"
+is_core = true
+
+[[units]]
+unit_type = "emp_inf_1916"
+faction = "empire"
+col = 8
+row = 10
+name = "7. Dywizja Meerut"
+is_core = true
+
+[[units]]
+unit_type = "emp_light_horse"
+faction = "empire"
+col = 10
+row = 6
+name = "Brygada Kawalerii"
+is_core = true
+
+[[units]]
+unit_type = "emp_rolls_royce"
+faction = "empire"
+col = 10
+row = 10
+name = "Dywizjon Rolls-Royce"
+is_core = true
+
+[[units]]
+unit_type = "emp_mark1"
+faction = "empire"
+col = 9
+row = 13
+name = "Oddział Czołgów Mark I"
+is_core = true
+
+[[units]]
+unit_type = "emp_art_6in"
+faction = "empire"
+col = 6
+row = 6
+name = "Haubice 6-calowe"
+is_core = true
+
+[[units]]
+unit_type = "emp_aa"
+faction = "empire"
+col = 6
+row = 10
+name = "Bateria Plot."
+is_core = true
+
+# Auxiliary Tigris Gunboats & Air!
+[[units]]
+unit_type = "emp_gunboat"
+faction = "empire"
+col = 10
+row = 8
+name = "HMS Tarantula"
+is_core = false
+
+[[units]]
+unit_type = "emp_gunboat"
+faction = "empire"
+col = 10
+row = 9
+name = "HMS Mantis"
+is_core = false
+
+[[units]]
+unit_type = "emp_bristol_f2b"
+faction = "empire"
+col = 6
+row = 3
+name = "Eskadra Bristol Fighter"
+is_core = false
+
+[[units]]
+unit_type = "emp_bomber"
+faction = "empire"
+col = 7
+row = 3
+name = "Bombowce DH.4"
+is_core = false
+
+# Enemy (Ottoman 6th Army — Khalil Pasha)
+[[units]]
+unit_type = "osm_fort"
+faction = "ottoman"
+col = 17
+row = 4
+name = "Umocnienia Północne"
+entrenchment = 3
+
+[[units]]
+unit_type = "osm_fort"
+faction = "ottoman"
+col = 17
+row = 11
+name = "Okopy nad Tygrysem"
+entrenchment = 3
+
+[[units]]
+unit_type = "osm_asienkorps"
+faction = "ottoman"
+col = 33
+row = 5
+name = "Obrona Cytadeli (Bagdad)"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_inf_1916"
+faction = "ottoman"
+col = 33
+row = 9
+name = "6. Armia (Bagdad)"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_inf_1916"
+faction = "ottoman"
+col = 30
+row = 13
+name = "XVIII Korpus (Diyala)"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_art_150"
+faction = "ottoman"
+col = 30
+row = 6
+name = "Haubice 150mm"
+
+[[units]]
+unit_type = "osm_flak"
+faction = "ottoman"
+col = 30
+row = 3
+name = "Flak 88mm"
+
+[[units]]
+unit_type = "osm_fighter_1917"
+faction = "ottoman"
+col = 28
+row = 0
+name = "Eskadra Albatros (Bagdad)"

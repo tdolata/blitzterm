@@ -1,0 +1,242 @@
+id = "03_ctesiphon_kut"
+name = "Bitwa pod Ktezyfonem i Kut (Tygrys)"
+date = "22 XI 1915"
+location = "Dolina Tygrysu — Kut-al-Amara i Ktezyfon, Mezopotamia"
+briefing = "Listopad 1915! 6. Dywizja Indyjska gen. Townshenda maszeruje w górę rzeki Tygrys ku Bagdadowi, wspierana przez flotyllę kanonierek rzecznych Royal Navy (⚓). Na drodze stoją starożytne ruiny Ktezyfonu i umocnienia tureckiej 6. Armii Nur ed-Dina! Przełam dwie linie okopów i otwórz drogę na Bagdad!"
+historical_note = "Pod Ktezyfonem (22–25 XI 1915), u stóp monumentalnego starożytnego Łuku Chosroesa, rozegrała się zacięta bitwa o kontrolę nad dolnym Tygrysem."
+max_turns = 21
+major_victory_turns = 16
+player_prestige = 430
+enemy_prestige = 190
+prestige_per_turn = 40
+weather = "clear"
+weather_changes = true
+next_on_major = "04_romani"
+next_on_minor = "04_romani"
+
+# 34x19 Tigris River Mesopotamia map: Kut (W), winding Tigris river (r/B), date-palm groves (f), Ctesiphon arch/forts (E)
+map = [
+  "....ff................hh....A.....",
+  "...ffff..............hhhh.........",
+  "===t==ff======t=======hh====t=====",
+  "...=..........=.............=.....",
+  "...=..A.......=....FF.......=.....",
+  "...=..........=.............=.....",
+  "===t==========t=============t=====",
+  "..............=.............=.....",
+  "rrrrrrrrrrrrrBrrrrrrrrrrrrrBrrrrrr",
+  "rrrrrrrrrrrrrBrrrrrrrrrrrrrBrrrrrr",
+  "===C==========t=====FF======C=====",
+  "...C..........=.............C.....",
+  "...=....ff....=.....ff......=.....",
+  "...=...ffff...=....ffff.....=.....",
+  "===t====ff====t=====ff======t=====",
+  "...=..........=.............=.....",
+  "...=....hh....=.....hh......=.....",
+  "...=...hhhh===t====hhhh=====t=====",
+  "........hh...........hh...........",
+]
+
+[[objectives]]
+col = 3
+row = 10
+name = "Kut-al-Amara (Baza)"
+owner = "empire"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 4
+name = "Lotnisko Azizija"
+owner = "empire"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 19
+row = 4
+name = "Reduta Północna (Ktezyfon)"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+[[objectives]]
+col = 28
+row = 2
+name = "Łuk Ktezyfonu"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+[[objectives]]
+col = 28
+row = 10
+name = "Salman Pak (Tygrys)"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+# Player Core slots
+[[units]]
+unit_type = "emp_inf_1914"
+faction = "empire"
+col = 7
+row = 2
+name = "16. Brygada Indyjska"
+is_core = true
+
+[[units]]
+unit_type = "emp_anzac_inf"
+faction = "empire"
+col = 7
+row = 6
+name = "17. Brygada (Gurkhowie)"
+is_core = true
+
+[[units]]
+unit_type = "emp_inf_1914"
+faction = "empire"
+col = 7
+row = 10
+name = "18. Brygada (Tygrys)"
+is_core = true
+
+[[units]]
+unit_type = "emp_camel_raiders"
+faction = "empire"
+col = 7
+row = 14
+name = "Zwiad Mezopotamski"
+is_core = true
+
+[[units]]
+unit_type = "emp_light_horse"
+faction = "empire"
+col = 9
+row = 6
+name = "Kawaleria 6. Dywizji"
+is_core = true
+
+[[units]]
+unit_type = "emp_rolls_royce"
+faction = "empire"
+col = 9
+row = 10
+name = "Samochód Pancerny Rolls-Royce"
+is_core = true
+
+[[units]]
+unit_type = "emp_art_18pdr"
+faction = "empire"
+col = 5
+row = 6
+name = "Bateria 18-pdr"
+is_core = true
+
+[[units]]
+unit_type = "emp_art_6in"
+faction = "empire"
+col = 5
+row = 11
+name = "Haubice 6-calowe"
+is_core = true
+
+# Auxiliary Tigris River Gunboats & Air!
+[[units]]
+unit_type = "emp_gunboat"
+faction = "empire"
+col = 9
+row = 8
+name = "HMS Firefly (Kanonierka)"
+is_core = false
+
+[[units]]
+unit_type = "emp_gunboat"
+faction = "empire"
+col = 9
+row = 9
+name = "HMS Comet (Kanonierka)"
+is_core = false
+
+[[units]]
+unit_type = "emp_fighter_1915"
+faction = "empire"
+col = 6
+row = 4
+name = "Eskadra Mezopotamska"
+is_core = false
+
+# Enemy (Ottoman 6th Army — Nureddin Pasha)
+[[units]]
+unit_type = "osm_fort"
+faction = "ottoman"
+col = 19
+row = 4
+name = "Reduta Północna"
+entrenchment = 3
+
+[[units]]
+unit_type = "osm_fort"
+faction = "ottoman"
+col = 20
+row = 10
+name = "Reduta nad Tygrysem"
+entrenchment = 3
+
+[[units]]
+unit_type = "osm_inf_1914"
+faction = "ottoman"
+col = 22
+row = 6
+name = "51. Dywizja Anatolijska"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_inf_1914"
+faction = "ottoman"
+col = 28
+row = 2
+name = "Garnizon Ktezyfonu"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_inf_1914"
+faction = "ottoman"
+col = 28
+row = 10
+name = "45. Dywizja (Salman Pak)"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_cavalry"
+faction = "ottoman"
+col = 24
+row = 14
+name = "Kawaleria Osmańska"
+
+[[units]]
+unit_type = "osm_art_150"
+faction = "ottoman"
+col = 26
+row = 3
+name = "Haubice 150mm"
+
+[[units]]
+unit_type = "osm_art_75"
+faction = "ottoman"
+col = 26
+row = 11
+name = "Bateria Kruppa 75mm"
+
+[[units]]
+unit_type = "osm_fighter_1915"
+faction = "ottoman"
+col = 28
+row = 0
+name = "Eskadra Bagdad"

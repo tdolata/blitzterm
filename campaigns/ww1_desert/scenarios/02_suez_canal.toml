@@ -1,0 +1,245 @@
+id = "02_suez_canal"
+name = "Obrona Kanału Sueskiego (Ismailia)"
+date = "2 II 1915"
+location = "Kanał Sueski i Zachodni Synaj, Egipt"
+briefing = "Luty 1915! Armia osmańska pod wodzą Dżemala Paszy i niemieckiego płk. Kressa von Kressensteina przemaszerowała przez pustynię Synaj z pontonami, by przeciąć życiodajny Kanał Sueski! Z pomocą okrętów Royal Navy na Kanale (⚓), nowych samochodów pancernych Rolls-Royce i lotnictwa 1915 odrzuć wroga i zdobądź jego bazy wyjściowe na Synaju!"
+historical_note = "2–4 lutego 1915 r. brytyjsko-indyjski garnizon i okręty na Kanale Sueskim (HMS Hardinge, francuski Requin) odparły próbę przeprawy tureckich pontonów pod Tussum i Ismailią."
+max_turns = 20
+major_victory_turns = 15
+player_prestige = 390
+enemy_prestige = 180
+prestige_per_turn = 40
+weather = "clear"
+weather_changes = true
+next_on_major = "03_ctesiphon_kut"
+next_on_minor = "03_ctesiphon_kut"
+
+# 34x19 Suez Canal map: Egypt (W), Suez Canal (r/B), Ismailia (C), Sinai Desert dunes (h), oases (f), Ottoman camps (E)
+map = [
+  "....ff....rr..........hh....A.....",
+  "...ffff...r..........hhhh.........",
+  "===t==ff==B===========hh====t=====",
+  "...=......r.................=.....",
+  "...=..A...r.....hh..........=.....",
+  "...=......r....hhhh.........=.....",
+  "...=......r.....hh....ff....=.....",
+  "===C======B==========ffff===t=====",
+  "...C......r...........ff....=.....",
+  "...=......r.................=.....",
+  "...=......r.....hh..........=..hh.",
+  "...=......r....hhhh.........=.hhhh",
+  "===t======B=====hh==========t==hh=",
+  "...=......r.................=.....",
+  "...=..ff..r.....ff..........=.....",
+  "...=.ffff.r....ffff.........=.....",
+  "===t==ff==B=====ff==========t=====",
+  "..........r.......................",
+  "..........r.......................",
+]
+
+[[objectives]]
+col = 3
+row = 7
+name = "Ismailia (Kanał Sueski)"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 50
+
+[[objectives]]
+col = 6
+row = 4
+name = "Lotnisko Ismailia"
+owner = "empire"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 28
+row = 2
+name = "Obóz El Kantara (Płn.)"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 90
+
+[[objectives]]
+col = 28
+row = 7
+name = "Oaza Bir Habeita"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 95
+
+[[objectives]]
+col = 28
+row = 12
+name = "Serapeum-Wschód"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+# Player Core slots
+[[units]]
+unit_type = "emp_inf_1914"
+faction = "empire"
+col = 8
+row = 2
+name = "10. Dywizja Indyjska (Kantara)"
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "emp_anzac_inf"
+faction = "empire"
+col = 8
+row = 7
+name = "Brygada ANZAC (Ismailia)"
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "emp_inf_1914"
+faction = "empire"
+col = 8
+row = 12
+name = "11. Dywizja (Serapeum)"
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "emp_camel_raiders"
+faction = "empire"
+col = 8
+row = 16
+name = "Korpus Wielbłądzi"
+is_core = true
+
+[[units]]
+unit_type = "emp_light_horse"
+faction = "empire"
+col = 6
+row = 7
+name = "Light Horse (Odwód)"
+is_core = true
+
+[[units]]
+unit_type = "emp_rolls_royce"
+faction = "empire"
+col = 7
+row = 5
+name = "Rolls-Royce (Patrol Kanału)"
+is_core = true
+
+[[units]]
+unit_type = "emp_art_18pdr"
+faction = "empire"
+col = 6
+row = 9
+name = "Artyleria Polowa 18-pdr"
+is_core = true
+
+[[units]]
+unit_type = "emp_aa"
+faction = "empire"
+col = 6
+row = 6
+name = "Bateria Plot. (Kanał)"
+is_core = true
+
+# Auxiliary Canal Warships & Air!
+[[units]]
+unit_type = "emp_cruiser"
+faction = "empire"
+col = 10
+row = 6
+name = "HMS Swiftsure (Kanał)"
+is_core = false
+
+[[units]]
+unit_type = "emp_gunboat"
+faction = "empire"
+col = 10
+row = 11
+name = "Kanonierka Requin"
+is_core = false
+
+[[units]]
+unit_type = "emp_fighter_1915"
+faction = "empire"
+col = 6
+row = 4
+name = "Eskadra RFC (Egipt)"
+is_core = false
+
+# Enemy (Ottoman 4th Army — Djemal Pasha & Kress von Kressenstein)
+[[units]]
+unit_type = "osm_inf_1914"
+faction = "ottoman"
+col = 15
+row = 7
+name = "25. Dywizja (Pontony)"
+entrenchment = 1
+
+[[units]]
+unit_type = "osm_inf_1914"
+faction = "ottoman"
+col = 15
+row = 12
+name = "10. Dywizja (Tussum)"
+entrenchment = 1
+
+[[units]]
+unit_type = "osm_inf_1914"
+faction = "ottoman"
+col = 28
+row = 2
+name = "Garnizon El Kantara"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_inf_1914"
+faction = "ottoman"
+col = 28
+row = 7
+name = "Sztab Bir Habeita"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_inf_1914"
+faction = "ottoman"
+col = 28
+row = 12
+name = "Odwód Serapeum"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_cavalry"
+faction = "ottoman"
+col = 22
+row = 4
+name = "Kawaleria Beduinów"
+
+[[units]]
+unit_type = "osm_art_150"
+faction = "ottoman"
+col = 24
+row = 8
+name = "Haubice 150mm"
+
+[[units]]
+unit_type = "osm_art_75"
+faction = "ottoman"
+col = 24
+row = 13
+name = "Bateria Kruppa 75mm"
+
+[[units]]
+unit_type = "osm_fighter_1915"
+faction = "ottoman"
+col = 28
+row = 0
+name = "Eskadra Pasza (Fokker)"

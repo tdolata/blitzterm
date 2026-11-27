@@ -1,0 +1,243 @@
+id = "04_romani"
+name = "Bitwa pod Romani (Synaj)"
+date = "4 VIII 1916"
+location = "Północny Synaj — Romani, Katia i El Arisz"
+briefing = "Sierpień 1916! Kluczowa bitwa o panowanie nad Półwyspem Synaj! Niemiecko-osmańska kolumna Kressa von Kressensteina uderza na Romani. Wykorzystaj pustynną kawalerię ANZAC Light Horse, samochody pancerne Rolls-Royce oraz nowe bombowce DH.4, by rozbić wroga i zdobyć Katię oraz El Arisz! Wielkie Zwycięstwo otwiera legendarny rajd Lawrence'a na Akabę!"
+historical_note = "Zwycięstwo pod Romani (3–5 VIII 1916) ostatecznie przekreśliło osmańskie zagrożenie dla Kanału Sueskiego i rozpoczęło brytyjski marsz przez Synaj na Palestynę."
+max_turns = 21
+major_victory_turns = 16
+player_prestige = 460
+enemy_prestige = 210
+prestige_per_turn = 45
+weather = "clear"
+weather_changes = true
+next_on_major = "05b_aqaba"
+next_on_minor = "05a_baghdad"
+
+# 36x19 Northern Sinai map: Mediterranean coast (N ~), Romani railway, Katia oasis (f), Wellington Ridge dunes (h), El Arish (E C)
+map = [
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "===t==========t==========t====C=====",
+  "...=..A.......=..........=....C.....",
+  "...=..........=....ff....=....=..A..",
+  "...=....hh....=...ffff...=....=.....",
+  "...=...hhhh...=....ff....=....=.....",
+  "===t====hh====t==========t====t=====",
+  "...=..........=..........=..........",
+  "...=....hh....=....hh....=....hh....",
+  "...=...hhhh...=...hhhh...=...hhhh...",
+  "===t====hh====t====hh====t====hh====",
+  "..............=..........=..........",
+  "......ff......=....ff....=....ff....",
+  ".....ffff=====t===ffff===t===ffff===",
+  "......ff......=....ff....=....ff....",
+  "..............=..........=..........",
+  "..............============..........",
+  "....................................",
+]
+
+[[objectives]]
+col = 3
+row = 2
+name = "Romani (Baza EEF)"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 50
+
+[[objectives]]
+col = 6
+row = 3
+name = "Lotnisko Romani"
+owner = "empire"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 14
+row = 7
+name = "Oaza Katia"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 30
+row = 2
+name = "El Arisz"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 110
+
+[[objectives]]
+col = 25
+row = 11
+name = "Bir el Abd"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 95
+
+# Player Core slots
+[[units]]
+unit_type = "emp_inf_1916"
+faction = "empire"
+col = 7
+row = 2
+name = "52. Dywizja Lowland"
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "emp_anzac_inf"
+faction = "empire"
+col = 7
+row = 7
+name = "Brygada Nowozelandzka"
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "emp_light_horse"
+faction = "empire"
+col = 9
+row = 9
+name = "1. Brygada ANZAC Light Horse"
+is_core = true
+
+[[units]]
+unit_type = "emp_camel_raiders"
+faction = "empire"
+col = 8
+row = 11
+name = "Imperial Camel Corps"
+is_core = true
+
+[[units]]
+unit_type = "emp_rolls_royce"
+faction = "empire"
+col = 9
+row = 6
+name = "Dywizjon Rolls-Royce"
+is_core = true
+
+[[units]]
+unit_type = "emp_art_18pdr"
+faction = "empire"
+col = 5
+row = 6
+name = "Bateria 18-pdr"
+is_core = true
+
+[[units]]
+unit_type = "emp_art_6in"
+faction = "empire"
+col = 5
+row = 8
+name = "Haubice 6-calowe"
+is_core = true
+
+[[units]]
+unit_type = "emp_aa"
+faction = "empire"
+col = 5
+row = 4
+name = "Bateria Plot. (Romani)"
+is_core = true
+
+# Auxiliary Air & Cruiser Support
+[[units]]
+unit_type = "emp_fighter_1915"
+faction = "empire"
+col = 6
+row = 3
+name = "1. Dywizjon AFC (Australia)"
+is_core = false
+
+[[units]]
+unit_type = "emp_bomber"
+faction = "empire"
+col = 7
+row = 3
+name = "Bombowce DH.4"
+is_core = false
+
+[[units]]
+unit_type = "emp_cruiser"
+faction = "empire"
+col = 18
+row = 1
+name = "HMS Grafton (Osłona)"
+is_core = false
+
+# Enemy (Ottoman-German Sinai Expedition)
+[[units]]
+unit_type = "osm_inf_1916"
+faction = "ottoman"
+col = 14
+row = 7
+name = "3. Dywizja Anatolijska (Katia)"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_inf_1916"
+faction = "ottoman"
+col = 14
+row = 11
+name = "Kolumna Oskrzydlająca"
+entrenchment = 1
+
+[[units]]
+unit_type = "osm_cavalry"
+faction = "ottoman"
+col = 18
+row = 14
+name = "Jazda Pustynna"
+
+[[units]]
+unit_type = "osm_inf_1916"
+faction = "ottoman"
+col = 25
+row = 11
+name = "Garnizon Bir el Abd"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_inf_1916"
+faction = "ottoman"
+col = 30
+row = 2
+name = "Garnizon El Arisz"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_art_150"
+faction = "ottoman"
+col = 27
+row = 3
+name = "Haubice 150mm"
+
+[[units]]
+unit_type = "osm_flak"
+faction = "ottoman"
+col = 29
+row = 4
+name = "Flak 88mm"
+
+[[units]]
+unit_type = "osm_fighter_1915"
+faction = "ottoman"
+col = 33
+row = 4
+name = "Eskadra Pasza"
+
+[[units]]
+unit_type = "osm_bomber"
+faction = "ottoman"
+col = 32
+row = 4
+name = "Bombowiec Rumpler"

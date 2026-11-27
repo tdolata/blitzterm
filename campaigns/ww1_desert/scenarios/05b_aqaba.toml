@@ -1,0 +1,212 @@
+id = "05b_aqaba"
+name = "Zdobycie Akaby (Lawrence z Arabii)"
+date = "6 VII 1917"
+location = "Pustynia Nefud, Wadi Rum i Port Akaba, Arabia"
+briefing = "Lipiec 1917! Śmiały plan kpt. T.E. Lawrence'a i szejka Audy abu Tayiego: zamiast atakować port Akaba od strony morza (gdzie stoją ciężkie działa nadbrzeżne), uderz przez „niemożliwą do przebycia” pustynię Nefud i wąwóz Wadi Itm od strony lądu! Rozbij garnizon Aba el-Lissan, zniszcz stację Kolei Hidżaskiej i zdobądź Akabę!"
+historical_note = "6 lipca 1917 r. arabscy jeźdźcy na wielbłądach pod wodzą Lawrence'a i Audy abu Tayiego zdobyli Akabę od niechronionej strony pustynnej, otwierając zaopatrzenie dla Powstania Arabskiego."
+max_turns = 20
+major_victory_turns = 15
+player_prestige = 480
+enemy_prestige = 180
+prestige_per_turn = 45
+weather = "clear"
+weather_changes = true
+next_on_major = "06_mahiwa"
+next_on_minor = "06_mahiwa"
+
+# 34x19 Arabia & Aqaba map: Nefud desert (E -> actually Player attacks from W inland toward Red Sea port Aqaba on E ~!), rocky Wadi Rum (m/h), Hejaz railway
+map = [
+  "....hh........mmmm.......t========",
+  "...hhhh......mmmmmm......=........",
+  "===t==hh======mmmm=======t===mm...",
+  "...=..A..................=..mmmm..",
+  "...=..........ff.........=...mm...",
+  "...=.........ffff........=........",
+  "===t==========ff=========t===hh...",
+  "...=.....................=..hhhh..",
+  "...=....mm...............=...hh...",
+  "...=...mmmm.....hh.......=.....C~~",
+  "===t====mm=====hhhh======t=====C~~",
+  "...=............hh.......=....FF~~",
+  "...=....ff...............=.....~~~",
+  "...=...ffff..............=....~~~~",
+  "===t====ff===============t...~~~~~",
+  ".........................=...~~~~~",
+  "......mmmm...............=...~~~~~",
+  ".....mmmmmm..............t..~~~~~~",
+  "......mmmm..................~~~~~~",
+]
+
+[[objectives]]
+col = 3
+row = 6
+name = "Oaza El Jafr (Baza Lawrence'a)"
+owner = "empire"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 3
+name = "Lądowisko Pustynne"
+owner = "empire"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 25
+row = 2
+name = "Stacja Kolei Hidżaskiej (Ma'an)"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 95
+
+[[objectives]]
+col = 25
+row = 10
+name = "Wąwóz Aba el-Lissan"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 31
+row = 10
+name = "Port Akaba"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 115
+
+# Player Core slots
+[[units]]
+unit_type = "emp_camel_raiders"
+faction = "empire"
+col = 8
+row = 6
+name = "Jeźdźcy Audy abu Tayiego"
+is_core = true
+
+[[units]]
+unit_type = "emp_camel_raiders"
+faction = "empire"
+col = 8
+row = 10
+name = "Oddział T.E. Lawrence'a"
+is_core = true
+
+[[units]]
+unit_type = "emp_light_horse"
+faction = "empire"
+col = 8
+row = 2
+name = "Lekka Kawaleria Pustynna"
+is_core = true
+
+[[units]]
+unit_type = "emp_rolls_royce"
+faction = "empire"
+col = 10
+row = 6
+name = "Dywizjon Rolls-Royce (Arabia)"
+is_core = true
+
+[[units]]
+unit_type = "emp_anzac_inf"
+faction = "empire"
+col = 7
+row = 14
+name = "Kompania Zmotoryzowana"
+transport = "emp_ford_truck"
+is_core = true
+
+[[units]]
+unit_type = "emp_inf_1916"
+faction = "empire"
+col = 6
+row = 10
+name = "Piechota Pustynna"
+transport = "emp_ford_truck"
+is_core = true
+
+[[units]]
+unit_type = "emp_art_18pdr"
+faction = "empire"
+col = 5
+row = 6
+name = "Artyleria Górska"
+is_core = true
+
+[[units]]
+unit_type = "emp_aa"
+faction = "empire"
+col = 5
+row = 4
+name = "Działko Plot."
+is_core = true
+
+[[units]]
+unit_type = "emp_bristol_f2b"
+faction = "empire"
+col = 6
+row = 3
+name = "Eskadra Wsparcia RFC"
+is_core = false
+
+# Enemy (Ottoman Hejaz & Aqaba Garrison)
+[[units]]
+unit_type = "osm_inf_1916"
+faction = "ottoman"
+col = 25
+row = 2
+name = "Garnizon Kolei Hidżaskiej"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_inf_1916"
+faction = "ottoman"
+col = 25
+row = 10
+name = "Batalion Aba el-Lissan"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_inf_1916"
+faction = "ottoman"
+col = 31
+row = 10
+name = "Garnizon Akaby"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_coastal_fort"
+faction = "ottoman"
+col = 30
+row = 11
+name = "Bateria Nadbrzeżna Akaby"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_cavalry"
+faction = "ottoman"
+col = 20
+row = 6
+name = "Patrol Pustynny"
+
+[[units]]
+unit_type = "osm_art_75"
+faction = "ottoman"
+col = 28
+row = 9
+name = "Bateria Kruppa 75mm"
+
+[[units]]
+unit_type = "osm_fighter_1917"
+faction = "ottoman"
+col = 27
+row = 0
+name = "Patrol Lotniczy Ma'an"

@@ -18,6 +18,7 @@ pub enum CampaignTheme {
     #[default]
     Land,
     Space,
+    Desert,
 }
 
 #[allow(dead_code)]
@@ -436,6 +437,23 @@ impl TerrainType {
                 TerrainType::Airfield => "Hangary / Dok Skrzydła",
             };
         }
+        if theme == CampaignTheme::Desert {
+            return match self {
+                TerrainType::Clear => "Pustynia",
+                TerrainType::Forest => "Oaza / Busz",
+                TerrainType::Hill => "Wydmy / Wadi",
+                TerrainType::Mountain => "Skały / Masyw",
+                TerrainType::Town => "Osada",
+                TerrainType::City => "Miasto",
+                TerrainType::Fort => "Fort Pustynny",
+                TerrainType::River => "Rzeka / Kanał",
+                TerrainType::Bridge => "Most / Przeprawa",
+                TerrainType::Swamp => "Słone Bagno",
+                TerrainType::Road => "Szlak / Kolej",
+                TerrainType::Water => "Morze",
+                TerrainType::Airfield => "Lotnisko Pol.",
+            };
+        }
         self.name()
     }
 
@@ -473,6 +491,23 @@ impl TerrainType {
                 TerrainType::Swamp => "🌀 ",
                 TerrainType::Road => "⚡ ",
                 TerrainType::Water => "🌑 ",
+                TerrainType::Airfield => "✈  ",
+            };
+        }
+        if theme == CampaignTheme::Desert {
+            return match self {
+                TerrainType::Clear => "🏜  ",
+                TerrainType::Forest => "🌴 ",
+                TerrainType::Hill => "⛰  ",
+                TerrainType::Mountain => "🪨 ",
+                TerrainType::Town => "🕌 ",
+                TerrainType::City => "🏙  ",
+                TerrainType::Fort => "🏰 ",
+                TerrainType::River => "🌊 ",
+                TerrainType::Bridge => "🌉 ",
+                TerrainType::Swamp => "🪴 ",
+                TerrainType::Road => "🛤  ",
+                TerrainType::Water => "⚓ ",
                 TerrainType::Airfield => "✈  ",
             };
         }

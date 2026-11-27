@@ -1,0 +1,238 @@
+id = "08_jerusalem"
+name = "Bitwa o Jerozolimę (Wzgórza Judzkie)"
+date = "8 XII 1917"
+location = "Wzgórza Judzkie — Nebi Samwil, Betlejem i Jerozolima"
+briefing = "Grudzień 1917! Po przełamaniu Gazy i Beerszeby armia Allenby'ego wspina się w zimowym deszczu przez skaliste Wzgórza Judzkie w kierunku Jerozolimy! Zdobycie górującego wzgórza Nebi Samwil, obejście przez Betlejem i przełamanie niemieckiego Asien-Korpsu otworzy bramy Świętego Miasta!"
+historical_note = "9 grudnia 1917 r. burmistrz Jerozolimy poddał miasto wojskom brytyjskim, a dwa dni później gen. Allenby wkroczył pieszo przez Bramę Jafską z szacunku dla Świętego Miasta."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 560
+enemy_prestige = 240
+prestige_per_turn = 45
+weather = "rain"
+weather_changes = true
+next_on_major = "09_megiddo_damascus"
+next_on_minor = "09_megiddo_damascus"
+
+# 36x19 Judean Hills map: coastal plain (W), rocky Judean mountains & hills (m/h), Nebi Samwil ridge (N), Jerusalem (E C), Bethlehem (SE)
+map = [
+  "....ff........mmmm..........A.......",
+  "...ffff......mmmmmm.................",
+  "===t==ff======mmmm====hh======t=====",
+  "...=..A..............hhhh.....=.....",
+  "...=.........hh.......hh......=.....",
+  "...=........hhhh...FF.........=.....",
+  "===t=========hh====t==========t=====",
+  "...=...............=....hh....=.....",
+  "...=....mm.........=...hhhh...=..C..",
+  "...=...mmmm........=....hh====t==C==",
+  "===t====mm=========t==========t==C==",
+  "...=...............=..........=.....",
+  "...=....hh.........=....FF....=.....",
+  "...=...hhhh........=..........=.....",
+  "===t====hh=========t==========t=====",
+  "...................=....hh....=.....",
+  "......mm...........=...hhhh===t=====",
+  ".....mmmm==========t====hh..........",
+  "......mm............................",
+]
+
+[[weather_events]]
+turn = 6
+weather = "overcast"
+message = "Grudniowa ulewa nad Wzgórzami Judzkimi ustaje — lotnictwo wraca nad front!"
+
+[[objectives]]
+col = 3
+row = 6
+name = "Ramla (Baza EEF)"
+owner = "empire"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 3
+name = "Lotnisko Jafa"
+owner = "empire"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 19
+row = 6
+name = "Grzbiet Nebi Samwil"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 33
+row = 9
+name = "Jerozolima"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+[[objectives]]
+col = 30
+row = 14
+name = "Betlejem (Południe)"
+owner = "ottoman"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+# Player Core slots
+[[units]]
+unit_type = "emp_anzac_inf"
+faction = "empire"
+col = 8
+row = 6
+name = "60. Dywizja Londyńska"
+is_core = true
+
+[[units]]
+unit_type = "emp_inf_1916"
+faction = "empire"
+col = 6
+row = 10
+name = "74. Dywizja Yeomanry"
+is_core = true
+
+[[units]]
+unit_type = "emp_inf_1916"
+faction = "empire"
+col = 8
+row = 14
+name = "53. Dywizja Walijska (Betlejem)"
+is_core = true
+
+[[units]]
+unit_type = "emp_camel_raiders"
+faction = "empire"
+col = 10
+row = 2
+name = "Strzelcy Górscy / Wielbłądnicy"
+is_core = true
+
+[[units]]
+unit_type = "emp_light_horse"
+faction = "empire"
+col = 10
+row = 14
+name = "ANZAC Light Horse"
+is_core = true
+
+[[units]]
+unit_type = "emp_mark1"
+faction = "empire"
+col = 10
+row = 6
+name = "Czołgi Mark IV"
+is_core = true
+
+[[units]]
+unit_type = "emp_art_6in"
+faction = "empire"
+col = 6
+row = 7
+name = "Haubice 6-calowe"
+is_core = true
+
+[[units]]
+unit_type = "emp_aa"
+faction = "empire"
+col = 6
+row = 5
+name = "Bateria Plot."
+is_core = true
+
+[[units]]
+unit_type = "emp_bristol_f2b"
+faction = "empire"
+col = 6
+row = 3
+name = "Eskadra Bristol Fighter"
+is_core = false
+
+[[units]]
+unit_type = "emp_bomber"
+faction = "empire"
+col = 7
+row = 3
+name = "Bombowce DH.4"
+is_core = false
+
+# Enemy (Ottoman 7th Army + German Asien-Korps — Falkenhayn)
+[[units]]
+unit_type = "osm_fort"
+faction = "ottoman"
+col = 19
+row = 5
+name = "Twierdza Nebi Samwil"
+entrenchment = 3
+
+[[units]]
+unit_type = "osm_inf_1916"
+faction = "ottoman"
+col = 19
+row = 6
+name = "XX Korpus Osmański"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_fort"
+faction = "ottoman"
+col = 24
+row = 12
+name = "Reduta Zachodnia"
+entrenchment = 3
+
+[[units]]
+unit_type = "osm_asienkorps"
+faction = "ottoman"
+col = 33
+row = 9
+name = "Asien-Korps (Jerozolima)"
+entrenchment = 3
+
+[[units]]
+unit_type = "osm_inf_1916"
+faction = "ottoman"
+col = 30
+row = 14
+name = "Garnizon Betlejem"
+entrenchment = 2
+
+[[units]]
+unit_type = "osm_art_150"
+faction = "ottoman"
+col = 30
+row = 8
+name = "Haubice 150mm"
+
+[[units]]
+unit_type = "osm_flak"
+faction = "ottoman"
+col = 29
+row = 3
+name = "Flak 88mm"
+
+[[units]]
+unit_type = "osm_fighter_1917"
+faction = "ottoman"
+col = 28
+row = 0
+name = "Eskadra Jildirim"
+
+[[units]]
+unit_type = "osm_bomber"
+faction = "ottoman"
+col = 29
+row = 0
+name = "Bombowiec Rumpler"

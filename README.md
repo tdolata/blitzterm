@@ -4,7 +4,7 @@ Turowa gra strategiczna w terminalu inspirowana klasycznym *Panzer General*, nap
 
 ## Cechy
 - **Dwa tryby graficzne (przełączane w locie klawiszem `g`):**
-  - **Tryb pikselowy (`--gfx=sixel|kitty|iterm2|halfblocks`):** 38 ręcznie projektowanych sprajtów podtypów jednostek (do `28×16`: od słoni bojowych, galer, trolli i magów przez pancerniki XIX w., myśliwce, bombowce, działa plot., lotniskowce, ciężarówki i transportery opancerzone aż po kosmiczne korwety, okręty stealth i drednoty) + dedykowany kosmiczny motyw mapy (`theme = "space"`), płynne skalowanie (`+` / `-` / `0`, 85%–200%), pikselowy baner i ilustracje kampanii w Menu Głównym.
+  - **Tryb pikselowy (`--gfx=sixel|kitty|iterm2|halfblocks`):** 38 ręcznie projektowanych sprajtów podtypów jednostek (do `28×16`: od słoni bojowych, galer, trolli i magów przez pancerniki XIX w., myśliwce, bombowce, działa plot., lotniskowce, ciężarówki i transportery opancerzone aż po kosmiczne korwety, okręty stealth i drednoty) + dedykowane motywy mapy (`theme = "desert"` i `theme = "space"`), płynne skalowanie (`+` / `-` / `0`, 85%–200%), pikselowy baner i ilustracje kampanii w Menu Głównym.
   - **Tryb tekstowy (`--text`):** bezszwowy krajobraz RGB 10×5 z ciągłymi rzekami/drogami, pełnokolorowymi żetonami sztabowymi i interaktywną minimapą.
 - **Pełna obsługa myszy i klawiatury** (`LPM` wybierz/ruch/atak i skok na minimapie, `PPM` odznacz, kółko przewija mapę, najechanie aktualizuje Inspektor i Prognozę Walki).
 - **Rozgałęzione kampanie z Armią Rdzeniową (`Core` / `Aux`) i Sztabem (HQ):**
@@ -32,6 +32,8 @@ Turowa gra strategiczna w terminalu inspirowana klasycznym *Panzer General*, nap
    - *Mons i Charleroi (1914)* → *Cud nad Marną* → *I Ypres* → *II Ypres (1915)* → *Szampania/Loos* lub *Gallipoli (`⚓`)* → *Verdun (1916)* → *Bitwa Jutlandzka (`⚓`)* → *Somma (debiut Mark I)* → *Grzbiet Vimy (1917)* → *Passchendaele* lub *Cambrai* → *Kaiserschlacht (1918)* → *Amiens* → *Linia Hindenburga i Moza-Argonny*.
 8. **I Wojna Światowa: Front Wschodni i Południowy (1914–1918)** — `campaigns/ww1_east/` (**12 dużych bitew manewrowych na mapach 34–38 × 19–21**, Państwa Centralne vs Rosja/Serbia/Rumunia/Włochy, rozgałęzienie po Gorlicach, monitory dunajskie, morsko-lądowa *Operacja Albion* i Alpy pod *Caporetto*):
    - *Tannenberg (1914)* → *Jeziora Mazurskie* → *Łódź* → *Gorlice–Tarnów (1915)* → *Brześć* lub *Belgrad (`⚓`)* → *Ofensywa Brusiłowa (1916)* → *Rumunia / Bukareszt* → *Operacja Albion (`⚓`, 1917)* → *Caporetto (Alpy)* → *Piawa (1918)* → *Finał What-If: Marsz na Wenecję*.
+9. **I Wojna Światowa: Bliski Wschód i Kolonie (1914–1918)** — `campaigns/ww1_desert/` (**10 dużych bitew pustynnych i kolonialnych na mapach 32–38 × 18–20**, `theme = "desert"`, Imperium Brytyjskie/ANZAC/Powstańcy Arabscy vs Imperium Osmańskie/Asien-Korps/Schutztruppe, rozgałęzienie po Romani):
+   - *Tanga (1914, `⚓`)* → *Kanał Sueski (1915, `⚓`)* → *Ktezyfon i Kut (`⚓`)* → *Romani (1916)* → *Bagdad (1917)* lub *Akaba — Lawrence z Arabii* → *Mahiwa (Afryka Wschodnia)* → *Gaza i Beerszeba* → *Jerozolima* → *Megiddo i Marsz na Damaszek (1918)*.
 
 ## Uruchomienie
 
@@ -73,7 +75,7 @@ Dostępne flagi CLI: `--gfx` / `--pixel`, `--gfx=sixel|kitty|iterm2|halfblocks`,
 # Standardowe testy jednostkowe i walidacja wszystkich kampanii i scenariuszy
 cargo test -j8
 
-# Automatyczny playtest i raport balansu wszystkich 76 scenariuszy osobno
+# Automatyczny playtest i raport balansu wszystkich 86 scenariuszy osobno
 cargo test -j8 playtest_balance_report -- --ignored --nocapture
 
 # Symulacja całych kampanii z rozwojem Armii Rdzeniowej (HQ: uzupełnienia, ulepszenia, Overstrength, rozgałęzienia)
