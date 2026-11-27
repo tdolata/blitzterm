@@ -1,0 +1,237 @@
+id = "01_geonosis_first"
+name = "Bitwa o Geonosis (Pierwsze Uderzenie)"
+date = "22 BBY"
+location = "Czerwone Równiny i Kaniony Geonosis"
+briefing = "Wybuchają Wojny Klonów! Mistrz Yoda przybywa na czele nowo utworzonej Wielkiej Armii Republiki — sześcionożnych AT-TE, kanonierek LAAT/i i legionów klonów — by rozbić armie droidów B1/B2 oraz czołgów AAT, zanim statki rdzeniowe Separatystów opuszczą planetę! Z tej bitwy powstaje Twoja lądowa Armia Rdzeniowa."
+historical_note = "Pierwsza bitwa o Geonosis (22 BBY) zapoczątkowała trzyletnie Wojny Klonów między Republiką Galaktyczną a Konfederacją Niezależnych Systemów."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 460
+enemy_prestige = 180
+prestige_per_turn = 45
+weather = "clear"
+weather_changes = false
+theme = "desert"
+next_on_major = "02_christophsis"
+next_on_minor = "02_christophsis"
+
+# 34x19 Geonosis red canyon plains: Republic landing zone (W), mesas (m), dunes (h), CIS core ships (E C)
+map = [
+  "....hh........mmmm..........A.....",
+  "...hhhh......mmmmmm...............",
+  "===t==hh======mmmm====hh====t=====",
+  "...=..A..............hhhh...=.....",
+  "...=.........hh.......hh....=.....",
+  "...=........hhhh...FF.......=.....",
+  "===t=========hh====t========t=====",
+  "...=...............=....hh..=.....",
+  "...=....hh.........=...hhhh.=..C..",
+  "...=...hhhh........=....hh==t==C==",
+  "===t====hh=========t========t==C==",
+  "...=...............=........=.....",
+  "...=....hh.........=....FF..=.....",
+  "...=...hhhh........=........=.....",
+  "===t====hh=========t========t=====",
+  "...................=....hh..=.....",
+  "......mm...........=...hhhh=t=====",
+  ".....mmmm==========t====hh........",
+  "......mm..........................",
+]
+
+[[objectives]]
+col = 3
+row = 6
+name = "Strefa Lądowania Acclamatorów"
+owner = "republic"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 3
+name = "Lądowisko Kanonierek LAAT"
+owner = "republic"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 19
+row = 6
+name = "Stanowisko Dowodzenia Droidów"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+[[objectives]]
+col = 31
+row = 9
+name = "Statek Rdzeniowy Federacji"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+[[objectives]]
+col = 28
+row = 14
+name = "Kanonierski Hangar Geonosis"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+# Player Initial Core Army
+[[units]]
+unit_type = "rep_jedi_general"
+faction = "republic"
+col = 7
+row = 6
+name = "Mistrz Mace Windu (Generał Jedi)"
+is_core = true
+experience = 50
+
+[[units]]
+unit_type = "rep_clone"
+faction = "republic"
+col = 7
+row = 10
+name = "1. Batalion Klonów"
+is_core = true
+transport = "rep_transport"
+
+[[units]]
+unit_type = "rep_clone_heavy"
+faction = "republic"
+col = 7
+row = 14
+name = "2. Drużyna Przeciwpancerna"
+is_core = true
+transport = "rep_transport"
+
+[[units]]
+unit_type = "rep_atrt"
+faction = "republic"
+col = 9
+row = 2
+name = "Zwiadowcze AT-RT"
+is_core = true
+
+[[units]]
+unit_type = "rep_tx130"
+faction = "republic"
+col = 9
+row = 6
+name = "Czołgi TX-130 Saber"
+is_core = true
+
+[[units]]
+unit_type = "rep_atte"
+faction = "republic"
+col = 9
+row = 10
+name = "Ciężki Kroczący AT-TE"
+is_core = true
+
+[[units]]
+unit_type = "rep_av7"
+faction = "republic"
+col = 5
+row = 9
+name = "Działo Artyleryjskie AV-7"
+is_core = true
+
+[[units]]
+unit_type = "rep_aa_cannon"
+faction = "republic"
+col = 5
+row = 5
+name = "Bateria Plot. Republiki"
+is_core = true
+
+[[units]]
+unit_type = "rep_laat"
+faction = "republic"
+col = 6
+row = 3
+name = "Kanonierki LAAT/i"
+is_core = true
+
+[[units]]
+unit_type = "rep_jedi_starfighter"
+faction = "republic"
+col = 7
+row = 3
+name = "Eskadra Myśliwców Jedi"
+is_core = false
+
+# CIS Droid Army on Geonosis
+[[units]]
+unit_type = "cis_b1_droid"
+faction = "cis"
+col = 19
+row = 6
+name = "1. Legion Droidów B1"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_b1_droid"
+faction = "cis"
+col = 20
+row = 14
+name = "2. Legion Droidów B1"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_b2_droid"
+faction = "cis"
+col = 24
+row = 10
+name = "Super Droidy B2"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_aat"
+faction = "cis"
+col = 22
+row = 8
+name = "Dywizjon Czołgów AAT"
+
+[[units]]
+unit_type = "cis_aat"
+faction = "cis"
+col = 26
+row = 13
+name = "Odwód Czołgów AAT"
+
+[[units]]
+unit_type = "cis_b2_droid"
+faction = "cis"
+col = 31
+row = 9
+name = "Straż Statku Rdzeniowego"
+entrenchment = 2
+
+[[units]]
+unit_type = "cis_turret"
+faction = "cis"
+col = 24
+row = 12
+name = "Wieża Laserowa Geonosis"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_aa_cannon"
+faction = "cis"
+col = 28
+row = 2
+name = "Bateria Plot. CIS"
+
+[[units]]
+unit_type = "cis_vulture"
+faction = "cis"
+col = 28
+row = 0
+name = "Rój Vulture Droidów"

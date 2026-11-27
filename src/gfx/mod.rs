@@ -680,9 +680,18 @@ mod tests {
             SpriteKind::OrganicCruiser,
             SpriteKind::WedgeDestroyer,
             SpriteKind::BattleStation,
+            SpriteKind::BattleDroid,
+            SpriteKind::HeavyDroid,
+            SpriteKind::DroidTankAAT,
+            SpriteKind::DroidFighter,
+            SpriteKind::RingBattleship,
+            SpriteKind::SixLegWalker,
+            SpriteKind::GunshipLAAT,
+            SpriteKind::DeltaFighter,
+            SpriteKind::TwinBridgeCruiser,
         ];
-        // Render crisp preview sheet of all 55 unit subtype icons on blue & red counters
-        let mut sheet = RgbaImage::from_pixel(720, 1120, Rgba([22, 28, 42, 255]));
+        // Render crisp preview sheet of all 64 unit subtype icons on blue & red counters
+        let mut sheet = RgbaImage::from_pixel(720, 1280, Rgba([22, 28, 42, 255]));
         for (i, &kind) in kinds.iter().enumerate() {
             let col_i = (i % 8) as i32;
             let row_i = (i / 8) as i32;

@@ -1,0 +1,269 @@
+id = "11b_utapau_finale"
+name = "Bitwa o Utapau (Finał Wojen Klonów)"
+date = "19 BBY"
+location = "Wielkie Leje Krasowe i Miasto Pau na Utapau"
+briefing = "WIELKI FINAŁ WOJEN KLONÓW! Generał Grievous ukrył Radę Separatystów i ostatnią armię droidów w skalnych lejach Pau City na Utapau! Generał Obi-Wan Kenobi, Komandor Cody i Twoja elitarna Armia Rdzeniowa uderzają ze wszystkich stron, by rozbić Grievousa i zakończyć Wojny Klonów!"
+historical_note = "Pokonanie generała Grievousa przez Obi-Wana Kenobiego i 212. Batalion na Utapau zakończyło działania zbrojne Wojen Klonów."
+max_turns = 24
+major_victory_turns = 18
+player_prestige = 620
+enemy_prestige = 260
+prestige_per_turn = 55
+weather = "clear"
+weather_changes = false
+theme = "desert"
+
+# 38x21 Utapau sinkhole canyons: western drop ledges, rocky escarpments (m/h), Pau City hangars & Grievous HQ (E C)
+map = [
+  "....hh........mmmm............A.......",
+  "...hhhh......mmmmmm...................",
+  "===t==hh======mmmm====hh======t=======",
+  "...=..A..............hhhh.....=.......",
+  "...=.........hh.......hh..FF..=.......",
+  "...=........hhhh..............=.......",
+  "===t=========hh=======t=======t=======",
+  "...=..................=....hh.=.......",
+  "...=....hh............=...hhhh=..C....",
+  "...=...hhhh...........=....hh==t=C====",
+  "===t====hh============t========t=C====",
+  "...=..................=.......=.......",
+  "...=....hh............=...FF..=.......",
+  "...=...hhhh...........=.......=.......",
+  "===t====hh============t=======t=======",
+  "...=..................=....hh.=.......",
+  "...=..A..mm...........=...hhhh=t======",
+  "........mmmm...............hh.........",
+  "===t=====mm===========t=======t=======",
+  "......................................",
+  "......................................",
+]
+
+[[objectives]]
+col = 3
+row = 6
+name = "Lądowisko 212. Batalionu (Cody)"
+owner = "republic"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 3
+name = "Płyta Kanonierek LAAT"
+owner = "republic"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 22
+row = 6
+name = "Górny Poziom Hangaru 10"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 120
+
+[[objectives]]
+col = 33
+row = 9
+name = "Kwatera Generała Grievousa"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 180
+
+[[objectives]]
+col = 30
+row = 14
+name = "Lądowisko Rady Separatystów"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 120
+
+# Player Core Slots
+[[units]]
+unit_type = "rep_jedi_general"
+faction = "republic"
+col = 7
+row = 6
+name = "Obi-Wan Kenobi (Mistrz Jedi)"
+is_core = true
+experience = 100
+
+[[units]]
+unit_type = "rep_arc_trooper"
+faction = "republic"
+col = 7
+row = 10
+name = "212. Batalion Szturmowy (Cody)"
+is_core = true
+experience = 50
+
+[[units]]
+unit_type = "rep_clone_heavy"
+faction = "republic"
+col = 7
+row = 14
+name = "Klony Przeciwpancerne"
+is_core = true
+transport = "rep_transport"
+
+[[units]]
+unit_type = "rep_atte"
+faction = "republic"
+col = 9
+row = 10
+name = "1. Ciężki AT-TE"
+is_core = true
+
+[[units]]
+unit_type = "rep_atte"
+faction = "republic"
+col = 9
+row = 6
+name = "2. Ciężki AT-TE"
+is_core = true
+
+[[units]]
+unit_type = "rep_barc_speeder"
+faction = "republic"
+col = 9
+row = 2
+name = "Zwiad BARC"
+is_core = true
+
+[[units]]
+unit_type = "rep_av7"
+faction = "republic"
+col = 5
+row = 9
+name = "Działo AV-7"
+is_core = true
+
+[[units]]
+unit_type = "rep_aa_cannon"
+faction = "republic"
+col = 5
+row = 5
+name = "Bateria Plot."
+is_core = true
+
+[[units]]
+unit_type = "rep_laat"
+faction = "republic"
+col = 6
+row = 3
+name = "Kanonierki LAAT/i"
+is_core = true
+
+# Auxiliary Air Support
+[[units]]
+unit_type = "rep_jedi_starfighter"
+faction = "republic"
+col = 7
+row = 3
+name = "Eskadra Myśliwców Jedi"
+is_core = false
+
+[[units]]
+unit_type = "rep_ywing"
+faction = "republic"
+col = 6
+row = 16
+name = "Bombowce Y-Wing"
+is_core = false
+
+# CIS Last Stand on Utapau (General Grievous)
+[[units]]
+unit_type = "cis_b2_droid"
+faction = "cis"
+col = 22
+row = 6
+name = "Super Droidy B2 (Hangar 10)"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_aat"
+faction = "cis"
+col = 22
+row = 10
+name = "1. Dywizjon AAT"
+
+[[units]]
+unit_type = "cis_mtt_heavy"
+faction = "cis"
+col = 25
+row = 11
+name = "Ciężki Kroczący Pająk"
+strength = 9
+
+[[units]]
+unit_type = "cis_sith_commander"
+faction = "cis"
+col = 33
+row = 9
+name = "Generał Grievous (Dowódca CIS)"
+experience = 100
+entrenchment = 2
+
+[[units]]
+unit_type = "cis_commando_droid"
+faction = "cis"
+col = 30
+row = 14
+name = "MagnaGuard / Komandosi BX"
+entrenchment = 2
+
+[[units]]
+unit_type = "cis_turret"
+faction = "cis"
+col = 26
+row = 4
+name = "Wieża Obronna Pau City"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_artillery"
+faction = "cis"
+col = 31
+row = 8
+name = "Działo Protonowe CIS"
+
+[[units]]
+unit_type = "cis_aa_cannon"
+faction = "cis"
+col = 30
+row = 2
+name = "Bateria Plot. Utapau"
+
+[[units]]
+unit_type = "cis_trifighter"
+faction = "cis"
+col = 30
+row = 0
+name = "Rój Tri-Fighterów"
+
+[[units]]
+unit_type = "cis_hyena"
+faction = "cis"
+col = 31
+row = 0
+name = "Bombowce Hyena"
+
+[[units]]
+unit_type = "cis_aat"
+faction = "cis"
+col = 28
+row = 10
+name = "2. Dywizjon AAT (Odwód)"
+
+[[units]]
+unit_type = "cis_b2_droid"
+faction = "cis"
+col = 29
+row = 6
+name = "Gwardia Super Droidów B2"
+entrenchment = 2

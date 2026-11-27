@@ -1,0 +1,226 @@
+id = "11a_mygeeto_bridges"
+name = "Mosty Mygeeto (Zimowa Ofensywa)"
+date = "19 BBY"
+location = "Zamarznięte Mosty i Kryształowe Miasta Mygeeto"
+briefing = "Mistrz Ki-Adi-Mundi i Galaktyczni Marines ruszają w śnieżycy przez monumentalne mosty Mygeeto, by przełamać ostatnie umocnienia Klanu Bankowego i zdobyć Generator Energii!"
+historical_note = "Oblężenie Mygeeto było jedną z najdłuższych kampanii Zewnętrznych Oblężeń w końcowej fazie Wojen Klonów."
+max_turns = 23
+major_victory_turns = 17
+player_prestige = 580
+enemy_prestige = 230
+prestige_per_turn = 50
+weather = "snow"
+weather_changes = false
+theme = "land"
+
+# 38x20 Mygeeto icy canyons: frozen chasms (r) crossed by armored bridges (B), crystal towers (t/C)
+map = [
+  "....r........r................A.......",
+  "....r........r........................",
+  "===tB========B======t=========t=======",
+  "...=r..A.....r......=.........=.......",
+  "...=r........r..FF..=.........=.......",
+  "...=r........r......=.........=.......",
+  "===tB========B======t=========t=======",
+  "...=r........r......=.........=.......",
+  "...=r...t....r......=....C....=..C....",
+  "...=r===t====r======t====C====t==C====",
+  "===tB========B======t====C====t==C====",
+  "...=r........r......=.........=.......",
+  "...=r........r..FF..=.........=.......",
+  "...=r........r......=.........=.......",
+  "===tB========B======t=========t=======",
+  "...=r........r......=.........=.......",
+  "...=r..A.....r......=.........=.......",
+  "....r........r........................",
+  "....r........r........................",
+  "....r........r........................",
+]
+
+[[objectives]]
+col = 3
+row = 6
+name = "Przyczółek Galaktycznych Marines"
+owner = "republic"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 7
+row = 3
+name = "Lądowisko Wsparcia"
+owner = "republic"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 20
+row = 6
+name = "Most Północny Klanu Bankowego"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 110
+
+[[objectives]]
+col = 25
+row = 9
+name = "Cytadela Kryształowa"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+[[objectives]]
+col = 33
+row = 9
+name = "Główny Kolektor Energii Mygeeto"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 160
+
+# Player Core Slots
+[[units]]
+unit_type = "rep_jedi_general"
+faction = "republic"
+col = 6
+row = 6
+name = "Mistrz Ki-Adi-Mundi (Jedi)"
+is_core = true
+
+[[units]]
+unit_type = "rep_arc_trooper"
+faction = "republic"
+col = 6
+row = 10
+name = "Galaktyczni Marines"
+is_core = true
+
+[[units]]
+unit_type = "rep_clone_heavy"
+faction = "republic"
+col = 6
+row = 14
+name = "Klony Przeciwpancerne"
+is_core = true
+
+[[units]]
+unit_type = "rep_atte"
+faction = "republic"
+col = 8
+row = 10
+name = "Ciężki AT-TE"
+is_core = true
+
+[[units]]
+unit_type = "rep_tx130"
+faction = "republic"
+col = 8
+row = 6
+name = "Czołgi TX-130"
+is_core = true
+
+[[units]]
+unit_type = "rep_atrt"
+faction = "republic"
+col = 8
+row = 2
+name = "Zwiad AT-RT"
+is_core = true
+
+[[units]]
+unit_type = "rep_av7"
+faction = "republic"
+col = 5
+row = 8
+name = "Działo AV-7"
+is_core = true
+
+[[units]]
+unit_type = "rep_aa_cannon"
+faction = "republic"
+col = 5
+row = 12
+name = "Bateria Plot."
+is_core = true
+
+[[units]]
+unit_type = "rep_laat"
+faction = "republic"
+col = 7
+row = 3
+name = "Kanonierki LAAT/i"
+is_core = true
+
+[[units]]
+unit_type = "rep_arc170"
+faction = "republic"
+col = 7
+row = 16
+name = "Eskadra ARC-170"
+is_core = false
+
+# CIS Mygeeto Defense
+[[units]]
+unit_type = "cis_b2_droid"
+faction = "cis"
+col = 20
+row = 6
+name = "Super Droidy B2 (Most)"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_aat"
+faction = "cis"
+col = 20
+row = 10
+name = "Czołgi AAT Mostowe"
+
+[[units]]
+unit_type = "cis_mtt_heavy"
+faction = "cis"
+col = 25
+row = 9
+name = "Ciężki Kroczący Pająk"
+strength = 8
+
+[[units]]
+unit_type = "cis_commando_droid"
+faction = "cis"
+col = 33
+row = 9
+name = "Gwardia Kolektora (BX)"
+entrenchment = 2
+
+[[units]]
+unit_type = "cis_b1_droid"
+faction = "cis"
+col = 30
+row = 14
+name = "Garnizon Południowy (B1)"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_turret"
+faction = "cis"
+col = 16
+row = 4
+name = "Wieża Mostowa"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_aa_cannon"
+faction = "cis"
+col = 30
+row = 2
+name = "Bateria Plot."
+
+[[units]]
+unit_type = "cis_trifighter"
+faction = "cis"
+col = 30
+row = 0
+name = "Rój Tri-Fighterów"

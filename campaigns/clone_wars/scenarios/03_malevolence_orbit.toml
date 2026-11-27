@@ -1,0 +1,222 @@
+id = "03_malevolence_orbit"
+name = "Polowanie na Malevolence (Mgławica Kaliida)"
+date = "22 BBY"
+location = "Mgławica Kaliida — Sektor Stacji Medycznej"
+briefing = "Superpancernik generała Grievousa — Malevolence — uzbrojony w gigantyczne działo jonowe zagraża stacji medycznej Republiki! Eskadra Cieni na bombowcach Y-Wing wraz z niszczycielami Venator musi osaczyć i zniszczyć okręt flagowy Grievousa w mgławicy! (Bitwa kosmiczna — lądowa Armia Rdzeniowa bezpiecznie odpoczywa)."
+historical_note = "Zniszczenie superpancernika Malevolence udaremniło pierwszą wielką ofensywę tajnej broni Separatystów."
+max_turns = 20
+major_victory_turns = 14
+player_prestige = 480
+enemy_prestige = 160
+prestige_per_turn = 45
+weather = "overcast"
+weather_changes = false
+theme = "space"
+deploy_core_army = false
+next_on_major = "04_ryloth_desert"
+next_on_minor = "04_ryloth_desert"
+
+# 36x20 Kaliida Nebula space sector: Republic fleet (W), glowing dust nebulae (h) & asteroids (f), Malevolence (E)
+map = [
+  "....ff........hh............ff......",
+  "...ffff......hhhh..........ffff.....",
+  "===t==ff======hh======A=====t=======",
+  "...=..A...............=.....=.......",
+  "...=.........ff.......=..FF.=.......",
+  "...=........ffff......=.....=.......",
+  "===t=========ff=======t=====t=======",
+  "...=..................=.....=.......",
+  "...=....hh............=..C..=.......",
+  "...=...hhhh...........===C==t=======",
+  "===t====hh============t==C==t=======",
+  "...=..................=.....=.......",
+  "...=....ff............=..FF.=.......",
+  "...=...ffff...........=.....=.......",
+  "===t====ff============t=====t=======",
+  "...=..................=.....=.......",
+  "...=..A.....hh........=..ff.=.......",
+  "....ff.....hhhh.........ffff........",
+  "............hh...........ff.........",
+  "....................................",
+]
+
+[[objectives]]
+col = 3
+row = 10
+name = "Stacja Medyczna Kaliida"
+owner = "republic"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 3
+name = "Punkt Zborny Eskadry Cieni"
+owner = "republic"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 22
+row = 6
+name = "Przekaźnik Nawigacyjny Mgławicy"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 25
+row = 9
+name = "Pozycja Superpancernika Malevolence"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 150
+
+[[objectives]]
+col = 28
+row = 14
+name = "Węzeł Escorty CIS"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+# Player Republic Fleet (Auxiliary space force)
+[[units]]
+unit_type = "rep_venator_flag"
+faction = "republic"
+col = 6
+row = 9
+name = "Venator Resolute (Yularen)"
+is_core = false
+experience = 50
+
+[[units]]
+unit_type = "rep_venator"
+faction = "republic"
+col = 6
+row = 11
+name = "Venator Negotiator (Obi-Wan)"
+is_core = false
+
+[[units]]
+unit_type = "rep_acclamator"
+faction = "republic"
+col = 7
+row = 6
+name = "Acclamator Wsparcia"
+is_core = false
+
+[[units]]
+unit_type = "rep_consular"
+faction = "republic"
+col = 9
+row = 5
+name = "Fregata Consular-1"
+is_core = false
+
+[[units]]
+unit_type = "rep_consular"
+faction = "republic"
+col = 9
+row = 14
+name = "Fregata Consular-2"
+is_core = false
+
+[[units]]
+unit_type = "rep_jedi_starfighter"
+faction = "republic"
+col = 6
+row = 3
+name = "Myśliwce Jedi (Anakin / Ahsoka)"
+is_core = false
+experience = 100
+
+[[units]]
+unit_type = "rep_arc170"
+faction = "republic"
+col = 7
+row = 3
+name = "Eskadra ARC-170"
+is_core = false
+
+[[units]]
+unit_type = "rep_ywing"
+faction = "republic"
+col = 6
+row = 16
+name = "Eskadra Cieni (Y-Wing 1)"
+is_core = false
+experience = 50
+
+[[units]]
+unit_type = "rep_ywing"
+faction = "republic"
+col = 7
+row = 16
+name = "Eskadra Cieni (Y-Wing 2)"
+is_core = false
+
+# CIS Malevolence Task Force
+[[units]]
+unit_type = "cis_malevolence"
+faction = "cis"
+col = 25
+row = 9
+name = "Superpancernik Malevolence (Grievous)"
+strength = 9
+
+[[units]]
+unit_type = "cis_providence"
+faction = "cis"
+col = 23
+row = 13
+name = "Niszczyciel Providence Eskorty"
+strength = 8
+
+[[units]]
+unit_type = "cis_munificent"
+faction = "cis"
+col = 20
+row = 6
+name = "Fregata Munificent-1"
+
+[[units]]
+unit_type = "cis_munificent"
+faction = "cis"
+col = 22
+row = 14
+name = "Fregata Munificent-2"
+
+[[units]]
+unit_type = "cis_turret"
+faction = "cis"
+col = 28
+row = 14
+name = "Platforma Obronna Mgławicy"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_vulture"
+faction = "cis"
+col = 22
+row = 2
+name = "Rój Vulture-1"
+
+[[units]]
+unit_type = "cis_vulture"
+faction = "cis"
+col = 26
+row = 10
+name = "Rój Vulture-2"
+
+[[units]]
+unit_type = "cis_hyena"
+faction = "cis"
+col = 27
+row = 9
+name = "Bombowce Hyena Droid"

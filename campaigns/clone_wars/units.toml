@@ -1,0 +1,882 @@
+# ==============================================================================
+# WOJNY KLONÓW (22–19 BBY) — Republika Galaktyczna vs Separatyści (CIS)
+# Kompletny roster lądowy, powietrzny i kosmiczny z 9 nowymi sprajtami epoki
+# ==============================================================================
+
+# --- REPUBLIKA GALAKTYCZNA: SIŁY LĄDOWE ---
+
+[[units]]
+id = "rep_clone"
+name = "Żołnierze-Klony"
+short = "KLN"
+faction = "republic"
+class = "infantry"
+sprite = "armored_trooper"
+cost = 105
+movement = 3
+spotting = 2
+range = 1
+ammo = 7
+soft_attack = 10
+hard_attack = 5
+air_attack = 0
+defense = 9
+close_defense = 9
+air_defense = 8
+initiative = 6
+is_hard_target = false
+can_capture = true
+upgrades_to = ["rep_clone_heavy", "rep_arc_trooper"]
+description = "Zdyscyplinowana piechota Wielkiej Armii Republiki z karabinami DC-15A."
+
+[[units]]
+id = "rep_clone_heavy"
+name = "Klony Przeciwpancerne"
+short = "KPP"
+faction = "republic"
+class = "infantry"
+sprite = "armored_trooper"
+cost = 140
+movement = 3
+spotting = 2
+range = 1
+ammo = 6
+soft_attack = 10
+hard_attack = 12
+air_attack = 0
+defense = 9
+close_defense = 10
+air_defense = 8
+initiative = 6
+is_hard_target = false
+can_capture = true
+upgrades_to = ["rep_arc_trooper"]
+description = "Ciężkie drużyny klonów z wyrzutniami RPS-6 przeciw czołgom AAT i droidom B2."
+
+[[units]]
+id = "rep_arc_trooper"
+name = "Komandosi ARC (501. / 212.)"
+short = "ARC"
+faction = "republic"
+class = "elite_infantry"
+sprite = "armored_trooper"
+cost = 190
+movement = 3
+spotting = 3
+range = 1
+ammo = 7
+soft_attack = 15
+hard_attack = 9
+air_attack = 0
+defense = 12
+close_defense = 13
+air_defense = 10
+initiative = 8
+is_hard_target = false
+can_capture = true
+description = "Elitarne oddziały szturmowe i zwiadowcze Republiki."
+
+[[units]]
+id = "rep_jedi_general"
+name = "Generał Jedi"
+short = "JED"
+faction = "republic"
+class = "elite_infantry"
+sprite = "energy_blade"
+cost = 270
+movement = 4
+spotting = 3
+range = 1
+ammo = 10
+soft_attack = 17
+hard_attack = 13
+air_attack = 5
+defense = 13
+close_defense = 15
+air_defense = 12
+initiative = 10
+is_hard_target = false
+can_capture = true
+aura_bonus = 2
+description = "Mistrz Zakonu Jedi dowodzący na pierwszej linii — Aura +2 dla sąsiednich oddziałów."
+
+[[units]]
+id = "rep_barc_speeder"
+name = "Zwiad na Śmigaczach BARC"
+short = "BRC"
+faction = "republic"
+class = "skirmisher"
+sprite = "speeder_bike"
+cost = 115
+movement = 6
+spotting = 5
+range = 1
+ammo = 6
+soft_attack = 8
+hard_attack = 4
+air_attack = 0
+defense = 6
+close_defense = 6
+air_defense = 7
+initiative = 8
+is_hard_target = false
+can_capture = true
+description = "Szybki zwiad wieloetapowy klonów na śmigaczach BARC."
+
+[[units]]
+id = "rep_atrt"
+name = "Kroczący Zwiadowczy AT-RT"
+short = "ART"
+faction = "republic"
+class = "cavalry"
+sprite = "light_walker"
+cost = 155
+movement = 5
+spotting = 4
+range = 1
+ammo = 7
+fuel = 34
+soft_attack = 11
+hard_attack = 8
+air_attack = 0
+defense = 9
+close_defense = 8
+air_defense = 8
+initiative = 8
+is_hard_target = true
+can_capture = true
+upgrades_to = ["rep_tx130"]
+description = "Zwrotny jednoosobowy kroczący AT-RT wspierający piechotę w trudnym terenie."
+
+[[units]]
+id = "rep_tx130"
+name = "Czołg Repulsorowy TX-130"
+short = "TX1"
+faction = "republic"
+class = "armor"
+sprite = "hover_tank"
+cost = 230
+movement = 5
+spotting = 3
+range = 1
+ammo = 7
+fuel = 32
+soft_attack = 12
+hard_attack = 13
+air_attack = 0
+defense = 12
+close_defense = 9
+air_defense = 9
+initiative = 8
+is_hard_target = true
+can_capture = true
+upgrades_to = ["rep_atte"]
+description = "Szybki czołg klasy Saber-class z działami laserowymi i tarczami."
+
+[[units]]
+id = "rep_atte"
+name = "Ciężki Kroczący AT-TE"
+short = "ATE"
+faction = "republic"
+class = "armor"
+sprite = "six_leg_walker"
+cost = 320
+movement = 4
+spotting = 3
+range = 2
+ammo = 8
+fuel = 30
+soft_attack = 15
+hard_attack = 18
+air_attack = 4
+defense = 16
+close_defense = 11
+air_defense = 11
+initiative = 8
+is_hard_target = true
+can_capture = true
+description = "Ikoniczny sześcionożny kroczący Republiki z ciężkim działem masowym (zasięg 2)."
+
+[[units]]
+id = "rep_av7"
+name = "Działo Artyleryjskie AV-7"
+short = "AV7"
+faction = "republic"
+class = "artillery"
+sprite = "ion_cannon"
+cost = 215
+movement = 2
+spotting = 2
+range = 3
+ammo = 6
+soft_attack = 13
+hard_attack = 15
+air_attack = 0
+defense = 6
+close_defense = 5
+air_defense = 6
+initiative = 4
+is_hard_target = true
+can_capture = false
+description = "Ciężkie samobieżne działo przeciwpancerne Republiki o zasięgu 3."
+
+[[units]]
+id = "rep_aa_cannon"
+name = "Bateria Plot. Republiki"
+short = "PLT"
+faction = "republic"
+class = "anti_air"
+sprite = "ion_cannon"
+cost = 165
+movement = 2
+spotting = 3
+range = 2
+ammo = 7
+soft_attack = 5
+hard_attack = 6
+air_attack = 15
+defense = 7
+close_defense = 6
+air_defense = 12
+initiative = 8
+is_hard_target = false
+can_capture = false
+description = "Szybkostrzelne działka przeciwlotnicze przeciw rojom Vulture Droidów."
+
+[[units]]
+id = "rep_transport"
+name = "Transporter Repulsorowy"
+short = "TRP"
+faction = "republic"
+class = "transport"
+sprite = "hover_transport"
+cost = 85
+movement = 7
+spotting = 2
+range = 1
+ammo = 0
+fuel = 34
+soft_attack = 0
+hard_attack = 0
+air_attack = 0
+defense = 5
+close_defense = 4
+air_defense = 5
+initiative = 2
+is_hard_target = true
+can_capture = false
+description = "Opancerzony transporter repulsorowy (doczepka dla klonów i dział)."
+
+# --- REPUBLIKA GALAKTYCZNA: LOTNICTWO I MYŚLIWCE KOSMICZNE ---
+
+[[units]]
+id = "rep_laat"
+name = "Kanonierka Szturmowa LAAT/i"
+short = "LAT"
+faction = "republic"
+class = "air_bomber"
+sprite = "gunship_l_a_a_t"
+cost = 240
+movement = 11
+spotting = 4
+range = 1
+ammo = 7
+fuel = 44
+soft_attack = 16
+hard_attack = 15
+air_attack = 9
+defense = 11
+close_defense = 11
+air_defense = 10
+initiative = 8
+is_hard_target = true
+can_capture = false
+carrier_capable = true
+description = "Ikoniczna kanonierka wsparcia bliskiego z kulistymi wieżyczkami laserowymi i rakietami."
+
+[[units]]
+id = "rep_jedi_starfighter"
+name = "Myśliwiec Jedi Delta-7"
+short = "DLT"
+faction = "republic"
+class = "air_fighter"
+sprite = "delta_fighter"
+cost = 270
+movement = 14
+spotting = 5
+range = 1
+ammo = 7
+fuel = 46
+soft_attack = 10
+hard_attack = 10
+air_attack = 17
+defense = 12
+close_defense = 12
+air_defense = 14
+initiative = 11
+is_hard_target = false
+can_capture = false
+carrier_capable = true
+upgrades_to = ["rep_arc170"]
+description = "Ultrazwrotny trójkątny myśliwiec pilotowany przez Rycerzy Jedi."
+
+[[units]]
+id = "rep_arc170"
+name = "Ciężki Myśliwiec ARC-170"
+short = "A17"
+faction = "republic"
+class = "air_fighter"
+sprite = "star_fighter_x"
+cost = 290
+movement = 13
+spotting = 4
+range = 1
+ammo = 7
+fuel = 48
+soft_attack = 12
+hard_attack = 13
+air_attack = 16
+defense = 13
+close_defense = 13
+air_defense = 14
+initiative = 10
+is_hard_target = true
+can_capture = false
+carrier_capable = true
+description = "Ciężki myśliwiec rozpoznawczo-szturmowy z tylnym strzelcem i torpedami."
+
+[[units]]
+id = "rep_ywing"
+name = "Bombowiec BTL-B Y-Wing"
+short = "YWG"
+faction = "republic"
+class = "air_bomber"
+sprite = "star_bomber"
+cost = 260
+movement = 11
+spotting = 3
+range = 1
+ammo = 6
+fuel = 48
+soft_attack = 16
+hard_attack = 18
+air_attack = 7
+defense = 11
+close_defense = 11
+air_defense = 10
+initiative = 7
+is_hard_target = true
+can_capture = false
+carrier_capable = true
+description = "Opancerzony bombowiec Republiki niszczący tarcze okrętów Separatystów."
+
+# --- REPUBLIKA GALAKTYCZNA: FLOTA KOSMICZNA ---
+
+[[units]]
+id = "rep_consular"
+name = "Fregata Eskortowa Consular"
+short = "CNS"
+faction = "republic"
+class = "cavalry"
+sprite = "blockade_runner"
+cost = 190
+movement = 6
+spotting = 4
+range = 2
+ammo = 7
+soft_attack = 10
+hard_attack = 10
+air_attack = 11
+defense = 9
+close_defense = 9
+air_defense = 10
+initiative = 8
+is_hard_target = true
+can_capture = true
+description = "Szybka fregata eskortowa Republiki zwalczająca roje droidów."
+
+[[units]]
+id = "rep_acclamator"
+name = "Okręt Desantowy Acclamator"
+short = "ACC"
+faction = "republic"
+class = "artillery"
+sprite = "twin_bridge_cruiser"
+cost = 270
+movement = 4
+spotting = 3
+range = 2
+ammo = 7
+soft_attack = 13
+hard_attack = 14
+air_attack = 11
+defense = 12
+close_defense = 11
+air_defense = 11
+initiative = 7
+is_hard_target = true
+can_capture = true
+is_carrier = true
+description = "Okręt uderzeniowy i lotniskowiec wsparcia dla kanonierek i myśliwców."
+
+[[units]]
+id = "rep_venator"
+name = "Niszczyciel Klasy Venator"
+short = "VEN"
+faction = "republic"
+class = "armor"
+sprite = "twin_bridge_cruiser"
+cost = 430
+movement = 4
+spotting = 4
+range = 2
+ammo = 8
+soft_attack = 17
+hard_attack = 19
+air_attack = 13
+defense = 17
+close_defense = 15
+air_defense = 14
+initiative = 8
+is_hard_target = true
+can_capture = true
+is_carrier = true
+aura_bonus = 1
+description = "Flagowy krążownik-lotniskowiec Republiki z dwoma mostkami i potężnymi turbolaserami."
+
+[[units]]
+id = "rep_venator_flag"
+name = "Okręt Flagowy Resolute"
+short = "RES"
+faction = "republic"
+class = "elite_infantry"
+sprite = "twin_bridge_cruiser"
+cost = 490
+movement = 4
+spotting = 5
+range = 3
+ammo = 9
+soft_attack = 19
+hard_attack = 21
+air_attack = 14
+defense = 19
+close_defense = 17
+air_defense = 15
+initiative = 9
+is_hard_target = true
+can_capture = true
+is_carrier = true
+aura_bonus = 2
+description = "Okręt flagowy admirała Yularena z Aurą Dowodzenia +2 i dalekosiężnym ogniem."
+
+# ==============================================================================
+# --- SEPARATYŚCI (CIS): SIŁY LĄDOWE ---
+# ==============================================================================
+
+[[units]]
+id = "cis_b1_droid"
+name = "Droidy Bojowe B1"
+short = "B1D"
+faction = "cis"
+class = "infantry"
+sprite = "battle_droid"
+cost = 80
+movement = 3
+spotting = 2
+range = 1
+ammo = 7
+soft_attack = 8
+hard_attack = 4
+air_attack = 0
+defense = 7
+close_defense = 7
+air_defense = 7
+initiative = 5
+is_hard_target = false
+can_capture = true
+description = "Masowe legiony smukłych droidów B1 zalewające pole bitwy."
+
+[[units]]
+id = "cis_b2_droid"
+name = "Super Droidy Bojowe B2"
+short = "B2D"
+faction = "cis"
+class = "elite_infantry"
+sprite = "heavy_droid"
+cost = 155
+movement = 3
+spotting = 2
+range = 1
+ammo = 7
+soft_attack = 13
+hard_attack = 8
+air_attack = 0
+defense = 11
+close_defense = 11
+air_defense = 9
+initiative = 6
+is_hard_target = false
+can_capture = true
+description = "Ciężko opancerzone droidy szturmowe z podwójnymi działkami nadgarstkowymi."
+
+[[units]]
+id = "cis_commando_droid"
+name = "Droidy-Komandosi BX"
+short = "BXC"
+faction = "cis"
+class = "elite_infantry"
+sprite = "battle_droid"
+cost = 185
+movement = 4
+spotting = 3
+range = 1
+ammo = 7
+soft_attack = 14
+hard_attack = 8
+air_attack = 0
+defense = 11
+close_defense = 13
+air_defense = 10
+initiative = 9
+is_hard_target = false
+can_capture = true
+description = "Zwinne, elitarne droidy do zasadzek i dywersji."
+
+[[units]]
+id = "cis_sith_commander"
+name = "Dowódca Sithów / Grievous"
+short = "GRV"
+faction = "cis"
+class = "elite_infantry"
+sprite = "energy_blade"
+cost = 280
+movement = 4
+spotting = 3
+range = 1
+ammo = 10
+soft_attack = 17
+hard_attack = 13
+air_attack = 5
+defense = 14
+close_defense = 15
+air_defense = 12
+initiative = 10
+is_hard_target = false
+can_capture = true
+aura_bonus = 2
+description = "Generał Grievous, Asajj Ventress lub Hrabia Dooku — Aura +2 dla sił Separatystów."
+
+[[units]]
+id = "cis_stap"
+name = "Zwiadowcy STAP"
+short = "STP"
+faction = "cis"
+class = "skirmisher"
+sprite = "speeder_bike"
+cost = 100
+movement = 6
+spotting = 5
+range = 1
+ammo = 6
+soft_attack = 7
+hard_attack = 4
+air_attack = 0
+defense = 5
+close_defense = 6
+air_defense = 7
+initiative = 8
+is_hard_target = false
+can_capture = true
+description = "Lekkie platformy zwiadowcze STAP."
+
+[[units]]
+id = "cis_aat"
+name = "Czołg Repulsorowy AAT"
+short = "AAT"
+faction = "cis"
+class = "armor"
+sprite = "droid_tank_a_a_t"
+cost = 230
+movement = 5
+spotting = 3
+range = 1
+ammo = 7
+fuel = 32
+soft_attack = 13
+hard_attack = 14
+air_attack = 0
+defense = 12
+close_defense = 9
+air_defense = 9
+initiative = 7
+is_hard_target = true
+can_capture = true
+description = "Ikoniczny czołg Federacji Handlowej z ciężkim działem laserowym i wyrzutniami pocisków."
+
+[[units]]
+id = "cis_mtt_heavy"
+name = "Ciężki Kroczący Pająk / MTT"
+short = "MTT"
+faction = "cis"
+class = "armor"
+sprite = "heavy_walker"
+cost = 330
+movement = 3
+spotting = 3
+range = 2
+ammo = 8
+fuel = 30
+soft_attack = 15
+hard_attack = 17
+air_attack = 4
+defense = 15
+close_defense = 10
+air_defense = 10
+initiative = 7
+is_hard_target = true
+can_capture = true
+description = "Potężna maszyna oblężnicza Separatystów o zasięgu 2."
+
+[[units]]
+id = "cis_turret"
+name = "Wieża Laserowa Separatystów"
+short = "WLS"
+faction = "cis"
+class = "fortification"
+sprite = "ion_cannon"
+cost = 170
+movement = 0
+spotting = 3
+range = 2
+ammo = 8
+soft_attack = 11
+hard_attack = 13
+air_attack = 9
+defense = 13
+close_defense = 11
+air_defense = 11
+initiative = 7
+is_hard_target = true
+can_capture = false
+description = "Stacjonarna bateria broniąca fabryk droidów i stacji."
+
+[[units]]
+id = "cis_artillery"
+name = "Działo Protonowe CIS"
+short = "PRT"
+faction = "cis"
+class = "artillery"
+sprite = "droid_tank_a_a_t"
+cost = 210
+movement = 2
+spotting = 2
+range = 3
+ammo = 6
+soft_attack = 13
+hard_attack = 14
+air_attack = 0
+defense = 7
+close_defense = 6
+air_defense = 6
+initiative = 4
+is_hard_target = true
+can_capture = false
+description = "Dalekosiężne działo protonowe Separatystów (zasięg 3)."
+
+[[units]]
+id = "cis_aa_cannon"
+name = "Bateria Plot. CIS"
+short = "CPL"
+faction = "cis"
+class = "anti_air"
+sprite = "ion_cannon"
+cost = 165
+movement = 2
+spotting = 3
+range = 2
+ammo = 7
+soft_attack = 5
+hard_attack = 6
+air_attack = 15
+defense = 7
+close_defense = 6
+air_defense = 12
+initiative = 8
+is_hard_target = false
+can_capture = false
+description = "Działo przeciwlotnicze zwalczające kanonierki LAAT i myśliwce Jedi."
+
+# --- SEPARATYŚCI (CIS): LOTNICTWO I MYŚLIWCE KOSMICZNE ---
+
+[[units]]
+id = "cis_vulture"
+name = "Myśliwiec Vulture Droid"
+short = "VLT"
+faction = "cis"
+class = "air_fighter"
+sprite = "droid_fighter"
+cost = 210
+movement = 14
+spotting = 4
+range = 1
+ammo = 6
+fuel = 38
+soft_attack = 8
+hard_attack = 6
+air_attack = 14
+defense = 9
+close_defense = 9
+air_defense = 11
+initiative = 10
+is_hard_target = false
+can_capture = false
+carrier_capable = true
+description = "Zwinny bezzałogowy myśliwiec roju Separatystów."
+
+[[units]]
+id = "cis_trifighter"
+name = "Droid Tri-Fighter"
+short = "TRI"
+faction = "cis"
+class = "air_fighter"
+sprite = "droid_fighter"
+cost = 275
+movement = 15
+spotting = 5
+range = 1
+ammo = 6
+fuel = 40
+soft_attack = 9
+hard_attack = 8
+air_attack = 17
+defense = 10
+close_defense = 10
+air_defense = 13
+initiative = 11
+is_hard_target = false
+can_capture = false
+carrier_capable = true
+description = "Elitarny myśliwiec przechwytujący CIS z trzema skrzydłami i ciężkim laserem."
+
+[[units]]
+id = "cis_hyena"
+name = "Bombowiec Hyena Droid"
+short = "HYN"
+faction = "cis"
+class = "air_bomber"
+sprite = "droid_fighter"
+cost = 240
+movement = 11
+spotting = 3
+range = 1
+ammo = 6
+fuel = 42
+soft_attack = 15
+hard_attack = 16
+air_attack = 6
+defense = 10
+close_defense = 10
+air_defense = 9
+initiative = 7
+is_hard_target = true
+can_capture = false
+carrier_capable = true
+description = "Bombowiec droidów z torpedami protonowymi przeciw okrętom i bunkrom."
+
+# --- SEPARATYŚCI (CIS): FLOTA KOSMICZNA ---
+
+[[units]]
+id = "cis_munificent"
+name = "Fregata Klasy Munificent"
+short = "MUN"
+faction = "cis"
+class = "cavalry"
+sprite = "blockade_runner"
+cost = 200
+movement = 6
+spotting = 4
+range = 2
+ammo = 7
+soft_attack = 10
+hard_attack = 10
+air_attack = 13
+defense = 9
+close_defense = 9
+air_defense = 11
+initiative = 8
+is_hard_target = true
+can_capture = true
+description = "Szybka fregata komunikacyjna i eskortowa Klanu Bankowego."
+
+[[units]]
+id = "cis_providence"
+name = "Niszczyciel Klasy Providence"
+short = "PRV"
+faction = "cis"
+class = "armor"
+sprite = "organic_cruiser"
+cost = 410
+movement = 4
+spotting = 4
+range = 2
+ammo = 8
+soft_attack = 16
+hard_attack = 18
+air_attack = 12
+defense = 16
+close_defense = 14
+air_defense = 13
+initiative = 8
+is_hard_target = true
+can_capture = true
+is_carrier = true
+description = "Potężny niszczyciel-lotniskowiec Separatystów (klasa Invisible Hand)."
+
+[[units]]
+id = "cis_lucrehulk"
+name = "Pancernik Pierścieniowy Lucrehulk"
+short = "LCR"
+faction = "cis"
+class = "armor"
+sprite = "ring_battleship"
+cost = 460
+movement = 3
+spotting = 4
+range = 2
+ammo = 8
+soft_attack = 17
+hard_attack = 19
+air_attack = 13
+defense = 18
+close_defense = 15
+air_defense = 14
+initiative = 7
+is_hard_target = true
+can_capture = true
+is_carrier = true
+description = "Gigantyczny pierścieniowy pancernik Federacji Handlowej przenoszący setki Vulture Droidów."
+
+[[units]]
+id = "cis_malevolence"
+name = "Superpancernik Malevolence"
+short = "MLV"
+faction = "cis"
+class = "elite_infantry"
+sprite = "ring_battleship"
+cost = 550
+movement = 3
+spotting = 5
+range = 3
+ammo = 9
+soft_attack = 19
+hard_attack = 21
+air_attack = 12
+defense = 18
+close_defense = 15
+air_defense = 13
+initiative = 8
+is_hard_target = true
+can_capture = true
+is_carrier = true
+aura_bonus = 2
+description = "Okręt flagowy gen. Grievousa z potężnym działem jonowym (zasięg 3) i Aurą +2."

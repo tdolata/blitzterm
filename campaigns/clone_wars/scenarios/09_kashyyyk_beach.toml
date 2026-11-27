@@ -1,0 +1,221 @@
+id = "09_kashyyyk_beach"
+name = "Bitwa o Kashyyyk (Plaża Kachirho)"
+date = "19 BBY"
+location = "Zatoka i Wielkie Drzewa Kachirho na Kashyyyk"
+briefing = "Separatyści przypuścili wielki desant na ojczystą planetę Wookieech — Kashyyyk! Mistrz Yoda, 41. Korpus Elitarny i Twoja Armia Rdzeniowa bronią Wielkiego Drzewa Kachirho i ruszają do kontrofensywy przez laguny i plaże na desant czołgów AAT i maszyn MTT!"
+historical_note = "Bitwa o Kashyyyk (19 BBY) rozgrywała się pod koniec Wojen Klonów w cieniu gigantycznych drzew wroshyr."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 560
+enemy_prestige = 220
+prestige_per_turn = 45
+weather = "clear"
+weather_changes = false
+theme = "land"
+next_on_major = "10_coruscant_orbit"
+next_on_minor = "10_coruscant_orbit"
+
+# 36x20 Kashyyyk wroshyr forests (W), central lagoon & bridges (r/B), CIS beachhead (E)
+map = [
+  "....ff........r............A........",
+  "...ffff.......r.....................",
+  "===t==ff======B=====ff======t=======",
+  "...=..A.......r....ffff.....=.......",
+  "...=..ff......r.....ff..FF..=.......",
+  "...=.ffff.....r.............=.......",
+  "===t==ff======B=====t=======t=======",
+  "..C=..........r.....=....hh.=.......",
+  "==C=....ff....r.....=...hhhh=..C....",
+  "==C=...ffff...r.....=....hh==t=C====",
+  "===t====ff====B=====t========t=C====",
+  "...=..........r.....=.......=.......",
+  "...=....ff....r.....=...FF..=.......",
+  "...=...ffff...r.....=.......=.......",
+  "===t====ff====B=====t=======t=======",
+  "...=..........r.....=....ff.=.......",
+  "...=..A..ff...r.....=...ffff=t======",
+  "........ffff..r..........ff.........",
+  ".........ff...r.....................",
+  "..............r.....................",
+]
+
+[[objectives]]
+col = 2
+row = 8
+name = "Wielkie Drzewo Kachirho (Yoda)"
+owner = "republic"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 60
+
+[[objectives]]
+col = 6
+row = 3
+name = "Platforma Kanonierek LAAT"
+owner = "republic"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 20
+row = 6
+name = "Plaża Desantowa Północna"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 31
+row = 9
+name = "Lądownik C-9979 Separatystów"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 150
+
+[[objectives]]
+col = 28
+row = 14
+name = "Baza Desantowa Południowa"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+# Player Core Slots
+[[units]]
+unit_type = "rep_jedi_general"
+faction = "republic"
+col = 7
+row = 6
+name = "Mistrz Yoda (Generał Jedi)"
+is_core = true
+experience = 100
+
+[[units]]
+unit_type = "rep_arc_trooper"
+faction = "republic"
+col = 7
+row = 10
+name = "41. Korpus Elitarny / Wookiee"
+is_core = true
+
+[[units]]
+unit_type = "rep_clone_heavy"
+faction = "republic"
+col = 7
+row = 14
+name = "Klony Przeciwpancerne"
+is_core = true
+
+[[units]]
+unit_type = "rep_tx130"
+faction = "republic"
+col = 9
+row = 6
+name = "Czołgi TX-130"
+is_core = true
+
+[[units]]
+unit_type = "rep_atte"
+faction = "republic"
+col = 9
+row = 10
+name = "Ciężki AT-TE"
+is_core = true
+
+[[units]]
+unit_type = "rep_atrt"
+faction = "republic"
+col = 9
+row = 2
+name = "Zwiad AT-RT"
+is_core = true
+
+[[units]]
+unit_type = "rep_av7"
+faction = "republic"
+col = 5
+row = 9
+name = "Działo AV-7"
+is_core = true
+
+[[units]]
+unit_type = "rep_aa_cannon"
+faction = "republic"
+col = 5
+row = 5
+name = "Bateria Plot."
+is_core = true
+
+[[units]]
+unit_type = "rep_laat"
+faction = "republic"
+col = 6
+row = 3
+name = "Kanonierki LAAT/i"
+is_core = true
+
+# CIS Kashyyyk Invasion Force
+[[units]]
+unit_type = "cis_b2_droid"
+faction = "cis"
+col = 20
+row = 6
+name = "Super Droidy B2 (Plaża)"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_aat"
+faction = "cis"
+col = 20
+row = 10
+name = "Czołgi AAT Desantu"
+
+[[units]]
+unit_type = "cis_mtt_heavy"
+faction = "cis"
+col = 25
+row = 9
+name = "Ciężki Kroczący Pająk / MTT"
+strength = 8
+
+[[units]]
+unit_type = "cis_commando_droid"
+faction = "cis"
+col = 31
+row = 9
+name = "Straż Lądownika C-9979"
+entrenchment = 2
+
+[[units]]
+unit_type = "cis_b1_droid"
+faction = "cis"
+col = 28
+row = 14
+name = "Legiony B1"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_turret"
+faction = "cis"
+col = 24
+row = 4
+name = "Wieża Laserowa Plaży"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_aa_cannon"
+faction = "cis"
+col = 27
+row = 2
+name = "Bateria Plot."
+
+[[units]]
+unit_type = "cis_trifighter"
+faction = "cis"
+col = 27
+row = 0
+name = "Rój Tri-Fighterów"

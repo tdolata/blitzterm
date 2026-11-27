@@ -1,0 +1,222 @@
+id = "08_ringo_vinda_orbit"
+name = "Bitwa o Ringo Vindę (Stacja Pierścieniowa)"
+date = "19 BBY"
+location = "Orbita Ringo Vindy — Wielka Stacja Pierścieniowa"
+briefing = "Flota Republiki ściera się z pancernikami Lucrehulk admirała Trencha wokół gigantycznej stacji pierścieniowej Ringo Vinda! Poprowadź niszczyciele klasy Venator i eskadry myśliwców Jedi przez rój Droidów Tri-Fighter, aby przejąć węzły stacji! (Bitwa kosmiczna — lądowa Armia Rdzeniowa bezpiecznie odpoczywa)."
+historical_note = "Starcie o Ringo Vindę otworzyło końcowy etap Zewnętrznych Oblężeń w 19 BBY."
+max_turns = 20
+major_victory_turns = 14
+player_prestige = 500
+enemy_prestige = 180
+prestige_per_turn = 45
+weather = "clear"
+weather_changes = false
+theme = "space"
+deploy_core_army = false
+next_on_major = "09_kashyyyk_beach"
+next_on_minor = "09_kashyyyk_beach"
+
+# 36x20 Ringo Vinda orbital ring: Republic fleet (W), asteroid mines (f), Trench's Lucrehulks (E)
+map = [
+  "....ff........hh............ff......",
+  "...ffff......hhhh..........ffff.....",
+  "===t==ff======hh======A=====t=======",
+  "...=..A...............=.....=.......",
+  "...=.........ff.......=..FF.=.......",
+  "...=........ffff......=.....=.......",
+  "===t=========ff=======t=====t=======",
+  "...=..................=.....=.......",
+  "...=....hh............=..C..=.......",
+  "...=...hhhh...........===C==t=======",
+  "===t====hh============t==C==t=======",
+  "...=..................=.....=.......",
+  "...=....ff............=..FF.=.......",
+  "...=...ffff...........=.....=.......",
+  "===t====ff============t=====t=======",
+  "...=..................=.....=.......",
+  "...=..A.....hh........=..ff.=.......",
+  "....ff.....hhhh.........ffff........",
+  "............hh...........ff.........",
+  "....................................",
+]
+
+[[objectives]]
+col = 3
+row = 10
+name = "Punkt Zborny Floty Venatorów"
+owner = "republic"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 3
+name = "Korytarz Myśliwców Jedi"
+owner = "republic"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 22
+row = 6
+name = "Sektor Pierścienia Północnego"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 25
+row = 9
+name = "Centrum Dowodzenia Ringo Vindy"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 150
+
+[[objectives]]
+col = 28
+row = 14
+name = "Doki Pierścieniowe Południowe"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+# Player Republic Fleet
+[[units]]
+unit_type = "rep_venator_flag"
+faction = "republic"
+col = 6
+row = 9
+name = "Venator Resolute (Flagowy)"
+is_core = false
+experience = 50
+
+[[units]]
+unit_type = "rep_venator"
+faction = "republic"
+col = 6
+row = 11
+name = "Venator Integrity"
+is_core = false
+
+[[units]]
+unit_type = "rep_acclamator"
+faction = "republic"
+col = 7
+row = 6
+name = "Acclamator Eskorty"
+is_core = false
+
+[[units]]
+unit_type = "rep_consular"
+faction = "republic"
+col = 9
+row = 5
+name = "Fregata Consular-1"
+is_core = false
+
+[[units]]
+unit_type = "rep_consular"
+faction = "republic"
+col = 9
+row = 14
+name = "Fregata Consular-2"
+is_core = false
+
+[[units]]
+unit_type = "rep_jedi_starfighter"
+faction = "republic"
+col = 6
+row = 3
+name = "Eskadra Myśliwców Jedi"
+is_core = false
+experience = 50
+
+[[units]]
+unit_type = "rep_arc170"
+faction = "republic"
+col = 7
+row = 3
+name = "Eskadra ARC-170"
+is_core = false
+
+[[units]]
+unit_type = "rep_ywing"
+faction = "republic"
+col = 6
+row = 16
+name = "Bombowce Y-Wing (1)"
+is_core = false
+
+[[units]]
+unit_type = "rep_ywing"
+faction = "republic"
+col = 7
+row = 16
+name = "Bombowce Y-Wing (2)"
+is_core = false
+
+# CIS Admiral Trench's Fleet
+[[units]]
+unit_type = "cis_lucrehulk"
+faction = "cis"
+col = 24
+row = 8
+name = "Lucrehulk Invincible (Trench)"
+strength = 9
+
+[[units]]
+unit_type = "cis_lucrehulk"
+faction = "cis"
+col = 25
+row = 13
+name = "Lucrehulk Blokady"
+strength = 8
+
+[[units]]
+unit_type = "cis_munificent"
+faction = "cis"
+col = 20
+row = 6
+name = "Fregata Munificent-1"
+
+[[units]]
+unit_type = "cis_turret"
+faction = "cis"
+col = 25
+row = 9
+name = "Bateria Pierścienia Ringo Vindy"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_turret"
+faction = "cis"
+col = 28
+row = 14
+name = "Wieża Doków"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_trifighter"
+faction = "cis"
+col = 22
+row = 2
+name = "Rój Tri-Fighterów"
+
+[[units]]
+unit_type = "cis_vulture"
+faction = "cis"
+col = 26
+row = 9
+name = "Rój Vulture Droidów"
+
+[[units]]
+unit_type = "cis_hyena"
+faction = "cis"
+col = 27
+row = 10
+name = "Bombowce Hyena"

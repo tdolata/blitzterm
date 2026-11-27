@@ -1,0 +1,221 @@
+id = "06b_kamino_defense"
+name = "Obrona Kamino (Tipoca City)"
+date = "21 BBY"
+location = "Oceaniczne Platformy Tipoca City na Kamino"
+briefing = "Separatyści pod wodzą generała Grievousa i Asajj Ventress przypuścili desant w ulewnym deszczu na kompleksy klonowania w Tipoca City! Utrzymaj Kompleks DNA i oczyść platformy oceaniczne z droidów-komandosów BX oraz czołgów AAT!"
+historical_note = "Obrona Kamino (21 BBY) była jednym z najbardziej dramatycznych starć Wojen Klonów — jej przegrana odcięłaby Republikę od dostaw klonów."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 540
+enemy_prestige = 210
+prestige_per_turn = 45
+weather = "rain"
+weather_changes = false
+theme = "land"
+next_on_major = "07_umbara_shadow"
+next_on_minor = "07_umbara_shadow"
+
+# 36x20 Kamino ocean platforms: storm ocean canals (r) spanned by wide walkways (B), cloning domes (t/C)
+map = [
+  "....r........r..............A.......",
+  "....r........r......................",
+  "===tB========B======t=======t=======",
+  "...=r..A.....r......=.......=.......",
+  "...=r........r..FF..=.......=.......",
+  "...=r........r......=.......=.......",
+  "===tB========B======t=======t=======",
+  "...=r........r......=.......=.......",
+  "..C=r...t....r......=....C..=.......",
+  "==C=r===t====r======t====C==t=======",
+  "==C=B========B======t====C==t=======",
+  "...=r........r......=.......=.......",
+  "...=r........r..FF..=.......=.......",
+  "...=r........r......=.......=.......",
+  "===tB========B======t=======t=======",
+  "...=r........r......=.......=.......",
+  "...=r..A.....r......=.......=.......",
+  "....r........r......................",
+  "....r........r......................",
+  "....r........r......................",
+]
+
+[[objectives]]
+col = 2
+row = 9
+name = "Kompleks DNA Tipoca City"
+owner = "republic"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 60
+
+[[objectives]]
+col = 7
+row = 3
+name = "Płyta Kanonierek Kamino"
+owner = "republic"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 20
+row = 6
+name = "Platforma Desantowa Północna"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 25
+row = 9
+name = "Hangar Główny (Strefa Grievousa)"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 150
+
+[[objectives]]
+col = 28
+row = 14
+name = "Platforma Południowa"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+# Player Core Slots
+[[units]]
+unit_type = "rep_jedi_general"
+faction = "republic"
+col = 6
+row = 6
+name = "Mistrz Shaak Ti / Obi-Wan"
+is_core = true
+
+[[units]]
+unit_type = "rep_arc_trooper"
+faction = "republic"
+col = 6
+row = 10
+name = "Komandosi ARC (Fives / Echo)"
+is_core = true
+
+[[units]]
+unit_type = "rep_clone_heavy"
+faction = "republic"
+col = 6
+row = 14
+name = "Klony Obrony Tipoca"
+is_core = true
+
+[[units]]
+unit_type = "rep_tx130"
+faction = "republic"
+col = 8
+row = 6
+name = "Czołgi TX-130"
+is_core = true
+
+[[units]]
+unit_type = "rep_atte"
+faction = "republic"
+col = 8
+row = 10
+name = "Kroczący AT-TE"
+is_core = true
+
+[[units]]
+unit_type = "rep_atrt"
+faction = "republic"
+col = 8
+row = 2
+name = "Zwiad AT-RT"
+is_core = true
+
+[[units]]
+unit_type = "rep_av7"
+faction = "republic"
+col = 5
+row = 8
+name = "Działo AV-7"
+is_core = true
+
+[[units]]
+unit_type = "rep_aa_cannon"
+faction = "republic"
+col = 5
+row = 12
+name = "Bateria Plot."
+is_core = true
+
+[[units]]
+unit_type = "rep_laat"
+faction = "republic"
+col = 7
+row = 3
+name = "Kanonierki LAAT/i"
+is_core = true
+
+# CIS Kamino Assault Force (Ventress + Aqua/Commando Droids)
+[[units]]
+unit_type = "cis_commando_droid"
+faction = "cis"
+col = 20
+row = 6
+name = "Droidy-Komandosi BX"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_b2_droid"
+faction = "cis"
+col = 20
+row = 10
+name = "Super Droidy B2"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_sith_commander"
+faction = "cis"
+col = 25
+row = 9
+name = "Asajj Ventress (Zabójczyni Sithów)"
+experience = 50
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_aat"
+faction = "cis"
+col = 22
+row = 14
+name = "Czołgi AAT Desantu"
+
+[[units]]
+unit_type = "cis_b1_droid"
+faction = "cis"
+col = 28
+row = 14
+name = "Droidy B1 Platformy"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_turret"
+faction = "cis"
+col = 16
+row = 4
+name = "Wieża Desantowa"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_aa_cannon"
+faction = "cis"
+col = 28
+row = 2
+name = "Bateria Plot."
+
+[[units]]
+unit_type = "cis_vulture"
+faction = "cis"
+col = 28
+row = 0
+name = "Rój Vulture Kamino"

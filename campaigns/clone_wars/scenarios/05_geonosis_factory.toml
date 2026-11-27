@@ -1,0 +1,229 @@
+id = "05_geonosis_factory"
+name = "Powrót na Geonosis (Fabryka Droidów)"
+date = "21 BBY"
+location = "Pustynna Płaskowyż i Główna Odlewnia Droidów Poggle'a"
+briefing = "Separatyści odbudowali na Geonosis gigantyczną odlewnię droidów i superczołgów! Przełam linię umocnień, zniszcz ciężkie maszyny MTT oraz działa laserowe i wysadź Główną Fabrykę! Wielkie Zwycięstwo pozwoli w porę wzmocnić obronę Kamino!"
+historical_note = "Druga bitwa o Geonosis (21 BBY) była jedną z najbardziej zaciętych ofensyw lądowych Wielkiej Armii Republiki."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 520
+enemy_prestige = 220
+prestige_per_turn = 45
+weather = "clear"
+weather_changes = false
+theme = "desert"
+next_on_major = "06b_kamino_defense"
+next_on_minor = "06a_felucia_jungle"
+
+# 36x20 Second Geonosis: western assault zone, rocky canyon bridge, heavy CIS droid foundry (E C)
+map = [
+  "....mm........hh............A.......",
+  "...mmmm......hhhh...................",
+  "===t==mm======hh======hh====t=======",
+  "...=..A..............hhhh...=.......",
+  "...=.........hh.......hh.FF.=.......",
+  "...=........hhhh............=.......",
+  "===t=========hh=======t=====t=======",
+  "...=..................=..hh.=.......",
+  "...=....hh............=.hhhh=..C....",
+  "...=...hhhh...........=..hh==t=C====",
+  "===t====hh============t======t=C====",
+  "...=..................=.....=.......",
+  "...=....hh............=..FF.=.......",
+  "...=...hhhh...........=.....=.......",
+  "===t====hh============t=====t=======",
+  "...=..................=..hh.=.......",
+  "...=..A.....mm........=.hhhh=t======",
+  "...........mmmm..........hh.........",
+  "............mm......................",
+  "....................................",
+]
+
+[[objectives]]
+col = 3
+row = 6
+name = "Punkt Zborny Lądowania"
+owner = "republic"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 3
+name = "Płyta Kanonierek i Y-Wingów"
+owner = "republic"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 22
+row = 6
+name = "Zewnętrzny Mur Obronny"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 31
+row = 9
+name = "Główna Fabryka Droidów"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 150
+
+[[objectives]]
+col = 28
+row = 14
+name = "Reaktor Odlewni"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+# Player Core Slots
+[[units]]
+unit_type = "rep_jedi_general"
+faction = "republic"
+col = 7
+row = 6
+name = "Generał Jedi"
+is_core = true
+
+[[units]]
+unit_type = "rep_arc_trooper"
+faction = "republic"
+col = 7
+row = 10
+name = "Komandosi ARC"
+is_core = true
+
+[[units]]
+unit_type = "rep_clone_heavy"
+faction = "republic"
+col = 7
+row = 14
+name = "Klony Przeciwpancerne"
+is_core = true
+transport = "rep_transport"
+
+[[units]]
+unit_type = "rep_tx130"
+faction = "republic"
+col = 9
+row = 6
+name = "Czołgi TX-130"
+is_core = true
+
+[[units]]
+unit_type = "rep_atte"
+faction = "republic"
+col = 9
+row = 10
+name = "Ciężki AT-TE"
+is_core = true
+
+[[units]]
+unit_type = "rep_atrt"
+faction = "republic"
+col = 9
+row = 2
+name = "Zwiad AT-RT"
+is_core = true
+
+[[units]]
+unit_type = "rep_av7"
+faction = "republic"
+col = 5
+row = 9
+name = "Działo AV-7"
+is_core = true
+
+[[units]]
+unit_type = "rep_aa_cannon"
+faction = "republic"
+col = 5
+row = 5
+name = "Bateria Plot."
+is_core = true
+
+[[units]]
+unit_type = "rep_laat"
+faction = "republic"
+col = 6
+row = 3
+name = "Kanonierki LAAT/i"
+is_core = true
+
+[[units]]
+unit_type = "rep_ywing"
+faction = "republic"
+col = 6
+row = 16
+name = "Bombowce Y-Wing (Wsparcie)"
+is_core = false
+
+# CIS Foundry Defenses
+[[units]]
+unit_type = "cis_b2_droid"
+faction = "cis"
+col = 22
+row = 6
+name = "Super Droidy B2 (Mur)"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_aat"
+faction = "cis"
+col = 22
+row = 10
+name = "Superczołgi AAT"
+
+[[units]]
+unit_type = "cis_mtt_heavy"
+faction = "cis"
+col = 26
+row = 9
+name = "Ciężki Kroczący Pająk / MTT"
+strength = 9
+
+[[units]]
+unit_type = "cis_commando_droid"
+faction = "cis"
+col = 31
+row = 9
+name = "Droidy-Komandosi BX (Fabryka)"
+entrenchment = 2
+
+[[units]]
+unit_type = "cis_b1_droid"
+faction = "cis"
+col = 28
+row = 14
+name = "Straż Reaktora (B1)"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_turret"
+faction = "cis"
+col = 25
+row = 4
+name = "Wieża Laserowa Płn."
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_aa_cannon"
+faction = "cis"
+col = 28
+row = 2
+name = "Bateria Plot."
+
+[[units]]
+unit_type = "cis_vulture"
+faction = "cis"
+col = 28
+row = 0
+name = "Rój Vulture Droidów"

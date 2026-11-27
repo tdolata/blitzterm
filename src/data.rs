@@ -200,6 +200,16 @@ pub enum SpriteKind {
     OrganicCruiser,
     WedgeDestroyer,
     BattleStation,
+    // Iconic Clone Wars era sci-fi sprites
+    BattleDroid,
+    HeavyDroid,
+    DroidTankAAT,
+    DroidFighter,
+    RingBattleship,
+    SixLegWalker,
+    GunshipLAAT,
+    DeltaFighter,
+    TwinBridgeCruiser,
 }
 
 #[allow(dead_code)]

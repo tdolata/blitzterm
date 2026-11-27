@@ -1,0 +1,248 @@
+id = "10_coruscant_orbit"
+name = "Bitwa nad Coruscant (Ratunek Kanclerza)"
+date = "19 BBY"
+location = "Wysoka Orbita Stolicy Galaktyki — Coruscant"
+briefing = "ALARM NA CORUSCANT! Flota Separatystów generała Grievousa wtargnęła nad stolicę galaktyki i porwała Kanclerza! Flota Otwartego Kręgu — Venatory, myśliwce Jedi i eskadry ARC-170 — rusza w gigantyczny bój kosmiczny przeciw Lucrehulkom i okrętowi flagowemu Invisible Hand! Wielkie Zwycięstwo otworzy bezpośredni pościg za Grievousem na Utapau!"
+historical_note = "Bitwa nad Coruscant (19 BBY) była największym starciem kosmicznym Wojen Klonów — starły się w niej tysiące okrętów liniowych i myśliwców."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 560
+enemy_prestige = 240
+prestige_per_turn = 50
+weather = "clear"
+weather_changes = false
+theme = "space"
+deploy_core_army = false
+next_on_major = "11b_utapau_finale"
+next_on_minor = "11a_mygeeto_bridges"
+
+# 38x20 Coruscant orbital battle: Open Circle Fleet (W), debris fields (f/h), Invisible Hand & Lucrehulks (E)
+map = [
+  "....ff........hh............ff........",
+  "...ffff......hhhh..........ffff.......",
+  "===t==ff======hh======A=====t=========",
+  "...=..A...............=.....=.........",
+  "...=.........ff.......=..FF.=.........",
+  "...=........ffff......=.....=.........",
+  "===t=========ff=======t=====t=========",
+  "...=..................=.....=.........",
+  "...=....hh............=..C..=....C....",
+  "...=...hhhh...........===C==t====C====",
+  "===t====hh============t==C==t====C====",
+  "...=..................=.....=.........",
+  "...=....ff............=..FF.=.........",
+  "...=...ffff...........=.....=.........",
+  "===t====ff============t=====t=========",
+  "...=..................=.....=.........",
+  "...=..A.....hh........=..ff.=.........",
+  "....ff.....hhhh.........ffff..........",
+  "............hh...........ff...........",
+  "......................................",
+]
+
+[[objectives]]
+col = 3
+row = 10
+name = "Orbita Obronna Coruscant"
+owner = "republic"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 3
+name = "Korytarz Myśliwców Jedi"
+owner = "republic"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 22
+row = 6
+name = "Linia Pancerników Lucrehulk"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 110
+
+[[objectives]]
+col = 25
+row = 9
+name = "Korytarz Ucieczki Separatystów"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+[[objectives]]
+col = 33
+row = 9
+name = "Okręt Flagowy Invisible Hand"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 160
+
+# Player Open Circle Fleet
+[[units]]
+unit_type = "rep_venator_flag"
+faction = "republic"
+col = 6
+row = 10
+name = "Venator Guarlara (Flagowy)"
+is_core = false
+experience = 100
+
+[[units]]
+unit_type = "rep_venator"
+faction = "republic"
+col = 6
+row = 6
+name = "Venator Negotiator"
+is_core = false
+
+[[units]]
+unit_type = "rep_venator"
+faction = "republic"
+col = 6
+row = 14
+name = "Venator Resolute"
+is_core = false
+
+[[units]]
+unit_type = "rep_acclamator"
+faction = "republic"
+col = 9
+row = 8
+name = "Acclamator Eskorty"
+is_core = false
+
+[[units]]
+unit_type = "rep_consular"
+faction = "republic"
+col = 10
+row = 5
+name = "Fregata Consular-1"
+is_core = false
+
+[[units]]
+unit_type = "rep_consular"
+faction = "republic"
+col = 10
+row = 13
+name = "Fregata Consular-2"
+is_core = false
+
+[[units]]
+unit_type = "rep_jedi_starfighter"
+faction = "republic"
+col = 6
+row = 3
+name = "Anakin i Obi-Wan (Myśliwce Jedi)"
+is_core = false
+experience = 100
+
+[[units]]
+unit_type = "rep_arc170"
+faction = "republic"
+col = 7
+row = 3
+name = "Eskadra Siedem (ARC-170)"
+is_core = false
+experience = 50
+
+[[units]]
+unit_type = "rep_ywing"
+faction = "republic"
+col = 6
+row = 16
+name = "Bombowce Y-Wing (1)"
+is_core = false
+
+[[units]]
+unit_type = "rep_ywing"
+faction = "republic"
+col = 7
+row = 16
+name = "Bombowce Y-Wing (2)"
+is_core = false
+
+# CIS Coruscant Raid Fleet
+[[units]]
+unit_type = "cis_malevolence"
+faction = "cis"
+col = 33
+row = 9
+name = "Invisible Hand (Grievous i Dooku)"
+strength = 9
+experience = 50
+
+[[units]]
+unit_type = "cis_lucrehulk"
+faction = "cis"
+col = 22
+row = 6
+name = "Lucrehulk Blokady Północnej"
+strength = 9
+
+[[units]]
+unit_type = "cis_lucrehulk"
+faction = "cis"
+col = 22
+row = 14
+name = "Lucrehulk Blokady Południowej"
+strength = 8
+
+[[units]]
+unit_type = "cis_providence"
+faction = "cis"
+col = 25
+row = 9
+name = "Niszczyciel Providence Eskorty"
+strength = 8
+
+[[units]]
+unit_type = "cis_munificent"
+faction = "cis"
+col = 19
+row = 10
+name = "Fregata Munificent"
+
+[[units]]
+unit_type = "cis_turret"
+faction = "cis"
+col = 28
+row = 14
+name = "Platforma Obronna CIS"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_trifighter"
+faction = "cis"
+col = 22
+row = 2
+name = "Elitarny Rój Tri-Fighterów"
+experience = 50
+
+[[units]]
+unit_type = "cis_vulture"
+faction = "cis"
+col = 26
+row = 6
+name = "Rój Vulture-1"
+
+[[units]]
+unit_type = "cis_vulture"
+faction = "cis"
+col = 26
+row = 13
+name = "Rój Vulture-2"
+
+[[units]]
+unit_type = "cis_hyena"
+faction = "cis"
+col = 30
+row = 9
+name = "Bombowce Hyena"

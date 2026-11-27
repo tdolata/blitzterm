@@ -1,0 +1,220 @@
+id = "06a_felucia_jungle"
+name = "Dżungla Felucji (Grzybowy Las)"
+date = "21 BBY"
+location = "Gęste Dżungle i Wąwozy Felucji"
+briefing = "Separatyści wciągnęli 327. Korpus Gwiezdny w zasadzkę w gigantycznych grzybowych lasach Felucji! Przedrzyj się przez gęstą dżunglę, rozbij kolumny czołgów AAT i droidów-komandosów BX oraz zdobądź stację przekaźnikową Separatystów!"
+historical_note = "Felucja była jednym z najbardziej nieprzyjaznych i najdłużej bronionych frontów Wojen Klonów."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 520
+enemy_prestige = 210
+prestige_per_turn = 45
+weather = "overcast"
+weather_changes = false
+theme = "land"
+next_on_major = "07_umbara_shadow"
+next_on_minor = "07_umbara_shadow"
+
+# 36x20 Felucia dense jungle: western camp, mushroom forests (f), jungle clearings, CIS relay base (E C)
+map = [
+  "....ff........ff............A.......",
+  "...ffff......ffff...................",
+  "===t==ff======ff======ff====t=======",
+  "...=..A..............ffff...=.......",
+  "...=..ff.....ff.......ff.FF.=.......",
+  "...=.ffff...ffff............=.......",
+  "===t==ff=====ff=======t=====t=======",
+  "...=..................=..ff.=.......",
+  "...=....ff.......ff...=.ffff=..C....",
+  "...=...ffff.....ffff..=..ff==t=C====",
+  "===t====ff=======ff===t======t=C====",
+  "...=..................=.....=.......",
+  "...=....ff.......ff...=..FF.=.......",
+  "...=...ffff.....ffff..=.....=.......",
+  "===t====ff=======ff===t=====t=======",
+  "...=..................=..ff.=.......",
+  "...=..A.....hh........=.ffff=t======",
+  "....ff.....hhhh..........ff.........",
+  "...ffff.....hh......................",
+  "....................................",
+]
+
+[[objectives]]
+col = 3
+row = 6
+name = "Obóz 327. Korpusu"
+owner = "republic"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 3
+name = "Polana Kanonierek LAAT"
+owner = "republic"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 22
+row = 6
+name = "Posterunek Zwiadu Droidów"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 31
+row = 9
+name = "Baza Przekaźnikowa Felucji"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+[[objectives]]
+col = 28
+row = 14
+name = "Skład Amunicji CIS"
+owner = "cis"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+# Player Core Slots
+[[units]]
+unit_type = "rep_jedi_general"
+faction = "republic"
+col = 7
+row = 6
+name = "Generał Aayla Secura (Jedi)"
+is_core = true
+
+[[units]]
+unit_type = "rep_arc_trooper"
+faction = "republic"
+col = 7
+row = 10
+name = "Komandosi ARC"
+is_core = true
+
+[[units]]
+unit_type = "rep_clone_heavy"
+faction = "republic"
+col = 7
+row = 14
+name = "Klony Przeciwpancerne"
+is_core = true
+
+[[units]]
+unit_type = "rep_barc_speeder"
+faction = "republic"
+col = 9
+row = 2
+name = "Zwiad BARC"
+is_core = true
+
+[[units]]
+unit_type = "rep_tx130"
+faction = "republic"
+col = 9
+row = 6
+name = "Czołgi TX-130"
+is_core = true
+
+[[units]]
+unit_type = "rep_atte"
+faction = "republic"
+col = 9
+row = 10
+name = "Ciężki AT-TE"
+is_core = true
+
+[[units]]
+unit_type = "rep_av7"
+faction = "republic"
+col = 5
+row = 9
+name = "Działo AV-7"
+is_core = true
+
+[[units]]
+unit_type = "rep_aa_cannon"
+faction = "republic"
+col = 5
+row = 5
+name = "Bateria Plot."
+is_core = true
+
+[[units]]
+unit_type = "rep_laat"
+faction = "republic"
+col = 6
+row = 3
+name = "Kanonierki LAAT/i"
+is_core = true
+
+# CIS Felucia Garrison
+[[units]]
+unit_type = "cis_commando_droid"
+faction = "cis"
+col = 22
+row = 6
+name = "Droidy-Komandosi BX (Zasadzka)"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_b2_droid"
+faction = "cis"
+col = 22
+row = 10
+name = "Super Droidy B2"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_aat"
+faction = "cis"
+col = 25
+row = 9
+name = "Czołgi AAT Dżungli"
+
+[[units]]
+unit_type = "cis_b2_droid"
+faction = "cis"
+col = 31
+row = 9
+name = "Garnizon Bazy (B2)"
+entrenchment = 2
+
+[[units]]
+unit_type = "cis_b1_droid"
+faction = "cis"
+col = 28
+row = 14
+name = "Straż Składu (B1)"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_turret"
+faction = "cis"
+col = 25
+row = 4
+name = "Wieża Laserowa"
+entrenchment = 1
+
+[[units]]
+unit_type = "cis_aa_cannon"
+faction = "cis"
+col = 28
+row = 2
+name = "Bateria Plot."
+
+[[units]]
+unit_type = "cis_vulture"
+faction = "cis"
+col = 28
+row = 0
+name = "Patrol Vulture"
