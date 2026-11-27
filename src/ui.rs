@@ -632,6 +632,26 @@ fn draw_campaign_hq(frame: &mut Frame, app: &App) {
                             Style::default().fg(Color::DarkGray),
                         )));
                     }
+                    if let Some(tr_id) = cu.transport_id.as_deref() {
+                        let tr_name = camp
+                            .unit_types
+                            .get(tr_id)
+                            .map(|t| t.name.as_str())
+                            .unwrap_or(tr_id);
+                        lines.push(Line::from(Span::styled(
+                            format!("▤ Transport organiczny: {}", tr_name),
+                            Style::default().fg(Color::Rgb(255, 205, 85)),
+                        )));
+                    }
+                    let tr_opts = app.hq_transport_options();
+                    if !tr_opts.is_empty() {
+                        lines.push(Line::from(Span::styled(
+                            format!("[m] Transport organiczny ({} opcji)", tr_opts.len()),
+                            Style::default()
+                                .fg(Color::Rgb(255, 205, 85))
+                                .add_modifier(Modifier::BOLD),
+                        )));
+                    }
                 }
             }
             lines.push(Line::from(""));
@@ -739,6 +759,44 @@ fn draw_campaign_hq(frame: &mut Frame, app: &App) {
                 List::new(items).block(rounded_block(
                     " Werbunek do Armii Rdzeniowej (Enter: Kup, Esc: Anuluj) ",
                     Color::Cyan,
+                )),
+                body[1],
+            );
+        }
+        HqMode::Transport => {
+            let opts = app.hq_transport_options();
+            let items: Vec<ListItem> = opts
+                .iter()
+                .enumerate()
+                .map(|(i, (tid, name, cost))| {
+                    let sel = i == app.hq_sub_idx;
+                    let afford = prog.prestige >= *cost;
+                    let mov = camp.unit_types.get(tid).map(|t| t.movement).unwrap_or(5);
+                    let style = if sel {
+                        Style::default()
+                            .fg(if afford { Color::Yellow } else { Color::LightRed })
+                            .add_modifier(Modifier::BOLD)
+                    } else if afford {
+                        Style::default().fg(Color::White)
+                    } else {
+                        Style::default().fg(Color::DarkGray)
+                    };
+                    ListItem::new(Line::from(Span::styled(
+                        format!(
+                            "{}▤ {:<22} 🥾 {}  {:>4}P",
+                            if sel { "◆ " } else { "  " },
+                            name,
+                            mov,
+                            cost
+                        ),
+                        style,
+                    )))
+                })
+                .collect();
+            frame.render_widget(
+                List::new(items).block(rounded_block(
+                    " Wybierz transport organiczny (Enter: Kup, Esc: Anuluj) ",
+                    Color::Rgb(255, 205, 85),
                 )),
                 body[1],
             );
@@ -1158,8 +1216,12 @@ fn render_hex_map(buf: &mut Buffer, area: Rect, app: &App, game: &GameState) {
                 if visible { textured } else { dim_rgb(textured) }
             };
 
+            let is_transport_reachable = app.transport_reachable.contains_key(&hex);
             if is_deploy_zone {
                 bg_rgb = blend_rgb(bg_rgb, (150, 75, 195), 0.34);
+            }
+            if is_transport_reachable {
+                bg_rgb = blend_rgb(bg_rgb, (185, 138, 38), 0.36);
             }
             if is_reachable {
                 bg_rgb = blend_rgb(bg_rgb, (28, 130, 168), 0.36);
@@ -1206,6 +1268,9 @@ fn render_hex_map(buf: &mut Buffer, area: Rect, app: &App, game: &GameState) {
 
             if is_deploy_zone {
                 border_overlays.push((hex, Color::Rgb(205, 125, 245), false));
+            }
+            if is_transport_reachable {
+                border_overlays.push((hex, Color::Rgb(250, 195, 75), false));
             }
             if is_reachable {
                 border_overlays.push((hex, Color::Rgb(75, 215, 240), false));
@@ -1373,8 +1438,9 @@ fn draw_single_hex(
         put_str(buf, area, x + 1, y + 3, " ", Style::default().bg(bg));
         put_str(buf, area, x + 8, y + 3, " ", Style::default().bg(bg));
 
-        let icon = ut.class.icon_for(game.campaign.meta.theme);
-        let short3: String = ut.short.chars().take(3).collect();
+        let eff_ut = game.unit_effective_type(unit);
+        let icon = eff_ut.class.icon_for(game.campaign.meta.theme);
+        let short3: String = eff_ut.short.chars().take(3).collect();
         let line2 = format!("{} {:<3} ", icon, short3);
         let text_fg = if unit.side == Side::Player && !can_act {
             Color::Rgb(195, 205, 220)
@@ -1950,6 +2016,21 @@ fn draw_inspector(
                     .add_modifier(Modifier::BOLD),
             ));
         }
+        if let Some(tr) = game.unit_transport_type(u) {
+            if u.embarked {
+                meta_spans.push(Span::styled(
+                    format!(" [▤ W TRANSP.: {}]", tr.short),
+                    Style::default()
+                        .fg(Color::Rgb(255, 195, 75))
+                        .add_modifier(Modifier::BOLD),
+                ));
+            } else {
+                meta_spans.push(Span::styled(
+                    format!(" [▤ {}]", tr.short),
+                    Style::default().fg(Color::Rgb(220, 185, 95)),
+                ));
+            }
+        }
         if ut.is_carrier {
             meta_spans.push(Span::styled(
                 " [LOTNISK.]",
@@ -2042,14 +2123,16 @@ fn draw_inspector(
             ),
             Span::raw(format!(" {}/{}", u.ammo, ut.ammo)),
         ];
-        if ut.fuel > 0 {
-            let f_col = if u.fuel <= ut.movement + 2 {
+        let max_fuel = game.unit_max_fuel(u);
+        if max_fuel > 0 {
+            let low_thresh = if ut.is_air() { ut.movement + 2 } else { 3 };
+            let f_col = if u.fuel <= low_thresh {
                 Color::LightRed
             } else {
                 Color::Rgb(255, 215, 95)
             };
             ammo_spans.push(Span::styled(
-                format!("  ⛽ {}/{}", u.fuel, ut.fuel),
+                format!("  ⛽ {}/{}", u.fuel, max_fuel),
                 Style::default().fg(f_col).add_modifier(Modifier::BOLD),
             ));
         } else if supply < 100 {
@@ -2141,7 +2224,18 @@ fn draw_inspector(
                     Style::default().fg(Color::Rgb(255, 220, 95)),
                 ));
             }
-            if !ut.upgrades_to.is_empty() {
+            if u.transport_id.is_some() {
+                if !action_spans.is_empty() {
+                    action_spans.push(Span::styled(" │ ", Style::default().fg(Color::DarkGray)));
+                }
+                action_spans.push(Span::styled(
+                    if u.embarked { "[m] Wyładuj" } else { "[m] Załaduj" },
+                    Style::default()
+                        .fg(Color::Rgb(255, 205, 85))
+                        .add_modifier(Modifier::BOLD),
+                ));
+            }
+            if !game.upgrade_options(u.id).is_empty() {
                 if !action_spans.is_empty() {
                     action_spans.push(Span::styled(" │ ", Style::default().fg(Color::DarkGray)));
                 }
@@ -2592,6 +2686,7 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("  r / e            — uzupełnienia regularne / elitarne (za prestiż)"),
                 Line::from("  u                — ulepszenie (przezbrojenie) jednostki przy bazie"),
                 Line::from("  s                — uzupełnienie amunicji (darmowe, zużywa turę)"),
+                Line::from("  m                — wsiądź/wysiądź z transportu organicznego (Sztab: zakup transportu)"),
                 Line::from("  p                — werbunek nowej jednostki na wolnym punkcie mobilizacji"),
                 Line::from("  t                — start bitwy (z Fazy Rozstawienia) lub zakończenie tury"),
                 Line::from("  F5 / Shift+S     — zapisz grę (w bitwie i w Sztabie)   F9 / Shift+L — wczytaj"),
@@ -2676,6 +2771,17 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("    lotnictwo, Obrona Plot. (✛) i wybrane okręty mogą aktywnie atakować samoloty!"),
                 Line::from("  • Paliwo (⛽): samoloty zużywają paliwo w locie (brak = rozbicie!). Samoloty naziemne"),
                 Line::from("    tankują na Lotnisku (A), a pokładowe [POKŁAD.] także nad/obok Lotniskowca [LOTNISK.]!"),
+                Line::from("  • Pojazdy lądowe i transporty z paliwem (⛽) stają w miejscu przy 0 (nie rozbijają się)"),
+                Line::from("    — uzupełnisz ich paliwo i amunicję klawiszem [s] (zależnie od zaopatrzenia)."),
+                Line::from(""),
+                Line::from(vec![
+                    Span::styled("▤ Transport organiczny ([m] Załaduj/Wyładuj): ", hi),
+                    Span::raw("szybki przerzut piechoty i dział!"),
+                ]),
+                Line::from("  • Kliknięcie złotego pola zasięgu automatycznie ładuje jednostkę do transportu."),
+                Line::from("  • Załadowana jednostka NIE może atakować i w obronie używa słabszego pancerza transportu"),
+                Line::from("    (wpadnięcie ciężarówką w zasadzkę grozi rozbiciem!) — wysiadaj klawiszem [m]!"),
+                Line::from("  • Artyleria i Plot. holowane w transporcie nie mogą strzelać w tej samej turze po ruchu."),
                 Line::from(""),
                 Line::from(vec![
                     Span::styled("🧱 Okopywanie i redukcja okopania: ", hi),

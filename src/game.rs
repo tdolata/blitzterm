@@ -15,6 +15,8 @@ pub struct CoreUnit {
     pub name: String,
     pub strength: i32,
     pub experience: i32,
+    #[serde(default)]
+    pub transport_id: Option<String>,
 }
 
 impl CoreUnit {
@@ -59,6 +61,10 @@ pub struct Unit {
     pub movement_left: i32,
     #[serde(default)]
     pub fuel: i32,
+    #[serde(default)]
+    pub transport_id: Option<String>,
+    #[serde(default)]
+    pub embarked: bool,
 }
 
 impl Unit {
@@ -115,6 +121,8 @@ pub struct UndoMove {
     pub prev_objective: Option<Objective>,
     pub prev_player_prestige: i32,
     pub prev_fuel: i32,
+    pub prev_embarked: bool,
+    pub prev_has_attacked: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -246,7 +254,13 @@ impl GameState {
             let ut = campaign.unit_types.get(&u.unit_type);
             let ammo = ut.map(|t| t.ammo).unwrap_or(6);
             let mov = ut.map(|t| t.movement).unwrap_or(3);
-            let fuel = ut.map(|t| t.fuel).unwrap_or(0);
+            let tr_fuel = u
+                .transport
+                .as_deref()
+                .and_then(|tid| campaign.unit_types.get(tid))
+                .map(|t| t.fuel)
+                .unwrap_or(0);
+            let fuel = ut.map(|t| t.fuel).unwrap_or(0).max(tr_fuel);
             let default_name = ut.map(|t| t.name.clone()).unwrap_or_else(|| u.unit_type.clone());
             units.push(Unit {
                 id: next_unit_id,
@@ -261,13 +275,15 @@ impl GameState {
                 strength: u.strength.clamp(1, 15),
                 ammo,
                 experience: u.experience,
-                entrenchment: u.entrenchment,
+                entrenchment: if u.embarked { 0 } else { u.entrenchment },
                 has_moved: false,
                 has_attacked: false,
                 suppressed: 0,
                 is_core: side == Side::Player && u.is_core,
                 movement_left: mov,
                 fuel,
+                transport_id: u.transport.clone(),
+                embarked: u.embarked && u.transport.is_some(),
             });
             next_unit_id += 1;
         }
@@ -319,7 +335,18 @@ impl GameState {
                     };
 
                     occupied.insert(pos);
-                    let fuel = campaign.unit_types.get(&cu.type_id).map(|t| t.fuel).unwrap_or(0);
+                    let tr_fuel = cu
+                        .transport_id
+                        .as_deref()
+                        .and_then(|tid| campaign.unit_types.get(tid))
+                        .map(|t| t.fuel)
+                        .unwrap_or(0);
+                    let fuel = campaign
+                        .unit_types
+                        .get(&cu.type_id)
+                        .map(|t| t.fuel)
+                        .unwrap_or(0)
+                        .max(tr_fuel);
                     units.push(Unit {
                         id: next_unit_id,
                         type_id: cu.type_id.clone(),
@@ -336,6 +363,8 @@ impl GameState {
                         is_core: true,
                         movement_left: mov,
                         fuel,
+                        transport_id: cu.transport_id.clone(),
+                        embarked: false,
                     });
                     next_unit_id += 1;
                 }
@@ -780,38 +809,144 @@ impl GameState {
         true
     }
 
-    /// Computes reachable hexes for a unit (respecting terrain, ZoC, and blocking enemies).
-    /// Note: For Player with FoW enabled, hidden enemies do not block pathfinding preview,
-    /// and attempting to move into a hidden enemy triggers an ambush!
-    pub fn reachable_for_unit(&self, unit_id: u32) -> HashMap<Hex, i32> {
-        let Some(unit) = self.unit_by_id(unit_id) else {
-            return HashMap::new();
-        };
-        if unit.has_moved || unit.strength <= 0 {
-            return HashMap::new();
+    pub fn unit_transport_type(&self, unit: &Unit) -> Option<&UnitType> {
+        unit.transport_id
+            .as_deref()
+            .and_then(|id| self.campaign.unit_types.get(id))
+    }
+
+    /// Returns the unit type currently active on the map (transport type if embarked, base type otherwise).
+    pub fn unit_effective_type<'a>(&'a self, unit: &Unit) -> &'a UnitType {
+        if unit.embarked {
+            if let Some(tr) = self.unit_transport_type(unit) {
+                return tr;
+            }
         }
-        let ut = self.unit_type(&unit.type_id);
-        let is_air = ut.is_air();
-        let mut budget = if ut.has_recon_move() && unit.movement_left > 0 {
-            unit.movement_left
+        self.unit_type(&unit.type_id)
+    }
+
+    /// Maximum fuel capacity for this unit (taking organic transport into account).
+    pub fn unit_max_fuel(&self, unit: &Unit) -> i32 {
+        let base = self.unit_type(&unit.type_id).fuel;
+        let tr = self.unit_transport_type(unit).map(|t| t.fuel).unwrap_or(0);
+        base.max(tr)
+    }
+
+    /// Available organic transport types for `side`.
+    pub fn available_transports(&self, side: Side) -> Vec<&UnitType> {
+        let faction_id = match side {
+            Side::Player => &self.campaign.meta.player_faction.id,
+            Side::Enemy => &self.campaign.meta.enemy_faction.id,
+        };
+        self.campaign
+            .unit_list
+            .iter()
+            .filter(|ut| {
+                ut.is_transport()
+                    && ut.cost > 0
+                    && (ut.faction == *faction_id || ut.faction == "any")
+            })
+            .collect()
+    }
+
+    /// Toggles embarked state (`[m]` Mount / Dismount) for a unit with an organic transport.
+    /// Returns `Ok(true)` if now embarked, `Ok(false)` if now dismounted.
+    pub fn toggle_embark(&mut self, unit_id: u32) -> Result<bool, String> {
+        let (pos, side, currently_embarked, has_moved, has_attacked, name, tr_opt, can_capture) = {
+            let u = self.unit_by_id(unit_id).ok_or("Brak jednostki.")?;
+            let ut = self.unit_type(&u.type_id);
+            let tr = self.unit_transport_type(u).cloned();
+            (
+                u.pos,
+                u.side,
+                u.embarked,
+                u.has_moved,
+                u.has_attacked,
+                u.name.clone(),
+                tr,
+                ut.can_capture && !ut.is_air(),
+            )
+        };
+        let Some(tr) = tr_opt else {
+            return Err("Ta jednostka nie posiada transportu organicznego.".to_string());
+        };
+
+        if currently_embarked {
+            // Dismounting is allowed even after moving so units aren't trapped in vulnerable trucks!
+            if let Some(u) = self.unit_by_id_mut(unit_id) {
+                u.embarked = false;
+            }
+            self.last_move = None;
+            // Dismounting onto an enemy/neutral objective captures it immediately
+            if can_capture {
+                if let Some(obj) = self.objectives.get_mut(&pos) {
+                    if obj.owner != Some(side) {
+                        obj.owner = Some(side);
+                        let obj_name = obj.name.clone();
+                        let bonus = obj.prestige_bonus;
+                        let award = match side {
+                            Side::Player if !obj.captured_by_player => {
+                                obj.captured_by_player = true;
+                                true
+                            }
+                            Side::Enemy if !obj.captured_by_enemy => {
+                                obj.captured_by_enemy = true;
+                                true
+                            }
+                            _ => false,
+                        };
+                        if award {
+                            match side {
+                                Side::Player => self.player_prestige += bonus,
+                                Side::Enemy => self.enemy_prestige += bonus,
+                            }
+                            self.push_log(format!(
+                                "{} wyładowuje się i zdobywa {} (+{} prestiżu)!",
+                                name, obj_name, bonus
+                            ));
+                        } else {
+                            self.push_log(format!("{} wyładowuje się i odbija {}!", name, obj_name));
+                        }
+                        self.check_outcome();
+                        return Ok(false);
+                    }
+                }
+            }
+            self.push_log(format!("{} wyładowuje się z transportu.", name));
+            Ok(false)
         } else {
-            ut.movement
-        };
-        if is_air && matches!(self.weather, Weather::Rain | Weather::Snow) {
-            budget = (budget - 2).max(1);
+            if has_moved || has_attacked {
+                return Err("Nie można załadować jednostki do transportu po wykonaniu akcji.".to_string());
+            }
+            if self.terrain_at(pos).move_cost(UnitClass::Transport).is_none() {
+                return Err("Transport nie może operować w tym terenie.".to_string());
+            }
+            if let Some(u) = self.unit_by_id_mut(unit_id) {
+                u.embarked = true;
+                u.entrenchment = 0;
+            }
+            self.last_move = None;
+            self.push_log(format!("{} ładuje się do transportu ({}).", name, tr.name));
+            Ok(true)
         }
-        if ut.fuel > 0 {
-            budget = budget.min(unit.fuel);
-        }
+    }
+
+    /// Computes reachable hexes for a unit using a specific movement profile (`class`, `budget`, `is_air`, `is_armored_tr`).
+    fn compute_reachable_with_profile(
+        &self,
+        unit: &Unit,
+        class: UnitClass,
+        budget: i32,
+        is_air: bool,
+        is_armored_tr: bool,
+    ) -> HashMap<Hex, i32> {
         if budget <= 0 {
             return HashMap::new();
         }
         let side = unit.side;
-        let class = ut.class;
         let respect_fow = side == Side::Player && self.fow_enabled;
         let weather = self.weather;
 
-        // Ground units only collide/ZoC with ground units; air units only collide/ZoC with air units!
         let enemy_positions: HashSet<Hex> = self
             .units
             .iter()
@@ -826,7 +961,7 @@ impl GameState {
             .filter(|u| {
                 u.side == side
                     && u.strength > 0
-                    && u.id != unit_id
+                    && u.id != unit.id
                     && self.unit_is_air(u) == is_air
             })
             .map(|u| u.pos)
@@ -844,7 +979,18 @@ impl GameState {
                     return Some(1);
                 }
                 let t = self.terrain_at(h);
-                t.move_cost(class).map(|c| c + weather.extra_move_cost(t, class))
+                t.move_cost(class).map(|c| {
+                    // Armored halftracks handle forests & swamps 1 point better than wheeled trucks
+                    let base = if class == UnitClass::Transport
+                        && is_armored_tr
+                        && matches!(t, TerrainType::Forest | TerrainType::Swamp)
+                    {
+                        (c - 1).max(1)
+                    } else {
+                        c
+                    };
+                    base + weather.extra_move_cost(t, class)
+                })
             },
             |h| {
                 if is_air {
@@ -858,12 +1004,91 @@ impl GameState {
         )
     }
 
+    /// Variant A (Panzer General) split reachability:
+    /// returns `(normal_reachable, transport_only_reachable)`.
+    /// Clicking a hex in `transport_only_reachable` automatically embarks the unit into its organic transport!
+    pub fn reachable_split_for_unit(&self, unit_id: u32) -> (HashMap<Hex, i32>, HashMap<Hex, i32>) {
+        let Some(unit) = self.unit_by_id(unit_id) else {
+            return (HashMap::new(), HashMap::new());
+        };
+        if unit.has_moved || unit.strength <= 0 {
+            return (HashMap::new(), HashMap::new());
+        }
+        let ut = self.unit_type(&unit.type_id);
+        let is_air = ut.is_air();
+
+        if unit.embarked {
+            if let Some(tr) = self.unit_transport_type(unit) {
+                let mut budget = tr.movement;
+                if tr.fuel > 0 {
+                    budget = budget.min(unit.fuel);
+                }
+                let normal = self.compute_reachable_with_profile(
+                    unit,
+                    UnitClass::Transport,
+                    budget,
+                    false,
+                    tr.is_hard_target,
+                );
+                return (normal, HashMap::new());
+            }
+        }
+
+        let mut budget = if ut.has_recon_move() && unit.movement_left > 0 {
+            unit.movement_left
+        } else {
+            ut.movement
+        };
+        if is_air && matches!(self.weather, Weather::Rain | Weather::Snow) {
+            budget = (budget - 2).max(1);
+        }
+        if ut.fuel > 0 {
+            budget = budget.min(unit.fuel);
+        }
+        let normal = self.compute_reachable_with_profile(unit, ut.class, budget, is_air, false);
+
+        // If dismounted and owns an organic transport, compute extended transport-only reachability
+        let mut transport_only = HashMap::new();
+        if !is_air && !unit.embarked && self.terrain_at(unit.pos).move_cost(UnitClass::Transport).is_some() {
+            if let Some(tr) = self.unit_transport_type(unit) {
+                let mut tr_budget = tr.movement;
+                if tr.fuel > 0 {
+                    tr_budget = tr_budget.min(unit.fuel);
+                }
+                let tr_map = self.compute_reachable_with_profile(
+                    unit,
+                    UnitClass::Transport,
+                    tr_budget,
+                    false,
+                    tr.is_hard_target,
+                );
+                for (h, cost) in tr_map {
+                    if !normal.contains_key(&h) {
+                        transport_only.insert(h, cost);
+                    }
+                }
+            }
+        }
+        (normal, transport_only)
+    }
+
+    /// Computes reachable hexes for a unit (respecting terrain, ZoC, fuel, organic transport, and blocking enemies).
+    /// Note: For Player with FoW enabled, hidden enemies do not block pathfinding preview,
+    /// and attempting to move into a hidden enemy triggers an ambush!
+    pub fn reachable_for_unit(&self, unit_id: u32) -> HashMap<Hex, i32> {
+        let (mut normal, tr_only) = self.reachable_split_for_unit(unit_id);
+        for (h, c) in tr_only {
+            normal.entry(h).or_insert(c);
+        }
+        normal
+    }
+
     /// Returns enemy unit IDs attackable by `unit_id` from its current position.
     pub fn attackable_targets(&self, unit_id: u32) -> Vec<u32> {
         let Some(unit) = self.unit_by_id(unit_id) else {
             return Vec::new();
         };
-        if unit.has_attacked || unit.ammo <= 0 || unit.strength <= 0 {
+        if unit.has_attacked || unit.ammo <= 0 || unit.strength <= 0 || unit.embarked {
             return Vec::new();
         }
         let ut = self.unit_type(&unit.type_id);
@@ -934,12 +1159,16 @@ impl GameState {
             .count()
     }
 
-    /// Moves a unit to `dest` (must be reachable). Handles ambushes & objective capture.
+    /// Moves a unit to `dest` (must be reachable). Handles auto-embark (Variant A), fuel, ambushes & objective capture.
     pub fn move_unit(&mut self, unit_id: u32, dest: Hex) -> Result<(), String> {
-        let reachable = self.reachable_for_unit(unit_id);
-        let move_cost = *reachable
-            .get(&dest)
-            .ok_or_else(|| "Cel poza zasięgiem ruchu.".to_string())?;
+        let (normal_map, tr_only_map) = self.reachable_split_for_unit(unit_id);
+        let (move_cost, auto_embark) = if let Some(&c) = normal_map.get(&dest) {
+            (c, false)
+        } else if let Some(&c) = tr_only_map.get(&dest) {
+            (c, true)
+        } else {
+            return Err("Cel poza zasięgiem ruchu.".to_string());
+        };
 
         let is_air = self
             .unit_by_id(unit_id)
@@ -965,6 +1194,9 @@ impl GameState {
                         u.pos = stop_hex;
                         u.has_moved = true;
                         u.entrenchment = 0;
+                        if auto_embark {
+                            u.embarked = true;
+                        }
                     }
                     self.push_log(format!("ZASADZKA! {} wpada na {}!", unit.name, enemy.name));
                     self.recompute_visibility();
@@ -976,22 +1208,49 @@ impl GameState {
             }
         }
 
-        let (side, can_capture, unit_name, from_pos, prev_entrenchment, prev_mov_left, prev_has_moved, has_recon, max_mov, prev_fuel, uses_fuel) = {
+        let (
+            side,
+            can_capture,
+            unit_name,
+            from_pos,
+            prev_entrenchment,
+            prev_mov_left,
+            prev_has_moved,
+            prev_has_attacked,
+            has_recon,
+            max_mov,
+            prev_fuel,
+            prev_embarked,
+            moving_embarked,
+            uses_fuel,
+            is_towed,
+        ) = {
             let u = self.unit_by_id(unit_id).ok_or("Nie znaleziono jednostki")?;
             let ut = self.unit_type(&u.type_id);
+            let tr = self.unit_transport_type(u);
             let cur_left = if u.movement_left > 0 { u.movement_left } else { ut.movement };
+            let moving_embarked = u.embarked || auto_embark;
+            let uses_fuel = if moving_embarked {
+                tr.map(|t| t.fuel > 0).unwrap_or(false)
+            } else {
+                ut.fuel > 0
+            };
             (
                 u.side,
-                ut.can_capture && !ut.is_air(),
+                ut.can_capture && !ut.is_air() && !moving_embarked,
                 u.name.clone(),
                 u.pos,
                 u.entrenchment,
                 cur_left,
                 u.has_moved,
-                ut.has_recon_move(),
+                u.has_attacked,
+                ut.has_recon_move() && !moving_embarked,
                 ut.movement,
                 u.fuel,
-                ut.fuel > 0,
+                u.embarked,
+                moving_embarked,
+                uses_fuel,
+                ut.is_towed_gun(),
             )
         };
         let prev_objective = self.objectives.get(&dest).cloned();
@@ -1014,8 +1273,13 @@ impl GameState {
         if let Some(u) = self.unit_by_id_mut(unit_id) {
             u.pos = dest;
             u.entrenchment = 0;
+            u.embarked = moving_embarked;
             if uses_fuel {
                 u.fuel = (u.fuel - move_cost).max(0);
+            }
+            if moving_embarked && is_towed {
+                // Towed Artillery / AntiAir cannot fire in the same turn after moving on transport
+                u.has_attacked = true;
             }
             if can_continue_recon {
                 u.movement_left = new_mov_left;
@@ -1074,6 +1338,8 @@ impl GameState {
                 prev_objective,
                 prev_player_prestige,
                 prev_fuel,
+                prev_embarked,
+                prev_has_attacked,
             });
         } else {
             self.last_move = None;
@@ -1100,7 +1366,7 @@ impl GameState {
             let u = self
                 .unit_by_id(undo.unit_id)
                 .ok_or("Jednostka nie istnieje.")?;
-            if u.pos != undo.to || u.has_attacked {
+            if u.pos != undo.to || (u.has_attacked && !undo.prev_has_attacked && !(u.embarked && self.unit_type(&u.type_id).is_towed_gun())) {
                 return Err("Nie można cofnąć ruchu po wykonaniu ataku.".to_string());
             }
             u.name.clone()
@@ -1109,9 +1375,11 @@ impl GameState {
         if let Some(u) = self.unit_by_id_mut(undo.unit_id) {
             u.pos = undo.from;
             u.has_moved = undo.prev_has_moved;
+            u.has_attacked = undo.prev_has_attacked;
             u.movement_left = undo.prev_movement_left;
             u.entrenchment = undo.prev_entrenchment;
             u.fuel = undo.prev_fuel;
+            u.embarked = undo.prev_embarked;
         }
         if let Some(prev_obj) = undo.prev_objective {
             self.objectives.insert(undo.to, prev_obj);
@@ -1135,7 +1403,7 @@ impl GameState {
                 .units
                 .iter()
                 .filter(|u| {
-                    if u.side != def.side || u.id == def.id || u.strength <= 0 || u.ammo <= 0 {
+                    if u.side != def.side || u.id == def.id || u.strength <= 0 || u.ammo <= 0 || u.embarked {
                         return false;
                     }
                     let ut = self.unit_type(&u.type_id);
@@ -1168,6 +1436,7 @@ impl GameState {
                     && u.id != def.id
                     && u.strength > 0
                     && u.ammo > 0
+                    && !u.embarked
                     && !ut.is_air()
                     && ut.range >= 2
                     && u.pos.distance(def.pos) == 1
@@ -1208,8 +1477,13 @@ impl GameState {
     pub fn preview_combat(&self, attacker_id: u32, defender_id: u32) -> Option<CombatPreview> {
         let att = self.unit_by_id(attacker_id)?;
         let def = self.unit_by_id(defender_id)?;
+        if att.embarked {
+            return None;
+        }
         let att_t = self.unit_type(&att.type_id);
-        let def_t = self.unit_type(&def.type_id);
+        // Embarked defenders fight using their transport's defense, hard/soft target class, and retaliation!
+        let def_t = self.unit_effective_type(def);
+        let def_entrenchment = if def.embarked { 0 } else { def.entrenchment };
 
         let att_air = att_t.is_air();
         let def_air = def_t.is_air();
@@ -1279,6 +1553,8 @@ impl GameState {
                 def_t.air_attack > 0 && dist <= def_t.range.max(1)
             } else if def_air {
                 dist <= def_t.range.max(1) && (def_t.soft_attack > 0 || def_t.hard_attack > 0)
+            } else if def.embarked {
+                dist <= def_t.range.max(1) && (def_t.soft_attack > 0 || def_t.hard_attack > 0)
             } else {
                 dist <= def_t.range
             };
@@ -1304,14 +1580,14 @@ impl GameState {
         let def_defense = if def_air {
             def_t.effective_air_defense() + def.stars() + defender_aura
         } else if att_air {
-            def_t.effective_air_defense() + def.entrenchment + def.stars() + defender_aura
+            def_t.effective_air_defense() + def_entrenchment + def.stars() + defender_aura
         } else {
             let def_base = if def_terrain.is_close_terrain() {
                 def_t.close_defense
             } else {
                 def_t.defense
             };
-            def_base + terrain_bonus + def.entrenchment + def.stars() + defender_aura
+            def_base + terrain_bonus + def_entrenchment + def.stars() + defender_aura
         };
 
         // Attacker strength after surviving defensive support fire
@@ -1565,10 +1841,17 @@ impl GameState {
     }
 
     pub fn reinforce_unit(&mut self, unit_id: u32, elite: bool) -> Result<(), String> {
-        let (side, has_acted, max_ammo, cur_str, name) = {
+        let (side, has_acted, max_ammo, max_fuel, cur_str, name) = {
             let u = self.unit_by_id(unit_id).ok_or("Brak jednostki")?;
             let ut = self.unit_type(&u.type_id);
-            (u.side, u.has_moved || u.has_attacked, ut.ammo, u.strength, u.name.clone())
+            (
+                u.side,
+                u.has_moved || u.has_attacked,
+                ut.ammo,
+                self.unit_max_fuel(u),
+                u.strength,
+                u.name.clone(),
+            )
         };
         if has_acted {
             return Err("Jednostka już działała w tej turze.".to_string());
@@ -1606,8 +1889,15 @@ impl GameState {
             if supply < 100 {
                 let ammo_missing = (max_ammo - u.ammo).max(0);
                 u.ammo = (u.ammo + (ammo_missing + 1) / 2).min(max_ammo);
+                if max_fuel > 0 {
+                    let fuel_missing = (max_fuel - u.fuel).max(0);
+                    u.fuel = (u.fuel + (fuel_missing + 1) / 2).min(max_fuel);
+                }
             } else {
                 u.ammo = max_ammo;
+                if max_fuel > 0 {
+                    u.fuel = max_fuel;
+                }
             }
             u.has_moved = true;
             u.has_attacked = true;
@@ -1640,7 +1930,7 @@ impl GameState {
                 u.has_moved || u.has_attacked,
                 ut.ammo,
                 u.ammo,
-                ut.fuel,
+                self.unit_max_fuel(u),
                 u.fuel,
                 ut.is_air(),
                 self.can_air_resupply(u),
@@ -1670,26 +1960,36 @@ impl GameState {
         } else {
             max_ammo
         };
+        let new_fuel = if max_fuel <= 0 {
+            0
+        } else if !is_air && supply < 100 {
+            (cur_fuel + ((max_fuel - cur_fuel) + 1) / 2).min(max_fuel)
+        } else {
+            max_fuel
+        };
         if let Some(u) = self.unit_by_id_mut(unit_id) {
             u.ammo = new_ammo;
             if max_fuel > 0 {
-                u.fuel = max_fuel;
+                u.fuel = new_fuel;
             }
             u.has_moved = true;
             u.has_attacked = true;
             u.movement_left = 0;
         }
         self.push_log(format!(
-            "{}: uzupełniono zapasy (amun. {}/{}{}).",
+            "{}: uzupełniono zapasy (amun. {}/{}{}{}).",
             name,
             new_ammo,
             max_ammo,
             if max_fuel > 0 {
-                format!(", paliwo {}/{}", max_fuel, max_fuel)
-            } else if supply < 100 {
-                " [zaopatrzenie 50%]".to_string()
+                format!(", paliwo {}/{}", new_fuel, max_fuel)
             } else {
                 String::new()
+            },
+            if !is_air && supply < 100 {
+                " [zaopatrzenie 50%]"
+            } else {
+                ""
             }
         ));
         Ok(())
@@ -1714,7 +2014,7 @@ impl GameState {
         self.campaign
             .unit_list
             .iter()
-            .filter(|ut| (ut.faction == *faction_id || ut.faction == "any") && ut.cost > 0)
+            .filter(|ut| (ut.faction == *faction_id || ut.faction == "any") && ut.cost > 0 && !ut.is_transport())
             .collect()
     }
 
@@ -1809,6 +2109,8 @@ impl GameState {
             is_core,
             movement_left: 0,
             fuel: ut.fuel,
+            transport_id: None,
+            embarked: false,
         });
 
         let tag = if side == Side::Player {
@@ -1831,27 +2133,130 @@ impl GameState {
                 name: u.name.clone(),
                 strength: u.strength,
                 experience: u.experience,
+                transport_id: u.transport_id.clone(),
             })
             .collect()
     }
 
-    /// Returns available upgrade target unit types and their prestige cost for `unit_id`.
+    /// Buys or upgrades an organic transport for a player unit on the battlefield (near a friendly deploy hex).
+    pub fn assign_transport(&mut self, unit_id: u32, transport_type_id: &str) -> Result<(), String> {
+        let (pos, side, has_acted, base_id, cur_tr_id, name) = {
+            let u = self.unit_by_id(unit_id).ok_or("Brak jednostki.")?;
+            (
+                u.pos,
+                u.side,
+                u.has_moved || u.has_attacked,
+                u.type_id.clone(),
+                u.transport_id.clone(),
+                u.name.clone(),
+            )
+        };
+        if side != Side::Player {
+            return Err("Można przydzielać transport tylko własnym jednostkom.".to_string());
+        }
+        if has_acted {
+            return Err("Jednostka już działała w tej turze.".to_string());
+        }
+        let base_ut = self.unit_type(&base_id).clone();
+        if !base_ut.can_have_transport() {
+            return Err("Ta klasa jednostki nie może korzystać z transportu organicznego.".to_string());
+        }
+        let near_supply = self.objectives.values().any(|o| {
+            o.owner == Some(Side::Player)
+                && (o.is_deploy_hex || o.pos == pos)
+                && o.pos.distance(pos) <= 1
+        });
+        if !near_supply {
+            return Err("Zakup transportu w bitwie wymaga stania przy własnym punkcie mobilizacji (+).".to_string());
+        }
+        let new_tr = self
+            .campaign
+            .unit_types
+            .get(transport_type_id)
+            .ok_or("Nieznany typ transportu.")?
+            .clone();
+        if !new_tr.is_transport() {
+            return Err("Wybrany typ nie jest transportem.".to_string());
+        }
+        if cur_tr_id.as_deref() == Some(transport_type_id) {
+            return Err("Jednostka posiada już ten transport.".to_string());
+        }
+        let cost = if let Some(old_id) = cur_tr_id.as_deref() {
+            if let Some(old_tr) = self.campaign.unit_types.get(old_id) {
+                (new_tr.cost - old_tr.cost / 2).max(20)
+            } else {
+                new_tr.cost
+            }
+        } else {
+            new_tr.cost
+        };
+        if self.player_prestige < cost {
+            return Err(format!("Za mało prestiżu (wymagane: {}).", cost));
+        }
+        self.player_prestige -= cost;
+        let new_max_fuel = base_ut.fuel.max(new_tr.fuel);
+        if let Some(u) = self.unit_by_id_mut(unit_id) {
+            u.transport_id = Some(new_tr.id.clone());
+            if new_max_fuel > 0 {
+                u.fuel = new_max_fuel;
+            }
+            u.has_moved = true;
+            u.has_attacked = true;
+        }
+        self.push_log(format!(
+            "{}: przydzielono transport {} (-{} prestiżu)!",
+            name, new_tr.name, cost
+        ));
+        Ok(())
+    }
+
+    /// Returns available upgrade target unit types (and organic transports, if eligible) and their prestige cost for `unit_id`.
     pub fn upgrade_options(&self, unit_id: u32) -> Vec<(String, i32)> {
         let Some(u) = self.unit_by_id(unit_id) else {
             return Vec::new();
         };
         let from = self.unit_type(&u.type_id);
-        from.upgrades_to
+        let mut opts: Vec<(String, i32)> = from
+            .upgrades_to
             .iter()
             .filter_map(|tid| {
                 let to = self.campaign.unit_types.get(tid)?;
                 Some((tid.clone(), upgrade_cost(from, to)))
             })
-            .collect()
+            .collect();
+        if from.can_have_transport() {
+            let old_tr_cost = u
+                .transport_id
+                .as_deref()
+                .and_then(|id| self.campaign.unit_types.get(id))
+                .map(|t| t.cost)
+                .unwrap_or(0);
+            for tr in self.available_transports(u.side) {
+                if u.transport_id.as_deref() == Some(tr.id.as_str()) {
+                    continue;
+                }
+                let cost = if old_tr_cost > 0 {
+                    (tr.cost - old_tr_cost / 2).max(20)
+                } else {
+                    tr.cost
+                };
+                opts.push((tr.id.clone(), cost));
+            }
+        }
+        opts
     }
 
-    /// Upgrades a player unit on the battlefield (must be at/adjacent to a friendly deploy hex and unused).
+    /// Upgrades a player unit (or assigns/upgrades its organic transport) on the battlefield.
     pub fn upgrade_unit(&mut self, unit_id: u32, target_type_id: &str) -> Result<(), String> {
+        if self
+            .campaign
+            .unit_types
+            .get(target_type_id)
+            .map(|t| t.is_transport())
+            .unwrap_or(false)
+        {
+            return self.assign_transport(unit_id, target_type_id);
+        }
         let (pos, side, has_acted, from_id, name) = {
             let u = self.unit_by_id(unit_id).ok_or("Brak jednostki.")?;
             (
@@ -2009,7 +2414,8 @@ impl GameState {
             .filter(|u| u.side == side && u.strength > 0)
             .filter_map(|u| {
                 let ut = self.unit_type(&u.type_id);
-                if ut.fuel <= 0 {
+                // Only aircraft burn loiter fuel and crash on empty; ground vehicles simply halt until refueled!
+                if !ut.is_air() || ut.fuel <= 0 {
                     return None;
                 }
                 Some((
@@ -2225,6 +2631,12 @@ impl GameState {
             } else {
                 r.name.clone()
             };
+            let tr_fuel = r
+                .transport
+                .as_deref()
+                .and_then(|tid| self.campaign.unit_types.get(tid))
+                .map(|t| t.fuel)
+                .unwrap_or(0);
             self.units.push(Unit {
                 id,
                 type_id: ut.id,
@@ -2240,7 +2652,9 @@ impl GameState {
                 suppressed: 0,
                 is_core: side == Side::Player && r.is_core,
                 movement_left: ut.movement,
-                fuel: ut.fuel,
+                fuel: ut.fuel.max(tr_fuel),
+                transport_id: r.transport.clone(),
+                embarked: r.embarked && r.transport.is_some(),
             });
 
             if !r.message.is_empty() {
@@ -2664,6 +3078,7 @@ mod tests {
             name: "1. Weterani".to_string(),
             strength: 12,
             experience: 300,
+            transport_id: None,
         }];
         assert_eq!(over_core[0].max_overstrength(), 13);
         let os_battle = GameState::new_with_core(nap.clone(), 1, Some(&over_core), Some(500));
@@ -3058,6 +3473,7 @@ mod tests {
                                 name: format!("Nowy {}", inf.name),
                                 strength: 10,
                                 experience: 0,
+                                transport_id: None,
                             });
                             hq_actions.push(format!("Werbunek:{}", inf.short));
                         }
@@ -3253,6 +3669,8 @@ mod tests {
                 movement_left: ut.movement,
                 has_attacked: false,
                 is_core: false,
+                transport_id: None,
+                embarked: false,
             });
             id
         };
@@ -3320,5 +3738,226 @@ mod tests {
             gs.unit_by_id(fighter_id).is_some(),
             "Carrier-based fighter next to friendly carrier must survive turn end"
         );
+    }
+
+    #[test]
+    fn test_organic_transport_and_ground_fuel_mechanics() {
+        use crate::data::{
+            CampaignMeta, FactionInfo, LoadedCampaign, ObjectiveDef, ScenarioDef, SpriteKind,
+            UnitClass, UnitType, Weather,
+        };
+        use std::collections::HashMap;
+        use std::path::PathBuf;
+
+        let make_ut = |id: &str,
+                       faction: &str,
+                       class: UnitClass,
+                       soft: i32,
+                       hard: i32,
+                       def: i32,
+                       mov: i32,
+                       range: i32,
+                       fuel: i32,
+                       is_hard: bool,
+                       sprite: SpriteKind| UnitType {
+            id: id.to_string(),
+            name: id.to_string(),
+            short: id.chars().take(3).collect(),
+            faction: faction.to_string(),
+            class,
+            cost: 100,
+            soft_attack: soft,
+            hard_attack: hard,
+            air_attack: 0,
+            defense: def,
+            close_defense: def,
+            air_defense: None,
+            initiative: 5,
+            movement: mov,
+            range,
+            spotting: 3,
+            ammo: 6,
+            fuel,
+            is_hard_target: is_hard,
+            can_capture: true,
+            aura_bonus: 0,
+            is_carrier: false,
+            carrier_capable: false,
+            sprite: Some(sprite),
+            upgrades_to: Vec::new(),
+            description: String::new(),
+        };
+
+        let unit_list = vec![
+            make_ut("p_inf", "p", UnitClass::Infantry, 9, 4, 8, 2, 1, 0, false, SpriteKind::LineInfantry),
+            make_ut("p_art", "p", UnitClass::Artillery, 10, 6, 4, 1, 2, 0, false, SpriteKind::FieldArtillery),
+            make_ut("p_tank", "p", UnitClass::Armor, 10, 12, 10, 4, 1, 6, true, SpriteKind::Tank),
+            make_ut("p_truck", "p", UnitClass::Transport, 0, 0, 1, 6, 1, 10, false, SpriteKind::TruckTransport),
+            make_ut("e_inf", "e", UnitClass::Infantry, 9, 4, 8, 2, 1, 0, false, SpriteKind::LineInfantry),
+        ];
+        let mut unit_types = HashMap::new();
+        for u in &unit_list {
+            unit_types.insert(u.id.clone(), u.clone());
+        }
+
+        let scenario = ScenarioDef {
+            id: "tr_test".to_string(),
+            name: "Transport Test".to_string(),
+            date: "1941".to_string(),
+            location: "Test Highway".to_string(),
+            briefing: "Test".to_string(),
+            historical_note: String::new(),
+            max_turns: 10,
+            major_victory_turns: 6,
+            player_prestige: 500,
+            enemy_prestige: 500,
+            prestige_per_turn: 20,
+            weather: Weather::Clear,
+            weather_changes: false,
+            weather_events: Vec::new(),
+            next_on_major: None,
+            next_on_minor: None,
+            map: vec![
+                "==========".to_string(),
+                "==========".to_string(),
+                "==========".to_string(),
+            ],
+            objectives: vec![ObjectiveDef {
+                col: 0,
+                row: 0,
+                name: "HQ".to_string(),
+                owner: "p".to_string(),
+                is_victory_hex: true,
+                is_deploy_hex: true,
+                prestige_bonus: 50,
+            }],
+            units: Vec::new(),
+            reinforcements: Vec::new(),
+        };
+
+        let camp = LoadedCampaign {
+            dir: PathBuf::from("."),
+            meta: CampaignMeta {
+                id: "test_tr".to_string(),
+                name: "Test Transport".to_string(),
+                era: "Modern".to_string(),
+                years: "1941".to_string(),
+                description: String::new(),
+                theme: crate::data::CampaignTheme::Land,
+                player_faction: FactionInfo {
+                    id: "p".to_string(),
+                    name: "Player".to_string(),
+                    short: "PLR".to_string(),
+                    color: "blue".to_string(),
+                },
+                enemy_faction: FactionInfo {
+                    id: "e".to_string(),
+                    name: "Enemy".to_string(),
+                    short: "ENM".to_string(),
+                    color: "red".to_string(),
+                },
+                scenarios: vec!["tr_test".to_string()],
+            },
+            unit_types,
+            unit_list,
+            scenarios: vec![scenario],
+        };
+
+        let mut gs = GameState::new_with_core(camp, 0, None, Some(500));
+        gs.fow_enabled = false;
+        gs.deployment_phase = false;
+
+        let push_u = |gs: &mut GameState,
+                      type_id: &str,
+                      side: Side,
+                      pos: Hex,
+                      fuel: i32,
+                      tr: Option<&str>|
+         -> u32 {
+            let id = gs.next_unit_id;
+            gs.next_unit_id += 1;
+            let ut = gs.unit_type(type_id).clone();
+            gs.units.push(Unit {
+                id,
+                type_id: type_id.to_string(),
+                name: type_id.to_string(),
+                side,
+                pos,
+                strength: 10,
+                ammo: ut.ammo,
+                fuel,
+                experience: 0,
+                entrenchment: 0,
+                suppressed: 0,
+                has_moved: false,
+                movement_left: ut.movement,
+                has_attacked: false,
+                is_core: false,
+                transport_id: tr.map(|s| s.to_string()),
+                embarked: false,
+            });
+            id
+        };
+
+        let inf_id = push_u(&mut gs, "p_inf", Side::Player, Hex::new(0, 0), 10, Some("p_truck"));
+        let art_id = push_u(&mut gs, "p_art", Side::Player, Hex::new(0, 1), 10, Some("p_truck"));
+        let tank_id = push_u(&mut gs, "p_tank", Side::Player, Hex::new(0, 2), 1, None);
+        let enemy_id = push_u(&mut gs, "e_inf", Side::Enemy, Hex::new(5, 0), 0, None);
+
+        // 1. Variant A split reachability & auto-embark
+        let (foot_map, tr_only_map) = gs.reachable_split_for_unit(inf_id);
+        assert!(foot_map.contains_key(&Hex::new(2, 0)), "Foot reach should include dist 2");
+        assert!(!foot_map.contains_key(&Hex::new(4, 0)), "Foot reach must NOT include dist 4");
+        assert!(tr_only_map.contains_key(&Hex::new(4, 0)), "Transport reach should include dist 4");
+
+        gs.move_unit(inf_id, Hex::new(4, 0)).expect("auto-embark move to (4,0)");
+        let inf = gs.unit_by_id(inf_id).unwrap();
+        assert!(inf.embarked, "Moving into transport-only zone must auto-embark");
+        assert!(inf.fuel < 10, "Transport movement must consume fuel");
+        assert!(
+            gs.attackable_targets(inf_id).is_empty(),
+            "Embarked unit must not be able to attack before dismounting"
+        );
+
+        // 2. Vulnerable embarked defense vs dismounted defense
+        let embarked_preview = gs.preview_combat(enemy_id, inf_id).unwrap();
+        assert!(!embarked_preview.retaliates, "Unarmed truck must not retaliate");
+
+        // 3. Manual dismount [m] restores combat ability immediately for infantry
+        let now_embarked = gs.toggle_embark(inf_id).expect("dismount infantry");
+        assert!(!now_embarked);
+        let dismounted_preview = gs.preview_combat(enemy_id, inf_id).unwrap();
+        assert!(dismounted_preview.retaliates, "Dismounted infantry retaliates normally");
+        assert!(
+            embarked_preview.expected_defender_loss > dismounted_preview.expected_defender_loss,
+            "Embarked truck must take heavier casualties than dismounted infantry"
+        );
+        assert!(
+            gs.attackable_targets(inf_id).contains(&enemy_id),
+            "Infantry should be able to attack after dismounting"
+        );
+
+        // 4. Towed gun (Artillery) moving on transport cannot fire in the same turn even after dismounting
+        gs.move_unit(art_id, Hex::new(3, 1)).expect("towed art moves on truck");
+        assert!(gs.unit_by_id(art_id).unwrap().embarked);
+        assert!(gs.unit_by_id(art_id).unwrap().has_attacked, "Towed gun cannot fire after transport move");
+        gs.toggle_embark(art_id).expect("towed art can still dismount");
+        assert!(gs.attackable_targets(art_id).is_empty());
+
+        // 5. Ground vehicle fuel: tank with fuel = 1 moves 1 hex -> fuel = 0 -> halts, does NOT crash, refuels via [s]
+        gs.move_unit(tank_id, Hex::new(1, 2)).expect("tank moves 1 hex");
+        assert_eq!(gs.unit_by_id(tank_id).unwrap().fuel, 0);
+        gs.end_player_turn();
+        gs.end_enemy_turn();
+        assert!(
+            gs.unit_by_id(tank_id).is_some(),
+            "Ground vehicle with 0 fuel must NOT crash on turn end"
+        );
+        assert!(
+            gs.reachable_for_unit(tank_id).is_empty(),
+            "Ground vehicle with 0 fuel cannot move"
+        );
+        gs.resupply_unit(tank_id).expect("tank refuels via resupply");
+        assert_eq!(gs.unit_by_id(tank_id).unwrap().fuel, 6);
     }
 }

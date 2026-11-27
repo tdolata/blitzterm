@@ -241,6 +241,7 @@ fn compute_render_hash(area: Rect, app: &App, game: &GameState) -> u64 {
     app.air_layer.hash(&mut h);
     app.selected_unit_id.hash(&mut h);
     app.reachable.len().hash(&mut h);
+    app.transport_reachable.len().hash(&mut h);
     app.attackable_hexes.len().hash(&mut h);
     app.ai_highlight_actor.hash(&mut h);
     app.ai_highlight_target.hash(&mut h);
@@ -253,6 +254,7 @@ fn compute_render_hash(area: Rect, app: &App, game: &GameState) -> u64 {
         u.has_attacked.hash(&mut h);
         u.experience.hash(&mut h);
         u.type_id.hash(&mut h);
+        u.embarked.hash(&mut h);
     }
     for o in game.objectives.values() {
         o.pos.hash(&mut h);
@@ -387,12 +389,17 @@ fn render_pixel_map(img_w: u32, img_h: u32, app: &App, game: &GameState) -> Rgba
                 .unwrap_or(false);
             let is_attackable = app.attackable_hexes.contains(&hex);
             let is_reachable = app.reachable.contains_key(&hex);
+            let is_transport_reachable = app.transport_reachable.contains_key(&hex);
             let is_deploy_zone = game.deployment_phase && game.deployment_hexes.contains(&hex);
 
             let b_thick = (2.0 * zoom).round().clamp(2.0, 4.0) as i32;
             if is_deploy_zone {
                 tint_hex(&mut img, cx, cy, hex_r - 1.0, [175, 85, 225, 72]);
                 overlay_hexes.push((hex, [210, 130, 250, 215], b_thick));
+            }
+            if is_transport_reachable {
+                tint_hex(&mut img, cx, cy, hex_r - 1.0, [240, 180, 55, 66]);
+                overlay_hexes.push((hex, [255, 205, 85, 215], b_thick));
             }
             if is_reachable {
                 tint_hex(&mut img, cx, cy, hex_r - 1.0, [40, 195, 235, 78]);
@@ -1129,7 +1136,8 @@ fn draw_unit_counter(
     }
 
     // High-contrast handcrafted pixel-art unit subtype sprite with 1px dark outline
-    draw_unit_sprite(img, cx, y0 + top_h / 2, ut.resolved_sprite(), top_h - 2, w - 4);
+    let eff_ut = game.unit_effective_type(unit);
+    draw_unit_sprite(img, cx, y0 + top_h / 2, eff_ut.resolved_sprite(), top_h - 2, w - 4);
 
     // Top-right cyan diamond indicator for aura sources (large) and buffed adjacent allies (small)
     if is_aura_source || is_aura_buffed {
@@ -1859,6 +1867,44 @@ fn draw_unit_sprite(
             "............................",
             "............................",
         ],
+        // Wheeled Military Truck Transport (28x16): canvas cargo bed, cab with windshield & two wheels
+        SpriteKind::TruckTransport => &[
+            "............................",
+            "............................",
+            "....KKKKKKKKKKKKK...........",
+            "...KWWLLLLLLLLLWWK..........",
+            "..KWWWWWWWWWWWWWWWK.........",
+            "..KWWDDWWDDWWDDWWWK.KKKKK...",
+            "..KWWWWWWWWWWWWWWWK.KMMCCK..",
+            "..KDDWWWWWWWWWWDDWK.KMMCCKK.",
+            "..KSSSSSSSSSSSSSSSKKKMMMMMMK",
+            "..KSSSSSSSSSSSSSSSSSSMMMMMMK",
+            "..KKKKKSSKKKKKKKKKSSKKKKKKK.",
+            ".....KSMMK.......KSMMK......",
+            ".....KMMMK.......KMMMK......",
+            "......KKK.........KKK.......",
+            "............................",
+            "............................",
+        ],
+        // Armored Halftrack / APC Transport (28x16): sloped armored hull, rear track, front wheel & pintle MG
+        SpriteKind::HalftrackTransport => &[
+            "............................",
+            "................KKKKKK......",
+            "................KMMK........",
+            ".....KKKKKKKKKKKKK..........",
+            "....KLLLLLLLLLLLLMK.........",
+            "...KMMMMMMMMMMMMMMMK........",
+            "..KMMMMMMCCMMMMMMMMMKK......",
+            "..KMMMMMMMMMMMMMMMMMMMK.....",
+            ".KSSSSSSSSSSSSSSSSSSSSSK....",
+            ".KKKSSSSSSSSSSSSSSKKSSKK....",
+            "..KSMMMMSMMMMMMSSK.KSMMK....",
+            "..KSMMMMSMMMMMMSSK.KMMMK....",
+            "...KKKKKKKKKKKKKK...KKK.....",
+            "............................",
+            "............................",
+            "............................",
+        ],
     };
 
     let src_h = sprite.len() as i32;
@@ -1999,8 +2045,10 @@ mod tests {
             SpriteKind::BomberPlane,
             SpriteKind::AntiAirGun,
             SpriteKind::AircraftCarrier,
+            SpriteKind::TruckTransport,
+            SpriteKind::HalftrackTransport,
         ];
-        // Render crisp 5-row preview sheet of all 36 unit subtype icons on blue & red counters
+        // Render crisp 5-row preview sheet of all 38 unit subtype icons on blue & red counters
         let mut sheet = RgbaImage::from_pixel(720, 800, Rgba([22, 28, 42, 255]));
         for (i, &kind) in kinds.iter().enumerate() {
             let col_i = (i % 8) as i32;

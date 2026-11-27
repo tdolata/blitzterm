@@ -92,8 +92,10 @@ impl AiTurnRunner {
                 continue;
             }
 
-            // Resupply if out of ammo
-            if unit.ammo <= 0 {
+            // Resupply if out of ammo or ground vehicle out of fuel
+            let max_fuel = game.unit_max_fuel(&unit);
+            let is_air_unit = game.unit_is_air(&unit);
+            if unit.ammo <= 0 || (!is_air_unit && max_fuel > 0 && unit.fuel <= 0) {
                 if game.resupply_unit(uid).is_ok() {
                     let visible = game.is_visible_to_player(unit.pos);
                     return AiStepResult::Action {
@@ -101,10 +103,25 @@ impl AiTurnRunner {
                         target_hex: None,
                         is_attack: false,
                         visible,
-                        banner: format!("{} uzupełnia amunicję", unit.name),
+                        banner: if unit.ammo <= 0 {
+                            format!("{} uzupełnia amunicję", unit.name)
+                        } else {
+                            format!("⛽ {} tankuje paliwo", unit.name)
+                        },
                     };
                 }
                 continue;
+            }
+
+            // If AI unit is currently embarked and close to a player unit, dismount before fighting!
+            if unit.embarked {
+                let near_player = game
+                    .units
+                    .iter()
+                    .any(|p| p.side == Side::Player && p.strength > 0 && p.pos.distance(unit.pos) <= 2);
+                if near_player {
+                    let _ = game.toggle_embark(uid);
+                }
             }
 
             // Reinforce if badly wounded and affordable
@@ -191,6 +208,9 @@ impl AiTurnRunner {
                 }) {
                     let from_pos = unit.pos;
                     if game.move_unit(uid, cap_hex).is_ok() {
+                        if game.unit_by_id(uid).map(|u| u.embarked).unwrap_or(false) {
+                            let _ = game.toggle_embark(uid);
+                        }
                         if let Some((tid, score)) = best_attack_from_current(game, uid) {
                             if score >= -5 {
                                 self.pending_attack = Some((uid, tid));
@@ -235,6 +255,9 @@ impl AiTurnRunner {
             if let Some((dest, target_id, _)) = best_move_attack {
                 let from_pos = unit.pos;
                 if game.move_unit(uid, dest).is_ok() {
+                    if game.unit_by_id(uid).map(|u| u.embarked).unwrap_or(false) {
+                        let _ = game.toggle_embark(uid);
+                    }
                     if let Some(preview) = game.preview_combat(uid, target_id) {
                         if preview.expected_defender_loss
                             >= preview.expected_attacker_loss.saturating_sub(1)
@@ -266,6 +289,15 @@ impl AiTurnRunner {
                     if dest.distance(goal_hex) < cur_dist {
                         let from_pos = unit.pos;
                         if game.move_unit(uid, dest).is_ok() {
+                            // Dismount immediately if an embarked AI unit ended close to player forces
+                            if game.unit_by_id(uid).map(|u| u.embarked).unwrap_or(false) {
+                                let near_player = game.units.iter().any(|p| {
+                                    p.side == Side::Player && p.strength > 0 && p.pos.distance(dest) <= 2
+                                });
+                                if near_player {
+                                    let _ = game.toggle_embark(uid);
+                                }
+                            }
                             let visible = game.is_visible_to_player(from_pos)
                                 || game.is_visible_to_player(dest);
                             return AiStepResult::Action {

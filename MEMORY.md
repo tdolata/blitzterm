@@ -154,4 +154,9 @@
   - **Paliwo (`fuel`), Lotniska (`A`) i mobilne Lotniskowce (`is_carrier` / `carrier_capable`):** podział samolotów na **pokładowe** (`carrier_capable = true`, tankują/uzupełniają się/startują na lotnisku lub na/obok przyjaznego lotniskowca) i **naziemne** (`carrier_capable = false`, wyłącznie lotnisko `A`). Wyczerpanie paliwa poza bazą powoduje rozbicie maszyny na koniec tury.
   - **Wsparcie obronne Plot./Myśliwców:** jednostki `AntiAir` (w zasięgu) oraz myśliwce eskortujące (odl. 1) otwierają ogień zaporowy przed nalotem. Bombowce redukują okopanie (`-1 🧱`) i przygważdżają (`+2`).
   - **4 nowe sprajty `28×16` (łącznie 36):** `FighterPlane`, `BomberPlane`, `AntiAirGun`, `AircraftCarrier`.
-- [ ] **Transport organiczny** (ciężarówki/transportery dla piechoty i artylerii).
+- [x] **Transport organiczny (`[m]`) i Paliwo pojazdów lądowych (`⛽`):**
+  - **Transport jako „doczepka” (`UnitClass::Transport`, `▤`):** przypisywany do jednostek pieszych/holowanych (`transport_id: Option<String>`, przechodzi w `CoreUnit` między bitwami, nie zajmuje osobnego slotu). Zakup/ulepszanie transportu w Sztabie HQ (`[m]`) oraz w trakcie bitwy (`[u]`).
+  - **Wariant A (jak w *Panzer General*):** dwa wyraźne zasięgi ruchu — pieszy (cyjan) i transportowy (złoto-bursztynowy); kliknięcie dalszego pola automatycznie ładuje jednostkę do transportu, a `[m]` pozwala ręcznie wysiąść/wsiąść.
+  - **Zasady walki i holowania:** załadowana jednostka (`embarked = true`) nie atakuje, ma `0` okopania i broni się słabszym pancerzem/statystykami transportu (śmiertelne zasadzki w ciężarówkach!). Piechota po wyładowaniu może jeszcze zaatakować, natomiast holowana artyleria/plot. po ruchu w transporcie nie strzela w tej samej turze.
+  - **Paliwo pojazdów lądowych (`fuel > 0`):** czołgi i transporty zużywają paliwo w ruchu; przy `0` stają w miejscu (nie rozbijają się jak samoloty) i tankują klawiszem `[s]` (zależnie od zaopatrzenia 100%/50%/0%).
+  - **2 nowe sprajty `28×16` (łącznie 38):** `TruckTransport` (ciężarówka z plandeką) oraz `HalftrackTransport` (transporter opancerzony / półgąsienicowy).

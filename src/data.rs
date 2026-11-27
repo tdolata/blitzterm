@@ -49,6 +49,7 @@ pub enum UnitClass {
     AntiAir,
     AirFighter,
     AirBomber,
+    Transport,
 }
 
 impl UnitClass {
@@ -65,6 +66,7 @@ impl UnitClass {
             UnitClass::AntiAir => "Obrona Plot.",
             UnitClass::AirFighter => "Myśliwiec",
             UnitClass::AirBomber => "Bombowiec",
+            UnitClass::Transport => "Transport",
         }
     }
 
@@ -82,6 +84,7 @@ impl UnitClass {
                 UnitClass::AntiAir => "Obrona PDC",
                 UnitClass::AirFighter => "Myśliwiec",
                 UnitClass::AirBomber => "Bombowiec",
+                UnitClass::Transport => "Prom",
             };
         }
         self.label()
@@ -101,6 +104,7 @@ impl UnitClass {
             UnitClass::AntiAir => '✛',
             UnitClass::AirFighter => '▲',
             UnitClass::AirBomber => '▼',
+            UnitClass::Transport => '▤',
         }
     }
 
@@ -118,6 +122,7 @@ impl UnitClass {
                 UnitClass::AntiAir => '✛',
                 UnitClass::AirFighter => '▲',
                 UnitClass::AirBomber => '▼',
+                UnitClass::Transport => '▤',
             };
         }
         self.icon()
@@ -174,6 +179,8 @@ pub enum SpriteKind {
     BomberPlane,
     AntiAirGun,
     AircraftCarrier,
+    TruckTransport,
+    HalftrackTransport,
 }
 
 #[allow(dead_code)]
@@ -232,6 +239,27 @@ impl UnitType {
 
     pub fn is_air(&self) -> bool {
         self.class.is_air()
+    }
+
+    pub fn is_transport(&self) -> bool {
+        self.class == UnitClass::Transport
+    }
+
+    /// True if this unit class can be assigned an organic transport (foot infantry or towed guns).
+    pub fn can_have_transport(&self) -> bool {
+        matches!(
+            self.class,
+            UnitClass::Infantry
+                | UnitClass::EliteInfantry
+                | UnitClass::Skirmisher
+                | UnitClass::Artillery
+                | UnitClass::AntiAir
+        )
+    }
+
+    /// True for towed weapons (Artillery / AntiAir) that cannot fire on the same turn after moving on transport.
+    pub fn is_towed_gun(&self) -> bool {
+        matches!(self.class, UnitClass::Artillery | UnitClass::AntiAir)
     }
 
     pub fn effective_air_defense(&self) -> i32 {
@@ -304,6 +332,13 @@ impl UnitType {
             UnitClass::AntiAir => SpriteKind::AntiAirGun,
             UnitClass::AirFighter => SpriteKind::FighterPlane,
             UnitClass::AirBomber => SpriteKind::BomberPlane,
+            UnitClass::Transport => {
+                if self.is_hard_target {
+                    SpriteKind::HalftrackTransport
+                } else {
+                    SpriteKind::TruckTransport
+                }
+            }
         }
     }
 }
@@ -477,7 +512,10 @@ impl TerrainType {
                 }
             }
             TerrainType::River => {
-                if matches!(class, UnitClass::Artillery | UnitClass::Armor | UnitClass::AntiAir) {
+                if matches!(
+                    class,
+                    UnitClass::Artillery | UnitClass::Armor | UnitClass::AntiAir | UnitClass::Transport
+                ) {
                     None
                 } else {
                     Some(2)
@@ -624,14 +662,20 @@ impl Weather {
         match self {
             Weather::Clear | Weather::Overcast => 0,
             Weather::Rain => {
-                if matches!(class, UnitClass::Artillery | UnitClass::Armor | UnitClass::Naval) {
+                if matches!(
+                    class,
+                    UnitClass::Artillery | UnitClass::Armor | UnitClass::Naval | UnitClass::Transport
+                ) {
                     1
                 } else {
                     0
                 }
             }
             Weather::Mud => {
-                if matches!(class, UnitClass::Artillery | UnitClass::Armor | UnitClass::Cavalry) {
+                if matches!(
+                    class,
+                    UnitClass::Artillery | UnitClass::Armor | UnitClass::Cavalry | UnitClass::Transport
+                ) {
                     1
                 } else if terrain == TerrainType::Swamp {
                     1
@@ -731,6 +775,10 @@ pub struct UnitPlacement {
     pub entrenchment: i32,
     #[serde(default = "default_true")]
     pub is_core: bool,
+    #[serde(default)]
+    pub transport: Option<String>,
+    #[serde(default)]
+    pub embarked: bool,
 }
 
 fn default_strength() -> i32 {
@@ -754,6 +802,10 @@ pub struct ReinforcementDef {
     pub is_core: bool,
     #[serde(default)]
     pub message: String,
+    #[serde(default)]
+    pub transport: Option<String>,
+    #[serde(default)]
+    pub embarked: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]

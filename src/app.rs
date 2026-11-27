@@ -38,6 +38,7 @@ pub enum HqMode {
     Roster,
     Upgrade,
     Purchase,
+    Transport,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -73,6 +74,7 @@ pub struct App {
     pub selected_unit_id: Option<u32>,
     pub air_layer: bool,
     pub reachable: HashMap<Hex, i32>,
+    pub transport_reachable: HashMap<Hex, i32>,
     pub attackable_hexes: HashSet<Hex>,
     pub purchase_index: usize,
     pub purchase_deploy_hex: Option<Hex>,
@@ -129,6 +131,7 @@ impl App {
             selected_unit_id: None,
             air_layer: false,
             reachable: HashMap::new(),
+            transport_reachable: HashMap::new(),
             attackable_hexes: HashSet::new(),
             purchase_index: 0,
             purchase_deploy_hex: None,
@@ -930,6 +933,16 @@ impl App {
                         self.hq_mode = HqMode::Upgrade;
                     }
                 }
+                KeyCode::Char('m') => {
+                    if self.hq_transport_options().is_empty() {
+                        self.status_message = Some(
+                            "Brak dostępnego transportu organicznego dla tej jednostki.".to_string(),
+                        );
+                    } else {
+                        self.hq_sub_idx = 0;
+                        self.hq_mode = HqMode::Transport;
+                    }
+                }
                 KeyCode::Char('p') => {
                     if self
                         .progress
@@ -978,6 +991,18 @@ impl App {
                 KeyCode::Enter | KeyCode::Char(' ') => self.hq_confirm_purchase(),
                 _ => {}
             },
+            HqMode::Transport => match key.code {
+                KeyCode::Esc | KeyCode::Char('m') => self.hq_mode = HqMode::Roster,
+                KeyCode::Up | KeyCode::Char('k') => {
+                    self.hq_sub_idx = self.hq_sub_idx.saturating_sub(1);
+                }
+                KeyCode::Down | KeyCode::Char('j') => {
+                    self.hq_sub_idx += 1;
+                    self.clamp_hq_sub_idx();
+                }
+                KeyCode::Enter | KeyCode::Char(' ') => self.hq_confirm_transport(),
+                _ => {}
+            },
         }
     }
 
@@ -985,6 +1010,7 @@ impl App {
         let len = match self.hq_mode {
             HqMode::Upgrade => self.hq_current_upgrade_options().len(),
             HqMode::Purchase => self.hq_purchasable_units().len(),
+            HqMode::Transport => self.hq_transport_options().len(),
             HqMode::Roster => 0,
         };
         if len == 0 {
@@ -1020,9 +1046,72 @@ impl App {
         let fid = &camp.meta.player_faction.id;
         camp.unit_list
             .iter()
-            .filter(|ut| (ut.faction == *fid || ut.faction == "any") && ut.cost > 0)
+            .filter(|ut| (ut.faction == *fid || ut.faction == "any") && ut.cost > 0 && !ut.is_transport())
             .map(|ut| (ut.id.clone(), ut.name.clone(), ut.cost))
             .collect()
+    }
+
+    pub fn hq_transport_options(&self) -> Vec<(String, String, i32)> {
+        let (Some(prog), Some(camp)) = (&self.progress, self.current_campaign()) else {
+            return Vec::new();
+        };
+        let Some(cu) = prog.core_army.get(self.hq_unit_idx) else {
+            return Vec::new();
+        };
+        let Some(base_ut) = camp.unit_types.get(&cu.type_id) else {
+            return Vec::new();
+        };
+        if !base_ut.can_have_transport() {
+            return Vec::new();
+        }
+        let fid = &camp.meta.player_faction.id;
+        let old_tr_cost = cu
+            .transport_id
+            .as_deref()
+            .and_then(|id| camp.unit_types.get(id))
+            .map(|t| t.cost)
+            .unwrap_or(0);
+        camp.unit_list
+            .iter()
+            .filter(|ut| {
+                ut.is_transport()
+                    && ut.cost > 0
+                    && (ut.faction == *fid || ut.faction == "any")
+                    && cu.transport_id.as_deref() != Some(ut.id.as_str())
+            })
+            .map(|tr| {
+                let cost = if old_tr_cost > 0 {
+                    (tr.cost - old_tr_cost / 2).max(20)
+                } else {
+                    tr.cost
+                };
+                (tr.id.clone(), tr.name.clone(), cost)
+            })
+            .collect()
+    }
+
+    fn hq_confirm_transport(&mut self) {
+        let opts = self.hq_transport_options();
+        let Some((tr_id, tr_name, cost)) = opts.get(self.hq_sub_idx).cloned() else {
+            self.hq_mode = HqMode::Roster;
+            return;
+        };
+        let Some(prog) = self.progress.as_mut() else {
+            return;
+        };
+        if prog.prestige < cost {
+            self.status_message = Some(format!("Za mało prestiżu (wymagane: {}).", cost));
+            return;
+        }
+        if let Some(cu) = prog.core_army.get_mut(self.hq_unit_idx) {
+            prog.prestige -= cost;
+            cu.transport_id = Some(tr_id);
+            self.status_message = Some(format!(
+                "{}: przydzielono transport {} (-{} prestiżu)!",
+                cu.name, tr_name, cost
+            ));
+        }
+        self.hq_mode = HqMode::Roster;
     }
 
     fn hq_reinforce(&mut self, elite: bool) {
@@ -1155,6 +1244,7 @@ impl App {
             name: format!("{} (Nowy #{})", name, num),
             strength: 10,
             experience: 0,
+            transport_id: None,
         });
         self.hq_unit_idx = prog.core_army.len() - 1;
         self.status_message = Some(format!("Zwerbowano {} (-{} prestiżu).", name, cost));
@@ -1219,6 +1309,7 @@ impl App {
             KeyCode::Char('r') => self.try_reinforce(false),
             KeyCode::Char('e') => self.try_reinforce(true),
             KeyCode::Char('s') => self.try_resupply(),
+            KeyCode::Char('m') => self.try_toggle_embark(),
             KeyCode::Char('u') => self.open_upgrade_modal(),
             KeyCode::Char('p') => self.open_purchase_modal(),
             KeyCode::Char('z') | KeyCode::Backspace => self.try_undo_move(),
@@ -1467,11 +1558,41 @@ impl App {
     fn clear_selection(&mut self) {
         self.selected_unit_id = None;
         self.reachable.clear();
+        self.transport_reachable.clear();
         self.attackable_hexes.clear();
+    }
+
+    fn try_toggle_embark(&mut self) {
+        let uid = self.selected_unit_id.or_else(|| {
+            self.game
+                .as_ref()
+                .and_then(|g| g.unit_at_layer(self.cursor, self.air_layer))
+                .filter(|u| u.side == Side::Player)
+                .map(|u| u.id)
+        });
+        let Some(uid) = uid else {
+            self.status_message = Some("Wybierz jednostkę z transportem, aby wsiąść/wysiąść [m].".to_string());
+            return;
+        };
+        if let Some(g) = self.game.as_mut() {
+            match g.toggle_embark(uid) {
+                Ok(now_embarked) => {
+                    self.selected_unit_id = Some(uid);
+                    self.status_message = Some(if now_embarked {
+                        "Jednostka załadowana do transportu (naciśnij [m], aby wyładować).".to_string()
+                    } else {
+                        "Jednostka wyładowana z transportu — gotowa do walki.".to_string()
+                    });
+                }
+                Err(e) => self.status_message = Some(e),
+            }
+        }
+        self.refresh_selection_overlays();
     }
 
     fn refresh_selection_overlays(&mut self) {
         self.reachable.clear();
+        self.transport_reachable.clear();
         self.attackable_hexes.clear();
         let Some(uid) = self.selected_unit_id else { return };
         let Some(g) = &self.game else { return };
@@ -1482,7 +1603,9 @@ impl App {
         if g.deployment_phase {
             return;
         }
-        self.reachable = g.reachable_for_unit(uid);
+        let (normal, tr_only) = g.reachable_split_for_unit(uid);
+        self.reachable = normal;
+        self.transport_reachable = tr_only;
         for tid in g.attackable_targets(uid) {
             if let Some(t) = g.unit_by_id(tid) {
                 self.attackable_hexes.insert(t.pos);
@@ -1552,15 +1675,15 @@ impl App {
                 return;
             }
 
-            if self.reachable.contains_key(&cursor) {
+            if self.reachable.contains_key(&cursor) || self.transport_reachable.contains_key(&cursor) {
                 match g.move_unit(sel_id, cursor) {
                     Ok(()) => {
-                        let has_more_move = g
+                        let (has_more_move, is_embarked) = g
                             .unit_by_id(sel_id)
-                            .map(|u| !u.has_moved)
-                            .unwrap_or(false);
+                            .map(|u| (!u.has_moved, u.embarked))
+                            .unwrap_or((false, false));
                         let can_attack = !g.attackable_targets(sel_id).is_empty();
-                        if has_more_move || can_attack {
+                        if has_more_move || can_attack || is_embarked {
                             self.refresh_selection_overlays();
                         } else {
                             self.clear_selection();
