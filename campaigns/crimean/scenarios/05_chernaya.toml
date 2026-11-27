@@ -6,8 +6,8 @@ briefing = "Desperacka próba przełamania oblężenia Sewastopola! Książę Mi
 historical_note = "16 sierpnia 1855 — decydujące zwycięstwo francusko-sardyńskie nad Czarną Rzeką (8 tys. rosyjskich strat), które przypieczętowało los oblężonego Sewastopola."
 max_turns = 17
 major_victory_turns = 12
-player_prestige = 350
-enemy_prestige = 145
+player_prestige = 330
+enemy_prestige = 175
 prestige_per_turn = 40
 weather = "overcast"
 weather_changes = false
@@ -219,24 +219,54 @@ strength = 10
 experience = 120
 
 [[units]]
-unit_type = "ru_jaegers"
+unit_type = "ru_fort_gun"
 faction = "russia"
 col = 19
+row = 2
+name = "Reduta na Wzgórzach Mekenzi"
+strength = 10
+experience = 130
+entrenchment = 1
+
+[[units]]
+unit_type = "ru_jaegers"
+faction = "russia"
+col = 18
 row = 2
 name = "Odwód na Wzgórzach Mekenzi"
 strength = 10
 experience = 120
-entrenchment = 2
+entrenchment = 1
+
+[[units]]
+unit_type = "ru_hq_staff"
+faction = "russia"
+col = 17
+row = 7
+name = "Sztab Księcia Gorczakowa"
+strength = 10
+experience = 150
 
 [[units]]
 unit_type = "ru_line_inf"
 faction = "russia"
 col = 19
 row = 9
-name = "Sztab i Odwód Gorczakowa"
+name = "Odwód Gorczakowa (Czorguń)"
 strength = 10
 experience = 120
 entrenchment = 2
+
+[[reinforcements]]
+turn = 4
+unit_type = "ru_line_inf"
+faction = "russia"
+col = 21
+row = 5
+name = "7. Dywizja Piechoty (Gen. Uszakow)"
+strength = 10
+experience = 120
+message = "Książę Gorczakow rzuca do boju rezerwową 7. Dywizję Piechoty ze Wzgórz Mekenzi!"
 
 [[reinforcements]]
 turn = 5

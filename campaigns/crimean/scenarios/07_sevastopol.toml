@@ -6,8 +6,8 @@ briefing = "FINAŁ WOJNY KRYMSKIEJ! Po 349 dniach oblężenia i morderczym bomba
 historical_note = "8 września 1855 — gen. Patrice de Mac-Mahon zdobył Kurhan Małachowa («J'y suis, j'y reste!»), przesądzając o upadku Sewastopola i zakończeniu Wojny Krymskiej."
 max_turns = 19
 major_victory_turns = 14
-player_prestige = 420
-enemy_prestige = 160
+player_prestige = 410
+enemy_prestige = 170
 prestige_per_turn = 45
 weather = "overcast"
 weather_changes = false
@@ -292,6 +292,15 @@ row = 1
 name = "Parowiec «Władimir» (Zatoka)"
 strength = 10
 experience = 150
+
+[[units]]
+unit_type = "ru_hq_staff"
+faction = "russia"
+col = 14
+row = 4
+name = "Sztab Obrony (Totleben i Gorczakow)"
+strength = 10
+experience = 170
 
 [[reinforcements]]
 turn = 6

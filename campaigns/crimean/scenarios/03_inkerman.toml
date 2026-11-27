@@ -6,8 +6,8 @@ briefing = "«Bitwa Żołnierzy»! W gęstej porannej mgle i ulewnym deszczu ros
 historical_note = "5 listopada 1854 — krwawy bój wręcz w deszczu i mgle na Płaskowyżu Inkerman. Zacięta obrona brytyjskiej Gwardii oraz kontratak francuskiego korpusu Bosqueta złamały rosyjską ofensywę."
 max_turns = 17
 major_victory_turns = 12
-player_prestige = 330
-enemy_prestige = 145
+player_prestige = 310
+enemy_prestige = 175
 prestige_per_turn = 40
 weather = "rain"
 weather_changes = false
@@ -215,6 +215,46 @@ row = 4
 name = "Kozacy Wąwozu Kilen"
 strength = 10
 experience = 100
+
+[[units]]
+unit_type = "ru_hq_staff"
+faction = "russia"
+col = 11
+row = 3
+name = "Sztab Gen. Dannenberga"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "ru_sailors"
+faction = "russia"
+col = 13
+row = 3
+name = "Pułk Selengiński (Odwód)"
+strength = 10
+experience = 130
+
+[[reinforcements]]
+turn = 3
+unit_type = "ru_line_inf"
+faction = "russia"
+col = 14
+row = 1
+name = "Pułk Wołyński (II Fala)"
+strength = 10
+experience = 120
+message = "Druga fala rosyjskich kolumn (Pułk Wołyński) wychodzi z mgły na Płaskowyż Inkerman!"
+
+[[reinforcements]]
+turn = 4
+unit_type = "ru_jaegers"
+faction = "russia"
+col = 17
+row = 2
+name = "Pułk Miński (Przeprawa Inkerman)"
+strength = 10
+experience = 120
+message = "Pułk Miński przekracza Most Inkerman, wzmacniając natarcie Pawłowa!"
 
 [[reinforcements]]
 turn = 5

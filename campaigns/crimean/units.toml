@@ -400,3 +400,23 @@ initiative = 3
 is_hard_target = true
 can_capture = false
 description = "Uzbrojony parowiec rosyjski («Władimir» / «Bessarabia») wspierający garnizon z zatoki."
+
+[[units]]
+id = "ru_hq_staff"
+name = "Sztab Armii Rosyjskiej"
+short = "SZT"
+faction = "russia"
+class = "elite_infantry"
+sprite = "elite_guard"
+cost = 250
+movement = 4
+spotting = 4
+range = 1
+ammo = 6
+soft_attack = 8
+hard_attack = 6
+defense = 9
+close_defense = 9
+initiative = 5
+aura_bonus = 2
+description = "Dowództwo rosyjskiego korpusu (Aura ✦ +2 do ataku i obrony dla sąsiednich pułków!)."

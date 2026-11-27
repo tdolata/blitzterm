@@ -7,7 +7,7 @@ historical_note = "25 października 1854 — słynna «Cienka Czerwona Linia» 9
 max_turns = 17
 major_victory_turns = 12
 player_prestige = 310
-enemy_prestige = 135
+enemy_prestige = 150
 prestige_per_turn = 40
 weather = "clear"
 weather_changes = false
@@ -177,18 +177,28 @@ col = 8
 row = 4
 name = "Pułk Dnieprowski (Reduta nr 3)"
 strength = 10
-experience = 110
+experience = 120
 entrenchment = 2
+
+[[units]]
+unit_type = "ru_fort_gun"
+faction = "russia"
+col = 14
+row = 4
+name = "Zdobyta Reduta nr 1 (Wzgórze Kanonierów)"
+strength = 10
+experience = 120
+entrenchment = 1
 
 [[units]]
 unit_type = "ru_line_inf"
 faction = "russia"
-col = 14
+col = 15
 row = 4
-name = "Pułk Azowski (Reduta nr 1)"
+name = "Pułk Azowski (Korpus Liprandiego)"
 strength = 10
-experience = 110
-entrenchment = 2
+experience = 120
+entrenchment = 1
 
 [[units]]
 unit_type = "ru_field_art"
@@ -219,6 +229,17 @@ name = "Pułk Ukraiński (Odwód)"
 strength = 10
 experience = 100
 entrenchment = 1
+
+[[reinforcements]]
+turn = 3
+unit_type = "ru_jaegers"
+faction = "russia"
+col = 12
+row = 0
+name = "Oddział Gen. Żabokrickiego"
+strength = 10
+experience = 120
+message = "Oddział gen. Żabokrickiego obsadza Wzgórza Fiediuchińskie, grożąc oskrzydleniem Doliny Północnej!"
 
 [[reinforcements]]
 turn = 4
