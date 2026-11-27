@@ -466,12 +466,12 @@ impl App {
                     self.screen = Screen::Playing;
                 }
                 KeyCode::Right | KeyCode::Char('l') | KeyCode::Tab | KeyCode::Enter | KeyCode::Char(' ') => {
-                    self.help_page = (self.help_page + 1) % 6;
+                    self.help_page = (self.help_page + 1) % 7;
                 }
                 KeyCode::Left | KeyCode::Char('h') | KeyCode::BackTab => {
-                    self.help_page = (self.help_page + 5) % 6;
+                    self.help_page = (self.help_page + 6) % 7;
                 }
-                KeyCode::Char(c @ '1'..='6') => {
+                KeyCode::Char(c @ '1'..='7') => {
                     self.help_page = (c as u8 - b'1') as usize;
                 }
                 _ => {}
@@ -545,11 +545,11 @@ impl App {
             }
             Screen::HelpModal => match mouse.kind {
                 MouseEventKind::Down(MouseButton::Left) | MouseEventKind::ScrollDown => {
-                    self.help_page = (self.help_page + 1) % 6;
+                    self.help_page = (self.help_page + 1) % 7;
                     true
                 }
                 MouseEventKind::ScrollUp => {
-                    self.help_page = (self.help_page + 5) % 6;
+                    self.help_page = (self.help_page + 6) % 7;
                     true
                 }
                 MouseEventKind::Down(MouseButton::Right) => {

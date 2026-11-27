@@ -2255,12 +2255,13 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
     frame.render_widget(Clear, area);
 
     let tabs = [
-        "1:Sterowanie",
+        "1:Sterow.",
         "2:Walka",
-        "3:Dystans/Zasadzki",
-        "4:Teren/FoW",
+        "3:Dystans",
+        "4:Teren",
         "5:Prestiż",
         "6:Kampania",
+        "7:Taktyka/Pogoda",
     ];
 
     let mut tab_spans = Vec::new();
@@ -2310,19 +2311,19 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("  u                — ulepszenie (przezbrojenie) jednostki przy bazie"),
                 Line::from("  s                — uzupełnienie amunicji (darmowe, zużywa turę)"),
                 Line::from("  p                — werbunek nowej jednostki na wolnym punkcie mobilizacji"),
-                Line::from("  t                — zakończenie tury (animowana tura AI; Spacja pomija)"),
+                Line::from("  t                — start bitwy (z Fazy Rozstawienia) lub zakończenie tury"),
                 Line::from("  F5 / Shift+S     — zapisz grę (w bitwie i w Sztabie)   F9 / Shift+L — wczytaj"),
                 Line::from("  f                — przełącz Mgłę Wojny   g — Grafika/Tekst   +/- / 0 — Zoom GFX"),
-                Line::from("  Esc              — odznacz jednostkę   q — menu   Ctrl+Q — wyjście z programu"),
+                Line::from("  Esc              — odznacz   q / Ctrl+Q — powrót do menu (Ctrl+Q w menu = wyjście)"),
                 Line::from(""),
                 Line::from(Span::styled("IKONY NA MAPIE I W INSPEKTORZE:", sec)),
                 Line::from("  Klasy:      ♟ Piechota   ♛ Elita   ⌖ Lekkie/Zwiad   ♞ Kawaleria"),
                 Line::from("              ✹ Artyleria  ♜ Fortyfikacje   ▣ Pancerne"),
                 Line::from("  Kropka ● :  zielona = nieruszona  │  czerwona = może atakować  │  czarna = koniec"),
                 Line::from("  Gwiazda ★ : 1★ brąz  │  2★ srebro  │  3★ złoto  │  4★ cyjan  │  5★ purpura"),
-                Line::from("  Statystyki: 🧱 Okopanie  🥾 Ruch  🎯 Zasięg  👀 Wzrok (FoW)"),
+                Line::from("  Statystyki: 🧱 Okopanie  🥾 Ruch  🎯 Zasięg  👀 Wzrok  📦 Zaopatrzenie"),
                 Line::from("              ⚔  Atak (miękki/twardy)  🛡  Obrona (otwarta/bliska)  ⚡ Inicjatywa"),
-                Line::from("  HUD i mapa: ⏳ Tura  ⭐ Cel  🟢 Akcje  👑 Rdzeń  💰 Prestiż  ⛺ Mobilizacja"),
+                Line::from("  HUD i mapa: ⏳ Tura  ⭐ Cel  🟢 Akcje  👑 Rdzeń  💰 Prestiż  ☀/🌧 Pogoda"),
             ]);
         }
         1 => {
@@ -2449,6 +2450,8 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
                     Span::styled("  [o] Przepełnienie weteranów (Sztab HQ): ", hi),
                     Span::raw("zwiększa siłę powyżej 10 (do 10 + ★, max 15)!"),
                 ]),
+                Line::from("      Każdy pkt powyżej 10 (kolor cyjan) daje proporcjonalnie większą siłę ognia i zapas"),
+                Line::from("      wytrzymałości w kolejnej bitwie. Dostępne tylko dla weteranów z min. 1★ w Sztabie."),
                 Line::from(vec![
                     Span::styled("  [p] Werbunek nowej jednostki: ", hi),
                     Span::raw("kupuje nowy oddział na wolnym punkcie mobilizacji (⛺)."),
@@ -2456,25 +2459,64 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("      Uwaga: w trakcie bitwy [r], [e], [u], [s] wymagają, by oddział jeszcze nie działał."),
             ]);
         }
-        _ => {
+        5 => {
             lines.extend([
                 Line::from(Span::styled("👑 ARMIA RDZENIOWA vs 🛡  JEDNOSTKI POMOCNICZE:", sec)),
                 Line::from("  • 👑 RDZEŃ (złoty numer siły na heksie, limit 15 — licznik 👑 X/15 na HUD):"),
                 Line::from("    To Twoja stała armia. Ocalałe oddziały przechodzą do Sztabu Kampanii (HQ)"),
-                Line::from("    i walczą w kolejnych bitwach ze wszystkimi gwiazdkami i ulepszeniami!"),
+                Line::from("    i walczą w kolejnych bitwach ze wszystkimi gwiazdkami, ulepszeniami i przepełnieniem!"),
                 Line::from("    Stracony oddział rdzeniowy znika na stałe — chroń swoich weteranów."),
                 Line::from("  • 🛡  POMOCN. (srebrno-szary numer siły na heksie):"),
-                Line::from("    Oddziały przydzielone tylko na bieżący scenariusz (np. wsparcie lokalne,"),
-                Line::from("    posiłki turowe lub werbunek ponad limit 15). Po bitwie znikają,"),
-                Line::from("    więc można nimi śmielej przełamywać trudne pozycje!"),
+                Line::from("    Oddziały przydzielone tylko na bieżący scenariusz (wsparcie, posiłki turowe lub"),
+                Line::from("    werbunek ponad limit 15). Po bitwie znikają — idealne do przełamywania frontu."),
                 Line::from(""),
-                Line::from(Span::styled("PRZEBIEG KAMPANII, POSIŁKI I ZAPIS GRY:", sec)),
-                Line::from("  • Faza rozstawienia: przed Turą 1 przestawiaj oddziały na fioletowych polach, [t] startuje."),
-                Line::from("  • Zwycięstwo: zdobądź wszystkie cele (⭐) w limicie tur; Wielkie/Zwykłe może rozgałęziać kampanię."),
-                Line::from("  • Posiłki turowe: w trakcie scenariuszy na mapę mogą wejść zaplanowane posiłki"),
-                Line::from("    Twoje lub przeciwnika — obserwuj meldunki w 📜 Dzienniku!"),
-                Line::from("  • Zapis/Odczyt: [F5] / [Shift+S] zapisuje bitwę lub Sztab; [F9] / [Shift+L] wczytuje."),
-                Line::from("    Gra robi też automatyczny zapis przy wejściu do Sztabu po wygranej bitwie."),
+                Line::from(Span::styled("FAZA ROZSTAWIENIA, ROZGAŁĘZIENIA I ZAPIS GRY:", sec)),
+                Line::from(vec![
+                    Span::styled("  • 🎯 Faza rozstawienia: ", hi),
+                    Span::raw("przed Turą 1 mapa podświetla fioletową strefę rozstawienia."),
+                ]),
+                Line::from("    Kliknij własną jednostkę, a potem inne pole strefy, aby ją przestawić lub zamienić"),
+                Line::from("    miejscami z innym oddziałem. Naciśnij [t], aby rozpocząć właściwą bitwę!"),
+                Line::from(vec![
+                    Span::styled("  • 🔀 Rozgałęziona kampania: ", hi),
+                    Span::raw("zdobycie celów (⭐) przed limitem daje Wielkie (+150 💰)"),
+                ]),
+                Line::from("    lub Zwykłe Zwycięstwo (+80 💰), które może kierować kampanię na różne kolejne bitwy."),
+                Line::from("  • Posiłki turowe: nowe oddziały mogą wchodzić w trakcie bitwy (patrz 📜 Dziennik)."),
+                Line::from("  • Zapis/Odczyt: [F5]/[Shift+S] zapisuje bitwę lub Sztab; [F9]/[Shift+L] wczytuje."),
+            ]);
+        }
+        _ => {
+            lines.extend([
+                Line::from(Span::styled("ZAAWANSOWANE MECHANIKI TAKTYCZNE:", sec)),
+                Line::from(vec![
+                    Span::styled("  ↩ / 🏳 Odwrót i poddanie się w kotle: ", hi),
+                    Span::raw("dotyczy bezpośrednich szturmów (zasięg 1)."),
+                ]),
+                Line::from("    • Mocno rozbity mobilny obrońca cofa się o 1 pole (traci okopanie 🧱, dostaje +1"),
+                Line::from("      przygwożdżenia i oddaje ważną pozycję!)."),
+                Line::from("    • Jeśli wszystkie drogi odwrotu są zablokowane (zajęte lub w ZoC wroga), obrońca"),
+                Line::from("      PODDAJE SIĘ natychmiast, dając atakującemu premię prestiżu (+25% kosztu, min. 25)!"),
+                Line::from(vec![
+                    Span::styled("  ⌖ Ruch wieloetapowy zwiadu (Recon Move): ", hi),
+                    Span::raw("jednostki lekkie/zwiadowcze (⌖) zużywają"),
+                ]),
+                Line::from("    punkty ruchu krok po kroku — mogą przesunąć się o 1–2 pola, odsłonić Mgłę Wojny"),
+                Line::from("    i kontynuować ruch w tej samej turze (zatrzymuje je dopiero ZoC wroga lub rzeka)."),
+                Line::from(vec![
+                    Span::styled("  📦 Zaopatrzenie i okrążenie: ", hi),
+                    Span::raw("zależy od liczby wrogich jednostek sąsiadujących z Tobą:"),
+                ]),
+                Line::from("    • 0 wrogów = 100% (pełne uzupełnienia)  │  1 wróg = 50% (połowa siły/amunicji)"),
+                Line::from("    • ≥2 wrogów = 0% (OKRĄŻENIE — całkowita blokada uzupełnień [r]/[e] i amunicji [s]!)."),
+                Line::from(""),
+                Line::from(Span::styled("POGODA I JEJ WPŁYW NA BITWĘ (WIDOCZNA NA GÓRNYM PASKU HUD):", sec)),
+                Line::from("  Pogoda         Wzrok (👀)   Atak (⚔)   Ruch poza drogami i miastami (🥾)"),
+                Line::from("  ☀  Słonecznie     0            0       brak kar"),
+                Line::from("  ☁  Pochmurno     -1            0       brak kar"),
+                Line::from("  🌧  Deszcz       -1           -1       +1 koszt dla artylerii i pancernych"),
+                Line::from("  🟤 Błoto          0           -1       +1 dla kawalerii/artylerii/pancernych i na bagnie"),
+                Line::from("  ❄  Śnieg         -1           -1       +1 koszt ruchu dla wszystkich jednostek"),
             ]);
         }
     }
@@ -2482,7 +2524,7 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
     lines.push(Line::from(""));
     lines.push(Line::from(Span::styled(
         format!(
-            " Strona {}/6  │  [←/→ / 1–6 / LPM] Zmień stronę  │  [Esc / ? / PPM] Zamknij ",
+            " Strona {}/7  │  [←/→ / 1–7 / LPM] Zmień stronę  │  [Esc / ? / PPM] Zamknij ",
             page + 1
         ),
         Style::default()
