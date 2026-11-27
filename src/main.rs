@@ -108,6 +108,8 @@ fn run_loop(
     gfx: &mut GfxRenderer,
 ) -> Result<()> {
     let mut needs_redraw = true;
+    let mut last_screen = std::mem::discriminant(&app.screen);
+    let mut last_confirm = app.confirm_dialog.is_some();
 
     while !app.should_quit {
         if app.tick() {
@@ -116,6 +118,17 @@ fn run_loop(
         if gfx.pixel_mode != app.pixel_mode {
             gfx.pixel_mode = app.pixel_mode;
             gfx.invalidate();
+            terminal.clear()?;
+            needs_redraw = true;
+        }
+        let cur_screen = std::mem::discriminant(&app.screen);
+        let cur_confirm = app.confirm_dialog.is_some();
+        if cur_screen != last_screen || cur_confirm != last_confirm {
+            last_screen = cur_screen;
+            last_confirm = cur_confirm;
+            if gfx.pixel_mode {
+                terminal.clear()?;
+            }
             needs_redraw = true;
         }
         if needs_redraw {
