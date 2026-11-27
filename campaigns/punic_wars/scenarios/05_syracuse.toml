@@ -4,10 +4,10 @@ date = "lato 212 p.n.e."
 location = "Syrakuzy, Sycylia"
 briefing = "Po śmierci Hierona II Syrakuzy przeszły na stronę Kartaginy. Konsul Marek Klaudiusz Marcellus oblega miasto od lądu i morza, lecz machiny Archimedesa odpierają szturmy. Wyprowadź odsiecz lądową Himilkona z zachodu i uderz flotą kwinkwerem Bomilkara na Wielki Port, aby zdjąć oblężenie i rozbić rzymskie obozy!"
 historical_note = "214–212 p.n.e. — słynna obrona Syrakuz z udziałem katapult i żurawi Archimedesa. Rzymianie zdobyli miasto dopiero po zdradzie i nocnym szturmie na Epipolaj."
-max_turns = 16
-major_victory_turns = 11
+max_turns = 18
+major_victory_turns = 12
 player_prestige = 340
-enemy_prestige = 125
+enemy_prestige = 130
 prestige_per_turn = 35
 weather = "clear"
 weather_changes = false
@@ -70,7 +70,7 @@ row = 0
 name = "Obóz Północny Marcellusa"
 owner = "rome"
 is_victory_hex = true
-is_deploy_hex = true
+is_deploy_hex = false
 prestige_bonus = 110
 
 [[objectives]]
@@ -187,22 +187,22 @@ experience = 120
 [[units]]
 unit_type = "rm_castrum"
 faction = "rome"
-col = 8
-row = 1
+col = 9
+row = 0
 name = "Castrum Marcellusa"
 strength = 10
 experience = 100
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "rm_triarii"
 faction = "rome"
-col = 9
-row = 0
+col = 8
+row = 1
 name = "Triarii Marcellusa"
 strength = 10
 experience = 120
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "rm_hastati"
@@ -237,18 +237,18 @@ entrenchment = 1
 [[units]]
 unit_type = "rm_castrum"
 faction = "rome"
-col = 9
-row = 11
+col = 12
+row = 10
 name = "Castrum Olimpiejon"
 strength = 10
 experience = 100
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "rm_hastati"
 faction = "rome"
-col = 12
-row = 10
+col = 9
+row = 11
 name = "Legio II (Południe)"
 strength = 10
 experience = 100

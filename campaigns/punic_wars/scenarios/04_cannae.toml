@@ -5,9 +5,9 @@ location = "Apulia (Rzeka Aufidus / Równina pod Kannami)"
 briefing = "ARCYDZIEŁO TAKTYKI OKRĄŻENIA! Konsulowie Warron i Emiliusz Paulus wyprowadzili na równinę nad rzeką Aufidus największą armię w historii Rzymu (86 tys. ludzi). Powstrzymaj potężne legiony w centrum, zmiażdż rzymską kawalerię na skrzydłach ciężką jazdą Hasdrubala i Numidyjczykami Maharbala, a następnie zamknij podwójny pierścień okrążenia (poddania w kotle!) i zdobądź rzymskie obozy! WIELKIE ZWYCIĘSTWO otwiera legendarny MARSZ NA RZYM!"
 historical_note = "2 sierpnia 216 p.n.e. pod Kannami Hannibal otoczył i zniszczył dwukrotnie liczniejszą armię rzymską (~50–70 tys. poległych w jeden dzień). Maharbal powiedział wówczas: 'Wiesz, jak zwyciężać, Hannibalu, ale nie umiesz ze zwycięstwa korzystać!'"
 max_turns = 19
-major_victory_turns = 14
+major_victory_turns = 13
 player_prestige = 290
-enemy_prestige = 130
+enemy_prestige = 140
 prestige_per_turn = 45
 weather = "clear"
 weather_changes = false
@@ -232,6 +232,24 @@ faction = "rome"
 col = 12
 row = 12
 name = "Odwód na Trakcie Canusium"
-strength = 9
-experience = 100
-entrenchment = 1
+strength = 10
+experience = 110
+entrenchment = 2
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 13
+row = 5
+name = "Principes Centrum (IX–XII Legion)"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "rm_velites"
+faction = "rome"
+col = 12
+row = 8
+name = "Welici Skrzydła Południowego"
+strength = 10
+experience = 110

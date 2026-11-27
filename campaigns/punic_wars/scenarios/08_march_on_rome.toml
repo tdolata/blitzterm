@@ -7,7 +7,7 @@ historical_note = "Scenariusz alternatywny («what-if»): po zwycięstwie pod Ka
 max_turns = 18
 major_victory_turns = 13
 player_prestige = 400
-enemy_prestige = 145
+enemy_prestige = 160
 prestige_per_turn = 40
 weather = "clear"
 weather_changes = false
@@ -200,7 +200,7 @@ col = 5
 row = 7
 name = "Garnizon Ostii"
 strength = 10
-experience = 110
+experience = 120
 entrenchment = 2
 
 [[units]]
@@ -208,7 +208,16 @@ unit_type = "rm_trireme"
 faction = "rome"
 col = 3
 row = 5
-name = "Eskadra Tybrzańska"
+name = "Eskadra Tybrzańska I"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "rm_trireme"
+faction = "rome"
+col = 2
+row = 4
+name = "Eskadra Tybrzańska II"
 strength = 10
 experience = 110
 
@@ -229,7 +238,7 @@ col = 16
 row = 7
 name = "Legiones Urbanae I"
 strength = 10
-experience = 110
+experience = 120
 entrenchment = 2
 
 [[units]]
@@ -263,13 +272,13 @@ experience = 150
 entrenchment = 2
 
 [[units]]
-unit_type = "rm_triarii"
+unit_type = "rm_castrum"
 faction = "rome"
 col = 19
 row = 4
-name = "Obrońcy Kapitolu"
+name = "Cytadela Kapitolińska"
 strength = 10
-experience = 160
+experience = 140
 entrenchment = 2
 
 [[units]]

@@ -4,10 +4,10 @@ date = "21 czerwca 217 p.n.e."
 location = "Etruria (Przesmyk nad Jeziorem Trazymeńskim / Cortona)"
 briefing = "Największa zasadzka w dziejach starożytności! Konsul Gajusz Flaminiusz wprowadził swoją kolumnę marszową w wąski przesmyk między stromymi wzgórzami a brzegiem Jeziora Trazymeńskiego w gęstej porannej mgle (tury 1–4). Uderz ze wzgórz na rozciągnięte legiony, zamknij oba wyloty przesmyku (Malpasso na zachodzie i Tuoro na wschodzie), spychając Rzymian w jezioro bez drogi odwrotu!"
 historical_note = "21 czerwca 217 p.n.e. w gęstej mgle nad Jeziorem Trazymeńskim Hannibal zniszczył całą armię konsula Flaminiusza (~15 tys. zabitych i 15 tys. jeńców — wielu utonęło w jeziorze)."
-max_turns = 17
-major_victory_turns = 12
+max_turns = 16
+major_victory_turns = 11
 player_prestige = 270
-enemy_prestige = 115
+enemy_prestige = 145
 prestige_per_turn = 40
 weather = "overcast"
 weather_changes = false
@@ -208,8 +208,37 @@ faction = "rome"
 col = 19
 row = 6
 name = "Kohorty Sprzymierzeńców"
-strength = 9
-experience = 90
+strength = 10
+experience = 100
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 6
+row = 5
+name = "Kohorta Straży Tylnej"
+strength = 10
+experience = 100
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 16
+row = 6
+name = "III Legion Flaminiusza"
+strength = 10
+experience = 110
+
+[[reinforcements]]
+turn = 4
+unit_type = "rm_equites"
+faction = "rome"
+col = 21
+row = 5
+name = "Jazda Gajusza Centeniusza"
+strength = 10
+experience = 120
+message = "Od wschodu nadciąga 4000 jazdy pretora Gajusza Centeniusza na odsiecz Flaminiuszowi!"
 
 [[weather_events]]
 turn = 5
