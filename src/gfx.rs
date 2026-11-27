@@ -231,6 +231,8 @@ fn compute_render_hash(area: Rect, app: &App, game: &GameState) -> u64 {
     app.gfx_zoom_idx.hash(&mut h);
     game.turn.hash(&mut h);
     game.fow_enabled.hash(&mut h);
+    game.deployment_phase.hash(&mut h);
+    game.weather.label().hash(&mut h);
     game.visible_hexes.len().hash(&mut h);
     game.explored_hexes.len().hash(&mut h);
     app.gfx_cursor.hash(&mut h);
@@ -361,8 +363,13 @@ fn render_pixel_map(img_w: u32, img_h: u32, app: &App, game: &GameState) -> Rgba
                 .unwrap_or(false);
             let is_attackable = app.attackable_hexes.contains(&hex);
             let is_reachable = app.reachable.contains_key(&hex);
+            let is_deploy_zone = game.deployment_phase && game.deployment_hexes.contains(&hex);
 
             let b_thick = (2.0 * zoom).round().clamp(2.0, 4.0) as i32;
+            if is_deploy_zone {
+                tint_hex(&mut img, cx, cy, hex_r - 1.0, [175, 85, 225, 72]);
+                overlay_hexes.push((hex, [210, 130, 250, 215], b_thick));
+            }
             if is_reachable {
                 tint_hex(&mut img, cx, cy, hex_r - 1.0, [40, 195, 235, 78]);
                 overlay_hexes.push((hex, [80, 225, 250, 220], b_thick));

@@ -1,6 +1,6 @@
 use crate::ai::{AiStepResult, AiTurnRunner};
 use crate::data::LoadedCampaign;
-use crate::game::{upgrade_cost, CoreUnit, GameState, ScenarioOutcome, Side};
+use crate::game::{overstrength_step_cost, upgrade_cost, CoreUnit, GameState, ScenarioOutcome, Side};
 use crate::gfx::{
     pixel_screen_to_hex, BASE_HEX_DX, BASE_HEX_DY, DEFAULT_ZOOM_IDX, MARGIN_X, MARGIN_Y,
     ZOOM_LEVELS,
@@ -392,7 +392,9 @@ impl App {
         } else {
             Some(prog.core_army.as_slice())
         };
-        let state = GameState::new_with_core(camp, prog.scenario_idx, core_opt, Some(prog.prestige));
+        let mut state =
+            GameState::new_with_core(camp, prog.scenario_idx, core_opt, Some(prog.prestige));
+        state.enter_deployment_phase();
 
         let start_hex = state
             .units
@@ -915,6 +917,7 @@ impl App {
                 }
                 KeyCode::Char('r') => self.hq_reinforce(false),
                 KeyCode::Char('e') => self.hq_reinforce(true),
+                KeyCode::Char('o') => self.hq_overstrength(),
                 KeyCode::Char('u') => {
                     let has_upgrades = self.hq_current_upgrade_options().is_empty();
                     if has_upgrades {
@@ -1051,6 +1054,52 @@ impl App {
         self.status_message = Some(format!(
             "Uzupełniono {} (-{} prestiżu).",
             cu.name, cost
+        ));
+    }
+
+    fn hq_overstrength(&mut self) {
+        let Some(camp) = self.current_campaign().cloned() else {
+            return;
+        };
+        let Some(prog) = self.progress.as_mut() else {
+            return;
+        };
+        let Some(cu) = prog.core_army.get_mut(self.hq_unit_idx) else {
+            return;
+        };
+        if cu.strength < 10 {
+            self.status_message =
+                Some("Najpierw uzupełnij jednostkę do 10/10 (klawisz r lub e).".to_string());
+            return;
+        }
+        let max_os = cu.max_overstrength();
+        if cu.stars() == 0 {
+            self.status_message =
+                Some("Przepełnienie (Overstrength) wymaga min. 1★ doświadczenia (100 PD).".to_string());
+            return;
+        }
+        if cu.strength >= max_os {
+            self.status_message = Some(format!(
+                "Osiągnięto limit przepełnienia ({}/{}) dla {}★ doświadczenia.",
+                cu.strength,
+                max_os,
+                cu.stars()
+            ));
+            return;
+        }
+        let Some(ut) = camp.unit_types.get(&cu.type_id) else {
+            return;
+        };
+        let cost = overstrength_step_cost(ut);
+        if prog.prestige < cost {
+            self.status_message = Some(format!("Za mało prestiżu (wymagane: {}).", cost));
+            return;
+        }
+        prog.prestige -= cost;
+        cu.strength += 1;
+        self.status_message = Some(format!(
+            "Przepełniono {} do {}/{} (-{} prestiżu)!",
+            cu.name, cu.strength, max_os, cost
         ));
     }
 
@@ -1219,7 +1268,22 @@ impl App {
                 }
                 self.refresh_selection_overlays();
             }
-            KeyCode::Char('t') => self.end_turn(),
+            KeyCode::Char('t') => {
+                if self
+                    .game
+                    .as_ref()
+                    .map(|g| g.deployment_phase)
+                    .unwrap_or(false)
+                {
+                    if let Some(g) = self.game.as_mut() {
+                        g.finish_deployment();
+                    }
+                    self.clear_selection();
+                    self.status_message = Some("Rozpoczęto bitwę! Powodzenia, Dowódco!".to_string());
+                } else {
+                    self.end_turn();
+                }
+            }
             _ => {}
         }
 
@@ -1341,12 +1405,11 @@ impl App {
             ScenarioOutcome::MinorVictory => 80,
             _ => 0,
         };
-        let next_idx = g.scenario_index + 1;
-        let has_next = next_idx < g.campaign.scenarios.len();
+        let next_idx_opt = g.next_scenario_index();
         let survivors = g.extract_core_army();
         let remaining_prestige = g.player_prestige + victory_bonus;
 
-        if won && has_next {
+        if let (true, Some(next_idx)) = (won, next_idx_opt) {
             if let Some(prog) = self.progress.as_mut() {
                 prog.scenario_idx = next_idx;
                 prog.prestige = remaining_prestige;
@@ -1406,6 +1469,9 @@ impl App {
             self.selected_unit_id = None;
             return;
         }
+        if g.deployment_phase {
+            return;
+        }
         self.reachable = g.reachable_for_unit(uid);
         for tid in g.attackable_targets(uid) {
             if let Some(t) = g.unit_by_id(tid) {
@@ -1417,6 +1483,31 @@ impl App {
     fn activate_cursor(&mut self) {
         let Some(g) = self.game.as_mut() else { return };
         let cursor = self.cursor;
+
+        // Pre-battle Deployment Phase: click a player unit, then click any deployment hex to move/swap it
+        if g.deployment_phase {
+            if let Some(sel_id) = self.selected_unit_id {
+                if g.unit_by_id(sel_id).map(|u| u.pos) == Some(cursor) {
+                    self.clear_selection();
+                    return;
+                }
+                if g.deployment_hexes.contains(&cursor) {
+                    match g.redeploy_unit(sel_id, cursor) {
+                        Ok(()) => self.clear_selection(),
+                        Err(e) => self.status_message = Some(e),
+                    }
+                    return;
+                }
+            }
+            if let Some(unit) = g.unit_at(cursor) {
+                if unit.side == Side::Player {
+                    self.selected_unit_id = Some(unit.id);
+                    return;
+                }
+            }
+            self.clear_selection();
+            return;
+        }
 
         if let Some(sel_id) = self.selected_unit_id {
             if g.unit_by_id(sel_id).map(|u| u.pos) == Some(cursor) {
@@ -1439,8 +1530,12 @@ impl App {
             if self.reachable.contains_key(&cursor) {
                 match g.move_unit(sel_id, cursor) {
                     Ok(()) => {
+                        let has_more_move = g
+                            .unit_by_id(sel_id)
+                            .map(|u| !u.has_moved)
+                            .unwrap_or(false);
                         let can_attack = !g.attackable_targets(sel_id).is_empty();
-                        if can_attack {
+                        if has_more_move || can_attack {
                             self.refresh_selection_overlays();
                         } else {
                             self.clear_selection();

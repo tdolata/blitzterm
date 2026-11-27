@@ -1,5 +1,5 @@
 use anyhow::{Context, Result};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -272,6 +272,135 @@ impl TerrainType {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Weather {
+    #[default]
+    Clear,
+    Overcast,
+    Rain,
+    Mud,
+    Snow,
+}
+
+impl Weather {
+    pub fn label(self) -> &'static str {
+        match self {
+            Weather::Clear => "Słonecznie",
+            Weather::Overcast => "Pochmurno",
+            Weather::Rain => "Deszcz",
+            Weather::Mud => "Błoto",
+            Weather::Snow => "Śnieg",
+        }
+    }
+
+    pub fn icon(self) -> &'static str {
+        match self {
+            Weather::Clear => "☀  ",
+            Weather::Overcast => "☁  ",
+            Weather::Rain => "🌧  ",
+            Weather::Mud => "🟤 ",
+            Weather::Snow => "❄  ",
+        }
+    }
+
+    pub fn spotting_penalty(self) -> i32 {
+        match self {
+            Weather::Clear | Weather::Mud => 0,
+            Weather::Overcast | Weather::Rain | Weather::Snow => 1,
+        }
+    }
+
+    pub fn attack_penalty(self) -> i32 {
+        match self {
+            Weather::Clear | Weather::Overcast => 0,
+            Weather::Rain | Weather::Mud | Weather::Snow => 1,
+        }
+    }
+
+    pub fn extra_move_cost(self, terrain: TerrainType, class: UnitClass) -> i32 {
+        if matches!(
+            terrain,
+            TerrainType::Road | TerrainType::Bridge | TerrainType::Town | TerrainType::City | TerrainType::Fort
+        ) {
+            return 0;
+        }
+        match self {
+            Weather::Clear | Weather::Overcast => 0,
+            Weather::Rain => {
+                if matches!(class, UnitClass::Artillery | UnitClass::Armor) {
+                    1
+                } else {
+                    0
+                }
+            }
+            Weather::Mud => {
+                if matches!(class, UnitClass::Artillery | UnitClass::Armor | UnitClass::Cavalry) {
+                    1
+                } else if terrain == TerrainType::Swamp {
+                    1
+                } else {
+                    0
+                }
+            }
+            Weather::Snow => 1,
+        }
+    }
+
+    pub fn next_forecast(self, roll: u64) -> Weather {
+        let r = roll % 100;
+        match self {
+            Weather::Clear => {
+                if r < 68 {
+                    Weather::Clear
+                } else if r < 88 {
+                    Weather::Overcast
+                } else {
+                    Weather::Rain
+                }
+            }
+            Weather::Overcast => {
+                if r < 45 {
+                    Weather::Clear
+                } else if r < 78 {
+                    Weather::Overcast
+                } else {
+                    Weather::Rain
+                }
+            }
+            Weather::Rain => {
+                if r < 35 {
+                    Weather::Mud
+                } else if r < 65 {
+                    Weather::Overcast
+                } else if r < 88 {
+                    Weather::Rain
+                } else {
+                    Weather::Clear
+                }
+            }
+            Weather::Mud => {
+                if r < 45 {
+                    Weather::Overcast
+                } else if r < 75 {
+                    Weather::Clear
+                } else {
+                    Weather::Mud
+                }
+            }
+            Weather::Snow => {
+                if r < 60 {
+                    Weather::Snow
+                } else if r < 85 {
+                    Weather::Overcast
+                } else {
+                    Weather::Clear
+                }
+            }
+        }
+    }
+}
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct ObjectiveDef {
     pub col: i32,
@@ -347,6 +476,14 @@ pub struct ScenarioDef {
     pub enemy_prestige: i32,
     #[serde(default = "default_turn_prestige")]
     pub prestige_per_turn: i32,
+    #[serde(default)]
+    pub weather: Weather,
+    #[serde(default = "default_true")]
+    pub weather_changes: bool,
+    #[serde(default)]
+    pub next_on_major: Option<String>,
+    #[serde(default)]
+    pub next_on_minor: Option<String>,
     pub map: Vec<String>,
     pub objectives: Vec<ObjectiveDef>,
     pub units: Vec<UnitPlacement>,

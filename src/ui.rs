@@ -1,6 +1,6 @@
 use crate::app::{App, ConfirmAction, HqMode, Screen, MAX_CORE_UNITS};
 use crate::data::{TerrainType, UnitClass};
-use crate::game::{GameState, ScenarioOutcome, Side};
+use crate::game::{overstrength_step_cost, GameState, ScenarioOutcome, Side};
 use crate::gfx::GfxRenderer;
 use crate::hex::Hex;
 use ratatui::buffer::Buffer;
@@ -563,10 +563,32 @@ fn draw_campaign_hq(frame: &mut Frame, app: &App) {
                             Style::default().fg(Color::Rgb(255, 220, 95)),
                         )));
                     } else {
-                        lines.push(Line::from(Span::styled(
-                            "✓ Jednostka ma pełny stan osobowy (10/10).",
-                            Style::default().fg(Color::LightGreen),
-                        )));
+                        let max_os = cu.max_overstrength();
+                        if cu.strength < max_os {
+                            let os_cost = overstrength_step_cost(ut);
+                            lines.push(Line::from(Span::styled(
+                                format!(
+                                    "[o] Przepełnienie weterana (+1 siły, max {}): {}P",
+                                    max_os, os_cost
+                                ),
+                                Style::default()
+                                    .fg(Color::LightCyan)
+                                    .add_modifier(Modifier::BOLD),
+                            )));
+                        } else if cu.strength > 10 {
+                            lines.push(Line::from(Span::styled(
+                                format!(
+                                    "✓ Maksymalne przepełnienie weterana ({}/{})!",
+                                    cu.strength, max_os
+                                ),
+                                Style::default().fg(Color::LightCyan),
+                            )));
+                        } else {
+                            lines.push(Line::from(Span::styled(
+                                "✓ Pełny stan (10/10). Zdobądź 1★, aby użyć [o] Przepełnienia.",
+                                Style::default().fg(Color::LightGreen),
+                            )));
+                        }
                     }
 
                     let upgs = app.hq_current_upgrade_options();
@@ -714,7 +736,7 @@ fn draw_campaign_hq(frame: &mut Frame, app: &App) {
         ))
     } else {
         Line::from(Span::styled(
-            " [↑/↓] Oddział  [r/e] Uzupełnij  [u] Ulepsz  [p] Kup  [x] Rozwiąż  [F5/S] Zapisz  [F9/L] Wczytaj  [Enter] Następna bitwa",
+            " [↑/↓] Oddział  [r/e] Uzupełnij  [o] Przepełn.  [u] Ulepsz  [p] Kup  [x] Rozwiąż  [F5/S] Zapisz  [Enter] Następna bitwa",
             Style::default().fg(Color::Gray),
         ))
     };
@@ -858,6 +880,30 @@ fn draw_playing(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer) {
                 ),
             ]);
             frame.render_widget(Paragraph::new(hud), root[0]);
+        } else if g.deployment_phase {
+            let hud = Line::from(vec![
+                Span::styled(
+                    " 🎯 FAZA ROZSTAWIENIA ",
+                    Style::default()
+                        .fg(Color::Black)
+                        .bg(Color::Rgb(215, 145, 255))
+                        .add_modifier(Modifier::BOLD),
+                ),
+                Span::raw("  "),
+                Span::styled(
+                    "Kliknij jednostkę i przestaw/zamień na fioletowym polu rozstawienia",
+                    Style::default().fg(Color::White),
+                ),
+                Span::raw("   "),
+                Span::styled(
+                    " [t] ROZPOCZNIJ BITWĘ ▸ ",
+                    Style::default()
+                        .fg(Color::Black)
+                        .bg(Color::LightGreen)
+                        .add_modifier(Modifier::BOLD),
+                ),
+            ]);
+            frame.render_widget(Paragraph::new(hud), root[0]);
         } else {
             let (owned, total) = g.victory_hex_counts();
             let (ready_u, total_u) = g.player_action_counts();
@@ -906,6 +952,10 @@ fn draw_playing(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer) {
                     Style::default()
                         .fg(Color::Rgb(255, 220, 95))
                         .add_modifier(Modifier::BOLD),
+                ),
+                Span::styled(
+                    format!("{}{} │ ", g.weather.icon(), g.weather.label()),
+                    Style::default().fg(Color::Rgb(170, 215, 255)),
                 ),
                 Span::styled(format!("[{}]", fow_tag), Style::default().fg(Color::Cyan)),
             ]);
@@ -1015,6 +1065,7 @@ fn render_hex_map(buf: &mut Buffer, area: Rect, app: &App, game: &GameState) {
                 .unwrap_or(false);
             let is_attackable = app.attackable_hexes.contains(&hex);
             let is_reachable = app.reachable.contains_key(&hex);
+            let is_deploy_zone = game.deployment_phase && game.deployment_hexes.contains(&hex);
 
             let visible = game.is_visible_to_player(hex);
             let explored = game.is_explored_by_player(hex);
@@ -1027,6 +1078,9 @@ fn render_hex_map(buf: &mut Buffer, area: Rect, app: &App, game: &GameState) {
                 if visible { textured } else { dim_rgb(textured) }
             };
 
+            if is_deploy_zone {
+                bg_rgb = blend_rgb(bg_rgb, (150, 75, 195), 0.34);
+            }
             if is_reachable {
                 bg_rgb = blend_rgb(bg_rgb, (28, 130, 168), 0.36);
             }
@@ -1069,6 +1123,9 @@ fn render_hex_map(buf: &mut Buffer, area: Rect, app: &App, game: &GameState) {
                 enemy_color,
             );
 
+            if is_deploy_zone {
+                border_overlays.push((hex, Color::Rgb(205, 125, 245), false));
+            }
             if is_reachable {
                 border_overlays.push((hex, Color::Rgb(75, 215, 240), false));
             }
@@ -1691,13 +1748,22 @@ fn draw_inspector(
         unit_lines.push(Line::from(meta_spans));
 
         // Line 3: Strength bar + per-tier color-coded Experience stars (filled & empty)
+        let bar_max = u.strength.max(10);
+        let eff_str_color = if u.strength > 10 {
+            Color::LightCyan
+        } else {
+            str_color
+        };
         let mut str_spans = vec![
             Span::styled("Siła ", Style::default().fg(Color::Gray)),
             Span::styled(
-                make_bar(u.strength, 10, '█', '░'),
-                Style::default().fg(str_color),
+                make_bar(u.strength.min(10), 10, '█', '░'),
+                Style::default().fg(eff_str_color),
             ),
-            Span::raw(format!(" {:>2}/10  ", u.strength)),
+            Span::styled(
+                format!(" {:>2}/{} ", u.strength, bar_max),
+                Style::default().fg(if u.strength > 10 { Color::LightCyan } else { Color::White }),
+            ),
         ];
         let u_stars = u.stars();
         for tier in 1..=5 {
@@ -1716,15 +1782,28 @@ fn draw_inspector(
         }
         unit_lines.push(Line::from(str_spans));
 
-        // Line 4: Ammo bar
-        unit_lines.push(Line::from(vec![
+        // Line 4: Ammo bar + Supply status
+        let supply = game.supply_level(u.id);
+        let mut ammo_spans = vec![
             Span::styled("Amun ", Style::default().fg(Color::Gray)),
             Span::styled(
                 make_bar(u.ammo, ut.ammo, '●', '○'),
                 Style::default().fg(Color::Cyan),
             ),
             Span::raw(format!(" {}/{}", u.ammo, ut.ammo)),
-        ]));
+        ];
+        if supply < 100 {
+            let (s_txt, s_col) = if supply == 0 {
+                ("  📦 0%!", Color::LightRed)
+            } else {
+                ("  📦 50%", Color::Rgb(255, 190, 75))
+            };
+            ammo_spans.push(Span::styled(
+                s_txt,
+                Style::default().fg(s_col).add_modifier(Modifier::BOLD),
+            ));
+        }
+        unit_lines.push(Line::from(ammo_spans));
         // Line 5: Subtle separator
         unit_lines.push(Line::from(Span::styled(
             "─────────────────────────────────",
@@ -1750,11 +1829,20 @@ fn draw_inspector(
             ),
         ]));
 
-        // Line 7: Maneuver & tactical stats (Move, Range, Spotting, Entrenchment)
+        // Line 7: Maneuver & tactical stats (Move/Recon, Range, Spotting, Entrenchment)
+        let mov_str = if ut.class == UnitClass::Skirmisher
+            && !u.has_moved
+            && u.movement_left > 0
+            && u.movement_left < ut.movement
+        {
+            format!("{}/{}", u.movement_left, ut.movement)
+        } else {
+            format!("{}", ut.movement)
+        };
         unit_lines.push(Line::from(vec![
             Span::raw("🥾 "),
             Span::styled(
-                format!("{:<3} ", ut.movement),
+                format!("{:<3} ", mov_str),
                 Style::default().fg(Color::LightGreen),
             ),
             Span::raw("🎯 "),
@@ -1856,6 +1944,13 @@ fn draw_inspector(
                             format!("✹ Wsparcie artylerii obrońcy (-{})!", p.expected_support_loss),
                             Style::default()
                                 .fg(Color::Rgb(255, 165, 65))
+                                .add_modifier(Modifier::BOLD),
+                        )));
+                    } else if p.defender_trapped {
+                        combat_lines.push(Line::from(Span::styled(
+                            "🏳 Wróg okrążony — brak drogi odwrotu!",
+                            Style::default()
+                                .fg(Color::Rgb(255, 220, 85))
                                 .add_modifier(Modifier::BOLD),
                         )));
                     } else {
@@ -2260,9 +2355,10 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
                     Span::styled("★  Doświadczenie, Siła i Amunicja: ", hi),
                     Span::raw("każde 100 pkt = 1★ (maks. 5★)."),
                 ]),
-                Line::from("  • Każda gwiazdka daje +1 do ataku, obrony i inicjatywy. Siła (1–10) skaluje ogień."),
+                Line::from("  • Każda gwiazdka daje +1 do ataku, obrony i inicjatywy. Siła (1–15) skaluje ogień."),
                 Line::from("  • Atak i kontratak zużywają po 1 szt. amunicji; brak amunicji = brak kontrataku!"),
-                Line::from("  • Wynik starcia ma niewielki rozrzut (±1) wokół ⚔  Prognozy Walki."),
+                Line::from("  • Odwrót i poddanie (↩ / 🏳): rozbity obrońca cofa się o 1 heks; okrążony bez drogi"),
+                Line::from("    odwrotu PODDAJE SIĘ, dając atakującemu premię prestiżu!"),
             ]);
         }
         2 => {
@@ -2318,8 +2414,10 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("  • Rzeka (🌊): zatrzymuje ruch większości oddziałów (kara -2 obrony w nurcie) i blokuje"),
                 Line::from("    ciężki sprzęt/artylerię — walcz o kontrolę nad mostami (🌉)!"),
                 Line::from("  • Strefa Kontroli (ZoC): wejście na pole sąsiadujące z wrogiem kończy ruch."),
-                Line::from("  • Mgła Wojny (🌫): lasy, miasta i góry zasłaniają linię wzroku (LOS). Wzgórza dają +1 👀."),
-                Line::from("  • Klawisz [f] pozwala włączyć/wyłączyć Mgłę Wojny w dowolnym momencie."),
+                Line::from("  • Zwiad (⌖): może poruszać się wieloetapowo w jednej turze, aż wyczerpie punkty ruchu!"),
+                Line::from("  • Pogoda (☀/☁/🌧/🟤/❄): deszcz, błoto i śnieg ograniczają wzrok, ruch poza drogami i atak."),
+                Line::from("  • Zaopatrzenie (📦): 1 sąsiedni wróg ogranicza uzupełnienia do 50%; ≥2 wrogów = blokada (0%)."),
+                Line::from("  • Mgła Wojny (🌫): lasy, miasta i góry zasłaniają linię wzroku (LOS). [f] przełącza FoW."),
             ]);
         }
         4 => {
@@ -2348,6 +2446,10 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("      wariant w jego ścieżce rozwoju Z ZACHOWANIEM GWIAZDEK! Koszt: różnica + 40."),
                 Line::from("      W Sztabie dostępne zawsze; w trakcie bitwy wymaga stania przy bazie (⛺)."),
                 Line::from(vec![
+                    Span::styled("  [o] Przepełnienie weteranów (Sztab HQ): ", hi),
+                    Span::raw("zwiększa siłę powyżej 10 (do 10 + ★, max 15)!"),
+                ]),
+                Line::from(vec![
                     Span::styled("  [p] Werbunek nowej jednostki: ", hi),
                     Span::raw("kupuje nowy oddział na wolnym punkcie mobilizacji (⛺)."),
                 ]),
@@ -2367,8 +2469,8 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("    więc można nimi śmielej przełamywać trudne pozycje!"),
                 Line::from(""),
                 Line::from(Span::styled("PRZEBIEG KAMPANII, POSIŁKI I ZAPIS GRY:", sec)),
-                Line::from("  • Zwycięstwo: zdobądź wszystkie cele strategiczne (⭐) przed upływem limitu tur."),
-                Line::from("    Ukończenie w krótszym czasie daje Wielkie Zwycięstwo (+150 💰)."),
+                Line::from("  • Faza rozstawienia: przed Turą 1 przestawiaj oddziały na fioletowych polach, [t] startuje."),
+                Line::from("  • Zwycięstwo: zdobądź wszystkie cele (⭐) w limicie tur; Wielkie/Zwykłe może rozgałęziać kampanię."),
                 Line::from("  • Posiłki turowe: w trakcie scenariuszy na mapę mogą wejść zaplanowane posiłki"),
                 Line::from("    Twoje lub przeciwnika — obserwuj meldunki w 📜 Dzienniku!"),
                 Line::from("  • Zapis/Odczyt: [F5] / [Shift+S] zapisuje bitwę lub Sztab; [F9] / [Shift+L] wczytuje."),
@@ -2407,7 +2509,7 @@ fn draw_scenario_end(frame: &mut Frame, app: &App) {
         ScenarioOutcome::Ongoing => ("", Color::White, 0),
     };
 
-    let has_next = g.scenario_index + 1 < g.campaign.scenarios.len();
+    let has_next = g.next_scenario_index().is_some();
     let won = matches!(
         g.outcome,
         ScenarioOutcome::MajorVictory | ScenarioOutcome::MinorVictory

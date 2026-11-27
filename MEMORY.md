@@ -86,13 +86,13 @@
 ## 6. Backlog mechanik z *Panzer General* (do przyszłego wdrożenia)
 
 ### Uniwersalne (dla wszystkich epok)
-- [ ] **Odwrót i poddanie się w kotle (*Retreat & Surrender*):** mocno rozbita/przygwożdżona jednostka cofa się o 1 heks (oddając pozycję); jeśli jest okrążona bez drogi odwrotu — poddaje się (+ premia prestiżu).
-- [ ] **Ruch wieloetapowy zwiadu (*Recon Move*):** jednostki zwiadowcze mogą poruszać się odcinkami w jednej turze, stopniowo odsłaniając Mgłę Wojny do wyczerpania punktów ruchu.
-- [ ] **Faza rozstawienia (*Deployment Phase*):** ręczne rozstawienie Armii Rdzeniowej na polach startowych przed 1. turą bitwy.
-- [ ] **Przepełnienie weteranów (*Overstrength*, siła 11–15):** w Sztabie HQ jednostki rdzeniowe mogą mieć siłę powyżej 10 (+1 za każdą gwiazdkę doświadczenia `★`, za prestiż).
-- [ ] **Ograniczenie uzupełnień przy wrogu (*Supply / Encirclement*):** blokada lub ograniczenie uzupełnień i zaopatrzenia dla jednostek w Strefie Kontroli wroga / okrążonych.
-- [ ] **Pogoda (*Weather*):** Słonecznie / Mgła / Deszcz / Błoto / Śnieg wpływające na zasięg wzroku, koszty ruchu i ostrzał.
-- [ ] **Rozgałęziona kampania (*Branching*):** różne kolejne bitwy zależnie od Wielkiego vs Zwykłego Zwycięstwa.
+- [x] **Odwrót i poddanie się w kotle (*Retreat & Surrender*):** mocno rozbita jednostka cofa się o 1 heks (`find_retreat_hex`, traci okopanie); jeśli jest okrążona bez drogi odwrotu — poddaje się (+ premia prestiżu); widoczne ostrzeżenie `🏳` w Prognozie Walki.
+- [x] **Ruch wieloetapowy zwiadu (*Recon Move*):** jednostki zwiadowcze (`UnitClass::Skirmisher`) zużywają `movement_left` krok po kroku i mogą ruszać się odcinkami w jednej turze aż do wyczerpania ruchu lub wejścia w ZoC/rzekę.
+- [x] **Faza rozstawienia (*Deployment Phase*):** przed 1. turą bitwy gracz może przestawiać i zamieniać miejscami jednostki w fioletowej strefie rozstawienia (`redeploy_unit`), a `[t]` rozpoczyna bitwę.
+- [x] **Przepełnienie weteranów (*Overstrength*, siła 11–15):** w Sztabie HQ klawisz `[o]` pozwala zwiększyć siłę jednostek rdzeniowych powyżej 10 (do `10 + ★`, maks. 15) za prestiż; siła przenosi się do kolejnych bitew.
+- [x] **Ograniczenie uzupełnień przy wrogu (*Supply / Encirclement*):** `supply_level` — 1 sąsiedni wróg ogranicza uzupełnienia i amunicję do 50%, ≥2 sąsiednich wrogów (okrążenie) całkowicie blokuje uzupełnienia (0%); wskaźnik `📦` w Inspektorze.
+- [x] **Pogoda (*Weather*):** Słonecznie / Pochmurno / Deszcz / Błoto / Śnieg z prognozą i dynamicznymi zmianami wpływającymi na wzrok, koszty ruchu poza drogami i ostrzał; widoczna na pasku HUD.
+- [x] **Rozgałęziona kampania (*Branching*):** opcjonalne pola `next_on_major` i `next_on_minor` w `ScenarioDef` pozwalające kierować kampanię na różne kolejne bitwy zależnie od Wielkiego vs Zwykłego Zwycięstwa.
 
 ### Epokowe (Wojna Krymska / I WŚ / II WŚ)
 - [ ] **Okręty wojenne i ostrzał z morza** (m.in. pod Sewastopol w Wojnie Krymskiej).
