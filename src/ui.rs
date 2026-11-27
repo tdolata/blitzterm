@@ -2214,6 +2214,50 @@ fn draw_inspector(
             ),
         ]));
 
+        // Organic transport stats line (always visible when unit has a transport, highlighted when embarked!)
+        if let Some(tr) = game.unit_transport_type(u) {
+            let tr_style = if u.embarked {
+                Style::default()
+                    .fg(Color::Rgb(255, 205, 75))
+                    .add_modifier(Modifier::BOLD)
+            } else {
+                Style::default().fg(Color::Rgb(205, 175, 100))
+            };
+            let tag = if u.embarked { "AKTYW." } else { "got." };
+            let armor = if tr.is_hard_target { "CIĘŻ" } else { "LEK" };
+            let mut tr_spans = vec![
+                Span::styled(format!("▤ {} ({}) ", tr.short, tag), tr_style),
+                Span::styled(
+                    format!("🥾 {} ", tr.movement),
+                    Style::default().fg(Color::LightGreen),
+                ),
+                Span::styled(
+                    format!(
+                        "🛡  {}/{}/{} ",
+                        tr.defense,
+                        tr.close_defense,
+                        tr.effective_air_defense()
+                    ),
+                    Style::default().fg(Color::Rgb(120, 190, 255)),
+                ),
+                Span::styled(
+                    armor,
+                    Style::default().fg(if tr.is_hard_target {
+                        Color::Rgb(245, 165, 85)
+                    } else {
+                        Color::Gray
+                    }),
+                ),
+            ];
+            if tr.soft_attack > 0 || tr.hard_attack > 0 {
+                tr_spans.push(Span::styled(
+                    format!(" ⚔  {}/{}", tr.soft_attack, tr.hard_attack),
+                    Style::default().fg(Color::LightRed),
+                ));
+            }
+            unit_lines.push(Line::from(tr_spans));
+        }
+
         // Line 8 & 9: Compact single-line action hints for player units
         if u.side == Side::Player {
             let mut action_spans = Vec::new();
