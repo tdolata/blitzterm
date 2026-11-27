@@ -1344,7 +1344,11 @@ fn draw_single_hex(
 
         if unit.side == Side::Player {
             let dot_color = if !unit.has_moved {
-                Color::LightGreen
+                if ut.has_recon_move() {
+                    Color::Rgb(75, 235, 255)
+                } else {
+                    Color::LightGreen
+                }
             } else if !unit.has_attacked && !game.attackable_targets(unit.id).is_empty() {
                 Color::LightRed
             } else {
@@ -1738,6 +1742,14 @@ fn draw_inspector(
                 Span::styled("LEKKA", Style::default().fg(Color::Gray))
             },
         ];
+        if ut.has_recon_move() {
+            meta_spans.push(Span::styled(
+                " [ZWIAD]",
+                Style::default()
+                    .fg(Color::Rgb(75, 235, 255))
+                    .add_modifier(Modifier::BOLD),
+            ));
+        }
         if u.side == Side::Player {
             meta_spans.push(Span::styled(" │ ", Style::default().fg(Color::DarkGray)));
             if u.is_core {
@@ -1839,7 +1851,7 @@ fn draw_inspector(
         ]));
 
         // Line 7: Maneuver & tactical stats (Move/Recon, Range, Spotting, Entrenchment)
-        let mov_str = if ut.class == UnitClass::Skirmisher
+        let mov_str = if ut.has_recon_move()
             && !u.has_moved
             && u.movement_left > 0
             && u.movement_left < ut.movement
@@ -2328,7 +2340,7 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from(Span::styled("IKONY NA MAPIE I W INSPEKTORZE:", sec)),
                 Line::from("  Klasy:      ♟ Piechota   ♛ Elita   ⌖ Lekkie/Zwiad   ♞ Kawaleria"),
                 Line::from("              ✹ Artyleria  ♜ Fortyfikacje   ▣ Pancerne   ⚓ Flota"),
-                Line::from("  Kropka ● :  zielona = nieruszona  │  czerwona = może atakować  │  czarna = koniec"),
+                Line::from("  Kropka ● :  zielona = ruch │ cyjan = zwiad │ czerwona = atak │ czarna = koniec"),
                 Line::from("  Gwiazda ★ : 1★ brąz  │  2★ srebro  │  3★ złoto  │  4★ cyjan  │  5★ purpura"),
                 Line::from("  Statystyki: 🧱 Okopanie  🥾 Ruch  🎯 Zasięg  👀 Wzrok  📦 Zaopatrzenie"),
                 Line::from("              ⚔  Atak (miękki/twardy)  🛡  Obrona (otwarta/bliska)  ⚡ Inicjatywa"),
@@ -2507,11 +2519,11 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("    • Jeśli wszystkie drogi odwrotu są zablokowane (zajęte lub w ZoC wroga), obrońca"),
                 Line::from("      PODDAJE SIĘ natychmiast, dając atakującemu premię prestiżu (+25% kosztu, min. 25)!"),
                 Line::from(vec![
-                    Span::styled("  ⌖ Ruch wieloetapowy zwiadu (Recon Move): ", hi),
-                    Span::raw("jednostki lekkie/zwiadowcze (⌖) zużywają"),
+                    Span::styled("  ⌖ / ♞ Ruch wieloetapowy zwiadu (Recon Move): ", hi),
+                    Span::raw("jednostki [ZWIAD] (strzelcy ⌖ oraz lekka"),
                 ]),
-                Line::from("    punkty ruchu krok po kroku — mogą przesunąć się o 1–2 pola, odsłonić Mgłę Wojny"),
-                Line::from("    i kontynuować ruch w tej samej turze (zatrzymuje je dopiero ZoC wroga lub rzeka)."),
+                Line::from("    kawaleria o wzroku 👀 ≥ 4; cyjanowa kropka ● na mapie) poruszają się odcinkami,"),
+                Line::from("    stopniowo odsłaniając Mgłę Wojny (zatrzymuje je dopiero ZoC wroga lub rzeka)."),
                 Line::from(vec![
                     Span::styled("  📦 Zaopatrzenie i okrążenie: ", hi),
                     Span::raw("zależy od liczby wrogich jednostek sąsiadujących z Tobą:"),

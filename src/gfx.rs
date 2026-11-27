@@ -987,12 +987,16 @@ fn draw_unit_counter(
     let num_y = y0 + top_h + (bot_h - 5 * font_scale).max(0) / 2;
     draw_number_3x5(img, x0 + sc(3, zoom), num_y, unit.strength, font_scale, str_col);
 
-    // Action dot for player units
+    // Action dot for player units (cyan = Recon Move ready, green = move ready, red = attack only, black = done)
     let dot_r = if zoom >= 1.5 { 4 } else if zoom >= 1.2 { 3 } else { 2 };
     let mid_bot_y = y0 + top_h + bot_h / 2;
     if unit.side == Side::Player {
         let dot_col = if !unit.has_moved {
-            [80, 245, 115, 255]
+            if ut.has_recon_move() {
+                [75, 235, 255, 255]
+            } else {
+                [80, 245, 115, 255]
+            }
         } else if !unit.has_attacked && !game.attackable_targets(unit.id).is_empty() {
             [255, 85, 85, 255]
         } else {

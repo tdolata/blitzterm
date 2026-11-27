@@ -706,7 +706,7 @@ impl GameState {
             return HashMap::new();
         }
         let ut = self.unit_type(&unit.type_id);
-        let budget = if ut.class == UnitClass::Skirmisher && unit.movement_left > 0 {
+        let budget = if ut.has_recon_move() && unit.movement_left > 0 {
             unit.movement_left
         } else {
             ut.movement
@@ -848,7 +848,7 @@ impl GameState {
             }
         }
 
-        let (side, can_capture, unit_name, from_pos, prev_entrenchment, prev_mov_left, prev_has_moved, unit_class, max_mov) = {
+        let (side, can_capture, unit_name, from_pos, prev_entrenchment, prev_mov_left, prev_has_moved, has_recon, max_mov) = {
             let u = self.unit_by_id(unit_id).ok_or("Nie znaleziono jednostki")?;
             let ut = self.unit_type(&u.type_id);
             let cur_left = if u.movement_left > 0 { u.movement_left } else { ut.movement };
@@ -860,14 +860,14 @@ impl GameState {
                 u.entrenchment,
                 cur_left,
                 u.has_moved,
-                ut.class,
+                ut.has_recon_move(),
                 ut.movement,
             )
         };
         let prev_objective = self.objectives.get(&dest).cloned();
         let prev_player_prestige = self.player_prestige;
 
-        // Recon Move (Skirmisher): can move in multiple hops per turn until movement_left == 0 or entering ZoC/River
+        // Recon Move (Skirmishers & light recon cavalry): can move in multiple hops per turn until movement_left == 0 or entering ZoC/River
         let entered_zoc = dest.neighbors().iter().any(|&nb| {
             self.unit_at(nb)
                 .map(|other| other.side != side)
@@ -875,7 +875,7 @@ impl GameState {
         });
         let entered_river = self.terrain_at(dest) == TerrainType::River;
         let new_mov_left = (prev_mov_left - move_cost).max(0);
-        let can_continue_recon = unit_class == UnitClass::Skirmisher
+        let can_continue_recon = has_recon
             && max_mov > 0
             && new_mov_left > 0
             && !entered_zoc
@@ -2335,7 +2335,7 @@ mod tests {
         assert_eq!(branch_game.next_scenario_index(), Some(1));
 
         // 7. Scripted historical weather transitions between turns (Austerlitz: Overcast -> Clear on turn 4)
-        let mut w_game = GameState::new(nap, 0, None);
+        let mut w_game = GameState::new(nap.clone(), 0, None);
         assert_eq!(w_game.weather, Weather::Overcast);
         w_game.end_enemy_turn(); // turn 2
         assert_eq!(w_game.weather, Weather::Overcast);
@@ -2354,6 +2354,11 @@ mod tests {
         assert_eq!(TerrainType::Fort.move_cost(UnitClass::Naval), None);
 
         let cw = campaign_by_id("civil_war");
+        // Light cavalry (spotting >= 4) also has Recon Move, whereas heavy cuirassiers do not
+        assert!(nap.unit_types["fr_hussar"].has_recon_move());
+        assert!(!nap.unit_types["fr_cuirassier"].has_recon_move());
+        assert!(cw.unit_types["us_cavalry"].has_recon_move());
+
         let hr_idx = cw
             .scenarios
             .iter()

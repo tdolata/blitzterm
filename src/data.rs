@@ -126,6 +126,12 @@ pub struct UnitType {
 }
 
 impl UnitType {
+    /// Returns true if this unit supports multi-step Recon Move (skirmishers and light recon cavalry).
+    pub fn has_recon_move(&self) -> bool {
+        self.class == UnitClass::Skirmisher
+            || (self.class == UnitClass::Cavalry && self.spotting >= 4)
+    }
+
     /// Resolves the specific visual sprite subtype (explicit `sprite` override or smart era-agnostic inference).
     pub fn resolved_sprite(&self) -> SpriteKind {
         if let Some(s) = self.sprite {
