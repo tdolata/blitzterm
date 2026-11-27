@@ -101,7 +101,14 @@
   6. Obrona Dale i Ereboru (22×14, `snow`, Krasnoludy króla Dáina pod Samotną Górą)
   7. Bitwa na Polach Pelennoru (24×15, `overcast` → `clear`, Minas Tirith, Mumakile, Czarnoksiężnik, szarża Rohirrimów t. 4, flota Aragorna w Harlondzie t. 6)
   8. Bitwa pod Czarną Bramą — Morannon (23×14, finał pod Wieżami Zębów Carchost i Narchost)
-- [ ] **Wojna Krymska (1853–1856)** (`campaigns/crimean/`) — planowana
+- [x] **Wojna Krymska (1854–1855)** (`campaigns/crimean/`) — **7 historycznie odwzorowanych bitew** (2 rozgałęzienia, 20 historycznych jednostek Koalicji Sprzymierzonych i Imperium Rosyjskiego, Sztab Polowy z Aurą Dowodzenia `✦ AURA +2`, parowe fregaty i pierwsze pływające baterie pancerne świata `⚓`, ilustracja `preview.jpg`):
+  1. Bitwa nad rzeką Almą (20 IX 1854) — **24×15**, `clear`, Morze Czarne (`HMS Agamemnon`), Wzgórze Telegraficzne (Bosquet) i Wielka Reduta na Wzgórzu Kurgan
+  2. Bitwa pod Bałakławą (25 X 1854) — **24×15**, `clear`, Kadikoi («Cienka Czerwona Linia» 93. Górali), Grzbiet Woroncowa, Dolina Północna i Południowa, Ciężka i Lekka Brygada + Szaserzy Afrykańscy w t. 4
+  3. Bitwa pod Inkermanem (5 XI 1854) — **22×14**, `rain` → `overcast`, Bateria Worków z Piaskiem, Home Ridge, odsiecz Żuawów Bosqueta w t. 5; **rozgałęzienie:** Wielkie → Czarna Rzeka, Zwykłe → Eupatoria
+  4. Obrona Eupatorii (17 II 1855) — **22×14**, `snow` → `overcast`, Omer Pasza i Nizam + fregaty parowe `⚓` przeciw korpusowi Chrulewa
+  5. Bitwa nad Czarną Rzeką (16 VIII 1855) — **23×14**, `overcast` → `clear`, Most Traktir, Francuzi i Bersalierzy Sardyńscy La Marmory vs Gorczakow; **rozgałęzienie:** Wielkie → Sewastopol, Zwykłe → Kinburn
+  6. Bombardowanie Twierdzy Kinburn (17 X 1855) — **23×14**, `overcast`, historyczny debiut pływających baterii pancernych *Dévastation*, *Lave*, *Tonnante* (`⚓`) + desant gen. Bazaine'a
+  7. Wielki Szturm na Sewastopol (8 IX 1855) — **25×15**, `overcast` → `clear`, finał: Bastion Flagowy, Wielki Redan, Kurhan Małachowa (Mac-Mahon), Zatoka Sewastopolska (`HMS Britannia`, `Władimir`)
 - [ ] **I Wojna Światowa (1914–1918)** (`campaigns/ww1/`) — planowana
 - [x] **II Wojna Punicka — Kampania Hannibala (218–202 p.n.e.)** (`campaigns/punic_wars/`) — **8 historycznie odwzorowanych bitew** (rozgałęziona kampania z 2 rozgałęzieniami, 16 historycznych jednostek Kartaginy i Rzymu, 5 nowych sprajtów antycznych 20×12: tarcza/falanga, łucznicy/procarze, słoń bojowy, galera/kwinkwerema, katapulta/balista, wsparcie obronne piechoty dystansowej z zasięgiem 2, ilustracja `preview.jpg`):
   1. Bitwa nad rzeką Ticinus (218 p.n.e.) — **20×13**, `overcast`, starcie kawalerii i procarzy

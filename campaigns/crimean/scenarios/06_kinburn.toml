@@ -1,0 +1,220 @@
+id = "kinburn_1855"
+name = "Bombardowanie Twierdzy Kinburn"
+date = "17 października 1855"
+location = "Mierzeja Kinburnska, Liman Dniepru"
+briefing = "Historyczny debiut pierwszych okrętów pancernych świata! Francuskie pływające baterie pancerne «Dévastation», «Lave» i «Tonnante» (zasięg 3, pancerz z żelaznych płyt!) podchodzą pod kamienne mury Twierdzy Kinburn u ujścia Dniepru, podczas gdy korpus desantowy gen. Bazaine'a odcina mierzeję od lądu. Zniszcz rosyjskie bastiony ogniem baterii pancernych i zmuś garnizon gen. Kochanowicza do kapitulacji!"
+historical_note = "17 października 1855 — pierwszy w dziejach wojen udany bój okrętów pancernych: kule z rosyjskich dział odbijały się od żelaznego pancerza baterii «Dévastation», «Lave» i «Tonnante», a Kinburn skapitulował po 4 godzinach."
+max_turns = 16
+major_victory_turns = 11
+player_prestige = 360
+enemy_prestige = 135
+prestige_per_turn = 35
+weather = "overcast"
+weather_changes = false
+
+# Mapa 23x14 (Liman Dniepru ~ na północy, wąska Mierzeja Kinburnska z Twierdzą Kinburn na zachodzie, Morze Czarne ~ na południu)
+map = [
+  "~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~.............~~~~~",
+  "~~~~.F..F..++++++......",
+  "~~~.FC..+++......+++t..",
+  "~~~..F..+....h......+..",
+  "~~~~....+...hh..f...+..",
+  "~~~~~......+...ff......",
+  "~~~~~~~~...............",
+  "~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~",
+]
+
+[[objectives]]
+col = 20
+row = 5
+name = "Przyczółek Desantowy Gen. Bazaine'a"
+owner = "allies"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 5
+row = 5
+name = "Twierdza Kamienna Kinburn"
+owner = "russia"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+[[objectives]]
+col = 8
+row = 4
+name = "Bateria Ziemna Północna"
+owner = "russia"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 12
+row = 7
+name = "Reduta Środkowej Mierzei"
+owner = "russia"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+# === BATERIE PANCERNE I KORPUS DESANTOWY GEN. BAZAINE'A ===
+
+[[units]]
+unit_type = "al_ironclad_bat"
+faction = "allies"
+col = 4
+row = 10
+name = "Bateria Pancerna «Dévastation»"
+strength = 10
+experience = 160
+is_core = false
+
+[[units]]
+unit_type = "al_ironclad_bat"
+faction = "allies"
+col = 7
+row = 11
+name = "Bateria Pancerna «Lave»"
+strength = 10
+experience = 160
+is_core = false
+
+[[units]]
+unit_type = "al_ironclad_bat"
+faction = "allies"
+col = 6
+row = 1
+name = "Bateria Pancerna «Tonnante»"
+strength = 10
+experience = 150
+is_core = false
+
+[[units]]
+unit_type = "al_steam_frigate"
+faction = "allies"
+col = 2
+row = 7
+name = "Okręt Liniowy «HMS Royal Albert»"
+strength = 10
+experience = 150
+is_core = false
+
+[[units]]
+unit_type = "al_french_zouaves"
+faction = "allies"
+col = 18
+row = 5
+name = "Brygada Desantowa Gen. Bazaine'a"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "al_british_inf"
+faction = "allies"
+col = 19
+row = 6
+name = "Brygada Brytyjska Gen. Spencera"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "al_highlanders"
+faction = "allies"
+col = 17
+row = 6
+name = "63. Pułk Piechoty (Desant)"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "al_field_art"
+faction = "allies"
+col = 20
+row = 6
+name = "Bateria Desantowa"
+strength = 10
+experience = 140
+is_core = true
+
+# === GARNIZON TWIERDZY KINBURN (GEN. KOCHANOWICZ) ===
+
+[[units]]
+unit_type = "ru_fort_gun"
+faction = "russia"
+col = 5
+row = 4
+name = "Bastion Północny Kinburnu"
+strength = 10
+experience = 120
+entrenchment = 2
+
+[[units]]
+unit_type = "ru_sailors"
+faction = "russia"
+col = 5
+row = 5
+name = "Garnizon Cytadeli (Gen. Kochanowicz)"
+strength = 10
+experience = 140
+entrenchment = 2
+
+[[units]]
+unit_type = "ru_fort_gun"
+faction = "russia"
+col = 5
+row = 6
+name = "Bastion Południowy Kinburnu"
+strength = 10
+experience = 120
+entrenchment = 2
+
+[[units]]
+unit_type = "ru_jaegers"
+faction = "russia"
+col = 8
+row = 4
+name = "Załoga Baterii Północnej"
+strength = 10
+experience = 120
+entrenchment = 2
+
+[[units]]
+unit_type = "ru_line_inf"
+faction = "russia"
+col = 12
+row = 7
+name = "Oddział Osłonowy Mierzei"
+strength = 10
+experience = 110
+entrenchment = 2
+
+[[units]]
+unit_type = "ru_field_art"
+faction = "russia"
+col = 10
+row = 5
+name = "Bateria Polowa Kinburnu"
+strength = 10
+experience = 110
+entrenchment = 1
+
+[[units]]
+unit_type = "ru_warship"
+faction = "russia"
+col = 13
+row = 1
+name = "Kanonierka Limanu Dniepru"
+strength = 10
+experience = 110

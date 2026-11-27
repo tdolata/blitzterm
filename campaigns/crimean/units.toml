@@ -1,0 +1,402 @@
+# Historyczne jednostki kampanii: Wojna Krymska (1854–1855)
+
+# ==================== KOALICJA SPRZYMIERZONYCH (GRACZ) ====================
+
+[[units]]
+id = "al_turkish_inf"
+name = "Piechota Osmańska (Nizam)"
+short = "OSM"
+faction = "allies"
+class = "infantry"
+sprite = "militia_infantry"
+cost = 80
+movement = 3
+spotting = 2
+range = 1
+ammo = 7
+soft_attack = 8
+hard_attack = 4
+defense = 8
+close_defense = 9
+initiative = 2
+upgrades_to = ["al_british_inf"]
+description = "Regularna piechota Imperium Osmańskiego (Nizam). Wytrwała w obronie redut i twierdz."
+
+[[units]]
+id = "al_british_inf"
+name = "Brytyjska Piechota Liniowa (Minié)"
+short = "BRY"
+faction = "allies"
+class = "infantry"
+sprite = "line_infantry"
+cost = 130
+movement = 3
+spotting = 2
+range = 1
+ammo = 8
+soft_attack = 11
+hard_attack = 6
+defense = 10
+close_defense = 10
+initiative = 4
+upgrades_to = ["al_highlanders"]
+description = "Piechota uzbrojona w gwintowane karabiny Minié o zabójczej celności przeciw kolumnom wroga."
+
+[[units]]
+id = "al_highlanders"
+name = "Górale Szkoccy / Gwardia Królewska"
+short = "GWA"
+faction = "allies"
+class = "elite_infantry"
+sprite = "elite_guard"
+cost = 215
+movement = 3
+spotting = 3
+range = 1
+ammo = 8
+soft_attack = 13
+hard_attack = 8
+defense = 12
+close_defense = 13
+initiative = 5
+description = "Elita armii brytyjskiej (93. Górale i Brygada Gwardii) — niezłomna «Cienka Czerwona Linia»."
+
+[[units]]
+id = "al_french_zouaves"
+name = "Żuawi Francuscy / Szaserzy"
+short = "ŻUA"
+faction = "allies"
+class = "skirmisher"
+sprite = "skirmisher"
+cost = 155
+movement = 4
+spotting = 4
+range = 1
+ammo = 7
+soft_attack = 11
+hard_attack = 6
+defense = 9
+close_defense = 11
+initiative = 5
+description = "Elitarna lekka piechota francuska z Afryki Północnej (Recon Move!). Mistrzowie szturmu na wzgórza."
+
+[[units]]
+id = "al_sardinian_bers"
+name = "Bersalierzy Sardyńscy"
+short = "BER"
+faction = "allies"
+class = "skirmisher"
+sprite = "skirmisher"
+cost = 145
+movement = 4
+spotting = 4
+range = 1
+ammo = 7
+soft_attack = 10
+hard_attack = 5
+defense = 8
+close_defense = 10
+initiative = 5
+description = "Szybcy strzelcy wyborowi korpusu gen. La Marmory z Królestwa Sardynii (Recon Move)."
+
+[[units]]
+id = "al_light_brigade"
+name = "Lekka Brygada / Szaserzy Afrykańscy"
+short = "LEK"
+faction = "allies"
+class = "cavalry"
+sprite = "lancer_cavalry"
+cost = 155
+movement = 5
+spotting = 4
+range = 1
+ammo = 7
+soft_attack = 11
+hard_attack = 6
+defense = 7
+close_defense = 5
+initiative = 5
+upgrades_to = ["al_heavy_brigade"]
+description = "Szybka lekka kawaleria zwiadowcza (Recon Move!). Idealna do oskrzydlania baterii artylerii."
+
+[[units]]
+id = "al_heavy_brigade"
+name = "Ciężka Brygada (Szkoccy Szarzy)"
+short = "CIĘ"
+faction = "allies"
+class = "cavalry"
+sprite = "heavy_cavalry"
+cost = 225
+movement = 5
+spotting = 3
+range = 1
+ammo = 7
+soft_attack = 14
+hard_attack = 9
+defense = 10
+close_defense = 7
+initiative = 6
+is_hard_target = true
+description = "Elitarna ciężka kawaleria gen. Scarletta (Royal Scots Greys, Inniskilling). Niszczycielska szarża."
+
+[[units]]
+id = "al_field_art"
+name = "Bateria Polowa 9-funtowa"
+short = "ART"
+faction = "allies"
+class = "artillery"
+sprite = "field_artillery"
+cost = 165
+movement = 3
+spotting = 2
+range = 2
+ammo = 7
+soft_attack = 11
+hard_attack = 8
+defense = 4
+close_defense = 3
+initiative = 3
+can_capture = false
+upgrades_to = ["al_siege_art"]
+description = "Mobilna artyleria polowa Sprzymierzonych — wsparcie obronne i niszczenie okopów."
+
+[[units]]
+id = "al_siege_art"
+name = "Bateria Oblężnicza (Lancaster)"
+short = "OBŁ"
+faction = "allies"
+class = "artillery"
+sprite = "heavy_rifled_artillery"
+cost = 235
+movement = 2
+spotting = 2
+range = 3
+ammo = 6
+soft_attack = 13
+hard_attack = 12
+defense = 4
+close_defense = 3
+initiative = 3
+can_capture = false
+description = "Ciężkie gwintowane działa oblężnicze i moździerze o zasięgu 3. Burzą rosyjskie bastiony."
+
+[[units]]
+id = "al_steam_frigate"
+name = "Parowy Okręt Liniowy / Fregata"
+short = "FRG"
+faction = "allies"
+class = "naval"
+sprite = "gunboat"
+cost = 210
+movement = 5
+spotting = 3
+range = 2
+ammo = 7
+soft_attack = 12
+hard_attack = 10
+defense = 9
+close_defense = 7
+initiative = 4
+is_hard_target = true
+can_capture = false
+description = "Parowo-żaglowy okręt floty brytyjsko-francuskiej (HMS Agamemnon / Charlemagne). Ostrzeliwuje brzeg."
+
+[[units]]
+id = "al_ironclad_bat"
+name = "Bateria Pancerna (typ Dévastation)"
+short = "PNC"
+faction = "allies"
+class = "naval"
+sprite = "river_ironclad"
+cost = 265
+movement = 4
+spotting = 3
+range = 3
+ammo = 7
+soft_attack = 13
+hard_attack = 14
+defense = 13
+close_defense = 10
+initiative = 5
+is_hard_target = true
+can_capture = false
+description = "Pierwsze w historii okręty pancerne (Kinburn 1855) — niewrażliwe na kule z fortów nadbrzeżnych."
+
+[[units]]
+id = "al_hq_staff"
+name = "Sztab Polowy Sprzymierzonych"
+short = "SZT"
+faction = "allies"
+class = "elite_infantry"
+sprite = "elite_guard"
+cost = 250
+movement = 4
+spotting = 4
+range = 1
+ammo = 6
+soft_attack = 8
+hard_attack = 6
+defense = 9
+close_defense = 9
+initiative = 5
+aura_bonus = 2
+description = "Dowództwo korpusu (Aura ✦ +2 do ataku i obrony dla wszystkich sąsiadujących oddziałów!)."
+
+# ==================== IMPERIUM ROSYJSKIE (WRÓG / AI) ====================
+
+[[units]]
+id = "ru_line_inf"
+name = "Rosyjska Piechota Liniowa"
+short = "PIE"
+faction = "russia"
+class = "infantry"
+sprite = "militia_infantry"
+cost = 85
+movement = 3
+spotting = 2
+range = 1
+ammo = 7
+soft_attack = 8
+hard_attack = 4
+defense = 8
+close_defense = 10
+initiative = 2
+description = "Gęste kolumny piechoty rosyjskiej z karabinami gładkolufowymi — groźne w walce na bagnety."
+
+[[units]]
+id = "ru_jaegers"
+name = "Pułk Strzelców (Jegry)"
+short = "JEG"
+faction = "russia"
+class = "infantry"
+sprite = "line_infantry"
+cost = 120
+movement = 3
+spotting = 3
+range = 1
+ammo = 7
+soft_attack = 10
+hard_attack = 5
+defense = 9
+close_defense = 10
+initiative = 3
+description = "Rosyjskie pułki strzelców (jegrów) wyszkolone do walki na wzgórzach i w ruinach."
+
+[[units]]
+id = "ru_sailors"
+name = "Marynarze Obrony Sewastopola"
+short = "MAR"
+faction = "russia"
+class = "elite_infantry"
+sprite = "elite_guard"
+cost = 195
+movement = 3
+spotting = 3
+range = 1
+ammo = 8
+soft_attack = 12
+hard_attack = 7
+defense = 11
+close_defense = 12
+initiative = 4
+description = "Zdeterminowane załogi zatopionej Floty Czarnomorskiej walczące na bastionach Sewastopola."
+
+[[units]]
+id = "ru_cossacks"
+name = "Kozacy Dońscy"
+short = "KOZ"
+faction = "russia"
+class = "cavalry"
+sprite = "light_cavalry"
+cost = 120
+movement = 5
+spotting = 4
+range = 1
+ammo = 6
+soft_attack = 9
+hard_attack = 4
+defense = 6
+close_defense = 5
+initiative = 4
+description = "Lekka jazda kozacka prowadząca zwiad i nękająca linie zaopatrzenia Sprzymierzonych."
+
+[[units]]
+id = "ru_hussars"
+name = "Huzarzy i Ułani Rosyjscy"
+short = "HUZ"
+faction = "russia"
+class = "cavalry"
+sprite = "lancer_cavalry"
+cost = 160
+movement = 5
+spotting = 3
+range = 1
+ammo = 7
+soft_attack = 11
+hard_attack = 6
+defense = 8
+close_defense = 6
+initiative = 5
+description = "Regularna kawaleria dywizji gen. Ryżowa szarżująca w dolinach Bałakławy."
+
+[[units]]
+id = "ru_field_art"
+name = "Bateria Polowa 12-funtowa"
+short = "ART"
+faction = "russia"
+class = "artillery"
+sprite = "field_artillery"
+cost = 160
+movement = 3
+spotting = 2
+range = 2
+ammo = 7
+soft_attack = 11
+hard_attack = 8
+defense = 4
+close_defense = 3
+initiative = 2
+can_capture = false
+description = "Ciężkie rosyjskie baterie polowe wspierające obronę wzgórz i redut."
+
+[[units]]
+id = "ru_fort_gun"
+name = "Reduta Ziemna / Bastion Totlebena"
+short = "RED"
+faction = "russia"
+class = "fortification"
+sprite = "coastal_battery"
+cost = 165
+movement = 0
+spotting = 3
+range = 2
+ammo = 8
+soft_attack = 10
+hard_attack = 9
+defense = 11
+close_defense = 11
+initiative = 3
+is_hard_target = true
+can_capture = false
+description = "Ufortyfikowana reduta z koszami szańcowy i działami morskimi inż. Eduarda Totlebena."
+
+[[units]]
+id = "ru_warship"
+name = "Parowiec Floty Czarnomorskiej"
+short = "OKR"
+faction = "russia"
+class = "naval"
+sprite = "gunboat"
+cost = 190
+movement = 5
+spotting = 3
+range = 2
+ammo = 6
+soft_attack = 10
+hard_attack = 9
+defense = 8
+close_defense = 6
+initiative = 3
+is_hard_target = true
+can_capture = false
+description = "Uzbrojony parowiec rosyjski («Władimir» / «Bessarabia») wspierający garnizon z zatoki."

@@ -1,0 +1,26 @@
+id = "crimean"
+name = "Wojna Krymska"
+era = "XIX wiek (1854–1855)"
+years = "1854–1855"
+description = "Historyczna kampania operacyjna Wojny Krymskiej! Poprowadź Koalicję Sprzymierzonych (Wielka Brytania, Francja, Imperium Osmańskie, Sardynia) od desantu nad rzeką Almą, przez Bałakławę («Cienka Czerwona Linia» i Szarża Lekkiej Brygady), mglisty Inkerman, Eupatorię, Czarną Rzekę i pancerne baterie pod Kinburnem, aż po wielki szturm na Sewastopol."
+scenarios = [
+  "01_alma.toml",
+  "02_balaclava.toml",
+  "03_inkerman.toml",
+  "04_eupatoria.toml",
+  "05_chernaya.toml",
+  "06_kinburn.toml",
+  "07_sevastopol.toml",
+]
+
+[player_faction]
+id = "allies"
+name = "Koalicja Sprzymierzonych"
+short = "KOAL"
+color = "blue"
+
+[enemy_faction]
+id = "russia"
+name = "Imperium Rosyjskie"
+short = "ROS"
+color = "red"

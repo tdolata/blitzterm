@@ -1,0 +1,239 @@
+id = "inkerman_1854"
+name = "Bitwa pod Inkermanem"
+date = "5 listopada 1854"
+location = "Płaskowyż Inkerman (Góra Inkerman)"
+briefing = "«Bitwa Żołnierzy»! W gęstej porannej mgle i ulewnym deszczu rosyjskie kolumny gen. Sojmonowa i Pawłowa wdarły się na Płaskowyż Inkerman, by zmieść prawe skrzydło wojsk oblegających Sewastopol. Utrzymaj Grzbiet Home Ridge i Baterię Worków z Piaskiem — w turze 5 od zachodu nadciągnie odsiecz Żuawów gen. Bosqueta! WIELKIE ZWYCIĘSTWO prowadzi nad Czarną Rzekę, ZWYKŁE do zimowej obrony Eupatorii!"
+historical_note = "5 listopada 1854 — krwawy bój wręcz w deszczu i mgle na Płaskowyżu Inkerman. Zacięta obrona brytyjskiej Gwardii oraz kontratak francuskiego korpusu Bosqueta złamały rosyjską ofensywę."
+max_turns = 17
+major_victory_turns = 12
+player_prestige = 330
+enemy_prestige = 145
+prestige_per_turn = 40
+weather = "rain"
+weather_changes = false
+next_on_major = "chernaya_1855"
+next_on_minor = "eupatoria_1855"
+
+# Mapa 22x14 (Rzeka Czernaja i ruiny Inkermanu na północnym wschodzie, zalesiony Płaskowyż Inkerman, Bateria Worków z Piaskiem i Home Ridge)
+map = [
+  "~~...h.....h....rrrrrr",
+  "~~..hh....hh...r=rr...",
+  "~....+....h...r..+..t.",
+  "....f+...ff..r...+....",
+  "...ff+..fff.r...++....",
+  ".....+...h..r..+......",
+  "....h+..hFh....+..h...",
+  "...hh+...h..f..+.hh...",
+  ".....+++++++ff.+.h....",
+  "....f+..h..+...+......",
+  "...hFh..hh.+..++......",
+  "...hh......++++.......",
+  ".....t....+...........",
+  "..........+...f.......",
+]
+
+[[weather_events]]
+turn = 7
+weather = "overcast"
+message = "☁  Deszcz nad Płaskowyżem Inkerman ustaje, lecz mgła nadal spowija wąwozy!"
+
+[[objectives]]
+col = 4
+row = 10
+name = "Grzbiet Home Ridge (Główna Linia)"
+owner = "allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 70
+
+[[objectives]]
+col = 9
+row = 6
+name = "Bateria Worków z Piaskiem"
+owner = "allies"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+[[objectives]]
+col = 11
+row = 1
+name = "Wzgórze Muszlowe (Shell Hill)"
+owner = "russia"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 115
+
+[[objectives]]
+col = 16
+row = 1
+name = "Most Inkerman (Rzeka Czernaja)"
+owner = "russia"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 115
+
+# === OBROŃCY PŁASKOWYŻU INKERMAN ===
+
+[[units]]
+unit_type = "al_highlanders"
+faction = "allies"
+col = 9
+row = 6
+name = "Gwardia Grenadierów (Sandbag Battery)"
+strength = 10
+experience = 170
+entrenchment = 2
+is_core = false
+
+[[units]]
+unit_type = "al_british_inf"
+faction = "allies"
+col = 4
+row = 10
+name = "II Dywizja (Gen. Pennefather)"
+strength = 10
+experience = 140
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "al_british_inf"
+faction = "allies"
+col = 6
+row = 8
+name = "IV Dywizja (Gen. Cathcart)"
+strength = 10
+experience = 140
+entrenchment = 1
+is_core = true
+
+[[units]]
+unit_type = "al_french_zouaves"
+faction = "allies"
+col = 5
+row = 9
+name = "Strzelcy Brygady Lekkiej"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "al_field_art"
+faction = "allies"
+col = 5
+row = 11
+name = "Bateria 18-funtowa (Home Ridge)"
+strength = 10
+experience = 130
+entrenchment = 1
+is_core = true
+
+[[units]]
+unit_type = "al_hq_staff"
+faction = "allies"
+col = 5
+row = 12
+name = "Sztab Lorda Raglana"
+strength = 10
+experience = 150
+is_core = false
+
+# === KOLUMNY SZTURMOWE SOJMONOWA I PAWŁOWA ===
+
+[[units]]
+unit_type = "ru_line_inf"
+faction = "russia"
+col = 8
+row = 4
+name = "Kolumna Gen. Sojmonowa I"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "ru_line_inf"
+faction = "russia"
+col = 10
+row = 4
+name = "Kolumna Gen. Sojmonowa II"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "ru_jaegers"
+faction = "russia"
+col = 12
+row = 5
+name = "Pułk Jekaterynburski (Pawłow)"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "ru_line_inf"
+faction = "russia"
+col = 14
+row = 6
+name = "Pułk Jakucki (Pawłow)"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "ru_sailors"
+faction = "russia"
+col = 11
+row = 2
+name = "Pułk Ochocki (Shell Hill)"
+strength = 10
+experience = 130
+entrenchment = 1
+
+[[units]]
+unit_type = "ru_field_art"
+faction = "russia"
+col = 11
+row = 1
+name = "Wielka Bateria na Shell Hill"
+strength = 10
+experience = 120
+entrenchment = 2
+
+[[units]]
+unit_type = "ru_jaegers"
+faction = "russia"
+col = 16
+row = 1
+name = "Straż Mostu Inkerman"
+strength = 10
+experience = 110
+entrenchment = 1
+
+[[units]]
+unit_type = "ru_cossacks"
+faction = "russia"
+col = 15
+row = 4
+name = "Kozacy Wąwozu Kilen"
+strength = 10
+experience = 100
+
+[[reinforcements]]
+turn = 5
+unit_type = "al_french_zouaves"
+faction = "allies"
+col = 2
+row = 9
+name = "Żuawi Gen. Bosqueta (Odsiecz)"
+strength = 10
+experience = 160
+message = "«Vive l'Empereur!» — Żuawi gen. Bosqueta nadciągają z zachodu na odsiecz Brytyjczykom!"
+
+[[reinforcements]]
+turn = 5
+unit_type = "al_british_inf"
+faction = "allies"
+col = 2
+row = 10
+name = "6. Pułk Liniowy (Korpus Bosqueta)"
+strength = 10
+experience = 140
+message = "Francuski pułk liniowy Bosqueta uderza w lewą flankę kolumn Pawłowa!"

@@ -1,0 +1,238 @@
+id = "eupatoria_1855"
+name = "Obrona Eupatorii"
+date = "17 lutego 1855"
+location = "Port Eupatoria, Zachodni Krym"
+briefing = "Zimowy kontratak carskiej armii! Korpus gen. Stiepana Chrulewa uderza w śnieżnej zamieci na port Eupatoria, broniony przez 25-tysięczną armię osmańską Omera Paszy oraz eskadry parowych fregat Koalicji na Morzu Czarnym. Utrzymaj reduty miejskie, rozbij rosyjskie kolumny przy wsparciu ognia z morza i odrzuć wroga na step!"
+historical_note = "17 lutego 1855 — decisive zwycięstwo Omera Paszy i wojsk osmańskich (z francusko-brytyjskim wsparciem morskim) nad korpusem gen. Chrulewa, które przekreśliło rosyjskie nadzieje na odcięcie Sprzymierzonych."
+max_turns = 16
+major_victory_turns = 11
+player_prestige = 330
+enemy_prestige = 140
+prestige_per_turn = 35
+weather = "snow"
+weather_changes = false
+
+# Mapa 22x14 (Stepy krymskie na północy, ufortyfikowane miasto portowe Eupatoria na wybrzeżu, Morze Czarne ~ na południu)
+map = [
+  "hh....+........t....hh",
+  "h.....+........+.....h",
+  "......+..h.....+......",
+  "....f.+..hh....+..f...",
+  "......+........+......",
+  "......++++t+++++......",
+  "..........+...........",
+  "....F..+++++++..F.....",
+  "...FC..+..C..+..CF....",
+  "....C+++++C+++++C.....",
+  "....~~~~~~C~~~~~~.....",
+  "..~~~~~~~~~~~~~~~~~~..",
+  "~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~",
+]
+
+[[weather_events]]
+turn = 8
+weather = "overcast"
+message = "☁  Zimowa śnieżyca nad Eupatorią słabnie — widoczność dla okrętów poprawia się!"
+
+[[objectives]]
+col = 10
+row = 9
+name = "Port i Cytadela Eupatorii"
+owner = "allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 70
+
+[[objectives]]
+col = 4
+row = 8
+name = "Reduta Zachodnia (Omer Pasza)"
+owner = "allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 70
+
+[[objectives]]
+col = 10
+row = 5
+name = "Wzgórze Artylerii Chrulewa"
+owner = "russia"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 15
+row = 0
+name = "Obóz Korpusu Gen. Chrulewa"
+owner = "russia"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 125
+
+# === ARMIA OSMAŃSKA OMERA PASZY I FLOTA KOALICJI ===
+
+[[units]]
+unit_type = "al_turkish_inf"
+faction = "allies"
+col = 4
+row = 8
+name = "I Dywizja Nizam (Reduta Zach.)"
+strength = 10
+experience = 130
+entrenchment = 2
+is_core = false
+
+[[units]]
+unit_type = "al_turkish_inf"
+faction = "allies"
+col = 16
+row = 8
+name = "II Dywizja Nizam (Reduta Wsch.)"
+strength = 10
+experience = 130
+entrenchment = 2
+is_core = false
+
+[[units]]
+unit_type = "al_british_inf"
+faction = "allies"
+col = 10
+row = 8
+name = "Garnizon Centrum (Omer Pasza)"
+strength = 10
+experience = 140
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "al_french_zouaves"
+faction = "allies"
+col = 7
+row = 8
+name = "Oddział Francuski (Eupatoria)"
+strength = 10
+experience = 140
+entrenchment = 1
+is_core = true
+
+[[units]]
+unit_type = "al_light_brigade"
+faction = "allies"
+col = 13
+row = 8
+name = "Kawaleria Osmańska (Iskender Bej)"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "al_field_art"
+faction = "allies"
+col = 10
+row = 9
+name = "Bateria Twierdzy Eupatoria"
+strength = 10
+experience = 130
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "al_steam_frigate"
+faction = "allies"
+col = 6
+row = 11
+name = "Fregata «HMS Curaçoa»"
+strength = 10
+experience = 130
+is_core = false
+
+[[units]]
+unit_type = "al_steam_frigate"
+faction = "allies"
+col = 15
+row = 11
+name = "Fregata Francuska «Véloce»"
+strength = 10
+experience = 130
+is_core = false
+
+# === KORPUS SZTURMOWY GEN. CHRULEWA ===
+
+[[units]]
+unit_type = "ru_line_inf"
+faction = "russia"
+col = 7
+row = 5
+name = "Pułk Azowski (Kolumna Zach.)"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "ru_line_inf"
+faction = "russia"
+col = 13
+row = 5
+name = "Pułk Podolski (Kolumna Wsch.)"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "ru_jaegers"
+faction = "russia"
+col = 10
+row = 5
+name = "Batalion Strzelców Greckich"
+strength = 10
+experience = 120
+entrenchment = 1
+
+[[units]]
+unit_type = "ru_field_art"
+faction = "russia"
+col = 10
+row = 3
+name = "Wielka Bateria Chrulewa"
+strength = 10
+experience = 120
+entrenchment = 1
+
+[[units]]
+unit_type = "ru_hussars"
+faction = "russia"
+col = 4
+row = 4
+name = "Ułani Rezerwowi"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "ru_cossacks"
+faction = "russia"
+col = 17
+row = 4
+name = "Kozacy Krymscy"
+strength = 10
+experience = 100
+
+[[units]]
+unit_type = "ru_line_inf"
+faction = "russia"
+col = 15
+row = 0
+name = "Odwód Gen. Chrulewa"
+strength = 10
+experience = 110
+entrenchment = 2
+
+[[reinforcements]]
+turn = 5
+unit_type = "al_turkish_inf"
+faction = "allies"
+col = 10
+row = 10
+name = "Posiłki z Warny (Desant)"
+strength = 10
+experience = 120
+message = "Świeży pułk piechoty osmańskiej schodzi ze statków w porcie Eupatoria!"

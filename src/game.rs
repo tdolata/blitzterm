@@ -2626,7 +2626,7 @@ mod tests {
     #[test]
     #[ignore]
     fn playtest_full_campaigns() {
-        for camp_id in ["napoleonic", "civil_war", "punic_wars", "middle_earth"] {
+        for camp_id in ["napoleonic", "civil_war", "punic_wars", "middle_earth", "crimean"] {
             let camp = campaign_by_id(camp_id);
             println!("\n============================================================");
             println!("  SYMULACJA PEŁNEJ KAMPANII: {} ({})", camp.meta.name, camp.meta.years);

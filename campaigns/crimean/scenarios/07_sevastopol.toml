@@ -1,0 +1,316 @@
+id = "sevastopol_1855"
+name = "Wielki Szturm na Sewastopol"
+date = "8 września 1855"
+location = "Twierdza Sewastopol (Małachow i Wielki Redan)"
+briefing = "FINAŁ WOJNY KRYMSKIEJ! Po 349 dniach oblężenia i morderczym bombardowaniu nadchodzi decydujący szturm na twierdzę Sewastopol! Dywizja gen. Mac-Mahona (Żuawi) uderza na kluczowy Kurhan Małachowa, Brytyjczycy szturmują Wielki Redan, a francuski lewy korpus naciera na Bastion Flagowy przy wsparciu floty w Zatoce Sewastopolskiej. Zdobądź Małachow, Wielki Redan i samo miasto Sewastopol!"
+historical_note = "8 września 1855 — gen. Patrice de Mac-Mahon zdobył Kurhan Małachowa («J'y suis, j'y reste!»), przesądzając o upadku Sewastopola i zakończeniu Wojny Krymskiej."
+max_turns = 19
+major_victory_turns = 14
+player_prestige = 420
+enemy_prestige = 160
+prestige_per_turn = 45
+weather = "overcast"
+weather_changes = false
+
+# Mapa 25x15 (Zatoka Sewastopolska ~ na północy, miasto Sewastopol i linia bastionów Totlebena: Bastion Flagowy, Wielki Redan, Kurhan Małachowa, Mały Redan)
+map = [
+  "~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~..~~~~~~~~~~",
+  "~~~~~~~CCCC~~CC~~~....~~~",
+  "~~~~~~CCCCC~~CC~~......~~",
+  "~~~~~..C..C..++..h.......",
+  "~~~~..F..++..F..hFh...F..",
+  "~~~..++..+..++...h...++..",
+  "~~~..+...+++++...+...+...",
+  "~~~..+...+...+++++...+...",
+  "~~~~.+..h+....+.....h+...",
+  "~~~~.+..hh....+....hh+...",
+  "~~~~.+...+++++++.....+...",
+  "~~~~~t....+....+.....t...",
+  "~~~~~~~~..+....+.........",
+  "~~~~~~~~~.+....+.........",
+]
+
+[[weather_events]]
+turn = 7
+weather = "clear"
+message = "☀  Dym artyleryjski i chmury nad Sewastopolem rozwiewają się — kluczowe bastiony są w zasięgu szturmu!"
+
+[[objectives]]
+col = 5
+row = 12
+name = "Kwatera Francuska (Pélissier)"
+owner = "allies"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 21
+row = 12
+name = "Kwatera Brytyjska (Simpson)"
+owner = "allies"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 6
+row = 5
+name = "Bastion Flagowy (nr 4)"
+owner = "russia"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 110
+
+[[objectives]]
+col = 13
+row = 5
+name = "Wielki Redan (Bastion nr 3)"
+owner = "russia"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+[[objectives]]
+col = 17
+row = 5
+name = "Kurhan Małachowa (Klucz Twierdzy)"
+owner = "russia"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 150
+
+[[objectives]]
+col = 9
+row = 3
+name = "Centrum Miasta Sewastopol"
+owner = "russia"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 160
+
+# === ARMIA SZTURMOWA KOALICJI SPRZYMIERZONYCH ===
+
+[[units]]
+unit_type = "al_french_zouaves"
+faction = "allies"
+col = 17
+row = 8
+name = "Żuawi Gen. Mac-Mahona (Szturm Małachowa)"
+strength = 10
+experience = 200
+is_core = false
+
+[[units]]
+unit_type = "al_hq_staff"
+faction = "allies"
+col = 14
+row = 9
+name = "Sztab Marszałka Pélissiera"
+strength = 10
+experience = 180
+is_core = false
+
+[[units]]
+unit_type = "al_highlanders"
+faction = "allies"
+col = 13
+row = 8
+name = "Lekka Dywizja (Szturm Redanu)"
+strength = 10
+experience = 180
+is_core = true
+
+[[units]]
+unit_type = "al_british_inf"
+faction = "allies"
+col = 11
+row = 9
+name = "II Dywizja Brytyjska"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "al_british_inf"
+faction = "allies"
+col = 6
+row = 8
+name = "I Korpus Francuski (Bastion Flagowy)"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "al_sardinian_bers"
+faction = "allies"
+col = 20
+row = 9
+name = "Brygada Sardyńska (Mały Redan)"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "al_heavy_brigade"
+faction = "allies"
+col = 9
+row = 11
+name = "Kawaleria Rezerwowa"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "al_siege_art"
+faction = "allies"
+col = 15
+row = 10
+name = "Wielka Bateria Oblężnicza I"
+strength = 10
+experience = 170
+is_core = true
+
+[[units]]
+unit_type = "al_siege_art"
+faction = "allies"
+col = 8
+row = 10
+name = "Wielka Bateria Oblężnicza II"
+strength = 10
+experience = 160
+is_core = false
+
+[[units]]
+unit_type = "al_steam_frigate"
+faction = "allies"
+col = 2
+row = 3
+name = "Okręt Liniowy «HMS Britannia»"
+strength = 10
+experience = 160
+is_core = false
+
+[[units]]
+unit_type = "al_ironclad_bat"
+faction = "allies"
+col = 3
+row = 1
+name = "Bateria Pancerna «Dévastation»"
+strength = 10
+experience = 160
+is_core = false
+
+# === OBRONA SEWASTOPOLA (BASTIONY TOTLEBENA I MARYNARZE) ===
+
+[[units]]
+unit_type = "ru_fort_gun"
+faction = "russia"
+col = 6
+row = 5
+name = "Bastion Flagowy (nr 4)"
+strength = 10
+experience = 140
+entrenchment = 2
+
+[[units]]
+unit_type = "ru_fort_gun"
+faction = "russia"
+col = 13
+row = 5
+name = "Wielki Redan (Bastion nr 3)"
+strength = 10
+experience = 150
+entrenchment = 2
+
+[[units]]
+unit_type = "ru_fort_gun"
+faction = "russia"
+col = 17
+row = 5
+name = "Kurhan Małachowa (Baszta Korniłowa)"
+strength = 10
+experience = 160
+entrenchment = 2
+
+[[units]]
+unit_type = "ru_jaegers"
+faction = "russia"
+col = 22
+row = 5
+name = "Mały Redan (Bastion nr 2)"
+strength = 10
+experience = 130
+entrenchment = 2
+
+[[units]]
+unit_type = "ru_sailors"
+faction = "russia"
+col = 16
+row = 4
+name = "Marynarze Załogi Małachowa"
+strength = 10
+experience = 170
+entrenchment = 2
+
+[[units]]
+unit_type = "ru_sailors"
+faction = "russia"
+col = 9
+row = 3
+name = "Gwardia Miasta Sewastopol"
+strength = 10
+experience = 160
+entrenchment = 2
+
+[[units]]
+unit_type = "ru_line_inf"
+faction = "russia"
+col = 10
+row = 4
+name = "Pułk Suzdalski (Odwód)"
+strength = 10
+experience = 130
+entrenchment = 1
+
+[[units]]
+unit_type = "ru_field_art"
+faction = "russia"
+col = 14
+row = 3
+name = "Bateria Zatoki Południowej"
+strength = 10
+experience = 140
+entrenchment = 2
+
+[[units]]
+unit_type = "ru_warship"
+faction = "russia"
+col = 11
+row = 1
+name = "Parowiec «Władimir» (Zatoka)"
+strength = 10
+experience = 150
+
+[[reinforcements]]
+turn = 6
+unit_type = "al_highlanders"
+faction = "allies"
+col = 18
+row = 12
+name = "Gwardia Cesarska Francji (Odwód)"
+strength = 10
+experience = 180
+message = "Gwardia Cesarska wkracza do szturmu, aby utrzymać zdobyte szańce Małachowa!"
+
+[[reinforcements]]
+turn = 7
+unit_type = "ru_line_inf"
+faction = "russia"
+col = 14
+row = 1
+name = "Kontratak z Północnej Strony"
+strength = 10
+experience = 130
+message = "Rosyjskie posiłki przeprawiają się przez most pontonowy na kontratak pod Małachowem!"

@@ -1,0 +1,250 @@
+id = "chernaya_1855"
+name = "Bitwa nad Czarną Rzeką"
+date = "16 sierpnia 1855"
+location = "Rzeka Czernaja, Most Traktir i Wzgórza Fiediuchińskie"
+briefing = "Desperacka próba przełamania oblężenia Sewastopola! Książę Michaił Gorczakow rzuca 58 tysięcy Rosjan ze Wzgórz Mekenzi przez rzekę Czernają i Most Traktir na pozycje Francuzów oraz włoskich Bersalierów z Królestwa Sardynii (gen. Alfonso La Marmora). Utrzymaj Wzgórza Fiediuchińskie i Wzgórze Hasforta, rozbij rosyjskie kolumny i przejdź do kontrataku za rzekę! WIELKIE ZWYCIĘSTWO otwiera Wielki Szturm na Sewastopol, ZWYKŁE prowadzi pod Kinburn!"
+historical_note = "16 sierpnia 1855 — decydujące zwycięstwo francusko-sardyńskie nad Czarną Rzeką (8 tys. rosyjskich strat), które przypieczętowało los oblężonego Sewastopola."
+max_turns = 17
+major_victory_turns = 12
+player_prestige = 350
+enemy_prestige = 145
+prestige_per_turn = 40
+weather = "overcast"
+weather_changes = false
+next_on_major = "sevastopol_1855"
+next_on_minor = "kinburn_1855"
+
+# Mapa 23x14 (Wzgórza Fiediuchińskie i Hasforta na zachodzie, rzeka Czernaja z Mostem Traktir pośrodku, Wzgórza Mekenzi na wschodzie)
+map = [
+  "hhh..f....r....h..hhhhh",
+  "hh........r...hh....hhh",
+  "h..t..+...r...h....t..h",
+  "....h.+...r........+...",
+  "...hh.+..r=r.......+...",
+  "....h.+++++t++++++++...",
+  "......+...r........+...",
+  "...h..+...r...h....+...",
+  "..hh..+..r=r.hh....+...",
+  "..hF..+++++..h.....t...",
+  "......+...r........+...",
+  "....f.+...r...f....+...",
+  "...ff.+...r..ff........",
+  "......+...r............",
+]
+
+[[weather_events]]
+turn = 5
+weather = "clear"
+message = "☀  Poranna mgła nad Czarną Rzeką opada — francuska i sardyńska artyleria otwierają celny ogień!"
+
+[[objectives]]
+col = 3
+row = 9
+name = "Wzgórze Hasforta (Sardyńczycy)"
+owner = "allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 70
+
+[[objectives]]
+col = 10
+row = 4
+name = "Most Traktir (Rzeka Czernaja)"
+owner = "russia"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 19
+row = 2
+name = "Wzgórza Mekenzi (Północ)"
+owner = "russia"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 115
+
+[[objectives]]
+col = 19
+row = 9
+name = "Obóz Księcia Gorczakowa (Czorguń)"
+owner = "russia"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 125
+
+# === WOJSKA FRANCUSKIE I KORPUS SARDYŃSKI LA MARMORY ===
+
+[[units]]
+unit_type = "al_french_zouaves"
+faction = "allies"
+col = 5
+row = 4
+name = "Żuawi Dywizji Herbillona"
+strength = 10
+experience = 160
+entrenchment = 2
+is_core = false
+
+[[units]]
+unit_type = "al_sardinian_bers"
+faction = "allies"
+col = 5
+row = 9
+name = "Bersalierzy Gen. La Marmory"
+strength = 10
+experience = 160
+entrenchment = 2
+is_core = false
+
+[[units]]
+unit_type = "al_british_inf"
+faction = "allies"
+col = 4
+row = 5
+name = "Dywizja Francuska Faucheux"
+strength = 10
+experience = 140
+entrenchment = 1
+is_core = true
+
+[[units]]
+unit_type = "al_highlanders"
+faction = "allies"
+col = 3
+row = 9
+name = "Piechota Sardyńska (Wzgórze Hasforta)"
+strength = 10
+experience = 150
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "al_light_brigade"
+faction = "allies"
+col = 3
+row = 2
+name = "Szaserzy Afrykańscy (Północ)"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "al_heavy_brigade"
+faction = "allies"
+col = 4
+row = 11
+name = "Kawaleria Sardyńska (Piemonte)"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "al_field_art"
+faction = "allies"
+col = 3
+row = 4
+name = "Bateria Wzgórz Fiediuchińskich"
+strength = 10
+experience = 140
+entrenchment = 1
+is_core = true
+
+[[units]]
+unit_type = "al_hq_staff"
+faction = "allies"
+col = 3
+row = 7
+name = "Sztab Gen. Pélissiera i La Marmory"
+strength = 10
+experience = 160
+is_core = false
+
+# === ARMIA KSIĘCIA GORCZAKOWA (KORPUSY READA I LIPRANDIEGO) ===
+
+[[units]]
+unit_type = "ru_line_inf"
+faction = "russia"
+col = 10
+row = 4
+name = "Kolumna Gen. Reada (Most Traktir)"
+strength = 10
+experience = 120
+entrenchment = 1
+
+[[units]]
+unit_type = "ru_line_inf"
+faction = "russia"
+col = 12
+row = 5
+name = "Pułk Halicki"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "ru_jaegers"
+faction = "russia"
+col = 10
+row = 8
+name = "Kolumna Gen. Liprandiego (Czorguń)"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "ru_line_inf"
+faction = "russia"
+col = 13
+row = 8
+name = "Pułk Odeski"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "ru_field_art"
+faction = "russia"
+col = 14
+row = 4
+name = "Bateria Wzgórz Mekenzi"
+strength = 10
+experience = 120
+entrenchment = 1
+
+[[units]]
+unit_type = "ru_hussars"
+faction = "russia"
+col = 15
+row = 6
+name = "Kawaleria Rezerwowa"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "ru_jaegers"
+faction = "russia"
+col = 19
+row = 2
+name = "Odwód na Wzgórzach Mekenzi"
+strength = 10
+experience = 120
+entrenchment = 2
+
+[[units]]
+unit_type = "ru_line_inf"
+faction = "russia"
+col = 19
+row = 9
+name = "Sztab i Odwód Gorczakowa"
+strength = 10
+experience = 120
+entrenchment = 2
+
+[[reinforcements]]
+turn = 5
+unit_type = "al_siege_art"
+faction = "allies"
+col = 1
+row = 5
+name = "Ciężka Bateria Rezerwowa"
+strength = 10
+experience = 140
+message = "Ciężka bateria rezerwowa Sprzymierzonych zajmuje stanowiska na Wzgórzach Fiediuchińskich!"

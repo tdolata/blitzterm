@@ -1,0 +1,261 @@
+id = "alma_1854"
+name = "Bitwa nad rzeką Almą"
+date = "20 września 1854"
+location = "Rzeka Alma, Zachodni Krym"
+briefing = "Pierwsza wielka bitwa Wojny Krymskiej! Po desancie w Kalamita Bay armie Wielkiej Brytanii, Francji i Turcji maszerują na południe ku Sewastopolowi. Książę Aleksander Mienszykow obsadził strome wzgórza na południowym brzegu rzeki Almy: Wzgórze Telegraficzne (zachód) oraz Wzgórze Kurgan z Wielką Redutą (wschód). Sforsuj Almę, wykorzystaj Żuawów gen. Bosqueta na klifach nadmorskich przy wsparciu floty parowej i zdobądź Wielką Redutę!"
+historical_note = "20 września 1854 — 60 tys. żołnierzy Koalicji (Raglan, Saint-Arnaud) pokonało 37 tys. Rosjan księcia Mienszykowa. Gwintowane karabiny Minié zadały ciężkie straty gęstym rosyjskim kolumnom."
+max_turns = 17
+major_victory_turns = 12
+player_prestige = 280
+enemy_prestige = 125
+prestige_per_turn = 40
+weather = "clear"
+weather_changes = false
+
+# Mapa 24x15 (Morze Czarne ~ na zachodzie, rzeka Alma z mostem w Burliuku, Wzgórze Telegraficzne i Wielka Reduta na południu)
+map = [
+  "~~~....................+",
+  "~~~.....t..........t...+",
+  "~~~.....+..........+...+",
+  "~~~~....+....f.....+...+",
+  "~~~~..f.+...ff.....+...+",
+  "~~~~..f.+++++t++++++...+",
+  "~~~rrrrr=rrrr=rrrrrrrrrr",
+  "~~~...h.+....+.....h....",
+  "~~~~.hh.+...hh....hh....",
+  "~~~~hhFh+..hhh...hFh....",
+  "~~~~..h.+...h....hh.....",
+  "~~~~....+++++.....+.....",
+  "~~~~........+..t..+.....",
+  "~~~~~.......+..+..+.....",
+  "~~~~~.......+.....+.....",
+]
+
+[[objectives]]
+col = 8
+row = 1
+name = "Sztab Marszałka Saint-Arnaud"
+owner = "allies"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 19
+row = 1
+name = "Sztab Lorda Raglana"
+owner = "allies"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 13
+row = 5
+name = "Wioska Burliuk (Most na Almie)"
+owner = "russia"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 85
+
+[[objectives]]
+col = 6
+row = 9
+name = "Wzgórze Telegraficzne"
+owner = "russia"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 110
+
+[[objectives]]
+col = 18
+row = 9
+name = "Wielka Reduta (Wzgórze Kurgan)"
+owner = "russia"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 135
+
+# === ARMIA KOALICJI SPRZYMIERZONYCH (PÓŁNOCNY BRZEG ALMY) ===
+
+[[units]]
+unit_type = "al_french_zouaves"
+faction = "allies"
+col = 6
+row = 4
+name = "Żuawi Dywizji Bosqueta"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "al_british_inf"
+faction = "allies"
+col = 10
+row = 4
+name = "Dywizja Francuska Canroberta"
+strength = 10
+experience = 110
+is_core = true
+
+[[units]]
+unit_type = "al_british_inf"
+faction = "allies"
+col = 14
+row = 3
+name = "Lekka Dywizja Brytyjska (Brown)"
+strength = 10
+experience = 120
+is_core = true
+
+[[units]]
+unit_type = "al_highlanders"
+faction = "allies"
+col = 17
+row = 3
+name = "Brygada Górali (Colin Campbell)"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "al_turkish_inf"
+faction = "allies"
+col = 8
+row = 3
+name = "Dywizja Osmańska (Sulejman)"
+strength = 10
+experience = 90
+is_core = true
+
+[[units]]
+unit_type = "al_light_brigade"
+faction = "allies"
+col = 20
+row = 3
+name = "Kawaleria Lorda Lucana"
+strength = 10
+experience = 110
+is_core = true
+
+[[units]]
+unit_type = "al_field_art"
+faction = "allies"
+col = 15
+row = 2
+name = "Bateria Królewskiej Artylerii"
+strength = 10
+experience = 110
+is_core = true
+
+[[units]]
+unit_type = "al_hq_staff"
+faction = "allies"
+col = 12
+row = 2
+name = "Sztab Lorda Raglana"
+strength = 10
+experience = 130
+is_core = false
+
+[[units]]
+unit_type = "al_steam_frigate"
+faction = "allies"
+col = 1
+row = 8
+name = "Fregata Parowa «HMS Agamemnon»"
+strength = 10
+experience = 120
+is_core = false
+
+# === ARMIA KSIĘCIA MIENSZYKOWA (POŁUDNIOWY BRZEG ALMY) ===
+
+[[units]]
+unit_type = "ru_jaegers"
+faction = "russia"
+col = 13
+row = 5
+name = "Pułk Strzelców (Burliuk)"
+strength = 10
+experience = 100
+entrenchment = 1
+
+[[units]]
+unit_type = "ru_line_inf"
+faction = "russia"
+col = 6
+row = 9
+name = "Pułk Miński (Wzgórze Telegraficzne)"
+strength = 10
+experience = 100
+entrenchment = 2
+
+[[units]]
+unit_type = "ru_jaegers"
+faction = "russia"
+col = 8
+row = 8
+name = "Pułk Moskiewski"
+strength = 10
+experience = 100
+entrenchment = 1
+
+[[units]]
+unit_type = "ru_line_inf"
+faction = "russia"
+col = 12
+row = 9
+name = "Pułk Borodiński (Centrum)"
+strength = 10
+experience = 100
+entrenchment = 1
+
+[[units]]
+unit_type = "ru_line_inf"
+faction = "russia"
+col = 16
+row = 9
+name = "Pułk Włodzimierski"
+strength = 10
+experience = 110
+entrenchment = 1
+
+[[units]]
+unit_type = "ru_fort_gun"
+faction = "russia"
+col = 18
+row = 9
+name = "Wielka Reduta (12 dział)"
+strength = 10
+experience = 120
+entrenchment = 2
+
+[[units]]
+unit_type = "ru_field_art"
+faction = "russia"
+col = 11
+row = 10
+name = "Bateria Wzgórza Telegraficznego"
+strength = 10
+experience = 100
+entrenchment = 1
+
+[[units]]
+unit_type = "ru_cossacks"
+faction = "russia"
+col = 20
+row = 8
+name = "Kozacy Dońscy (Skrzydło Wsch.)"
+strength = 9
+experience = 90
+
+[[reinforcements]]
+turn = 4
+unit_type = "al_highlanders"
+faction = "allies"
+col = 18
+row = 1
+name = "Brygada Gwardii (Książę Cambridge)"
+strength = 10
+experience = 140
+message = "Brygada Gwardii Królewskiej wkracza do boju, by wesprzeć szturm na Wielką Redutę!"

@@ -1,0 +1,243 @@
+id = "balaclava_1854"
+name = "Bitwa pod Bałakławą"
+date = "25 października 1854"
+location = "Doliny Bałakławy i Grzbiet Woroncowa"
+briefing = "Korpus gen. Liprandiego uderzył na brytyjską bazę zaopatrzenia w porcie Bałakława, zdobywając reduty na Grzbiecie Woroncowa! Utrzymaj Kadikoi «Cienką Czerwoną Linią» 93. Pułku Górali, rozbij kawalerię gen. Ryżowa szarżą Ciężkiej Brygady Scarletta i odbij Grzbiet Woroncowa oraz Wzgórza Fiediuchińskie przy wsparciu francuskich Szaserów Afrykańskich!"
+historical_note = "25 października 1854 — słynna «Cienka Czerwona Linia» 93. Górali Szkockich, zwycięska Szarża Ciężkiej Brygady oraz tragiczna Szarża Lekkiej Brygady Lorda Cardigana w Dolinie Północnej."
+max_turns = 17
+major_victory_turns = 12
+player_prestige = 310
+enemy_prestige = 135
+prestige_per_turn = 40
+weather = "clear"
+weather_changes = false
+
+# Mapa 24x15 (Wzgórza Fiediuchińskie na północy, Dolina Północna, Grzbiet Woroncowa z redutami pośrodku, Dolina Południowa, Kadikoi i port Bałakława na południu)
+map = [
+  "hhh...hhhhhhh.....hh...r",
+  "hh....h..h..h....hhh..r.",
+  "h.......+........h...r..",
+  "........+............r..",
+  "+++++h++F++h++F++h++=r++",
+  "........+............r..",
+  "....f...+............r..",
+  "........+.......h....r..",
+  "........+......hh....r..",
+  "....++++t+++++++.....r..",
+  "....+...+............r..",
+  "...hh...C..hh.......r...",
+  "...hh..~C~..h......r....",
+  "......~~~~~.......r.....",
+  ".....~~~~~~~.....r......",
+]
+
+[[objectives]]
+col = 8
+row = 9
+name = "Kadikoi (Cienka Czerwona Linia)"
+owner = "allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 70
+
+[[objectives]]
+col = 8
+row = 11
+name = "Port Bałakława (Baza Brytyjska)"
+owner = "allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 70
+
+[[objectives]]
+col = 8
+row = 4
+name = "Reduta nr 3 (Grzbiet Woroncowa)"
+owner = "russia"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 14
+row = 4
+name = "Reduta nr 1 (Wzgórze Kanonierów)"
+owner = "russia"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 125
+
+# === SIŁY BRYTYJSKO-FRANCUSKO-OSMAŃSKIE ===
+
+[[units]]
+unit_type = "al_highlanders"
+faction = "allies"
+col = 8
+row = 9
+name = "93. Pułk Górali (Cienka Czerwona Linia)"
+strength = 10
+experience = 170
+entrenchment = 2
+is_core = false
+
+[[units]]
+unit_type = "al_heavy_brigade"
+faction = "allies"
+col = 6
+row = 7
+name = "Ciężka Brygada (Gen. Scarlett)"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "al_light_brigade"
+faction = "allies"
+col = 4
+row = 5
+name = "Lekka Brygada (Lord Cardigan)"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "al_british_inf"
+faction = "allies"
+col = 6
+row = 10
+name = "I Dywizja Brytyjska"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "al_turkish_inf"
+faction = "allies"
+col = 10
+row = 9
+name = "Bataliony Osmańskie (Kadikoi)"
+strength = 10
+experience = 100
+entrenchment = 1
+is_core = true
+
+[[units]]
+unit_type = "al_field_art"
+faction = "allies"
+col = 7
+row = 10
+name = "Bateria Królewska (Kadikoi)"
+strength = 10
+experience = 120
+is_core = true
+
+[[units]]
+unit_type = "al_hq_staff"
+faction = "allies"
+col = 5
+row = 9
+name = "Sztab Sir Colina Campbella"
+strength = 10
+experience = 150
+is_core = false
+
+# === KORPUS ROSYJSKI GEN. LIPRANDIEGO I KAWALERIA RYŻOWA ===
+
+[[units]]
+unit_type = "ru_hussars"
+faction = "russia"
+col = 11
+row = 6
+name = "Huzarzy Kijowscy (Gen. Ryżow)"
+strength = 10
+experience = 130
+
+[[units]]
+unit_type = "ru_hussars"
+faction = "russia"
+col = 13
+row = 7
+name = "Ułani Ingermanlandzcy"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "ru_cossacks"
+faction = "russia"
+col = 15
+row = 6
+name = "Pułk Kozaków Dońskich"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "ru_jaegers"
+faction = "russia"
+col = 8
+row = 4
+name = "Pułk Dnieprowski (Reduta nr 3)"
+strength = 10
+experience = 110
+entrenchment = 2
+
+[[units]]
+unit_type = "ru_line_inf"
+faction = "russia"
+col = 14
+row = 4
+name = "Pułk Azowski (Reduta nr 1)"
+strength = 10
+experience = 110
+entrenchment = 2
+
+[[units]]
+unit_type = "ru_field_art"
+faction = "russia"
+col = 10
+row = 1
+name = "Bateria Wzgórz Fiediuchińskich"
+strength = 10
+experience = 120
+entrenchment = 1
+
+[[units]]
+unit_type = "ru_field_art"
+faction = "russia"
+col = 17
+row = 3
+name = "Bateria Doliny Północnej"
+strength = 10
+experience = 110
+entrenchment = 1
+
+[[units]]
+unit_type = "ru_line_inf"
+faction = "russia"
+col = 18
+row = 4
+name = "Pułk Ukraiński (Odwód)"
+strength = 10
+experience = 100
+entrenchment = 1
+
+[[reinforcements]]
+turn = 4
+unit_type = "al_light_brigade"
+faction = "allies"
+col = 1
+row = 2
+name = "4. Pułk Szaserów Afrykańskich"
+strength = 10
+experience = 150
+message = "Francuscy Szaserzy Afrykańscy (gen. d'Allonville) uderzają na rosyjskie baterie na Wzgórzach Fiediuchińskich!"
+
+[[reinforcements]]
+turn = 5
+unit_type = "al_french_zouaves"
+faction = "allies"
+col = 2
+row = 6
+name = "Brygada Francuska (Wzgórza Sapun)"
+strength = 10
+experience = 140
+message = "Francuska piechota schodzi ze Wzgórz Sapun, by wesprzeć kontratak na Grzbiet Woroncowa!"
