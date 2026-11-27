@@ -1,0 +1,486 @@
+use super::*;
+
+impl GameState {
+    /// Returns enemy unit IDs attackable by `unit_id` from its current position.
+    pub fn attackable_targets(&self, unit_id: u32) -> Vec<u32> {
+        let Some(unit) = self.unit_by_id(unit_id) else {
+            return Vec::new();
+        };
+        if unit.has_attacked || unit.ammo <= 0 || unit.strength <= 0 || unit.embarked {
+            return Vec::new();
+        }
+        let ut = self.unit_type(&unit.type_id);
+        let att_air = ut.is_air();
+        let respect_fow = unit.side == Side::Player && self.fow_enabled;
+
+        self.units
+            .iter()
+            .filter(|t| t.side != unit.side && t.strength > 0)
+            .filter(|t| !respect_fow || self.visible_hexes.contains(&t.pos))
+            .filter(|t| {
+                let dt = self.unit_type(&t.type_id);
+                let def_air = dt.is_air();
+                let d = unit.pos.distance(t.pos);
+                if def_air {
+                    if !ut.can_actively_attack_air() {
+                        return false;
+                    }
+                    if att_air {
+                        d >= 1 && d <= ut.range.max(1)
+                    } else {
+                        // Ground AntiAir / Naval can engage air directly overhead (d==0) or in range
+                        d <= ut.range.max(1)
+                    }
+                } else if att_air {
+                    // Air units attack ground targets directly underneath (d==0) or adjacent (d<=range)
+                    d <= ut.range.max(1)
+                } else {
+                    d >= 1 && d <= ut.range
+                }
+            })
+            .map(|t| t.id)
+            .collect()
+    }
+
+    /// Finds the strongest friendly support unit adjacent to `defender` with ammo > 0:
+    /// - Against ground close assaults (dist == 1): strongest ranged unit (`range >= 2`, non-air).
+    /// - Against air attacks: strongest nearby AntiAir (in AA range) or adjacent friendly AirFighter escort.
+    fn find_supporting_artillery(&self, attacker_id: u32, defender_id: u32) -> Option<u32> {
+        let att = self.unit_by_id(attacker_id)?;
+        let def = self.unit_by_id(defender_id)?;
+        let att_t = self.unit_type(&att.type_id);
+
+        if att_t.is_air() {
+            return self
+                .units
+                .iter()
+                .filter(|u| {
+                    if u.side != def.side || u.id == def.id || u.strength <= 0 || u.ammo <= 0 || u.embarked {
+                        return false;
+                    }
+                    let ut = self.unit_type(&u.type_id);
+                    if ut.air_attack <= 0 {
+                        return false;
+                    }
+                    let d = u.pos.distance(def.pos);
+                    match ut.class {
+                        UnitClass::AntiAir => d <= ut.range.max(1),
+                        UnitClass::AirFighter => d <= 1,
+                        _ => false,
+                    }
+                })
+                .max_by_key(|u| {
+                    let ut = self.unit_type(&u.type_id);
+                    u.strength * (ut.air_attack + u.stars())
+                })
+                .map(|u| u.id);
+        }
+
+        if att.pos.distance(def.pos) != 1 {
+            return None;
+        }
+
+        self.units
+            .iter()
+            .filter(|u| {
+                let ut = self.unit_type(&u.type_id);
+                u.side == def.side
+                    && u.id != def.id
+                    && u.strength > 0
+                    && u.ammo > 0
+                    && !u.embarked
+                    && !ut.is_air()
+                    && ut.range >= 2
+                    && u.pos.distance(def.pos) == 1
+            })
+            .max_by_key(|u| {
+                let ut = self.unit_type(&u.type_id);
+                let atk = if att_t.is_hard_target {
+                    ut.hard_attack
+                } else {
+                    ut.soft_attack
+                } + u.stars();
+                u.strength * atk
+            })
+            .map(|u| u.id)
+    }
+
+    /// Returns the highest command/support aura bonus provided by an adjacent living friendly unit.
+    pub fn aura_bonus_for(&self, unit_id: u32) -> i32 {
+        let Some(u) = self.unit_by_id(unit_id) else {
+            return 0;
+        };
+        let mut best = 0;
+        for ally in &self.units {
+            if ally.id != u.id
+                && ally.side == u.side
+                && ally.strength > 0
+                && ally.pos.distance(u.pos) == 1
+            {
+                let bonus = self.unit_type(&ally.type_id).aura_bonus;
+                if bonus > best {
+                    best = bonus;
+                }
+            }
+        }
+        best
+    }
+
+    pub fn preview_combat(&self, attacker_id: u32, defender_id: u32) -> Option<CombatPreview> {
+        let att = self.unit_by_id(attacker_id)?;
+        let def = self.unit_by_id(defender_id)?;
+        if att.embarked {
+            return None;
+        }
+        let att_t = self.unit_type(&att.type_id);
+        // Embarked defenders fight using their transport's defense, hard/soft target class, and retaliation!
+        let def_t = self.unit_effective_type(def);
+        let def_entrenchment = if def.embarked { 0 } else { def.entrenchment };
+
+        let att_air = att_t.is_air();
+        let def_air = def_t.is_air();
+        let dist = att.pos.distance(def.pos);
+        if att.ammo <= 0 {
+            return None;
+        }
+        if def_air {
+            if !att_t.can_actively_attack_air() {
+                return None;
+            }
+            if att_air {
+                if dist < 1 || dist > att_t.range.max(1) {
+                    return None;
+                }
+            } else if dist > att_t.range.max(1) {
+                return None;
+            }
+        } else if att_air {
+            if dist > att_t.range.max(1) {
+                return None;
+            }
+        } else if dist < 1 || dist > att_t.range {
+            return None;
+        }
+
+        let def_terrain = self.terrain_at(def.pos);
+        let att_terrain = self.terrain_at(att.pos);
+        let attacker_aura = self.aura_bonus_for(attacker_id);
+        let defender_aura = self.aura_bonus_for(defender_id);
+
+        // Defensive support fire (artillery/ranged vs ground, AntiAir/Fighter escort vs air) fires FIRST
+        let support_artillery_id = self.find_supporting_artillery(attacker_id, defender_id);
+        let expected_support_loss = if let Some(art_id) = support_artillery_id {
+            if let Some(art) = self.unit_by_id(art_id) {
+                let art_t = self.unit_type(&art.type_id);
+                let art_power = if att_air {
+                    art_t.air_attack
+                } else if att_t.is_hard_target {
+                    art_t.hard_attack
+                } else {
+                    art_t.soft_attack
+                } + art.stars()
+                    + self.aura_bonus_for(art_id);
+                let att_defense = if att_air {
+                    att_t.effective_air_defense() + att.stars() + attacker_aura
+                } else {
+                    let att_base = if att_terrain.is_close_terrain() {
+                        att_t.close_defense
+                    } else {
+                        att_t.defense
+                    };
+                    att_base + att_terrain.defense_bonus() + att.entrenchment + att.stars() + attacker_aura
+                };
+                let art_eff_str = (art.strength - art.suppressed).max(1);
+                calc_expected_damage(art_eff_str, art_power, att_defense).min(att.strength)
+            } else {
+                0
+            }
+        } else {
+            0
+        };
+
+        let retaliates = def.ammo > 0
+            && def.strength > 0
+            && if att_air {
+                def_t.air_attack > 0 && dist <= def_t.range.max(1)
+            } else if def_air {
+                dist <= def_t.range.max(1) && (def_t.soft_attack > 0 || def_t.hard_attack > 0)
+            } else if def.embarked {
+                dist <= def_t.range.max(1) && (def_t.soft_attack > 0 || def_t.hard_attack > 0)
+            } else {
+                dist <= def_t.range
+            };
+
+        let air_weather_penalty = if att_air && matches!(self.weather, Weather::Rain | Weather::Snow) {
+            2
+        } else {
+            0
+        };
+        let att_power = (if def_air {
+            att_t.air_attack
+        } else if def_t.is_hard_target {
+            att_t.hard_attack
+        } else {
+            att_t.soft_attack
+        } + att.stars()
+            + attacker_aura
+            - self.weather.attack_penalty()
+            - air_weather_penalty)
+        .max(1);
+
+        let terrain_bonus = if def_air { 0 } else { def_terrain.defense_bonus() };
+        let def_defense = if def_air {
+            def_t.effective_air_defense() + def.stars() + defender_aura
+        } else if att_air {
+            def_t.effective_air_defense() + def_entrenchment + def.stars() + defender_aura
+        } else {
+            let def_base = if def_terrain.is_close_terrain() {
+                def_t.close_defense
+            } else {
+                def_t.defense
+            };
+            def_base + terrain_bonus + def_entrenchment + def.stars() + defender_aura
+        };
+
+        // Attacker strength after surviving defensive support fire
+        let att_after_support = (att.strength - expected_support_loss).max(0);
+        let att_eff_str = (att_after_support - att.suppressed).max(0);
+        let exp_def_loss = if att_eff_str > 0 {
+            calc_expected_damage(att_eff_str, att_power, def_defense)
+        } else {
+            0
+        };
+
+        // Retaliation damage (accounting for initiative)
+        let exp_retal_loss = if retaliates && att_after_support > 0 {
+            let att_init = att_t.initiative + att.stars();
+            let def_init = def_t.initiative + def.stars() + if !def_air && def.entrenchment > 0 { 1 } else { 0 };
+
+            let def_firing_str = if att_init > def_init {
+                (def.strength - exp_def_loss - def.suppressed).max(0)
+            } else {
+                (def.strength - def.suppressed).max(1)
+            };
+
+            if def_firing_str == 0 {
+                0
+            } else {
+                let def_power = if att_air {
+                    def_t.air_attack
+                } else if att_t.is_hard_target {
+                    def_t.hard_attack
+                } else {
+                    def_t.soft_attack
+                } + def.stars()
+                    + defender_aura;
+                let att_defense = if att_air {
+                    att_t.effective_air_defense() + att.stars() + attacker_aura
+                } else if def_air {
+                    att_t.effective_air_defense() + att.entrenchment + att.stars() + attacker_aura
+                } else {
+                    let att_base = if att_terrain.is_close_terrain() {
+                        att_t.close_defense
+                    } else {
+                        att_t.defense
+                    };
+                    att_base + att_terrain.defense_bonus() + att.entrenchment + att.stars() + attacker_aura
+                };
+                calc_expected_damage(def_firing_str, def_power, att_defense)
+            }
+        } else {
+            0
+        };
+
+        let defender_trapped = !att_air
+            && !def_air
+            && dist == 1
+            && def_t.class != UnitClass::Fortification
+            && self.find_retreat_hex(defender_id, att.pos).is_none();
+
+        Some(CombatPreview {
+            attacker_id,
+            defender_id,
+            expected_attacker_loss: (expected_support_loss + exp_retal_loss).min(att.strength),
+            expected_defender_loss: exp_def_loss.min(def.strength),
+            expected_support_loss,
+            support_artillery_id,
+            retaliates,
+            terrain_bonus,
+            entrenchment: def.entrenchment,
+            defender_trapped,
+            attacker_aura,
+            defender_aura,
+        })
+    }
+
+    pub fn resolve_combat(
+        &mut self,
+        attacker_id: u32,
+        defender_id: u32,
+        is_ambush: bool,
+    ) -> Result<(i32, i32), String> {
+        if !is_ambush {
+            let att = self.unit_by_id(attacker_id).ok_or("Brak atakującego.")?;
+            if att.has_attacked {
+                return Err("Ta jednostka już atakowała w tej turze.".to_string());
+            }
+        }
+        let preview = self
+            .preview_combat(attacker_id, defender_id)
+            .ok_or("Nie można zaatakować tego celu.")?;
+
+        let (att_class, att_side, att_pos) = {
+            let a = self.unit_by_id(attacker_id).ok_or("Brak atakującego")?;
+            (self.unit_type(&a.type_id).class, a.side, a.pos)
+        };
+        let (att_name, def_name, att_str, def_str, def_pos, def_class, def_cost) = {
+            let a = self.unit_by_id(attacker_id).unwrap();
+            let d = self.unit_by_id(defender_id).unwrap();
+            let dt = self.unit_type(&d.type_id);
+            (a.name.clone(), d.name.clone(), a.strength, d.strength, d.pos, dt.class, dt.cost)
+        };
+
+        // 1. Resolve defensive artillery support fire FIRST (if applicable and not an ambush)
+        let mut support_loss = 0;
+        if !is_ambush {
+            if let Some(art_id) = preview.support_artillery_id {
+                let jitter_sup = self.combat_jitter();
+                support_loss = (preview.expected_support_loss + jitter_sup).clamp(0, att_str);
+                let art_name = self
+                    .unit_by_id(art_id)
+                    .map(|u| u.name.clone())
+                    .unwrap_or_else(|| "Artyleria".to_string());
+                if let Some(art) = self.unit_by_id_mut(art_id) {
+                    art.ammo = (art.ammo - 1).max(0);
+                    art.experience = (art.experience + support_loss * 10).min(500);
+                }
+                self.push_log(format!(
+                    "✹ Wsparcie: {} ostrzeliwuje {} (-{})!",
+                    art_name, att_name, support_loss
+                ));
+            }
+        }
+
+        let remaining_att_str = (att_str - support_loss).max(0);
+        let jitter_def = self.combat_jitter();
+        let jitter_att = self.combat_jitter();
+
+        let def_loss = if remaining_att_str > 0 {
+            (preview.expected_defender_loss + jitter_def).clamp(0, def_str)
+        } else {
+            0
+        };
+        let retal_expected = (preview.expected_attacker_loss - preview.expected_support_loss).max(0);
+        let retal_loss = if preview.retaliates
+            && !is_ambush
+            && remaining_att_str > 0
+            && (def_str - def_loss) > 0
+        {
+            (retal_expected + jitter_att).clamp(0, remaining_att_str)
+        } else {
+            0
+        };
+        let att_loss = (support_loss + retal_loss).min(att_str);
+
+        // Apply attacker state
+        if let Some(a) = self.unit_by_id_mut(attacker_id) {
+            a.strength = (a.strength - att_loss).max(0);
+            a.ammo = (a.ammo - 1).max(0);
+            if !is_ambush {
+                a.has_attacked = true;
+                a.has_moved = true;
+            }
+            a.experience = (a.experience + def_loss * 12).min(500);
+        }
+
+        // Apply defender state
+        if let Some(d) = self.unit_by_id_mut(defender_id) {
+            d.strength = (d.strength - def_loss).max(0);
+            if preview.retaliates && !is_ambush {
+                d.ammo = (d.ammo - 1).max(0);
+                d.experience = (d.experience + att_loss * 12).min(500);
+            }
+            if matches!(att_class, UnitClass::Artillery | UnitClass::Naval | UnitClass::AirBomber) {
+                d.entrenchment = (d.entrenchment - 1).max(0);
+                d.suppressed = (d.suppressed + 2).min(4);
+            } else if def_loss > 0 {
+                d.entrenchment = (d.entrenchment - 1).max(0);
+            }
+        }
+
+        // Retreat & Surrender in encirclement (classic Panzer General rule on close assault)
+        let mut retreat_note: Option<String> = None;
+        let def_remaining = self.unit_by_id(defender_id).map(|u| u.strength).unwrap_or(0);
+        let att_remaining = self.unit_by_id(attacker_id).map(|u| u.strength).unwrap_or(0);
+        let is_close_assault = att_pos.distance(def_pos) == 1;
+        let force_retreat = !is_ambush
+            && is_close_assault
+            && def_remaining > 0
+            && def_class != UnitClass::Fortification
+            && ((def_loss >= 3 && def_loss > att_loss)
+                || (def_remaining <= 3 && def_loss >= 2 && att_remaining > def_remaining));
+
+        if force_retreat {
+            if let Some(retreat_hex) = self.find_retreat_hex(defender_id, att_pos) {
+                if let Some(d) = self.unit_by_id_mut(defender_id) {
+                    d.pos = retreat_hex;
+                    d.entrenchment = 0;
+                    d.suppressed = (d.suppressed + 1).min(4);
+                }
+                retreat_note = Some(format!("↩ {} wycofuje się!", def_name));
+            } else {
+                // Encircled with no escape route -> Surrender + prestige bonus!
+                if let Some(d) = self.unit_by_id_mut(defender_id) {
+                    d.strength = 0;
+                }
+                let bonus = (def_cost / 4).max(25);
+                match att_side {
+                    Side::Player => self.player_prestige += bonus,
+                    Side::Enemy => self.enemy_prestige += bonus,
+                }
+                retreat_note = Some(format!(
+                    "🏳 {} okrążona bez drogi odwrotu — PODDAJE SIĘ! (+{} prestiżu)",
+                    def_name, bonus
+                ));
+            }
+        }
+
+        // Remove destroyed/surrendered units
+        let def_destroyed = self.unit_by_id(defender_id).is_none();
+        let att_destroyed = self.unit_by_id(attacker_id).is_none();
+        self.units.retain(|u| u.strength > 0);
+
+        let mut msg = format!(
+            "{} -> {}: straty -{} / -{}",
+            att_name, def_name, att_loss, def_loss
+        );
+        if def_destroyed && retreat_note.is_none() {
+            msg.push_str(&format!(" [{} zniszczona!]", def_name));
+        }
+        if att_destroyed {
+            msg.push_str(&format!(" [{} zniszczona!]", att_name));
+        }
+        self.push_log(msg);
+        if let Some(note) = retreat_note {
+            self.push_log(note);
+        }
+        self.last_move = None;
+
+        self.recompute_visibility();
+        self.check_outcome();
+        Ok((att_loss, def_loss))
+    }
+
+}
+
+fn calc_expected_damage(firing_strength: i32, attack: i32, defense: i32) -> i32 {
+    if firing_strength <= 0 {
+        return 0;
+    }
+    let diff = attack - defense;
+    // Per-strength hit probability scaled cleanly for 1..=10 strength units
+    let hit_rate = (0.30 + (diff as f64) * 0.045).clamp(0.05, 0.85);
+    let expected = (firing_strength as f64 * hit_rate).round() as i32;
+    expected.clamp(0, 10)
+}
+

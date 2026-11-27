@@ -1,0 +1,425 @@
+mod hq;
+mod input;
+
+use crate::ai::{AiStepResult, AiTurnRunner};
+use crate::data::LoadedCampaign;
+use crate::game::{overstrength_step_cost, upgrade_cost, CoreUnit, GameState, ScenarioOutcome, Side};
+use crate::gfx::{
+    pixel_screen_to_hex, BASE_HEX_DX, BASE_HEX_DY, DEFAULT_ZOOM_IDX, MARGIN_X, MARGIN_Y,
+    ZOOM_LEVELS,
+};
+use crate::hex::Hex;
+use crate::save::{default_save_path, read_save, read_save_summary, write_save, SaveGame, SavedScreen};
+use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+use ratatui::layout::Rect;
+use serde::{Deserialize, Serialize};
+use std::collections::{HashMap, HashSet};
+use std::time::{Duration, Instant};
+
+pub const MAX_CORE_UNITS: usize = 15;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ConfirmAction {
+    QuitApp,
+    LeaveScenario,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Screen {
+    MainMenu,
+    CampaignHQ,
+    Briefing,
+    Playing,
+    PurchaseModal,
+    UpgradeModal,
+    HelpModal,
+    ScenarioEnd,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HqMode {
+    Roster,
+    Upgrade,
+    Purchase,
+    Transport,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CampaignProgress {
+    pub campaign_idx: usize,
+    pub scenario_idx: usize,
+    pub prestige: i32,
+    pub core_army: Vec<CoreUnit>,
+    pub next_recruit_num: usize,
+}
+
+pub struct App {
+    pub campaigns: Vec<LoadedCampaign>,
+    pub dev_mode: bool,
+    pub pixel_mode: bool,
+    pub gfx_zoom_idx: usize,
+    pub gfx_font_size: (u16, u16),
+    pub gfx_protocol_label: &'static str,
+    pub selected_campaign: usize,
+    pub selected_scenario: usize,
+    pub progress: Option<CampaignProgress>,
+    pub hq_mode: HqMode,
+    pub hq_unit_idx: usize,
+    pub hq_sub_idx: usize,
+    pub screen: Screen,
+    pub game: Option<GameState>,
+    pub cursor: Hex,
+    /// Cursor hex rendered on the pixel-art map (updated on clicks/keyboard, NOT on mouse hover,
+    /// so hovering over hexes updates the text Inspector instantaneously without re-encoding Sixel).
+    pub gfx_cursor: Option<Hex>,
+    pub camera_col: i32,
+    pub camera_row: i32,
+    pub selected_unit_id: Option<u32>,
+    pub air_layer: bool,
+    pub reachable: HashMap<Hex, i32>,
+    pub transport_reachable: HashMap<Hex, i32>,
+    pub attackable_hexes: HashSet<Hex>,
+    pub purchase_index: usize,
+    pub purchase_deploy_hex: Option<Hex>,
+    pub upgrade_unit_id: Option<u32>,
+    pub upgrade_index: usize,
+    pub help_page: usize,
+    pub confirm_dialog: Option<ConfirmAction>,
+    pub status_message: Option<String>,
+    pub save_summary: Option<String>,
+    pub should_quit: bool,
+    /// Last rendered map inner rect for accurate mouse-to-hex picking.
+    pub map_rect: Rect,
+    /// Last rendered minimap inner rect for click-to-jump camera navigation.
+    pub minimap_rect: Rect,
+    /// Last rendered Load Game button rect on the Main Menu.
+    pub menu_load_rect: Rect,
+    /// Non-blocking animated Enemy AI turn state.
+    pub ai_runner: Option<AiTurnRunner>,
+    ai_next_step_at: Option<Instant>,
+    pub ai_highlight_actor: Option<Hex>,
+    pub ai_highlight_target: Option<Hex>,
+    pub ai_highlight_is_attack: bool,
+    pub ai_banner: Option<String>,
+}
+
+impl App {
+    pub fn new(
+        campaigns: Vec<LoadedCampaign>,
+        dev_mode: bool,
+        pixel_mode: bool,
+        gfx_font_size: (u16, u16),
+        gfx_protocol_label: &'static str,
+    ) -> Self {
+        let save_summary = read_save_summary(&default_save_path());
+        Self {
+            campaigns,
+            dev_mode,
+            pixel_mode,
+            gfx_zoom_idx: DEFAULT_ZOOM_IDX,
+            gfx_font_size,
+            gfx_protocol_label,
+            selected_campaign: 0,
+            selected_scenario: 0,
+            progress: None,
+            hq_mode: HqMode::Roster,
+            hq_unit_idx: 0,
+            hq_sub_idx: 0,
+            screen: Screen::MainMenu,
+            game: None,
+            cursor: Hex::new(0, 0),
+            gfx_cursor: None,
+            camera_col: 0,
+            camera_row: 0,
+            selected_unit_id: None,
+            air_layer: false,
+            reachable: HashMap::new(),
+            transport_reachable: HashMap::new(),
+            attackable_hexes: HashSet::new(),
+            purchase_index: 0,
+            purchase_deploy_hex: None,
+            upgrade_unit_id: None,
+            upgrade_index: 0,
+            help_page: 0,
+            confirm_dialog: None,
+            status_message: None,
+            save_summary,
+            should_quit: false,
+            map_rect: Rect::default(),
+            minimap_rect: Rect::default(),
+            menu_load_rect: Rect::default(),
+            ai_runner: None,
+            ai_next_step_at: None,
+            ai_highlight_actor: None,
+            ai_highlight_target: None,
+            ai_highlight_is_attack: false,
+            ai_banner: None,
+        }
+    }
+
+    pub fn gfx_zoom(&self) -> f32 {
+        ZOOM_LEVELS[self.gfx_zoom_idx.min(ZOOM_LEVELS.len() - 1)]
+    }
+
+    pub fn is_ai_animating(&self) -> bool {
+        self.ai_runner.is_some()
+    }
+
+    fn clear_ai_animation(&mut self) {
+        self.ai_runner = None;
+        self.ai_next_step_at = None;
+        self.ai_highlight_actor = None;
+        self.ai_highlight_target = None;
+        self.ai_highlight_is_attack = false;
+        self.ai_banner = None;
+    }
+
+    /// Advances animated AI turn when its timer fires. Returns true if state changed and needs redraw.
+    pub fn tick(&mut self) -> bool {
+        if self.ai_runner.is_none() {
+            return false;
+        }
+        if let Some(next_at) = self.ai_next_step_at {
+            if Instant::now() < next_at {
+                return false;
+            }
+        }
+
+        let Some(mut runner) = self.ai_runner.take() else {
+            return false;
+        };
+
+        if let Some(g) = self.game.as_mut() {
+            // Skip invisible Fog-of-War actions immediately; animate every visible enemy action
+            loop {
+                match runner.step(g) {
+                    AiStepResult::Action {
+                        actor_hex,
+                        target_hex,
+                        is_attack,
+                        visible,
+                        banner,
+                    } => {
+                        if visible {
+                            self.ai_highlight_actor = Some(actor_hex);
+                            self.ai_highlight_target = target_hex;
+                            self.ai_highlight_is_attack = is_attack;
+                            self.ai_banner = Some(banner);
+                            self.cursor = actor_hex;
+                            let delay_ms = if is_attack { 2320 } else { 1440 };
+                            self.ai_next_step_at =
+                                Some(Instant::now() + Duration::from_millis(delay_ms));
+                            self.ai_runner = Some(runner);
+                            return true;
+                        }
+                    }
+                    AiStepResult::Done => {
+                        g.end_enemy_turn();
+                        break;
+                    }
+                }
+            }
+        }
+
+        self.clear_ai_animation();
+        if let Some(g) = &self.game {
+            if g.outcome != ScenarioOutcome::Ongoing {
+                self.screen = Screen::ScenarioEnd;
+            }
+        }
+        true
+    }
+
+    fn skip_ai_animation(&mut self) {
+        if let (Some(mut runner), Some(g)) = (self.ai_runner.take(), self.game.as_mut()) {
+            while !matches!(runner.step(g), AiStepResult::Done) {}
+            g.end_enemy_turn();
+        }
+        self.clear_ai_animation();
+        if let Some(g) = &self.game {
+            if g.outcome != ScenarioOutcome::Ongoing {
+                self.screen = Screen::ScenarioEnd;
+            }
+        }
+    }
+
+    pub fn refresh_save_summary(&mut self) {
+        self.save_summary = read_save_summary(&default_save_path());
+    }
+
+    pub fn go_to_main_menu(&mut self) {
+        self.refresh_save_summary();
+        self.screen = Screen::MainMenu;
+    }
+
+    pub fn save_current_game(&mut self) {
+        let Some(prog) = self.progress.clone() else {
+            self.status_message = Some("Brak aktywnej kampanii do zapisania.".to_string());
+            return;
+        };
+        let Some(camp) = self.campaigns.get(prog.campaign_idx) else {
+            self.status_message = Some("Nie znaleziono danych kampanii.".to_string());
+            return;
+        };
+        let sc_name = camp
+            .scenarios
+            .get(prog.scenario_idx)
+            .map(|s| s.name.clone())
+            .unwrap_or_else(|| "Kampania".to_string());
+
+        let (screen, battle) = if self.screen == Screen::Playing {
+            (
+                SavedScreen::InBattle,
+                self.game.as_ref().map(|g| g.to_saved_state()),
+            )
+        } else {
+            (SavedScreen::CampaignHQ, None)
+        };
+
+        let save = SaveGame {
+            version: 1,
+            campaign_id: camp.meta.id.clone(),
+            campaign_name: camp.meta.name.clone(),
+            scenario_name: sc_name,
+            screen,
+            progress: prog,
+            battle,
+            cursor: Some(self.cursor),
+            camera_col: self.camera_col,
+            camera_row: self.camera_row,
+        };
+
+        let path = default_save_path();
+        match write_save(&path, &save) {
+            Ok(()) => {
+                self.save_summary = read_save_summary(&path);
+                self.status_message = Some(format!("Zapisano grę ({}).", path.display()));
+            }
+            Err(e) => {
+                self.status_message = Some(format!("Błąd zapisu: {}", e));
+            }
+        }
+    }
+
+    pub fn load_saved_game(&mut self) {
+        let path = default_save_path();
+        let save = match read_save(&path) {
+            Ok(s) => s,
+            Err(e) => {
+                self.status_message = Some(format!("Nie można wczytać zapisu: {}", e));
+                return;
+            }
+        };
+
+        let camp_idx = self
+            .campaigns
+            .iter()
+            .position(|c| c.meta.id == save.campaign_id)
+            .unwrap_or(save.progress.campaign_idx);
+        let Some(camp) = self.campaigns.get(camp_idx).cloned() else {
+            self.status_message = Some("Kampania z pliku zapisu nie istnieje.".to_string());
+            return;
+        };
+
+        let mut prog = save.progress;
+        prog.campaign_idx = camp_idx;
+        self.selected_campaign = camp_idx;
+        self.progress = Some(prog);
+        self.clear_selection();
+
+        match (save.screen, save.battle) {
+            (SavedScreen::InBattle, Some(battle)) if battle.scenario_index < camp.scenarios.len() => {
+                let state = GameState::from_saved_state(camp, battle);
+                self.cursor = save.cursor.unwrap_or(Hex::new(0, 0));
+                self.gfx_cursor = Some(self.cursor);
+                self.camera_col = save.camera_col;
+                self.camera_row = save.camera_row;
+                self.game = Some(state);
+                self.screen = Screen::Playing;
+                self.status_message = Some("Wczytano zapisaną bitwę!".to_string());
+            }
+            _ => {
+                self.game = None;
+                self.hq_mode = HqMode::Roster;
+                self.hq_unit_idx = 0;
+                self.hq_sub_idx = 0;
+                self.screen = Screen::CampaignHQ;
+                self.status_message = Some("Wczytano stan Sztabu Kampanii!".to_string());
+            }
+        }
+    }
+
+    pub fn current_campaign(&self) -> Option<&LoadedCampaign> {
+        let idx = self
+            .progress
+            .as_ref()
+            .map(|p| p.campaign_idx)
+            .unwrap_or(self.selected_campaign);
+        self.campaigns.get(idx)
+    }
+
+    pub fn current_scenario_idx(&self) -> usize {
+        self.progress.as_ref().map(|p| p.scenario_idx).unwrap_or(0)
+    }
+
+    pub fn start_new_campaign(&mut self, campaign_idx: usize) {
+        if let Some(camp) = self.campaigns.get(campaign_idx) {
+            if camp.scenarios.is_empty() {
+                return;
+            }
+            let start_idx = if self.dev_mode {
+                self.selected_scenario.min(camp.scenarios.len() - 1)
+            } else {
+                0
+            };
+            self.progress = Some(CampaignProgress {
+                campaign_idx,
+                scenario_idx: start_idx,
+                prestige: camp.scenarios[start_idx].player_prestige,
+                core_army: Vec::new(),
+                next_recruit_num: 1,
+            });
+            self.screen = Screen::Briefing;
+        }
+    }
+
+    pub fn launch_current_battle(&mut self) {
+        let Some(prog) = self.progress.clone() else {
+            return;
+        };
+        let Some(camp) = self.campaigns.get(prog.campaign_idx).cloned() else {
+            return;
+        };
+        if prog.scenario_idx >= camp.scenarios.len() {
+            self.screen = Screen::MainMenu;
+            return;
+        }
+
+        let core_opt = if prog.core_army.is_empty() {
+            None
+        } else {
+            Some(prog.core_army.as_slice())
+        };
+        let mut state =
+            GameState::new_with_core(camp, prog.scenario_idx, core_opt, Some(prog.prestige));
+        state.enter_deployment_phase();
+
+        let start_hex = state
+            .units
+            .iter()
+            .find(|u| u.side == Side::Player)
+            .map(|u| u.pos)
+            .unwrap_or(Hex::new(0, 0));
+        self.cursor = start_hex;
+        self.gfx_cursor = Some(start_hex);
+        self.camera_col = (start_hex.col - 3).max(0);
+        self.camera_row = (start_hex.row - 2).max(0);
+        self.selected_unit_id = None;
+        self.reachable.clear();
+        self.attackable_hexes.clear();
+        self.status_message = None;
+        self.game = Some(state);
+        self.screen = Screen::Playing;
+    }
+
+}

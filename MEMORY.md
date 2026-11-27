@@ -25,12 +25,12 @@
 - [src/main.rs](src/main.rs) — inicjalizacja terminala (`EnterAlternateScreen`, `EnableMouseCapture`), pętla zdarzeń klawiatury i myszy.
 - [src/hex.rs](src/hex.rs) — siatka heksagonalna *odd-q* (odległości, sąsiedzi, `line_to` dla LOS, pathfinding Dijkstry z ZoC i zatrzymywaniem ruchu na przeszkodach).
 - [src/data.rs](src/data.rs) — ładowanie kampanii z TOML (`CampaignMeta`, `UnitType`, `UnitClass` z ikonami UTF-8, `TerrainType`, `ScenarioDef`).
-- [src/game.rs](src/game.rs) — silnik gry: ruch, Strefa Kontroli (ZoC), walka (atak M/T, obrona O/B, teren, okopanie, inicjatywa, doświadczenie, artyleria bez kontrataku, twarda blokada podwójnego ataku), prognoza walki, Mgła Wojny (FoW) z LOS i zasadzkami, prestiż, uzupełnienia, werbunek, ulepszenia (`upgrades_to`), `CoreUnit` i `SavedBattleState`.
-- [src/ai.rs](src/ai.rs) — taktyczne AI przeciwnika (werbunek, uzupełnienia, ocena ataków, marsz na cele).
+- [src/game/](src/game/) — moduł silnika gry: `mod.rs` (struktury, inicjalizacja, warstwy Ziemia/Powietrze, FoW/LOS, zapis), `movement.rs` (pathfinding z transportem, ruch, cofanie, wsiadanie/wysiadanie `[m]`), `combat.rs` (walka M/T/L i O/B/L, wsparcie artylerii/plot., aura, odwrót/poddanie), `logistics.rs` (zaopatrzenie, paliwo, uzupełnienia, werbunek, ulepszenia, tury/pogoda/posiłki), `tests.rs` (testy i playtesty).
+- [src/ai.rs](src/ai.rs) — taktyczne AI przeciwnika (werbunek, uzupełnienia, paliwo, transport, ocena ataków, marsz na cele).
 - [src/save.rs](src/save.rs) — zapis/odczyt gry w formacie TOML (`saves/blitzterm_save.toml`), podsumowanie zapisu w Menu Głównym.
-- [src/app.rs](src/app.rs) — maszyna stanów UI (`MainMenu`, `CampaignHQ`, `Briefing`, `Playing`, `PurchaseModal`, `UpgradeModal`, `HelpModal`, `ScenarioEnd`), obsługa klawiatury i myszki (`screen_to_hex`).
-- [src/ui.rs](src/ui.rs) — renderowanie Ratatui z zaokrąglonymi ramkami (`BorderType::Rounded`), ulepszoną mapą tekstową 10×5 (bezszwowy teren RGB, pełnokolorowe żetony sztabowe, ciągłe rzeki/drogi) oraz integracją trybu pikselowego (hybrydowe Menu Główne i mapa bitwy).
-- [src/gfx.rs](src/gfx.rs) — proceduralny renderer pikselowy (`GfxRenderer`, `ratatui-image` Sixel/Kitty/iTerm2/Halfblocks): skalowalne heksy i żetony (`+`/`-`/`0`, 5 poziomów 85%–200%, domyślnie 130%), sprajty terenu i klas jednostek, cache klatek oraz pikselowy baner `BLITZTERM` i ilustracja kampanii w Menu Głównym.
+- [src/app/](src/app/) — maszyna stanów UI: `mod.rs` (`App`, animacja AI `tick`, zapis/odczyt), `hq.rs` (Sztab Kampanii), `input.rs` (klawiatura i mysz).
+- [src/ui/](src/ui/) — renderowanie Ratatui: `mod.rs` (dispatcher i palety), `menu.rs` (Menu, HQ, Odprawa, Koniec bitwy), `map.rs` (mapa tekstowa 10×5 i minimapa), `inspector.rs` (HUD i Inspektor), `modals.rs` (Werbunek, Ulepszenia, Pomoc `?`).
+- [src/gfx/](src/gfx/) — proceduralny renderer pikselowy (`GfxRenderer`, Sixel/Kitty/iTerm2/Halfblocks): `mod.rs` (cache, mapa pikselowa, baner/karty), `terrain.rs` (heksy, rzeki/drogi, lotniska, kosmos), `sprites.rs` (38 sprajtów `28×16`, żetony i czcionki bitmapowe).
 - `campaigns/` — katalog kampanii (dane rozgrywki).
 - `saves/blitzterm_save.toml` — lokalny plik zapisu stanu gry (tworzony podczas gry).
 

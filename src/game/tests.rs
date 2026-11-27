@@ -1,0 +1,1240 @@
+    use super::*;
+    use crate::ai::run_enemy_turn;
+    use crate::data::load_all_campaigns;
+    use std::path::Path;
+
+    #[test]
+    fn test_all_campaigns_load_and_validate() {
+        let campaigns = load_all_campaigns(Path::new("campaigns")).expect("campaigns must load");
+        assert!(!campaigns.is_empty(), "expected at least one campaign");
+
+        for camp in &campaigns {
+            assert!(!camp.scenarios.is_empty(), "campaign {} has no scenarios", camp.meta.id);
+            for (idx, sc) in camp.scenarios.iter().enumerate() {
+                let state = GameState::new(camp.clone(), idx, None);
+                assert!(state.width > 0 && state.height > 0);
+                for (r_idx, line) in sc.map.iter().enumerate() {
+                    assert_eq!(
+                        line.chars().count(),
+                        state.width,
+                        "row {} width mismatch in {}",
+                        r_idx,
+                        sc.id
+                    );
+                }
+
+                let mut occupied: HashSet<(Hex, bool)> = HashSet::new();
+                for u in &state.units {
+                    assert!(
+                        state.in_bounds(u.pos),
+                        "unit {} out of bounds in {}",
+                        u.name,
+                        sc.id
+                    );
+                    let ut = camp
+                        .unit_types
+                        .get(&u.type_id)
+                        .unwrap_or_else(|| panic!("unknown unit type {} in {}", u.type_id, sc.id));
+                    assert!(
+                        ut.class == UnitClass::Fortification
+                            || state.terrain_at(u.pos).move_cost(ut.class).is_some(),
+                        "unit {} placed on impassable terrain {:?} at {:?} in {}",
+                        u.name,
+                        state.terrain_at(u.pos),
+                        u.pos,
+                        sc.id
+                    );
+                    assert!(
+                        occupied.insert((u.pos, ut.is_air())),
+                        "overlapping unit at {:?} (air={}) in {}",
+                        u.pos,
+                        ut.is_air(),
+                        sc.id
+                    );
+                }
+
+                for r in &sc.reinforcements {
+                    assert!(
+                        state.in_bounds(Hex::new(r.col, r.row)),
+                        "reinforcement {} out of bounds in {}",
+                        r.name,
+                        sc.id
+                    );
+                    assert!(
+                        camp.unit_types.contains_key(&r.unit_type),
+                        "unknown reinforcement unit type {} in {}",
+                        r.unit_type,
+                        sc.id
+                    );
+                }
+
+                for obj in state.objectives.values() {
+                    assert!(
+                        state.in_bounds(obj.pos),
+                        "objective {} out of bounds in {}",
+                        obj.name,
+                        sc.id
+                    );
+                }
+            }
+        }
+    }
+
+    fn campaign_by_id(id: &str) -> LoadedCampaign {
+        load_all_campaigns(Path::new("campaigns"))
+            .expect("campaigns must load")
+            .into_iter()
+            .find(|c| c.meta.id == id)
+            .unwrap_or_else(|| panic!("campaign {} must exist", id))
+    }
+
+    #[test]
+    fn test_gameplay_loop_fow_purchase_and_ai() {
+        let camp = campaign_by_id("napoleonic");
+        let mut game = GameState::new(camp.clone(), 0, None);
+
+        // FoW should reveal some hexes but not the whole map
+        assert!(!game.visible_hexes.is_empty());
+        assert!(game.visible_hexes.len() < game.width * game.height);
+
+        // Purchase a unit on open player deploy hex
+        let deploy_hexes = game.available_deploy_hexes(Side::Player);
+        assert!(!deploy_hexes.is_empty());
+        let pre_count = game.units.len();
+        game.purchase_unit(Side::Player, "fr_line_inf", deploy_hexes[0])
+            .expect("purchase should succeed");
+        assert_eq!(game.units.len(), pre_count + 1);
+
+        // End player turn and run AI turn
+        game.end_player_turn();
+        run_enemy_turn(&mut game);
+        assert_eq!(game.turn, 2);
+        assert_eq!(game.active_side, Side::Player);
+
+        // Core army carryover (only core units carry over; scenario auxiliaries deploy alongside them)
+        let core = game.extract_core_army();
+        assert!(!core.is_empty());
+        let next_battle = GameState::new_with_core(camp.clone(), 1, Some(&core), Some(500));
+        assert_eq!(
+            next_battle
+                .units
+                .iter()
+                .filter(|u| u.side == Side::Player && u.is_core)
+                .count(),
+            core.len()
+        );
+        assert!(
+            next_battle
+                .units
+                .iter()
+                .any(|u| u.side == Side::Player && !u.is_core),
+            "expected at least one auxiliary unit in scenario 2"
+        );
+        // Validate upgrade chains for ALL campaigns (Napoleonic + Civil War + future)
+        for c in load_all_campaigns(Path::new("campaigns")).unwrap() {
+            for ut in &c.unit_list {
+                for target in &ut.upgrades_to {
+                    assert!(
+                        c.unit_types.contains_key(target),
+                        "invalid upgrade target {} on {} in {}",
+                        target,
+                        ut.id,
+                        c.meta.id
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_river_stops_movement_and_double_attack_blocked() {
+        let camp = campaign_by_id("napoleonic");
+        let mut game = GameState::new(camp.clone(), 0, None);
+        game.fow_enabled = false;
+
+        // Place a cavalry unit on (4, 1) next to river column 5 in Austerlitz
+        // Row 1 col 5 is 'r' (River); cavalry should be able to enter (5,1) but NOT pass through to (6,1) via river!
+        if let Some(u) = game.units.iter_mut().find(|u| u.side == Side::Player && u.type_id == "fr_hussar") {
+            u.pos = Hex::new(4, 1);
+            let uid = u.id;
+            let reach = game.reachable_for_unit(uid);
+            assert!(reach.contains_key(&Hex::new(5, 1)), "cavalry can enter river hex");
+            // Artillery cannot enter river hexes at all
+            assert!(TerrainType::River.move_cost(UnitClass::Artillery).is_none());
+        }
+
+        // Double attack guard
+        let (att_id, def_id) = {
+            let a = game.units.iter().find(|u| u.side == Side::Player).unwrap().id;
+            let d = game.units.iter().find(|u| u.side == Side::Enemy).unwrap().id;
+            (a, d)
+        };
+        if let Some(a) = game.unit_by_id_mut(att_id) {
+            a.pos = Hex::new(8, 3);
+            a.has_attacked = false;
+        }
+        if let Some(d) = game.unit_by_id_mut(def_id) {
+            d.pos = Hex::new(9, 3);
+            d.strength = 10;
+        }
+        assert!(game.resolve_combat(att_id, def_id, false).is_ok());
+        // Second attack in the same turn must fail even if both survived
+        if game.unit_by_id(att_id).is_some() && game.unit_by_id(def_id).is_some() {
+            assert!(game.resolve_combat(att_id, def_id, false).is_err());
+        }
+
+        // Save/Load battle roundtrip
+        let saved = game.to_saved_state();
+        let restored = GameState::from_saved_state(camp, saved);
+        assert_eq!(restored.turn, game.turn);
+        assert_eq!(restored.units.len(), game.units.len());
+        assert_eq!(restored.player_prestige, game.player_prestige);
+    }
+
+    #[test]
+    fn test_undo_move_works_and_ambush_blocks_undo() {
+        let camp = campaign_by_id("napoleonic");
+        let mut game = GameState::new(camp, 0, None);
+
+        // Pick a player unit, move it, and undo
+        let uid = game
+            .units
+            .iter()
+            .find(|u| u.side == Side::Player && u.type_id == "fr_old_guard")
+            .unwrap()
+            .id;
+        let orig_pos = game.unit_by_id(uid).unwrap().pos;
+        let reach = game.reachable_for_unit(uid);
+        let dest = *reach.keys().next().unwrap();
+
+        game.move_unit(uid, dest).expect("move should succeed");
+        assert_eq!(game.unit_by_id(uid).unwrap().pos, dest);
+        assert!(game.unit_by_id(uid).unwrap().has_moved);
+
+        let (undone_id, back_pos) = game.undo_last_move().expect("undo should succeed");
+        assert_eq!(undone_id, uid);
+        assert_eq!(back_pos, orig_pos);
+        assert_eq!(game.unit_by_id(uid).unwrap().pos, orig_pos);
+        assert!(!game.unit_by_id(uid).unwrap().has_moved);
+
+        // Second undo must fail
+        assert!(game.undo_last_move().is_err());
+    }
+
+    #[test]
+    fn test_defensive_artillery_support() {
+        let camp = campaign_by_id("napoleonic");
+        let mut game = GameState::new(camp, 0, None);
+        game.fow_enabled = false;
+
+        // Place a player infantry adjacent to an enemy infantry backed by an adjacent enemy artillery
+        let att_id = game
+            .units
+            .iter()
+            .find(|u| u.side == Side::Player && u.type_id == "fr_line_inf")
+            .unwrap()
+            .id;
+        let def_id = game
+            .units
+            .iter()
+            .find(|u| u.side == Side::Enemy && u.type_id == "co_line_inf")
+            .unwrap()
+            .id;
+        let art_id = game
+            .units
+            .iter()
+            .find(|u| u.side == Side::Enemy && u.type_id == "co_artillery")
+            .unwrap()
+            .id;
+
+        game.unit_by_id_mut(att_id).unwrap().pos = Hex::new(11, 8);
+        game.unit_by_id_mut(def_id).unwrap().pos = Hex::new(12, 8);
+        game.unit_by_id_mut(art_id).unwrap().pos = Hex::new(13, 8);
+        let art_ammo_before = game.unit_by_id(art_id).unwrap().ammo;
+
+        let preview = game.preview_combat(att_id, def_id).expect("preview");
+        assert_eq!(preview.support_artillery_id, Some(art_id));
+        assert!(preview.expected_support_loss > 0);
+
+        game.resolve_combat(att_id, def_id, false).expect("combat");
+        assert_eq!(
+            game.unit_by_id(art_id).unwrap().ammo,
+            art_ammo_before - 1,
+            "supporting artillery must consume 1 ammo"
+        );
+
+        // If artillery has 0 ammo, it cannot support
+        game.unit_by_id_mut(art_id).unwrap().ammo = 0;
+        if let Some(a) = game.unit_by_id_mut(att_id) {
+            a.has_attacked = false;
+            a.strength = 10;
+        }
+        if let Some(d) = game.unit_by_id_mut(def_id) {
+            d.strength = 10;
+        }
+        let preview_no_ammo = game.preview_combat(att_id, def_id).expect("preview");
+        assert_eq!(preview_no_ammo.support_artillery_id, None);
+    }
+
+    #[test]
+    fn test_panzer_general_universal_mechanics() {
+        let nap = campaign_by_id("napoleonic");
+        let mut game = GameState::new(nap.clone(), 0, None);
+        game.fow_enabled = false;
+
+        // 1. Deployment phase: redeploy/swap player unit inside deployment zone
+        game.enter_deployment_phase();
+        assert!(game.deployment_phase);
+        let p_unit_id = game.units.iter().find(|u| u.side == Side::Player).unwrap().id;
+        let orig_pos = game.unit_by_id(p_unit_id).unwrap().pos;
+        let alt_hex = *game
+            .deployment_hexes
+            .iter()
+            .find(|&&h| h != orig_pos && game.unit_at(h).is_none() && game.terrain_at(h).move_cost(UnitClass::Infantry).is_some())
+            .expect("need free deployment hex");
+        game.redeploy_unit(p_unit_id, alt_hex).expect("redeploy should succeed");
+        assert_eq!(game.unit_by_id(p_unit_id).unwrap().pos, alt_hex);
+        game.finish_deployment();
+        assert!(!game.deployment_phase);
+
+        // 2. Recon Move (multi-hop movement for Skirmisher)
+        let recon_id = game
+            .units
+            .iter()
+            .find(|u| u.side == Side::Player && game.unit_type(&u.type_id).class == UnitClass::Skirmisher)
+            .unwrap()
+            .id;
+        // Move to open plain with no adjacent enemies
+        game.unit_by_id_mut(recon_id).unwrap().pos = Hex::new(2, 6);
+        game.unit_by_id_mut(recon_id).unwrap().has_moved = false;
+        game.unit_by_id_mut(recon_id).unwrap().movement_left = 4;
+        // Clear any units near (2,6)..(4,6)
+        game.units.retain(|u| u.id == recon_id || u.pos.distance(Hex::new(3, 6)) > 2);
+        let hop1 = Hex::new(3, 6);
+        game.move_unit(recon_id, hop1).expect("recon hop 1");
+        let after_hop1 = game.unit_by_id(recon_id).unwrap();
+        assert!(!after_hop1.has_moved, "skirmisher should still be able to move after 1-cost hop");
+        assert!(after_hop1.movement_left > 0);
+        let hop2 = Hex::new(4, 6);
+        game.move_unit(recon_id, hop2).expect("recon hop 2");
+
+        // 3. Supply / Encirclement (0 enemies = 100%, 1 enemy = 50%, 2 enemies = 0% blocks reinforce)
+        let mut game2 = GameState::new(nap.clone(), 0, None);
+        game2.fow_enabled = false;
+        let u_id = game2.units.iter().find(|u| u.side == Side::Player).unwrap().id;
+        let enemies: Vec<u32> = game2.units.iter().filter(|u| u.side == Side::Enemy).map(|u| u.id).collect();
+        let center = Hex::new(10, 7);
+        game2.units.retain(|u| u.id == u_id || u.id == enemies[0] || u.id == enemies[1]);
+        game2.unit_by_id_mut(u_id).unwrap().pos = center;
+        game2.unit_by_id_mut(u_id).unwrap().strength = 6;
+        game2.unit_by_id_mut(enemies[0]).unwrap().pos = Hex::new(1, 1);
+        game2.unit_by_id_mut(enemies[1]).unwrap().pos = Hex::new(1, 2);
+        assert_eq!(game2.supply_level(u_id), 100);
+
+        let nbs = center.neighbors();
+        game2.unit_by_id_mut(enemies[0]).unwrap().pos = nbs[0];
+        assert_eq!(game2.supply_level(u_id), 50);
+
+        game2.unit_by_id_mut(enemies[1]).unwrap().pos = nbs[3];
+        assert_eq!(game2.supply_level(u_id), 0);
+        assert!(game2.reinforce_unit(u_id, false).is_err(), "encircled unit must not reinforce");
+
+        // 4. Weather effects (spotting & attack penalty)
+        assert_eq!(Weather::Clear.spotting_penalty(), 0);
+        assert_eq!(Weather::Rain.spotting_penalty(), 1);
+        assert_eq!(Weather::Mud.attack_penalty(), 1);
+        assert_eq!(Weather::Snow.extra_move_cost(TerrainType::Clear, UnitClass::Infantry), 1);
+        assert_eq!(Weather::Snow.extra_move_cost(TerrainType::Road, UnitClass::Infantry), 0);
+
+        // 5. Overstrength carryover (strength 12 preserved into next battle)
+        let over_core = vec![CoreUnit {
+            type_id: "fr_line_inf".to_string(),
+            name: "1. Weterani".to_string(),
+            strength: 12,
+            experience: 300,
+            transport_id: None,
+        }];
+        assert_eq!(over_core[0].max_overstrength(), 13);
+        let os_battle = GameState::new_with_core(nap.clone(), 1, Some(&over_core), Some(500));
+        let deployed_os = os_battle
+            .units
+            .iter()
+            .find(|u| u.name == "1. Weterani")
+            .expect("overstrength unit deployed");
+        assert_eq!(deployed_os.strength, 12);
+
+        // 6. Branching campaign routing
+        let mut branch_game = GameState::new(nap.clone(), 0, None);
+        branch_game.scenario.next_on_major = Some(nap.scenarios[2].id.clone());
+        branch_game.scenario.next_on_minor = Some(nap.scenarios[1].id.clone());
+        branch_game.outcome = ScenarioOutcome::MajorVictory;
+        assert_eq!(branch_game.next_scenario_index(), Some(2));
+        branch_game.outcome = ScenarioOutcome::MinorVictory;
+        assert_eq!(branch_game.next_scenario_index(), Some(1));
+
+        // 7. Scripted historical weather transitions between turns (Austerlitz: Overcast -> Clear on turn 4)
+        let mut w_game = GameState::new(nap.clone(), 0, None);
+        assert_eq!(w_game.weather, Weather::Overcast);
+        w_game.end_enemy_turn(); // turn 2
+        assert_eq!(w_game.weather, Weather::Overcast);
+        w_game.end_enemy_turn(); // turn 3 -> forecast should show Clear for turn 4
+        assert_eq!(w_game.weather, Weather::Overcast);
+        assert_eq!(w_game.next_weather, Weather::Clear);
+        w_game.end_enemy_turn(); // turn 4 -> Sun of Austerlitz!
+        assert_eq!(w_game.weather, Weather::Clear);
+
+        // 8. Naval movement rules (Water=1, River/Bridge=2, Land=impassable) & Civil War Hampton Roads monitor
+        assert_eq!(TerrainType::Water.move_cost(UnitClass::Naval), Some(1));
+        assert_eq!(TerrainType::River.move_cost(UnitClass::Naval), Some(2));
+        assert_eq!(TerrainType::Bridge.move_cost(UnitClass::Naval), Some(2));
+        assert_eq!(TerrainType::Clear.move_cost(UnitClass::Naval), None);
+        assert_eq!(TerrainType::Forest.move_cost(UnitClass::Naval), None);
+        assert_eq!(TerrainType::Fort.move_cost(UnitClass::Naval), None);
+
+        let cw = campaign_by_id("civil_war");
+        // Light cavalry (spotting >= 4) also has Recon Move, whereas heavy cuirassiers do not
+        assert!(nap.unit_types["fr_hussar"].has_recon_move());
+        assert!(!nap.unit_types["fr_cuirassier"].has_recon_move());
+        assert!(cw.unit_types["us_cavalry"].has_recon_move());
+
+        let hr_idx = cw
+            .scenarios
+            .iter()
+            .position(|s| s.id == "hampton_roads_1862")
+            .expect("hampton_roads_1862 must exist");
+        let hr = GameState::new(cw, hr_idx, None);
+        let monitor_id = hr
+            .units
+            .iter()
+            .find(|u| u.type_id == "us_monitor")
+            .expect("USS Monitor must be present")
+            .id;
+        let naval_reach = hr.reachable_for_unit(monitor_id);
+        assert!(!naval_reach.is_empty(), "USS Monitor must be able to sail in Hampton Roads");
+        assert!(
+            naval_reach
+                .keys()
+                .all(|&h| hr.terrain_at(h).move_cost(UnitClass::Naval).is_some()),
+            "Naval unit must never reach land hexes"
+        );
+    }
+
+    /// Tactical player bot for automated playtesting & scenario balance checks.
+    fn play_tactical_player_turn(game: &mut GameState) {
+        // Recruit a replacement unit in battle if player has spare prestige and open deploy hex
+        let p_count = game.units.iter().filter(|u| u.side == Side::Player && u.strength > 0).count();
+        if p_count < 10 && game.player_prestige >= 220 {
+            if let Some(hex) = game.available_deploy_hexes(Side::Player).into_iter().next() {
+                if let Some(tid) = game
+                    .purchasable_units(Side::Player)
+                    .into_iter()
+                    .find(|u| u.class == UnitClass::Infantry && u.cost >= 100 && u.cost <= game.player_prestige)
+                    .map(|u| u.id.clone())
+                {
+                    let _ = game.purchase_unit(Side::Player, &tid, hex);
+                }
+            }
+        }
+
+        // Order: Artillery & Naval bombard first, then Skirmishers/Cavalry, then Infantry
+        let mut ids: Vec<u32> = game
+            .units
+            .iter()
+            .filter(|u| u.side == Side::Player && u.strength > 0)
+            .map(|u| u.id)
+            .collect();
+        ids.sort_by_key(|&id| {
+            let cls = game.unit_type(&game.unit_by_id(id).unwrap().type_id).class;
+            match cls {
+                UnitClass::Artillery | UnitClass::Naval => 0,
+                UnitClass::Skirmisher => 1,
+                UnitClass::Cavalry => 2,
+                _ => 3,
+            }
+        });
+
+        for uid in ids {
+            if game.outcome != ScenarioOutcome::Ongoing {
+                return;
+            }
+            let Some(u) = game.unit_by_id(uid).cloned() else {
+                continue;
+            };
+            if u.ammo <= 0 {
+                let _ = game.resupply_unit(uid);
+                continue;
+            }
+            if u.strength <= 5 && game.supply_level(uid) >= 50 {
+                if let Some(cost) = game.reinforce_cost(uid, true) {
+                    if game.player_prestige >= cost && game.reinforce_unit(uid, true).is_ok() {
+                        continue;
+                    }
+                } else if let Some(cost) = game.reinforce_cost(uid, false) {
+                    if game.player_prestige >= cost && game.reinforce_unit(uid, false).is_ok() {
+                        continue;
+                    }
+                }
+            }
+
+            let ut = game.unit_type(&u.type_id).clone();
+
+            // Helper: best attack target from current hex
+            let best_target = |g: &GameState, attacker_id: u32| -> Option<(u32, i32)> {
+                g.attackable_targets(attacker_id)
+                    .into_iter()
+                    .filter_map(|tid| {
+                        let p = g.preview_combat(attacker_id, tid)?;
+                        let def = g.unit_by_id(tid)?;
+                        let mut score = p.expected_defender_loss * 12 - p.expected_attacker_loss * 10;
+                        if p.expected_defender_loss >= def.strength {
+                            score += 25;
+                        }
+                        if p.defender_trapped {
+                            score += 18;
+                        }
+                        if !p.retaliates {
+                            score += 15;
+                        }
+                        Some((tid, score))
+                    })
+                    .max_by_key(|&(_, s)| s)
+            };
+
+            // Ranged units fire first if target in range
+            if ut.range >= 2 {
+                if let Some((tid, score)) = best_target(game, uid) {
+                    if score >= 0 {
+                        let _ = game.resolve_combat(uid, tid, false);
+                        continue;
+                    }
+                }
+            }
+
+            // Capture an enemy victory hex immediately if reachable
+            let reach = game.reachable_for_unit(uid);
+            if ut.can_capture {
+                if let Some(&cap) = reach.keys().find(|&&h| {
+                    game.objectives
+                        .get(&h)
+                        .map(|o| o.is_victory_hex && o.owner != Some(Side::Player))
+                        .unwrap_or(false)
+                }) {
+                    if game.move_unit(uid, cap).is_ok() {
+                        if let Some((tid, score)) = best_target(game, uid) {
+                            if score >= -4 {
+                                let _ = game.resolve_combat(uid, tid, false);
+                            }
+                        }
+                        continue;
+                    }
+                }
+            }
+
+            // Attack from current position if very favorable
+            if let Some((tid, score)) = best_target(game, uid) {
+                if score >= 8 {
+                    let _ = game.resolve_combat(uid, tid, false);
+                    continue;
+                }
+            }
+
+            // Otherwise advance toward nearest enemy victory hex (or enemy unit for naval/artillery)
+            if !reach.is_empty() {
+                let goal = game
+                    .objectives
+                    .values()
+                    .filter(|o| o.is_victory_hex && o.owner != Some(Side::Player))
+                    .map(|o| o.pos)
+                    .min_by_key(|&p| u.pos.distance(p))
+                    .or_else(|| {
+                        game.units
+                            .iter()
+                            .filter(|e| e.side == Side::Enemy && e.strength > 0)
+                            .map(|e| e.pos)
+                            .min_by_key(|&p| u.pos.distance(p))
+                    });
+
+                if let Some(goal_pos) = goal {
+                    let desired_dist = if ut.range >= 2 { ut.range } else { 1 };
+                    let best_hex = reach
+                        .keys()
+                        .copied()
+                        .min_by_key(|&h| {
+                            let d = h.distance(goal_pos);
+                            let dist_err = (d - desired_dist).abs();
+                            let terrain_pen = if game.terrain_at(h) == TerrainType::River && ut.class != UnitClass::Naval {
+                                3
+                            } else {
+                                0
+                            };
+                            (dist_err * 3 + d + terrain_pen, -game.terrain_at(h).defense_bonus())
+                        });
+                    if let Some(dest) = best_hex {
+                        let _ = game.move_unit(uid, dest);
+                        if let Some((tid, score)) = best_target(game, uid) {
+                            if score >= -2 {
+                                let _ = game.resolve_combat(uid, tid, false);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    #[ignore]
+    fn playtest_balance_report() {
+        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
+
+        // 1. Detailed turn-by-turn playtest of Fort Henry & Donelson (Naval + Weather + Land)
+        let cw = campaign_by_id("civil_war");
+        let mut g = GameState::new(cw, 1, None);
+        g.fow_enabled = false;
+        println!("\n=== SZCZEGÓŁOWY PLAYTEST: {} ===", g.scenario.name);
+        while g.outcome == ScenarioOutcome::Ongoing && g.turn <= g.max_turns + 1 {
+            let t = g.turn;
+            let w = g.weather.label();
+            play_tactical_player_turn(&mut g);
+            if g.outcome == ScenarioOutcome::Ongoing {
+                g.end_player_turn();
+                run_enemy_turn(&mut g);
+            }
+            let p_cnt = g.units.iter().filter(|u| u.side == Side::Player && u.strength > 0).count();
+            let e_cnt = g.units.iter().filter(|u| u.side == Side::Enemy && u.strength > 0).count();
+            let (own, tot) = g.victory_hex_counts();
+            println!(
+                "  Tura {:>2}/{:<2} | Pogoda: {:<10} | Cele: {}/{} | USA: {:>2} | CSA: {:>2} | Prestiż: {:>4} | Wynik: {:?}",
+                t, g.max_turns, w, own, tot, p_cnt, e_cnt, g.player_prestige, g.outcome
+            );
+        }
+
+        // 2. Balance sweep across ALL 19 scenarios
+        println!("\n=== RAPORT BALANSU WSZYSTKICH 19 SCENARIUSZY (BOT GRACZA vs AI) ===");
+        for camp in &campaigns {
+            println!("\nKampania: {}", camp.meta.name);
+            for (idx, sc) in camp.scenarios.iter().enumerate() {
+                let mut st = GameState::new(camp.clone(), idx, None);
+                st.fow_enabled = false;
+                while st.outcome == ScenarioOutcome::Ongoing && st.turn <= st.max_turns + 1 {
+                    play_tactical_player_turn(&mut st);
+                    if st.outcome == ScenarioOutcome::Ongoing {
+                        st.end_player_turn();
+                        run_enemy_turn(&mut st);
+                    }
+                }
+                let p_cnt = st.units.iter().filter(|u| u.side == Side::Player && u.strength > 0).count();
+                let e_cnt = st.units.iter().filter(|u| u.side == Side::Enemy && u.strength > 0).count();
+                let (own, tot) = st.victory_hex_counts();
+                println!(
+                    "  {:<28} | {:<12?} | Tura {:>2}/{:<2} (Maj<={:<2}) | Cele {}/{} | Gracz {:>2} vs AI {:>2} | P:{:>4}",
+                    sc.name, st.outcome, st.turn.min(st.max_turns), st.max_turns, st.major_victory_turns, own, tot, p_cnt, e_cnt, st.player_prestige
+                );
+            }
+        }
+    }
+
+    #[test]
+    #[ignore]
+    fn playtest_full_campaigns() {
+        for camp_id in [
+            "napoleonic",
+            "civil_war",
+            "punic_wars",
+            "middle_earth",
+            "crimean",
+            "solar_expanse",
+        ] {
+            let camp = campaign_by_id(camp_id);
+            println!("\n============================================================");
+            println!("  SYMULACJA PEŁNEJ KAMPANII: {} ({})", camp.meta.name, camp.meta.years);
+            println!("============================================================");
+
+            let mut sc_idx = 0usize;
+            let mut prestige = camp.scenarios[0].player_prestige;
+            let mut core_army: Vec<CoreUnit> = Vec::new();
+            let mut battle_num = 1usize;
+
+            loop {
+                let core_opt = if core_army.is_empty() {
+                    None
+                } else {
+                    Some(core_army.as_slice())
+                };
+                let mut st = GameState::new_with_core(camp.clone(), sc_idx, core_opt, Some(prestige));
+                st.fow_enabled = false;
+
+                while st.outcome == ScenarioOutcome::Ongoing && st.turn <= st.max_turns + 1 {
+                    play_tactical_player_turn(&mut st);
+                    if st.outcome == ScenarioOutcome::Ongoing {
+                        st.end_player_turn();
+                        run_enemy_turn(&mut st);
+                    }
+                }
+
+                let (own, tot) = st.victory_hex_counts();
+                let survivors = st.extract_core_army();
+                let avg_stars = if survivors.is_empty() {
+                    0.0
+                } else {
+                    survivors.iter().map(|c| c.stars() as f64).sum::<f64>() / survivors.len() as f64
+                };
+                let max_str = survivors.iter().map(|c| c.strength).max().unwrap_or(0);
+                let bonus = match st.outcome {
+                    ScenarioOutcome::MajorVictory => 150,
+                    ScenarioOutcome::MinorVictory => 80,
+                    _ => 0,
+                };
+                prestige = st.player_prestige + bonus;
+
+                println!(
+                    "  Bitwa #{}: {:<26} | {:<12?} | Tura {:>2}/{:<2} | Cele {}/{} | Rdzeń: {:>2} (śr. {:.1}★, max siła {}) | P:{}",
+                    battle_num,
+                    st.scenario.name,
+                    st.outcome,
+                    st.turn.min(st.max_turns),
+                    st.max_turns,
+                    own,
+                    tot,
+                    survivors.len(),
+                    avg_stars,
+                    max_str,
+                    prestige
+                );
+
+                if !matches!(st.outcome, ScenarioOutcome::MajorVictory | ScenarioOutcome::MinorVictory) {
+                    println!("  >>> KAMPANIA ZATRZYMANA NA BITWIE: {}", st.scenario.name);
+                    break;
+                }
+
+                let Some(next_idx) = st.next_scenario_index() else {
+                    println!("  >>> TRIUMF! UKOŃCZONO CAŁĄ KAMPANIĘ ({} bitew)!", battle_num);
+                    break;
+                };
+
+                // Simulate Campaign HQ between battles:
+                // 1. Reinforce wounded core units (elite if >= 1 star, regular otherwise)
+                core_army = survivors;
+                let mut hq_actions = Vec::new();
+                for cu in &mut core_army {
+                    if cu.strength < 10 {
+                        let ut_cost = camp.unit_types.get(&cu.type_id).map(|u| u.cost).unwrap_or(100);
+                        let missing = 10 - cu.strength;
+                        let elite = cu.stars() >= 1;
+                        let base = ((ut_cost * missing) as f64 / 10.0).ceil() as i32;
+                        let cost = if elite { (base * 3) / 2 } else { base }.max(10);
+                        if prestige >= cost {
+                            prestige -= cost;
+                            if !elite {
+                                cu.experience = (cu.experience * cu.strength) / 10;
+                            }
+                            cu.strength = 10;
+                        }
+                    }
+                }
+                // 2. First rebuild core army size up to at least 8 units so we don't enter big battles outnumbered
+                let fid = camp.meta.player_faction.id.clone();
+                if core_army.len() < 8 {
+                    if let Some(inf) = camp
+                        .unit_list
+                        .iter()
+                        .find(|u| u.faction == fid && u.class == UnitClass::Infantry && u.cost >= 100)
+                    {
+                        while core_army.len() < 8 && prestige >= inf.cost {
+                            prestige -= inf.cost;
+                            core_army.push(CoreUnit {
+                                type_id: inf.id.clone(),
+                                name: format!("Nowy {}", inf.name),
+                                strength: 10,
+                                experience: 0,
+                                transport_id: None,
+                            });
+                            hq_actions.push(format!("Werbunek:{}", inf.short));
+                        }
+                    }
+                }
+                // 3. Upgrade core units along upgrades_to when affordable
+                for cu in &mut core_army {
+                    if let Some(from) = camp.unit_types.get(&cu.type_id).cloned() {
+                        if let Some(target_id) = from.upgrades_to.first() {
+                            if let Some(to) = camp.unit_types.get(target_id) {
+                                let cost = upgrade_cost(&from, to);
+                                if prestige >= cost + 80 {
+                                    prestige -= cost;
+                                    cu.type_id = to.id.clone();
+                                    hq_actions.push(format!("Ulepszono→{}", to.short));
+                                }
+                            }
+                        }
+                    }
+                }
+                // 4. Overstrength veteran core units (up to +2 above 10 when affordable)
+                for cu in &mut core_army {
+                    if cu.strength >= 10 && cu.strength < cu.max_overstrength().min(13) {
+                        if let Some(ut) = camp.unit_types.get(&cu.type_id) {
+                            let cost = overstrength_step_cost(ut);
+                            if prestige >= cost + 120 {
+                                prestige -= cost;
+                                cu.strength += 1;
+                                hq_actions.push(format!("OS:{}/{}", cu.strength, cu.max_overstrength()));
+                            }
+                        }
+                    }
+                }
+
+                if !hq_actions.is_empty() {
+                    println!("      [Sztab HQ] {} | Prestiż po HQ: {}", hq_actions.join(", "), prestige);
+                }
+
+                sc_idx = next_idx;
+                battle_num += 1;
+            }
+        }
+    }
+
+    #[test]
+    fn test_air_layer_fuel_carriers_and_aa_mechanics() {
+        use crate::data::{
+            CampaignMeta, FactionInfo, LoadedCampaign, ObjectiveDef, ScenarioDef, SpriteKind,
+            TerrainType, UnitClass, UnitType, Weather,
+        };
+        use std::collections::HashMap;
+        use std::path::PathBuf;
+
+        let make_ut = |id: &str,
+                       faction: &str,
+                       class: UnitClass,
+                       soft: i32,
+                       hard: i32,
+                       air_att: i32,
+                       def: i32,
+                       air_def: Option<i32>,
+                       mov: i32,
+                       range: i32,
+                       fuel: i32,
+                       is_carrier: bool,
+                       carrier_capable: bool,
+                       sprite: SpriteKind| UnitType {
+            id: id.to_string(),
+            name: id.to_string(),
+            short: id.chars().take(3).collect(),
+            faction: faction.to_string(),
+            class,
+            cost: 150,
+            soft_attack: soft,
+            hard_attack: hard,
+            air_attack: air_att,
+            defense: def,
+            close_defense: def,
+            air_defense: air_def,
+            initiative: 5,
+            movement: mov,
+            range,
+            spotting: 3,
+            ammo: 6,
+            fuel,
+            is_hard_target: false,
+            can_capture: false,
+            aura_bonus: 0,
+            is_carrier,
+            carrier_capable,
+            available_from_year: None,
+            sprite: Some(sprite),
+            upgrades_to: Vec::new(),
+            description: String::new(),
+        };
+
+        let unit_list = vec![
+            make_ut("p_fighter", "p", UnitClass::AirFighter, 4, 2, 12, 8, Some(10), 6, 1, 8, false, true, SpriteKind::FighterPlane),
+            make_ut("p_bomber", "p", UnitClass::AirBomber, 12, 10, 2, 7, Some(7), 5, 1, 8, false, false, SpriteKind::BomberPlane),
+            make_ut("p_carrier", "p", UnitClass::Naval, 2, 2, 6, 9, Some(8), 4, 1, 0, true, false, SpriteKind::AircraftCarrier),
+            make_ut("e_inf", "e", UnitClass::Infantry, 8, 3, 0, 8, Some(7), 3, 1, 0, false, false, SpriteKind::LineInfantry),
+            make_ut("e_aa", "e", UnitClass::AntiAir, 4, 4, 11, 6, Some(8), 2, 2, 0, false, false, SpriteKind::AntiAirGun),
+        ];
+        let mut unit_types = HashMap::new();
+        for u in &unit_list {
+            unit_types.insert(u.id.clone(), u.clone());
+        }
+
+        let scenario = ScenarioDef {
+            id: "air_test".to_string(),
+            name: "Air Test".to_string(),
+            date: "1940".to_string(),
+            location: "Test Sector".to_string(),
+            briefing: "Test".to_string(),
+            historical_note: String::new(),
+            max_turns: 10,
+            major_victory_turns: 6,
+            player_prestige: 500,
+            enemy_prestige: 500,
+            prestige_per_turn: 20,
+            weather: Weather::Clear,
+            weather_changes: false,
+            weather_events: Vec::new(),
+            next_on_major: None,
+            next_on_minor: None,
+            deploy_core_army: true,
+            map: vec![
+                "A.......".to_string(),
+                "........".to_string(),
+                "~~~~....".to_string(),
+                "~~~~....".to_string(),
+            ],
+            objectives: vec![ObjectiveDef {
+                col: 0,
+                row: 0,
+                name: "Airbase".to_string(),
+                owner: "p".to_string(),
+                is_victory_hex: true,
+                is_deploy_hex: true,
+                prestige_bonus: 50,
+            }],
+            units: Vec::new(),
+            reinforcements: Vec::new(),
+        };
+
+        let camp = LoadedCampaign {
+            dir: PathBuf::from("."),
+            meta: CampaignMeta {
+                id: "test_air".to_string(),
+                name: "Test Air".to_string(),
+                era: "Modern".to_string(),
+                years: "1940".to_string(),
+                description: String::new(),
+                theme: crate::data::CampaignTheme::Land,
+                player_faction: FactionInfo {
+                    id: "p".to_string(),
+                    name: "Player".to_string(),
+                    short: "PLR".to_string(),
+                    color: "blue".to_string(),
+                },
+                enemy_faction: FactionInfo {
+                    id: "e".to_string(),
+                    name: "Enemy".to_string(),
+                    short: "ENM".to_string(),
+                    color: "red".to_string(),
+                },
+                scenarios: vec!["air_test".to_string()],
+            },
+            unit_types,
+            unit_list,
+            scenarios: vec![scenario],
+        };
+
+        let mut gs = GameState::new_with_core(camp, 0, None, Some(500));
+        gs.fow_enabled = false;
+        gs.deployment_phase = false;
+
+        let push_u = |gs: &mut GameState, type_id: &str, side: Side, pos: Hex, fuel: i32| -> u32 {
+            let id = gs.next_unit_id;
+            gs.next_unit_id += 1;
+            let ut = gs.unit_type(type_id).clone();
+            gs.units.push(Unit {
+                id,
+                type_id: type_id.to_string(),
+                name: type_id.to_string(),
+                side,
+                pos,
+                strength: 10,
+                ammo: ut.ammo,
+                fuel,
+                experience: 0,
+                entrenchment: 0,
+                suppressed: 0,
+                has_moved: false,
+                movement_left: ut.movement,
+                has_attacked: false,
+                is_core: false,
+                transport_id: None,
+                embarked: false,
+            });
+            id
+        };
+
+        let _carrier_id = push_u(&mut gs, "p_carrier", Side::Player, Hex::new(1, 2), 0);
+        let fighter_id = push_u(&mut gs, "p_fighter", Side::Player, Hex::new(2, 2), 3);
+        let bomber_id = push_u(&mut gs, "p_bomber", Side::Player, Hex::new(2, 3), 3);
+        let inf_id = push_u(&mut gs, "e_inf", Side::Enemy, Hex::new(4, 1), 0);
+        let aa_id = push_u(&mut gs, "e_aa", Side::Enemy, Hex::new(5, 1), 0);
+
+        // 1. Carrier-based fighter CAN resupply adjacent to carrier, land-based bomber CANNOT
+        assert!(
+            gs.can_air_resupply(gs.unit_by_id(fighter_id).unwrap()),
+            "Carrier-based fighter should be able to resupply next to a friendly carrier"
+        );
+        assert!(
+            !gs.can_air_resupply(gs.unit_by_id(bomber_id).unwrap()),
+            "Land-based bomber must NOT resupply at an aircraft carrier"
+        );
+        gs.resupply_unit(fighter_id).expect("fighter resupply at carrier");
+        assert_eq!(gs.unit_by_id(fighter_id).unwrap().fuel, 8);
+
+        // 2. Dual-layer stacking: bomber flies directly onto enemy infantry hex (4, 1)
+        assert_eq!(gs.terrain_at(Hex::new(0, 0)), TerrainType::Airfield);
+        let reachable = gs.reachable_for_unit(bomber_id);
+        assert!(
+            reachable.contains_key(&Hex::new(4, 1)),
+            "Bomber should be able to fly directly onto an occupied ground hex"
+        );
+        gs.move_unit(bomber_id, Hex::new(4, 1)).expect("bomber moves over infantry");
+        assert_eq!(gs.unit_at_ground(Hex::new(4, 1)).map(|u| u.id), Some(inf_id));
+        assert_eq!(gs.unit_at_air(Hex::new(4, 1)).map(|u| u.id), Some(bomber_id));
+
+        // 3. Third stat pair & AA defensive support:
+        //    - Enemy infantry (air_attack = 0) CANNOT actively attack the bomber
+        //    - Bomber CAN attack the infantry underneath it; infantry does NOT retaliate
+        //    - Adjacent enemy AA gun provides defensive support fire against the bomber!
+        assert!(
+            gs.attackable_targets(inf_id).is_empty(),
+            "Ground infantry with air_attack = 0 must not actively attack aircraft"
+        );
+        let preview = gs
+            .preview_combat(bomber_id, inf_id)
+            .expect("bomber should be able to strike ground unit underneath");
+        assert!(!preview.retaliates, "Infantry with air_attack=0 must not retaliate vs bomber");
+        assert_eq!(
+            preview.support_artillery_id,
+            Some(aa_id),
+            "Adjacent AntiAir gun should provide defensive support fire against attacking bomber"
+        );
+        assert!(preview.expected_support_loss > 0, "AA defensive support should inflict damage");
+
+        // 4. Out-of-fuel crash: loitering aircraft with fuel = 1 away from airfield/carrier loses 1 fuel on turn end -> crashes
+        if let Some(b) = gs.unit_by_id_mut(bomber_id) {
+            b.fuel = 1;
+            b.has_moved = false;
+        }
+        gs.end_player_turn();
+        assert!(
+            gs.unit_by_id(bomber_id).is_none(),
+            "Aircraft running out of fuel away from airfield/carrier must crash"
+        );
+        // Fighter next to carrier should survive and stay refueled
+        assert!(
+            gs.unit_by_id(fighter_id).is_some(),
+            "Carrier-based fighter next to friendly carrier must survive turn end"
+        );
+    }
+
+    #[test]
+    fn test_organic_transport_and_ground_fuel_mechanics() {
+        use crate::data::{
+            CampaignMeta, FactionInfo, LoadedCampaign, ObjectiveDef, ScenarioDef, SpriteKind,
+            UnitClass, UnitType, Weather,
+        };
+        use std::collections::HashMap;
+        use std::path::PathBuf;
+
+        let make_ut = |id: &str,
+                       faction: &str,
+                       class: UnitClass,
+                       soft: i32,
+                       hard: i32,
+                       def: i32,
+                       mov: i32,
+                       range: i32,
+                       fuel: i32,
+                       is_hard: bool,
+                       sprite: SpriteKind| UnitType {
+            id: id.to_string(),
+            name: id.to_string(),
+            short: id.chars().take(3).collect(),
+            faction: faction.to_string(),
+            class,
+            cost: 100,
+            soft_attack: soft,
+            hard_attack: hard,
+            air_attack: 0,
+            defense: def,
+            close_defense: def,
+            air_defense: None,
+            initiative: 5,
+            movement: mov,
+            range,
+            spotting: 3,
+            ammo: 6,
+            fuel,
+            is_hard_target: is_hard,
+            can_capture: true,
+            aura_bonus: 0,
+            is_carrier: false,
+            carrier_capable: false,
+            available_from_year: None,
+            sprite: Some(sprite),
+            upgrades_to: Vec::new(),
+            description: String::new(),
+        };
+
+        let unit_list = vec![
+            make_ut("p_inf", "p", UnitClass::Infantry, 9, 4, 8, 2, 1, 0, false, SpriteKind::LineInfantry),
+            make_ut("p_art", "p", UnitClass::Artillery, 10, 6, 4, 1, 2, 0, false, SpriteKind::FieldArtillery),
+            make_ut("p_tank", "p", UnitClass::Armor, 10, 12, 10, 4, 1, 6, true, SpriteKind::Tank),
+            make_ut("p_truck", "p", UnitClass::Transport, 0, 0, 1, 6, 1, 10, false, SpriteKind::TruckTransport),
+            make_ut("e_inf", "e", UnitClass::Infantry, 9, 4, 8, 2, 1, 0, false, SpriteKind::LineInfantry),
+        ];
+        let mut unit_types = HashMap::new();
+        for u in &unit_list {
+            unit_types.insert(u.id.clone(), u.clone());
+        }
+
+        let scenario = ScenarioDef {
+            id: "tr_test".to_string(),
+            name: "Transport Test".to_string(),
+            date: "1941".to_string(),
+            location: "Test Highway".to_string(),
+            briefing: "Test".to_string(),
+            historical_note: String::new(),
+            max_turns: 10,
+            major_victory_turns: 6,
+            player_prestige: 500,
+            enemy_prestige: 500,
+            prestige_per_turn: 20,
+            weather: Weather::Clear,
+            weather_changes: false,
+            weather_events: Vec::new(),
+            next_on_major: None,
+            next_on_minor: None,
+            deploy_core_army: true,
+            map: vec![
+                "==========".to_string(),
+                "==========".to_string(),
+                "==========".to_string(),
+            ],
+            objectives: vec![ObjectiveDef {
+                col: 0,
+                row: 0,
+                name: "HQ".to_string(),
+                owner: "p".to_string(),
+                is_victory_hex: true,
+                is_deploy_hex: true,
+                prestige_bonus: 50,
+            }],
+            units: Vec::new(),
+            reinforcements: Vec::new(),
+        };
+
+        let camp = LoadedCampaign {
+            dir: PathBuf::from("."),
+            meta: CampaignMeta {
+                id: "test_tr".to_string(),
+                name: "Test Transport".to_string(),
+                era: "Modern".to_string(),
+                years: "1941".to_string(),
+                description: String::new(),
+                theme: crate::data::CampaignTheme::Land,
+                player_faction: FactionInfo {
+                    id: "p".to_string(),
+                    name: "Player".to_string(),
+                    short: "PLR".to_string(),
+                    color: "blue".to_string(),
+                },
+                enemy_faction: FactionInfo {
+                    id: "e".to_string(),
+                    name: "Enemy".to_string(),
+                    short: "ENM".to_string(),
+                    color: "red".to_string(),
+                },
+                scenarios: vec!["tr_test".to_string()],
+            },
+            unit_types,
+            unit_list,
+            scenarios: vec![scenario],
+        };
+
+        let mut gs = GameState::new_with_core(camp, 0, None, Some(500));
+        gs.fow_enabled = false;
+        gs.deployment_phase = false;
+
+        let push_u = |gs: &mut GameState,
+                      type_id: &str,
+                      side: Side,
+                      pos: Hex,
+                      fuel: i32,
+                      tr: Option<&str>|
+         -> u32 {
+            let id = gs.next_unit_id;
+            gs.next_unit_id += 1;
+            let ut = gs.unit_type(type_id).clone();
+            gs.units.push(Unit {
+                id,
+                type_id: type_id.to_string(),
+                name: type_id.to_string(),
+                side,
+                pos,
+                strength: 10,
+                ammo: ut.ammo,
+                fuel,
+                experience: 0,
+                entrenchment: 0,
+                suppressed: 0,
+                has_moved: false,
+                movement_left: ut.movement,
+                has_attacked: false,
+                is_core: false,
+                transport_id: tr.map(|s| s.to_string()),
+                embarked: false,
+            });
+            id
+        };
+
+        let inf_id = push_u(&mut gs, "p_inf", Side::Player, Hex::new(0, 0), 10, Some("p_truck"));
+        let art_id = push_u(&mut gs, "p_art", Side::Player, Hex::new(0, 1), 10, Some("p_truck"));
+        let tank_id = push_u(&mut gs, "p_tank", Side::Player, Hex::new(0, 2), 1, None);
+        let enemy_id = push_u(&mut gs, "e_inf", Side::Enemy, Hex::new(5, 0), 0, None);
+
+        // 1. Variant A split reachability & auto-embark
+        let (foot_map, tr_only_map) = gs.reachable_split_for_unit(inf_id);
+        assert!(foot_map.contains_key(&Hex::new(2, 0)), "Foot reach should include dist 2");
+        assert!(!foot_map.contains_key(&Hex::new(4, 0)), "Foot reach must NOT include dist 4");
+        assert!(tr_only_map.contains_key(&Hex::new(4, 0)), "Transport reach should include dist 4");
+
+        gs.move_unit(inf_id, Hex::new(4, 0)).expect("auto-embark move to (4,0)");
+        let inf = gs.unit_by_id(inf_id).unwrap();
+        assert!(inf.embarked, "Moving into transport-only zone must auto-embark");
+        assert!(inf.fuel < 10, "Transport movement must consume fuel");
+        assert!(
+            gs.attackable_targets(inf_id).is_empty(),
+            "Embarked unit must not be able to attack before dismounting"
+        );
+
+        // 2. Vulnerable embarked defense vs dismounted defense
+        let embarked_preview = gs.preview_combat(enemy_id, inf_id).unwrap();
+        assert!(!embarked_preview.retaliates, "Unarmed truck must not retaliate");
+
+        // 3. Manual dismount [m] restores combat ability immediately for infantry
+        let now_embarked = gs.toggle_embark(inf_id).expect("dismount infantry");
+        assert!(!now_embarked);
+        let dismounted_preview = gs.preview_combat(enemy_id, inf_id).unwrap();
+        assert!(dismounted_preview.retaliates, "Dismounted infantry retaliates normally");
+        assert!(
+            embarked_preview.expected_defender_loss > dismounted_preview.expected_defender_loss,
+            "Embarked truck must take heavier casualties than dismounted infantry"
+        );
+        assert!(
+            gs.attackable_targets(inf_id).contains(&enemy_id),
+            "Infantry should be able to attack after dismounting"
+        );
+
+        // 4. Towed gun (Artillery) moving on transport cannot fire in the same turn even after dismounting
+        gs.move_unit(art_id, Hex::new(3, 1)).expect("towed art moves on truck");
+        assert!(gs.unit_by_id(art_id).unwrap().embarked);
+        assert!(gs.unit_by_id(art_id).unwrap().has_attacked, "Towed gun cannot fire after transport move");
+        gs.toggle_embark(art_id).expect("towed art can still dismount");
+        assert!(gs.attackable_targets(art_id).is_empty());
+
+        // 5. Ground vehicle fuel: tank with fuel = 1 moves 1 hex -> fuel = 0 -> halts, does NOT crash, refuels via [s]
+        gs.move_unit(tank_id, Hex::new(1, 2)).expect("tank moves 1 hex");
+        assert_eq!(gs.unit_by_id(tank_id).unwrap().fuel, 0);
+        gs.end_player_turn();
+        gs.end_enemy_turn();
+        assert!(
+            gs.unit_by_id(tank_id).is_some(),
+            "Ground vehicle with 0 fuel must NOT crash on turn end"
+        );
+        assert!(
+            gs.reachable_for_unit(tank_id).is_empty(),
+            "Ground vehicle with 0 fuel cannot move"
+        );
+        gs.resupply_unit(tank_id).expect("tank refuels via resupply");
+        assert_eq!(gs.unit_by_id(tank_id).unwrap().fuel, 6);
+    }
