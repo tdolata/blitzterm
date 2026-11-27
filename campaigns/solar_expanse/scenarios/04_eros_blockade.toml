@@ -7,7 +7,7 @@ historical_note = "Operacja przełamania kwarantanny wokół planetoidy Eros —
 max_turns = 18
 major_victory_turns = 12
 player_prestige = 360
-enemy_prestige = 115
+enemy_prestige = 100
 prestige_per_turn = 45
 weather = "snow"
 weather_changes = false
@@ -33,7 +33,7 @@ map = [
 ]
 
 [[weather_events]]
-turn = 7
+turn = 4
 weather = "clear"
 message = "✨ Strumień mikrometeorów mija orbitę Erosa — pełna moc silników i czujników!"
 
@@ -177,13 +177,13 @@ experience = 130
 entrenchment = 1
 
 [[units]]
-unit_type = "mr_orbital_station"
+unit_type = "mr_patrol_corvette"
 faction = "mcrn_rogue"
 col = 12
 row = 7
-name = "Platforma Kwarantanny Płd."
+name = "Korweta Kwarantanny Płd."
 strength = 10
-experience = 130
+experience = 120
 entrenchment = 1
 
 [[units]]

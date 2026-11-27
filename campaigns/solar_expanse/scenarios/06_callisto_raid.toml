@@ -7,7 +7,7 @@ historical_note = "Błyskawiczny rajd na marsjańskie stocznie na Callisto, któ
 max_turns = 18
 major_victory_turns = 12
 player_prestige = 380
-enemy_prestige = 120
+enemy_prestige = 100
 prestige_per_turn = 45
 weather = "mud"
 weather_changes = false
@@ -31,7 +31,7 @@ map = [
 ]
 
 [[weather_events]]
-turn = 6
+turn = 3
 weather = "clear"
 message = "✨ Fala grawitacyjna wygasa — pełny ciąg silników Epsteina przywrócony!"
 
@@ -165,13 +165,13 @@ experience = 140
 entrenchment = 1
 
 [[units]]
-unit_type = "mr_orbital_station"
+unit_type = "mr_patrol_corvette"
 faction = "mcrn_rogue"
 col = 15
 row = 8
-name = "Platforma Callisto-Beta"
+name = "Korweta Obrony Callisto-Beta"
 strength = 10
-experience = 140
+experience = 130
 entrenchment = 1
 
 [[units]]
