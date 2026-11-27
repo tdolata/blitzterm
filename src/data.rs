@@ -892,6 +892,22 @@ pub struct LoadedCampaign {
     pub scenarios: Vec<ScenarioDef>,
 }
 
+impl CampaignMeta {
+    /// Parses the starting year from `self.years` (handling BC / p.n.e. as negative) for chronological sorting.
+    pub fn chronological_sort_key(&self) -> (i32, String) {
+        let lower = self.years.to_lowercase();
+        let is_bc = lower.contains("p.n.e") || lower.contains("bc");
+        let first_num = self
+            .years
+            .split(|c: char| !c.is_ascii_digit())
+            .find(|s| !s.is_empty())
+            .and_then(|s| s.parse::<i32>().ok())
+            .unwrap_or(i32::MAX);
+        let year = if is_bc { -first_num } else { first_num };
+        (year, self.name.clone())
+    }
+}
+
 pub fn load_all_campaigns(root: &Path) -> Result<Vec<LoadedCampaign>> {
     let mut campaigns = Vec::new();
     if !root.exists() {
@@ -912,6 +928,7 @@ pub fn load_all_campaigns(root: &Path) -> Result<Vec<LoadedCampaign>> {
         }
         campaigns.push(load_campaign(&dir)?);
     }
+    campaigns.sort_by_key(|c| c.meta.chronological_sort_key());
     Ok(campaigns)
 }
 
