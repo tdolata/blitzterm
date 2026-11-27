@@ -10,7 +10,7 @@ player_prestige = 300
 enemy_prestige = 250
 prestige_per_turn = 45
 weather = "mud"
-weather_changes = true
+weather_changes = false
 
 # Mapa 21x13 (historycznie zwarte, gęste pole bitwy + wschodnia flanka z Lasem Paryskim)
 map = [
@@ -320,3 +320,9 @@ name = "Rezerwa Wellingtona (Mont-Saint-Jean)"
 strength = 10
 experience = 130
 entrenchment = 2
+
+
+[[weather_events]]
+turn = 6
+weather = "clear"
+message = "☀  Południowe słońce osusza rozmokłe pola pod Mont-Saint-Jean — pełna mobilność przywrócona!"

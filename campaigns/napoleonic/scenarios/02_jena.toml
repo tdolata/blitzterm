@@ -10,7 +10,7 @@ player_prestige = 250
 enemy_prestige = 215
 prestige_per_turn = 40
 weather = "overcast"
-weather_changes = true
+weather_changes = false
 next_on_major = "friedland_1807"
 next_on_minor = "eylau_1807"
 
@@ -276,3 +276,9 @@ row = 5
 name = "Bateria Rezerwowa (Kapellendorf)"
 strength = 9
 entrenchment = 2
+
+
+[[weather_events]]
+turn = 4
+weather = "clear"
+message = "☀  Poranna mgła nad płaskowyżem Landgrafenberg opada — widoczność wraca do normy!"

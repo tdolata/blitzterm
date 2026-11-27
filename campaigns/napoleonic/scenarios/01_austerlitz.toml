@@ -10,7 +10,7 @@ player_prestige = 250
 enemy_prestige = 210
 prestige_per_turn = 40
 weather = "overcast"
-weather_changes = true
+weather_changes = false
 
 # Mapa 22x17 (historycznie rozciągnięta północ-południe ~12 km!)
 map = [
@@ -293,3 +293,9 @@ row = 5
 name = "Garnizon Austerlitz"
 strength = 9
 entrenchment = 2
+
+
+[[weather_events]]
+turn = 4
+weather = "clear"
+message = "☀  Słońce Austerlitz przebija się przez poranną mgłę nad Wzgórzami Prackimi!"

@@ -954,7 +954,16 @@ fn draw_playing(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer) {
                         .add_modifier(Modifier::BOLD),
                 ),
                 Span::styled(
-                    format!("{}{} │ ", g.weather.icon(), g.weather.label()),
+                    if g.next_weather != g.weather {
+                        format!(
+                            "{}{}→ {}│ ",
+                            g.weather.icon(),
+                            g.weather.label(),
+                            g.next_weather.icon()
+                        )
+                    } else {
+                        format!("{}{} │ ", g.weather.icon(), g.weather.label())
+                    },
                     Style::default().fg(Color::Rgb(170, 215, 255)),
                 ),
                 Span::styled(format!("[{}]", fow_tag), Style::default().fg(Color::Cyan)),
@@ -2510,7 +2519,7 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("    • 0 wrogów = 100% (pełne uzupełnienia)  │  1 wróg = 50% (połowa siły/amunicji)"),
                 Line::from("    • ≥2 wrogów = 0% (OKRĄŻENIE — całkowita blokada uzupełnień [r]/[e] i amunicji [s]!)."),
                 Line::from(""),
-                Line::from(Span::styled("POGODA I JEJ WPŁYW NA BITWĘ (WIDOCZNA NA GÓRNYM PASKU HUD):", sec)),
+                Line::from(Span::styled("POGODA I JEJ WPŁYW NA BITWĘ (ZMIENIA SIĘ MIĘDZY TURAMI, PROGNOZA '→' NA HUD):", sec)),
                 Line::from("  Pogoda         Wzrok (👀)   Atak (⚔)   Ruch poza drogami i miastami (🥾)"),
                 Line::from("  ☀  Słonecznie     0            0       brak kar"),
                 Line::from("  ☁  Pochmurno     -1            0       brak kar"),

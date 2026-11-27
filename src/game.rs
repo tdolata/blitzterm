@@ -367,7 +367,9 @@ impl GameState {
         let init_rng = 0x9E37_79B9_7F4A_7C15
             ^ (scenario_index as u64 + 1).wrapping_mul(0xBF58_476D_1CE4_E5B9);
         let weather = scenario.weather;
-        let next_weather = if scenario.weather_changes {
+        let next_weather = if let Some(ev) = scenario.weather_events.iter().find(|e| e.turn == 2) {
+            ev.weather
+        } else if scenario.weather_changes {
             weather.next_forecast(init_rng)
         } else {
             weather
@@ -1734,20 +1736,49 @@ impl GameState {
         self.active_side = Side::Player;
         self.player_prestige += self.prestige_per_turn;
 
-        // Advance dynamic weather if enabled for this scenario
-        if self.scenario.weather_changes {
-            let prev = self.weather;
-            self.weather = self.next_weather;
-            let roll = self.next_rand();
-            self.next_weather = self.weather.next_forecast(roll);
-            if self.weather != prev {
+        // Advance scripted or dynamic weather between turns
+        let scripted_now = self
+            .scenario
+            .weather_events
+            .iter()
+            .find(|e| e.turn == self.turn)
+            .cloned();
+        if let Some(ev) = scripted_now {
+            self.weather = ev.weather;
+            if !ev.message.is_empty() {
+                self.push_log(ev.message);
+            } else {
                 self.push_log(format!(
-                    "Pogoda: {}{} (prognoza: {}).",
+                    "Pogoda: {}{}.",
                     self.weather.icon(),
-                    self.weather.label(),
-                    self.next_weather.label()
+                    self.weather.label()
                 ));
             }
+        } else if self.scenario.weather_changes {
+            let prev = self.weather;
+            self.weather = self.next_weather;
+            if self.weather != prev {
+                self.push_log(format!(
+                    "Pogoda: {}{}.",
+                    self.weather.icon(),
+                    self.weather.label()
+                ));
+            }
+        }
+
+        // Compute forecast for next turn (turn + 1)
+        if let Some(next_ev) = self
+            .scenario
+            .weather_events
+            .iter()
+            .find(|e| e.turn == self.turn + 1)
+        {
+            self.next_weather = next_ev.weather;
+        } else if self.scenario.weather_changes {
+            let roll = self.next_rand();
+            self.next_weather = self.weather.next_forecast(roll);
+        } else {
+            self.next_weather = self.weather;
         }
 
         let player_movs: Vec<(u32, i32)> = self
@@ -2264,5 +2295,16 @@ mod tests {
         assert_eq!(branch_game.next_scenario_index(), Some(2));
         branch_game.outcome = ScenarioOutcome::MinorVictory;
         assert_eq!(branch_game.next_scenario_index(), Some(1));
+
+        // 7. Scripted historical weather transitions between turns (Austerlitz: Overcast -> Clear on turn 4)
+        let mut w_game = GameState::new(campaigns[0].clone(), 0, None);
+        assert_eq!(w_game.weather, Weather::Overcast);
+        w_game.end_enemy_turn(); // turn 2
+        assert_eq!(w_game.weather, Weather::Overcast);
+        w_game.end_enemy_turn(); // turn 3 -> forecast should show Clear for turn 4
+        assert_eq!(w_game.weather, Weather::Overcast);
+        assert_eq!(w_game.next_weather, Weather::Clear);
+        w_game.end_enemy_turn(); // turn 4 -> Sun of Austerlitz!
+        assert_eq!(w_game.weather, Weather::Clear);
     }
 }

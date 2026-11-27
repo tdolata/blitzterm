@@ -460,6 +460,14 @@ pub struct ReinforcementDef {
     pub message: String,
 }
 
+#[derive(Debug, Clone, Deserialize)]
+pub struct WeatherEventDef {
+    pub turn: u32,
+    pub weather: Weather,
+    #[serde(default)]
+    pub message: String,
+}
+
 #[allow(dead_code)]
 #[derive(Debug, Clone, Deserialize)]
 pub struct ScenarioDef {
@@ -480,6 +488,8 @@ pub struct ScenarioDef {
     pub weather: Weather,
     #[serde(default = "default_true")]
     pub weather_changes: bool,
+    #[serde(default)]
+    pub weather_events: Vec<WeatherEventDef>,
     #[serde(default)]
     pub next_on_major: Option<String>,
     #[serde(default)]

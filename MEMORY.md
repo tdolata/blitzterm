@@ -94,7 +94,7 @@
 - [x] **Faza rozstawienia (*Deployment Phase*):** przed 1. turą bitwy gracz może przestawiać i zamieniać miejscami jednostki w fioletowej strefie rozstawienia (`redeploy_unit`), a `[t]` rozpoczyna bitwę.
 - [x] **Przepełnienie weteranów (*Overstrength*, siła 11–15):** w Sztabie HQ klawisz `[o]` pozwala zwiększyć siłę jednostek rdzeniowych powyżej 10 (do `10 + ★`, maks. 15) za prestiż; siła przenosi się do kolejnych bitew.
 - [x] **Ograniczenie uzupełnień przy wrogu (*Supply / Encirclement*):** `supply_level` — 1 sąsiedni wróg ogranicza uzupełnienia i amunicję do 50%, ≥2 sąsiednich wrogów (okrążenie) całkowicie blokuje uzupełnienia (0%); wskaźnik `📦` w Inspektorze.
-- [x] **Pogoda (*Weather*):** Słonecznie / Pochmurno / Deszcz / Błoto / Śnieg z prognozą i dynamicznymi zmianami wpływającymi na wzrok, koszty ruchu poza drogami i ostrzał; widoczna na pasku HUD.
+- [x] **Pogoda (*Weather*):** Słonecznie / Pochmurno / Deszcz / Błoto / Śnieg z prognozą (`→` na pasku HUD), dynamicznymi zmianami i historycznym harmonogramem między turami (`[[weather_events]]` w scenariuszach TOML — np. Słońce Austerlitz w t. 4, zamieć pod Iławą w t. 3, ulewa i błoto pod Lipskiem, przesychanie pól pod Waterloo w t. 6).
 - [x] **Rozgałęziona kampania (*Branching*):** opcjonalne pola `next_on_major` i `next_on_minor` w `ScenarioDef` pozwalające kierować kampanię na różne kolejne bitwy zależnie od Wielkiego vs Zwykłego Zwycięstwa.
 
 ### Epokowe (Wojna Krymska / I WŚ / II WŚ)

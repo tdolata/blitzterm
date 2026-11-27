@@ -9,8 +9,8 @@ major_victory_turns = 13
 player_prestige = 260
 enemy_prestige = 225
 prestige_per_turn = 40
-weather = "snow"
-weather_changes = true
+weather = "overcast"
+weather_changes = false
 next_on_major = "friedland_1807"
 next_on_minor = "friedland_1807"
 
@@ -316,3 +316,14 @@ strength = 10
 experience = 150
 is_core = false
 message = "POSIŁKI: VI Korpus Marszałka Neya dociera pod wieczór przez Althof na północne skrzydło!"
+
+
+[[weather_events]]
+turn = 3
+weather = "snow"
+message = "❄  Gwałtowna zamieć śnieżna uderza w pole bitwy pod Pruską Iławą!"
+
+[[weather_events]]
+turn = 10
+weather = "overcast"
+message = "☁  Zamieć chwilowo słabnie nad zaśnieżonymi wzgórzami pod Schloditten."

@@ -9,8 +9,8 @@ major_victory_turns = 15
 player_prestige = 290
 enemy_prestige = 270
 prestige_per_turn = 45
-weather = "rain"
-weather_changes = true
+weather = "overcast"
+weather_changes = false
 next_on_major = "waterloo_1815"
 next_on_minor = "waterloo_1815"
 
@@ -303,3 +303,19 @@ name = "Jazda Armii Polskiej Bennigsena"
 strength = 9
 experience = 120
 message = "ALARM: Rezerwowa jazda Koalicji zagraża wschodnim rogatkom Lipska!"
+
+
+[[weather_events]]
+turn = 5
+weather = "rain"
+message = "🌧  Nad Lipskiem rozpętuje się jesienna ulewa — słabsza widoczność i wolniejsza artyleria!"
+
+[[weather_events]]
+turn = 9
+weather = "mud"
+message = "🟤 Ulewa ustaje, ale pola wokół Probstheidy i Wachau zamieniają się w grząskie błoto!"
+
+[[weather_events]]
+turn = 13
+weather = "overcast"
+message = "☁  Grunt wokół Lipska zaczyna przesychać pod pochmurnym niebem."
