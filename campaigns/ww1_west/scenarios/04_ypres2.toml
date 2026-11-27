@@ -4,10 +4,10 @@ date = "22 IV 1915"
 location = "Łuk Ypres — Langemarck i St. Julien, Belgia"
 briefing = "Kwiecień 1915! Nad Flandrią debiutują pierwsze uzbrojone myśliwce i działa przeciwlotnicze — pamiętaj o klawiszu [a] (warstwa Powietrze)! Niemcy uderzają na północny odcinek łuku Ypres. Powstrzymaj natarcie i odbij St. Julien, Langemarck oraz Passchendaele! Wielkie Zwycięstwo otwiera ekspedycję morsko-lądową na Gallipoli!"
 historical_note = "22 kwietnia 1915 r. pod Ypres 1. Dywizja Kanadyjska utrzymała wyłom pod St. Julien. W 1915 r. nad frontem rozgorzały też pierwsze zorganizowane walki powietrzne."
-max_turns = 18
-major_victory_turns = 13
-player_prestige = 340
-enemy_prestige = 250
+max_turns = 20
+major_victory_turns = 15
+player_prestige = 390
+enemy_prestige = 180
 prestige_per_turn = 40
 weather = "overcast"
 weather_changes = true
@@ -173,6 +173,14 @@ faction = "entente"
 col = 4
 row = 4
 name = "Eskadra Nieuport 11"
+is_core = false
+
+[[units]]
+unit_type = "ent_fighter_1915"
+faction = "entente"
+col = 5
+row = 4
+name = "2. Eskadra RFC (Osłona)"
 is_core = false
 
 # Enemy (German 4th Army + Fokker E.III + Zeppelin!)
