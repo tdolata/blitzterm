@@ -963,15 +963,47 @@ fn draw_unit_counter(
     fill_rect(img, x0 + 2, y0 + 2, w, h, [0, 0, 0, 135]);
     fill_rect(img, x0, y0, w, top_h, top_col);
     fill_rect(img, x0, y0 + top_h, w, bot_h, bot_col);
-    // Crisp bevel & divider
-    fill_rect(img, x0, y0, w, 1, [235, 240, 250, 185]);
-    fill_rect(img, x0, y0, 1, h, [235, 240, 250, 155]);
-    fill_rect(img, x0 + 1, y0 + top_h, w - 2, 1, [12, 14, 20, 140]);
-    fill_rect(img, x0, y0 + h - 1, w, 1, [10, 12, 18, 225]);
-    fill_rect(img, x0 + w - 1, y0, 1, h, [10, 12, 18, 225]);
+    // Crisp bevel & divider (or bright cyan aura frame for command/support aura sources!)
+    let is_aura_source = ut.aura_bonus > 0;
+    let is_aura_buffed = !is_aura_source && game.aura_bonus_for(unit.id) > 0;
+    if is_aura_source {
+        let aura_col = [95, 235, 255, 255];
+        fill_rect(img, x0, y0, w, 2, aura_col);
+        fill_rect(img, x0, y0 + h - 2, w, 2, aura_col);
+        fill_rect(img, x0, y0, 2, h, aura_col);
+        fill_rect(img, x0 + w - 2, y0, 2, h, aura_col);
+        fill_rect(img, x0 + 2, y0 + top_h, w - 4, 1, [12, 14, 20, 140]);
+    } else {
+        fill_rect(img, x0, y0, w, 1, [235, 240, 250, 185]);
+        fill_rect(img, x0, y0, 1, h, [235, 240, 250, 155]);
+        fill_rect(img, x0 + 1, y0 + top_h, w - 2, 1, [12, 14, 20, 140]);
+        fill_rect(img, x0, y0 + h - 1, w, 1, [10, 12, 18, 225]);
+        fill_rect(img, x0 + w - 1, y0, 1, h, [10, 12, 18, 225]);
+    }
 
-    // High-contrast handcrafted 20x12 pixel-art unit subtype sprite with 1px dark outline
+    // High-contrast handcrafted pixel-art unit subtype sprite with 1px dark outline
     draw_unit_sprite(img, cx, y0 + top_h / 2, ut.resolved_sprite(), top_h - 2, w - 4);
+
+    // Top-right cyan diamond indicator for aura sources (large) and buffed adjacent allies (small)
+    if is_aura_source || is_aura_buffed {
+        let ax = x0 + w - sc(5, zoom).max(4);
+        let ay = y0 + sc(4, zoom).max(3);
+        let r = if is_aura_source {
+            if zoom >= 1.4 { 3 } else { 2 }
+        } else {
+            if zoom >= 1.5 { 2 } else { 1 }
+        };
+        let col = if is_aura_source {
+            [115, 245, 255, 255]
+        } else {
+            [85, 215, 240, 235]
+        };
+        fill_rect(img, ax, ay - r, 1, 2 * r + 1, col);
+        fill_rect(img, ax - r, ay, 2 * r + 1, 1, col);
+        if is_aura_source && r >= 2 {
+            fill_rect(img, ax - 1, ay - 1, 3, 3, [235, 252, 255, 255]);
+        }
+    }
 
     // Strength digits in bottom-left (scaled 1x or 2x for crisp readability!)
     let str_col = if unit.strength <= 3 {

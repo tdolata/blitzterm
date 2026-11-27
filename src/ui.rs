@@ -1349,6 +1349,31 @@ fn draw_single_hex(
                 .bg(counter_top_bg)
                 .add_modifier(bold),
         );
+        if ut.aura_bonus > 0 {
+            put_str(
+                buf,
+                area,
+                x + 1,
+                y + 2,
+                "✦",
+                Style::default()
+                    .fg(Color::Rgb(115, 245, 255))
+                    .bg(bg)
+                    .add_modifier(Modifier::BOLD),
+            );
+        } else if game.aura_bonus_for(unit.id) > 0 {
+            put_str(
+                buf,
+                area,
+                x + 1,
+                y + 2,
+                "+",
+                Style::default()
+                    .fg(Color::Rgb(85, 215, 240))
+                    .bg(bg)
+                    .add_modifier(Modifier::BOLD),
+            );
+        }
 
         // Counter bottom strip: Strength (Gold=Core, Silver=Aux) + Action dot + Veteran Star
         let str_color = if unit.strength <= 3 {
@@ -1826,17 +1851,17 @@ fn draw_inspector(
         }
         if ut.aura_bonus > 0 {
             meta_spans.push(Span::styled(
-                format!(" ✦ +{}", ut.aura_bonus),
+                format!(" ✦ AURA +{}", ut.aura_bonus),
                 Style::default()
-                    .fg(Color::Rgb(120, 235, 255))
+                    .fg(Color::Rgb(115, 245, 255))
                     .add_modifier(Modifier::BOLD),
             ));
         } else {
             let received_aura = game.aura_bonus_for(u.id);
             if received_aura > 0 {
                 meta_spans.push(Span::styled(
-                    format!(" ✦ +{}", received_aura),
-                    Style::default().fg(Color::Rgb(120, 235, 255)),
+                    format!(" ✦ +{} (aura)", received_aura),
+                    Style::default().fg(Color::Rgb(95, 220, 245)),
                 ));
             }
         }
@@ -2476,8 +2501,8 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("  • Atak i kontratak zużywają po 1 szt. amunicji; brak amunicji = brak kontrataku!"),
                 Line::from("  • Odwrót i poddanie (↩ / 🏳): rozbity obrońca cofa się o 1 heks; okrążony bez drogi"),
                 Line::from("    odwrotu PODDAJE SIĘ, dając atakującemu premię prestiżu!"),
-                Line::from("  • Aura dowodzenia/wsparcia (✦ +X): specjalne oddziały dowódcze lub wsparcia dają"),
-                Line::from("    sąsiadującym sojusznikom (odl. 1) premię +X do ataku i obrony w walce."),
+                Line::from("  • Aura dowodzenia/wsparcia (✦ AURA +X): specjalne oddziały dowódcze lub wsparcia"),
+                Line::from("    (cyjanowa ramka / ✦ na żetonie) dają sąsiadom (odl. 1) +X do ataku i obrony."),
             ]);
         }
         2 => {
