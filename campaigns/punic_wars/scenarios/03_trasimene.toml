@@ -1,0 +1,217 @@
+id = "trasimene_217"
+name = "Jezioro Trazymeńskie"
+date = "21 czerwca 217 p.n.e."
+location = "Etruria (Przesmyk nad Jeziorem Trazymeńskim / Cortona)"
+briefing = "Największa zasadzka w dziejach starożytności! Konsul Gajusz Flaminiusz wprowadził swoją kolumnę marszową w wąski przesmyk między stromymi wzgórzami a brzegiem Jeziora Trazymeńskiego w gęstej porannej mgle (tury 1–4). Uderz ze wzgórz na rozciągnięte legiony, zamknij oba wyloty przesmyku (Malpasso na zachodzie i Tuoro na wschodzie), spychając Rzymian w jezioro bez drogi odwrotu!"
+historical_note = "21 czerwca 217 p.n.e. w gęstej mgle nad Jeziorem Trazymeńskim Hannibal zniszczył całą armię konsula Flaminiusza (~15 tys. zabitych i 15 tys. jeńców — wielu utonęło w jeziorze)."
+max_turns = 17
+major_victory_turns = 12
+player_prestige = 270
+enemy_prestige = 115
+prestige_per_turn = 40
+weather = "overcast"
+weather_changes = false
+
+# Mapa 23x13 (Strome wzgórza i lasy na północy, wąski trakt nad brzegiem Jeziora Trazymeńskiego na południu!)
+map = [
+  "..hhh..ff..hhhh..ff..h.",
+  ".hhChh.f..hhhhh..f..hh.",
+  "..hhh.....hhChh.....hh.",
+  "....ff......h.....ff...",
+  "...fff...........fff...",
+  "++++t+++++++++++++t++++",
+  ".....+++++++++++++.....",
+  "~~~~~~...........~~~~~~",
+  "~~~~~~~~~.....~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~",
+]
+
+[[objectives]]
+col = 3
+row = 1
+name = "Wzgórza Zasadzki (Zachód)"
+owner = "carthage"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 12
+row = 2
+name = "Wzgórza Tuoro (Sztab Hannibala)"
+owner = "carthage"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 4
+row = 5
+name = "Przesmyk Malpasso (Wylot Zachodni)"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 18
+row = 5
+name = "Przesmyk Borghetto (Wylot Wschodni)"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 110
+
+[[objectives]]
+col = 11
+row = 6
+name = "Centrum Kolumny Flaminiusza"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 120
+
+# === ZASADZKA HANNIBALA NA WZGÓRZACH ===
+
+[[units]]
+unit_type = "ca_african_vet"
+faction = "carthage"
+col = 11
+row = 3
+name = "Weterani Afrykańscy Hannibala"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "ca_iberian_inf"
+faction = "carthage"
+col = 14
+row = 3
+name = "Piechota Iberyjska"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "ca_balearic_slingers"
+faction = "carthage"
+col = 12
+row = 3
+name = "Procarze z Balearów (Wzgórza)"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "ca_heavy_cav"
+faction = "carthage"
+col = 5
+row = 3
+name = "Ciężka Jazda (Blokada Malpasso)"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "ca_numidian_cav"
+faction = "carthage"
+col = 17
+row = 3
+name = "Jazda Numidyjska (Blokada Wsch.)"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "ca_iberian_inf"
+faction = "carthage"
+col = 8
+row = 3
+name = "Wojownicy Galów (Zasadzka)"
+strength = 10
+experience = 120
+is_core = false
+
+[[units]]
+unit_type = "ca_balearic_slingers"
+faction = "carthage"
+col = 9
+row = 2
+name = "Oszczepnicy Luzytańscy"
+strength = 10
+experience = 130
+is_core = false
+
+# === KOLUMNA MARSZOWA KONSULA FLAMINIUSZA ===
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 4
+row = 5
+name = "Straż Tylna (Malpasso)"
+strength = 10
+experience = 100
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 8
+row = 5
+name = "I Legion Flaminiusza"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "rm_triarii"
+faction = "rome"
+col = 11
+row = 6
+name = "Gwardia Konsula Flaminiusza"
+strength = 10
+experience = 150
+
+[[units]]
+unit_type = "rm_velites"
+faction = "rome"
+col = 13
+row = 6
+name = "Welici w Kolumnie"
+strength = 10
+experience = 100
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 15
+row = 5
+name = "II Legion (Awangarda)"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "rm_equites"
+faction = "rome"
+col = 18
+row = 5
+name = "Kawaleria Awangardy (Borghetto)"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 19
+row = 6
+name = "Kohorty Sprzymierzeńców"
+strength = 9
+experience = 90
+
+[[weather_events]]
+turn = 5
+weather = "clear"
+message = "☀  Poranna mgła nad Jeziorem Trazymeńskim opada, odsłaniając okrążone legiony rzymskie!"

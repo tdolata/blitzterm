@@ -48,7 +48,7 @@
    - **Rzeka (`≈≈`):** zatrzymuje ruch piechoty/kawalerii (kara `-2` do obrony w nurcie), nieprzejezdna dla artylerii i jednostek pancernych; **Most (`╞══╡`)** kosztuje 1 pkt ruchu.
    - **Jeden atak na turę:** twardo egzekwowany w `resolve_combat` (wyjątek: zasadzka wroga podczas ruchu gracza w FoW).
    - **Cofnięcie ostatniego ruchu (`z` / `Backspace`):** cofa ostatni ruch gracza (wraz z okopaniem, flagą i prestiżem); zablokowane po zasadzce, po ataku lub po zakończeniu tury.
-   - **Defensywne wsparcie artylerii (jak w *Panzer General*):** przy ataku bezpośrednim (zasięg 1) najsilniejsza przyjazna artyleria sąsiadująca z obrońcą (amunicja > 0, maks. 1 bateria) otwiera ogień zaporowy przed głównym starciem, zużywając 1 amunicję i osłabiając atakującego; widoczne w Prognozie Walki (`✹ Wsparcie artylerii obrońcy!`).
+   - **Defensywne wsparcie dystansowe (jak w *Panzer General*):** przy ataku bezpośrednim (zasięg 1) najsilniejsza przyjazna jednostka dystansowa (`range >= 2`, amunicja > 0 — artyleria, okręt wojenny lub piechota dystansowa taka jak łucznicy/procarze; maks. 1 oddział) sąsiadująca z obrońcą otwiera ogień zaporowy przed głównym starciem, zużywając 1 amunicję i osłabiając atakującego; widoczne w Prognozie Walki (`✹ Wsparcie ogniowe obrońcy!`). Redukcja okopania `-1 🧱` przy ostrzale pozostaje zarezerwowana wyłącznie dla artylerii i okrętów.
 3. **Zapis i odczyt:**
    - Działa zarówno w trakcie trwającej bitwy, jak i w Sztabie Kampanii (`F5` / `Shift+S` zapis, `F9` / `Shift+L` odczyt).
    - Wyraźny, klikalny panel odczytu gry zawsze widoczny na ekranie startowym (`[w / F9]`).
@@ -94,7 +94,15 @@
   8. Petersburg i Five Forks (1865) — **25×15**, `mud` → `clear`, okopy Petersburga, monitory na rzece James (`⚓`), kawaleria Sheridana
 - [ ] **Wojna Krymska (1853–1856)** (`campaigns/crimean/`) — planowana
 - [ ] **I Wojna Światowa (1914–1918)** (`campaigns/ww1/`) — planowana
-- [ ] **II Wojna Punicka — Kampania Hannibala (218–202 p.n.e.)** (`campaigns/punic_wars/`) — planowana (Polibiusz/Liwiusz: Ticinus, Trebia w śniegu, zasadzka nad Jeziorem Trazymeńskim we mgle, Kanny + rozgałęzienie na Marsz na Rzym vs Syrakuzy `⚓` / Metaurus → Zama; słonie bojowe, jazda numidyjska, procarze z Balearów, penterki)
+- [x] **II Wojna Punicka — Kampania Hannibala (218–202 p.n.e.)** (`campaigns/punic_wars/`) — **8 historycznie odwzorowanych bitew** (rozgałęziona kampania z 2 rozgałęzieniami, 16 historycznych jednostek Kartaginy i Rzymu, 5 nowych sprajtów antycznych 20×12: tarcza/falanga, łucznicy/procarze, słoń bojowy, galera/kwinkwerema, katapulta/balista, wsparcie obronne piechoty dystansowej z zasięgiem 2, ilustracja `preview.jpg`):
+  1. Bitwa nad rzeką Ticinus (218 p.n.e.) — **20×13**, `overcast`, starcie kawalerii i procarzy
+  2. Bitwa nad Trebią (218 p.n.e.) — **22×14**, `snow`, zasadzka Magona w turze 4
+  3. Bitwa nad Jeziorem Trazymeńskim (217 p.n.e.) — **23×13**, `overcast` → `clear` w turze 5, zasadzka na przesmyku
+  4. Bitwa pod Kannami (216 p.n.e.) — **22×14**, podwójne okrążenie; **rozgałęzienie:** Wielkie Zwycięstwo → *Marsz na Rzym (What-If)*, Zwykłe → *Oblężenie Syrakuz*
+  5. Oblężenie Syrakuz (212 p.n.e.) — **22×14**, operacja lądowo-morska (`⚓` kwinkweremy Bomilkara vs triery Appiusza + machiny Archimedesa)
+  6. Bitwa nad Metaurusem (207 p.n.e.) — **22×13**, `clear` → `rain` → `clear`, odsiecz Hazdrubala Barkasa ze słoniami vs konsulowie Liwiusz i Nero
+  7. Bitwa pod Zamą (202 p.n.e.) — **22×13**, Hannibal + słonie vs Scypion Afrykański i jazda Masynissy; **rozgałęzienie:** Wielkie Zwycięstwo → *Marsz na Rzym (What-If)*
+  8. Marsz na Rzym — Finał *What-If* (216 p.n.e.) — **23×14**, szturm Via Appia + blokada Ostii i Tybru kwinkweremami (`⚓`) na Kapitol i Forum Romanum
 - [ ] **Wojny Galijskie Juliusza Cezara (58–51 p.n.e.)** (`campaigns/gallic_wars/`) — planowana (*Commentarii de bello Gallico*: Bibrakte, Wogezy, zasadzka nad Sabis, desant na Brytanię `⚓`, Gergowia, podwójne oblężenie Alezji; X Legion, skorpiony/balisty, triremy)
 - [ ] **Podboje Aleksandra Wielkiego (334–326 p.n.e.)** (`campaigns/alexander/`) — planowana (Arrian/Plutarch: Granik, Issos, morsko-lądowe oblężenie Tyru `⚓`, Gaugamela, Brama Perska, Hydaspes w deszczu monsunowym przeciw słoniom Porosa; falanga macedońska, Hetajrowie, Agrianowie)
   - *Notatka GFX dla starożytności:* dodać opcjonalne sprajty `SpriteKind` 20×12 (falanga/legion z tarczą, słoń bojowy, antyczna galera z wiosłami, katapulta/balista).

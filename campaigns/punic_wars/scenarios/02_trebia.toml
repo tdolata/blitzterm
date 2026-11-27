@@ -1,0 +1,241 @@
+id = "trebia_218"
+name = "Bitwa nad Trebią"
+date = "grudzień 218 p.n.e."
+location = "Galia Przedalpejska (Rzeka Trebia / Placentia)"
+briefing = "Zimowy mróz i śnieżyca nad rzeką Trebią! Konsul Tyberiusz Semproniusz Longus dał się sprowokować i przeprawia głodne, przemarznięte legiony w bród przez lodowatą rzekę. Zatrzymaj Rzymian na brzegu ogniem procarzy z Balearów, szarżą słoni bojowych i ciężkiej jazdy, a w turze 4 z zarośniętego parowu na południu wyjdzie ukryty oddział Magona Barkasa, uderzając prosto w tyły legionów! Zdobądź przeprawy i rzymski obóz w Placentii!"
+historical_note = "Grudzień 218 p.n.e. — Hannibal wykorzystał mróz, lodowatą rzekę i ukryty oddział swojego brata Magona, niszcząc ponad połowę 40-tysięcznej armii rzymskiej."
+max_turns = 18
+major_victory_turns = 13
+player_prestige = 260
+enemy_prestige = 120
+prestige_per_turn = 40
+weather = "snow"
+weather_changes = false
+
+# Mapa 22x14 (Rzeka Trebia N-S, parów Magona na południu, obóz rzymski i Placentia na wschodzie)
+map = [
+  "....f......r....f.....",
+  "...........r...ff.....",
+  "...........r..........",
+  "....h......=.....t....",
+  "+++Ch++++++r+++++C++++",
+  "....h......r..........",
+  "...........r..........",
+  "...........=..........",
+  "....f......r.....h....",
+  "...ff......r....hh....",
+  "...fff.....r..........",
+  "....ff.....r....t.....",
+  "...........r..........",
+  "...........r..........",
+]
+
+[[objectives]]
+col = 3
+row = 4
+name = "Obóz Hannibala"
+owner = "carthage"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 11
+row = 3
+name = "Bród Północny na Trebii"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 80
+
+[[objectives]]
+col = 11
+row = 7
+name = "Bród Południowy na Trebii"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 80
+
+[[objectives]]
+col = 17
+row = 4
+name = "Obóz Semproniusza (Placentia)"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+[[objectives]]
+col = 16
+row = 11
+name = "Obóz Scypiona (Południe)"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+# === ARMIA HANNIBALA ===
+
+[[units]]
+unit_type = "ca_iberian_inf"
+faction = "carthage"
+col = 6
+row = 4
+name = "Centrum Galijsko-Iberyjskie"
+strength = 10
+experience = 120
+is_core = true
+
+[[units]]
+unit_type = "ca_african_vet"
+faction = "carthage"
+col = 6
+row = 6
+name = "Weterani Afrykańscy"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "ca_balearic_slingers"
+faction = "carthage"
+col = 5
+row = 5
+name = "Procarze z Balearów"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "ca_war_elephants"
+faction = "carthage"
+col = 7
+row = 5
+name = "Słonie Bojowe Hannibala"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "ca_heavy_cav"
+faction = "carthage"
+col = 6
+row = 2
+name = "Ciężka Jazda (Skrzydło Płn.)"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "ca_numidian_cav"
+faction = "carthage"
+col = 6
+row = 8
+name = "Jazda Numidyjska (Wabik)"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "ca_iberian_inf"
+faction = "carthage"
+col = 5
+row = 3
+name = "Wojownicy Galów Bojów"
+strength = 10
+experience = 90
+is_core = false
+
+# === LEGIONY SEMPRONIUSZA LONGUSA ===
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 11
+row = 3
+name = "I Legion Rzymski (Przeprawa)"
+strength = 10
+experience = 100
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 11
+row = 5
+name = "II Legion Rzymski (W Nurcie)"
+strength = 10
+experience = 100
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 11
+row = 7
+name = "Legiony Sprzymierzeńców"
+strength = 10
+experience = 90
+
+[[units]]
+unit_type = "rm_velites"
+faction = "rome"
+col = 12
+row = 4
+name = "Welici Rzymscy"
+strength = 10
+experience = 90
+
+[[units]]
+unit_type = "rm_equites"
+faction = "rome"
+col = 12
+row = 2
+name = "Kawaleria Rzymska (Płn.)"
+strength = 9
+experience = 100
+
+[[units]]
+unit_type = "rm_triarii"
+faction = "rome"
+col = 17
+row = 4
+name = "Triarii (Placentia)"
+strength = 10
+experience = 130
+entrenchment = 2
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 16
+row = 11
+name = "Garnizon Obozu Południowego"
+strength = 9
+experience = 100
+entrenchment = 2
+
+# === HISTORYCZNA ZASADZKA MAGONA BARKASA ===
+
+[[reinforcements]]
+turn = 4
+unit_type = "ca_numidian_cav"
+faction = "carthage"
+col = 9
+row = 11
+name = "Zasadzka Magona Barkasa (Jazda)"
+strength = 10
+experience = 160
+is_core = false
+message = "ZASADZKA! Magon Barkas wyskakuje z ukrytego parowu prosto na odsłonięte tyły legionów!"
+
+[[reinforcements]]
+turn = 4
+unit_type = "ca_african_vet"
+faction = "carthage"
+col = 8
+row = 10
+name = "Oddział Magona Barkasa (Piechota)"
+strength = 10
+experience = 150
+is_core = false
+message = "POSIŁKI: Dozorowy oddział piechoty Magona zamyka kocioł nad Trebią!"

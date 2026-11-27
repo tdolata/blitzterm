@@ -1,0 +1,304 @@
+id = "syracuse_212"
+name = "Oblężenie Syrakuz"
+date = "lato 212 p.n.e."
+location = "Syrakuzy, Sycylia"
+briefing = "Po śmierci Hierona II Syrakuzy przeszły na stronę Kartaginy. Konsul Marek Klaudiusz Marcellus oblega miasto od lądu i morza, lecz machiny Archimedesa odpierają szturmy. Wyprowadź odsiecz lądową Himilkona z zachodu i uderz flotą kwinkwerem Bomilkara na Wielki Port, aby zdjąć oblężenie i rozbić rzymskie obozy!"
+historical_note = "214–212 p.n.e. — słynna obrona Syrakuz z udziałem katapult i żurawi Archimedesa. Rzymianie zdobyli miasto dopiero po zdradzie i nocnym szturmie na Epipolaj."
+max_turns = 16
+major_victory_turns = 11
+player_prestige = 340
+enemy_prestige = 125
+prestige_per_turn = 35
+weather = "clear"
+weather_changes = false
+
+map = [
+  "hh..f....t...f.~~~~~~~",
+  "h...f...F..+...~~~~~~~",
+  "....+..++..+..~~~~~~~~",
+  "...+..h..+..+.~~~~~~~~",
+  "..+..hh..+..+..~~~~~~~",
+  "..+..h.F.++.C..~~~~~~~",
+  "t++...h..++.C.=C~~~~~~",
+  "..+..f...++..~~C~~~~~~",
+  "..+..f..r++..~~~~~~~~~",
+  "...+...r.=+...~~~~~~~~",
+  "....+.r...+.t.~~~~~~~~",
+  ".....r...F..+..~~~~~~~",
+  "....r..f....+..~~~~~~~",
+  "...r..ff......~~~~~~~~",
+]
+
+[[weather_events]]
+turn = 9
+weather = "overcast"
+
+[[weather_events]]
+turn = 12
+weather = "clear"
+
+[[objectives]]
+col = 0
+row = 6
+name = "Obóz Odsieczy Himilkona"
+owner = "carthage"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 12
+row = 6
+name = "Syrakuzy (Achradyna)"
+owner = "carthage"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 80
+
+[[objectives]]
+col = 15
+row = 6
+name = "Twierdza Ortygia (Port)"
+owner = "carthage"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 80
+
+[[objectives]]
+col = 9
+row = 0
+name = "Obóz Północny Marcellusa"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 110
+
+[[objectives]]
+col = 12
+row = 10
+name = "Obóz Południowy (Olimpiejon)"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 110
+
+# === GARNIZON SYRAKUZ, ODSIECZ HIMILKONA I FLOTA BOMILKARA ===
+
+[[units]]
+unit_type = "ca_sacred_band"
+faction = "carthage"
+col = 12
+row = 6
+name = "Garnizon Syrakuz"
+strength = 10
+experience = 130
+entrenchment = 2
+
+[[units]]
+unit_type = "ca_catapult"
+faction = "carthage"
+col = 15
+row = 6
+name = "Machiny Archimedesa"
+strength = 10
+experience = 160
+entrenchment = 2
+
+[[units]]
+unit_type = "ca_balearic_slingers"
+faction = "carthage"
+col = 12
+row = 5
+name = "Łucznicy z Achradiny"
+strength = 10
+experience = 120
+entrenchment = 1
+
+[[units]]
+unit_type = "ca_african_vet"
+faction = "carthage"
+col = 7
+row = 5
+name = "Załoga Twierdzy Euryalos"
+strength = 10
+experience = 110
+entrenchment = 2
+
+[[units]]
+unit_type = "ca_african_vet"
+faction = "carthage"
+col = 2
+row = 6
+name = "Odsiecz Himilkona"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "ca_iberian_inf"
+faction = "carthage"
+col = 2
+row = 7
+name = "Piechota Sycylijska"
+strength = 10
+experience = 110
+is_core = true
+
+[[units]]
+unit_type = "ca_balearic_slingers"
+faction = "carthage"
+col = 1
+row = 6
+name = "Procarze z Balearów"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "ca_numidian_cav"
+faction = "carthage"
+col = 3
+row = 8
+name = "Jazda Numidyjska"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "ca_quinquereme"
+faction = "carthage"
+col = 18
+row = 11
+name = "Flota Bomilkara I"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "ca_quinquereme"
+faction = "carthage"
+col = 19
+row = 10
+name = "Flota Bomilkara II"
+strength = 10
+experience = 120
+
+# === ARMIA OBLĘŻNICZA MARCELLUSA I FLOTA APPIUSZA KLAUDIUSZA ===
+
+[[units]]
+unit_type = "rm_castrum"
+faction = "rome"
+col = 8
+row = 1
+name = "Castrum Marcellusa"
+strength = 10
+experience = 100
+entrenchment = 2
+
+[[units]]
+unit_type = "rm_triarii"
+faction = "rome"
+col = 9
+row = 0
+name = "Triarii Marcellusa"
+strength = 10
+experience = 120
+entrenchment = 2
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 10
+row = 2
+name = "Legio I (Północ)"
+strength = 10
+experience = 100
+entrenchment = 1
+
+[[units]]
+unit_type = "rm_velites"
+faction = "rome"
+col = 11
+row = 1
+name = "Welici Północni"
+strength = 10
+experience = 100
+entrenchment = 1
+
+[[units]]
+unit_type = "rm_ballista"
+faction = "rome"
+col = 9
+row = 2
+name = "Sambuca Oblężnicza"
+strength = 10
+experience = 110
+entrenchment = 1
+
+[[units]]
+unit_type = "rm_castrum"
+faction = "rome"
+col = 9
+row = 11
+name = "Castrum Olimpiejon"
+strength = 10
+experience = 100
+entrenchment = 2
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 12
+row = 10
+name = "Legio II (Południe)"
+strength = 10
+experience = 100
+entrenchment = 1
+
+[[units]]
+unit_type = "rm_equites"
+faction = "rome"
+col = 10
+row = 9
+name = "Equites Sycylijscy"
+strength = 10
+experience = 100
+
+[[units]]
+unit_type = "rm_trireme"
+faction = "rome"
+col = 18
+row = 4
+name = "Eskadra Appiusza I"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "rm_trireme"
+faction = "rome"
+col = 17
+row = 7
+name = "Eskadra Appiusza II"
+strength = 10
+experience = 100
+
+[[reinforcements]]
+turn = 5
+unit_type = "ca_heavy_cav"
+faction = "carthage"
+col = 1
+row = 7
+name = "Kawaleria Himilkona"
+strength = 10
+experience = 120
+message = "Kawaleria Himilkona dociera od zachodu, by wesprzeć odsiecz Syrakuz!"
+
+[[reinforcements]]
+turn = 6
+unit_type = "rm_hastati"
+faction = "rome"
+col = 13
+row = 0
+name = "Posiłki z Leontinoi"
+strength = 10
+experience = 100
+message = "Rzymskie posiłki z Leontinoi wkraczają na północne przedpola Syrakuz!"

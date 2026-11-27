@@ -1000,10 +1000,6 @@ impl GameState {
                     && u.id != def.id
                     && u.strength > 0
                     && u.ammo > 0
-                    && matches!(
-                        self.unit_type(&u.type_id).class,
-                        UnitClass::Artillery | UnitClass::Naval
-                    )
                     && self.unit_type(&u.type_id).range >= 2
                     && u.pos.distance(def.pos) == 1
             })
@@ -2599,7 +2595,7 @@ mod tests {
     #[test]
     #[ignore]
     fn playtest_full_campaigns() {
-        for camp_id in ["napoleonic", "civil_war"] {
+        for camp_id in ["napoleonic", "civil_war", "punic_wars"] {
             let camp = campaign_by_id(camp_id);
             println!("\n============================================================");
             println!("  SYMULACJA PEŁNEJ KAMPANII: {} ({})", camp.meta.name, camp.meta.years);

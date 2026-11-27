@@ -1,0 +1,287 @@
+id = "zama_202"
+name = "Bitwa pod Zamą"
+date = "19 października 202 p.n.e."
+location = "Zama Regia, Afryka Północna"
+briefing = "Publiusz Korneliusz Scypion wylądował w Afryce i sprzymierzył się z królem Numidii Masynissą. Hannibal powrócił z Italii na czele 80 słoni bojowych i niepokonanych weteranów. Złam legiony Scypiona w decydującym starciu — Zwycięstwo Większe otworzy drogę do wielkiej kontrofensywy i Marszu na Rzym!"
+historical_note = "19 października 202 p.n.e. — ostatnia wielka bitwa II Wojny Punickiej. Scypion otworzył korytarze w szykach manipułów, przepuszczając szarżujące słonie, a jazda Masynissy uderzyła na tyły weteranów Hannibala."
+max_turns = 16
+major_victory_turns = 11
+player_prestige = 380
+enemy_prestige = 140
+prestige_per_turn = 35
+weather = "clear"
+weather_changes = false
+next_on_major = "rome_216"
+
+map = [
+  "hhh....h......h....hhh",
+  "hh..f..+......+..f..hh",
+  "h..+...+..h...+...+..h",
+  "..+....+......+....+..",
+  ".t+....+..f...+....+F.",
+  "..+F...+......+...+t..",
+  "..++++++++++++++++++..",
+  "..+F...+......+...+t..",
+  ".t+....+..f...+....+F.",
+  "..+....+......+....+..",
+  "h..+...+..h...+...+..h",
+  "hh..f..+......+..f..hh",
+  "hhh....h......h....hhh",
+]
+
+[[objectives]]
+col = 1
+row = 4
+name = "Obóz Hannibala (Płn.)"
+owner = "carthage"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 1
+row = 8
+name = "Obóz Hannibala (Płd.)"
+owner = "carthage"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 11
+row = 6
+name = "Centrum Równiny Zamy"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 80
+
+[[objectives]]
+col = 19
+row = 5
+name = "Obóz Północny Scypiona"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 115
+
+[[objectives]]
+col = 19
+row = 7
+name = "Obóz Południowy Scypiona"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 115
+
+[[objectives]]
+col = 20
+row = 4
+name = "Kwatera Scypiona Afrykańskiego"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 130
+
+# === ARMIA HANNIBALA POD ZAMĄ ===
+
+[[units]]
+unit_type = "ca_war_elephants"
+faction = "carthage"
+col = 7
+row = 5
+name = "Słonie Bojowe I"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "ca_war_elephants"
+faction = "carthage"
+col = 7
+row = 7
+name = "Słonie Bojowe II"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "ca_sacred_band"
+faction = "carthage"
+col = 5
+row = 6
+name = "Weterani z Italii (Gwardia)"
+strength = 10
+experience = 180
+is_core = true
+
+[[units]]
+unit_type = "ca_african_vet"
+faction = "carthage"
+col = 5
+row = 5
+name = "Weterani Afrykańscy"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "ca_iberian_inf"
+faction = "carthage"
+col = 5
+row = 7
+name = "Najemnicy Magona"
+strength = 10
+experience = 120
+is_core = true
+
+[[units]]
+unit_type = "ca_balearic_slingers"
+faction = "carthage"
+col = 4
+row = 6
+name = "Procarze z Balearów"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "ca_heavy_cav"
+faction = "carthage"
+col = 6
+row = 3
+name = "Kawaleria Kartagińska"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "ca_numidian_cav"
+faction = "carthage"
+col = 6
+row = 9
+name = "Jazda Tycheusa"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "ca_catapult"
+faction = "carthage"
+col = 3
+row = 5
+name = "Skorpiony Polowe"
+strength = 10
+experience = 120
+
+# === ARMIA SCYPIONA AFRYKAŃSKIEGO I JAZDA MASYNISSY ===
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 13
+row = 5
+name = "Hastati Scypiona"
+strength = 10
+experience = 130
+entrenchment = 1
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 13
+row = 7
+name = "Principes Scypiona"
+strength = 10
+experience = 130
+entrenchment = 1
+
+[[units]]
+unit_type = "rm_triarii"
+faction = "rome"
+col = 15
+row = 6
+name = "Triarii (Weterani spod Kann)"
+strength = 10
+experience = 160
+entrenchment = 2
+
+[[units]]
+unit_type = "rm_velites"
+faction = "rome"
+col = 14
+row = 6
+name = "Welici Przeciwsłoniowi"
+strength = 10
+experience = 130
+entrenchment = 1
+
+[[units]]
+unit_type = "rm_equites"
+faction = "rome"
+col = 14
+row = 3
+name = "Jazda Leliusza"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "rm_equites"
+faction = "rome"
+col = 14
+row = 9
+name = "Jazda Masynissy"
+strength = 10
+experience = 150
+
+[[units]]
+unit_type = "rm_ballista"
+faction = "rome"
+col = 17
+row = 6
+name = "Balisty Scypiona"
+strength = 10
+experience = 120
+entrenchment = 1
+
+[[units]]
+unit_type = "rm_castrum"
+faction = "rome"
+col = 20
+row = 4
+name = "Kwatera Scypiona"
+strength = 10
+experience = 130
+entrenchment = 2
+
+[[units]]
+unit_type = "rm_castrum"
+faction = "rome"
+col = 20
+row = 8
+name = "Obóz Masynissy"
+strength = 10
+experience = 120
+entrenchment = 2
+
+[[reinforcements]]
+turn = 5
+unit_type = "ca_african_vet"
+faction = "carthage"
+col = 2
+row = 6
+name = "Rezerwa Kartaginy"
+strength = 10
+experience = 130
+message = "Odwód Kartaginy wkracza na równinę Zamy, by wesprzeć linię Hannibala!"
+
+[[reinforcements]]
+turn = 6
+unit_type = "rm_equites"
+faction = "rome"
+col = 18
+row = 10
+name = "Odwód Masynissy"
+strength = 10
+experience = 140
+message = "Nowy zagon numidyjskiej jazdy króla Masynissy pojawia się na południowym skrzydle!"

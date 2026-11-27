@@ -1,0 +1,197 @@
+id = "ticinus_218"
+name = "Bitwa nad rzeką Ticinus"
+date = "listopad 218 p.n.e."
+location = "Galia Przedalpejska (Rzeka Ticinus / Lomello)"
+briefing = "Po legendarnej przeprawie przez Alpy armia Hannibala schodzi na równiny Padu! Konsul Publiusz Korneliusz Scypion wyszedł naprzeciw z jazdą i welitami. Wykorzystaj przewagę szybkiej jazdy numidyjskiej (zwiad!), ciężkiej jazdy iberyjskiej oraz procarzy z Balearów (wsparcie ogniowe z dystansu 2 — chroń ich przed szarżą rzymskich ekwitów!), aby rozbić straż przednią Rzymian i zdobyć przyczółki nad rzeką Ticinus!"
+historical_note = "Listopad 218 p.n.e. — pierwsze starcie Hannibala z Rzymianami na ziemi italskiej. Konsul Scypion został ciężko ranny, a życie uratował mu jego 18-letni syn — przyszły Scypion Afrykański."
+max_turns = 16
+major_victory_turns = 11
+player_prestige = 240
+enemy_prestige = 110
+prestige_per_turn = 40
+weather = "overcast"
+weather_changes = false
+
+# Mapa 20x13 (Równina nad Padem, rzeka Ticinus na wschodzie z mostem pontonowym Scypiona)
+map = [
+  "....f........r......",
+  "...ff........r..f...",
+  ".............r......",
+  ".....h.......r..t...",
+  "+++++h+++++++=++C+++",
+  ".....h.......r......",
+  ".............r......",
+  "....f....t...r......",
+  ".............=......",
+  "...h.........r......",
+  "..hh.........r...f..",
+  ".............r..ff..",
+  ".............r......",
+]
+
+[[objectives]]
+col = 3
+row = 4
+name = "Obóz Hannibala (Lomello)"
+owner = "carthage"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 9
+row = 7
+name = "Wioska Galów Insubrów"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 75
+
+[[objectives]]
+col = 13
+row = 4
+name = "Most Pontonowy na Ticinus"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 16
+row = 4
+name = "Obóz Konsula Scypiona"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 120
+
+# === STRAŻ PRZEDNIA HANNIBALA ===
+
+[[units]]
+unit_type = "ca_iberian_inf"
+faction = "carthage"
+col = 4
+row = 4
+name = "Piechota Iberyjska Hannibala"
+strength = 10
+experience = 100
+is_core = true
+
+[[units]]
+unit_type = "ca_african_vet"
+faction = "carthage"
+col = 4
+row = 6
+name = "Weterani Afrykańscy"
+strength = 10
+experience = 120
+is_core = true
+
+[[units]]
+unit_type = "ca_balearic_slingers"
+faction = "carthage"
+col = 3
+row = 5
+name = "Procarze z Balearów"
+strength = 10
+experience = 120
+is_core = true
+
+[[units]]
+unit_type = "ca_numidian_cav"
+faction = "carthage"
+col = 5
+row = 2
+name = "Jazda Numidyjska (Maharbal)"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "ca_numidian_cav"
+faction = "carthage"
+col = 5
+row = 8
+name = "Jazda Numidyjska (Skrzydło Płd.)"
+strength = 10
+experience = 120
+is_core = true
+
+[[units]]
+unit_type = "ca_heavy_cav"
+faction = "carthage"
+col = 5
+row = 4
+name = "Ciężka Jazda Iberyjska"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "ca_war_elephants"
+faction = "carthage"
+col = 3
+row = 3
+name = "Słonie Alpejskie (Surus)"
+strength = 9
+experience = 120
+is_core = true
+
+# === STRAŻ PRZEDNIA RZYMSKA (SCYPION) ===
+
+[[units]]
+unit_type = "rm_equites"
+faction = "rome"
+col = 10
+row = 4
+name = "Kawaleria Rzymska (Equites)"
+strength = 10
+experience = 100
+
+[[units]]
+unit_type = "rm_equites"
+faction = "rome"
+col = 11
+row = 6
+name = "Jazda Sprzymierzeńców Galijskich"
+strength = 9
+experience = 80
+
+[[units]]
+unit_type = "rm_velites"
+faction = "rome"
+col = 11
+row = 4
+name = "Welici Scypiona"
+strength = 10
+experience = 90
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 9
+row = 7
+name = "Kohorta Osłonowa"
+strength = 9
+experience = 80
+entrenchment = 1
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 13
+row = 4
+name = "Straż Mostu Pontonowego"
+strength = 10
+experience = 90
+entrenchment = 2
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 16
+row = 4
+name = "Obóz Publiusza Scypiona"
+strength = 10
+experience = 100
+entrenchment = 2

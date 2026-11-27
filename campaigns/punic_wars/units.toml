@@ -1,0 +1,339 @@
+# Historyczne jednostki II Wojny Punickiej (218–202 p.n.e.) — wg Polibiusza i Liwiusza
+
+# === KARTAGINA (ARMIA HANNIBALA) ===
+
+[[units]]
+id = "ca_iberian_inf"
+name = "Piechota Iberyjska (Scutarii)"
+short = "IBE"
+faction = "carthage"
+class = "infantry"
+sprite = "shield_infantry"
+cost = 95
+movement = 3
+spotting = 2
+range = 1
+ammo = 6
+soft_attack = 9
+hard_attack = 5
+defense = 8
+close_defense = 10
+initiative = 5
+can_capture = true
+upgrades_to = ["ca_african_vet", "ca_sacred_band"]
+description = "Szybka i bitna piechota z Hiszpanii z falcatami i dużymi tarczami."
+
+[[units]]
+id = "ca_african_vet"
+name = "Weterani Afrykańscy (Libijczycy)"
+short = "AFR"
+faction = "carthage"
+class = "infantry"
+sprite = "shield_infantry"
+cost = 135
+movement = 3
+spotting = 2
+range = 1
+ammo = 7
+soft_attack = 11
+hard_attack = 7
+defense = 11
+close_defense = 11
+initiative = 6
+can_capture = true
+upgrades_to = ["ca_sacred_band"]
+description = "Zahartowana ciężka piechota Hannibala przezbrojona w zdobyczne rzymskie kolczugi i tarcze."
+
+[[units]]
+id = "ca_sacred_band"
+name = "Święty Zastęp (Elita Kartaginy)"
+short = "ŚWZ"
+faction = "carthage"
+class = "elite_infantry"
+sprite = "elite_guard"
+cost = 215
+movement = 3
+spotting = 2
+range = 1
+ammo = 7
+soft_attack = 13
+hard_attack = 9
+defense = 13
+close_defense = 13
+initiative = 7
+can_capture = true
+upgrades_to = []
+description = "Elitarna ciężka falanga obywateli Kartaginy — mur włóczni nie do przełamania."
+
+[[units]]
+id = "ca_balearic_slingers"
+name = "Procarze z Balearów"
+short = "PRO"
+faction = "carthage"
+class = "skirmisher"
+sprite = "archer_skirmisher"
+cost = 125
+movement = 3
+spotting = 3
+range = 2
+ammo = 5
+soft_attack = 10
+hard_attack = 4
+defense = 4
+close_defense = 4
+initiative = 7
+can_capture = true
+upgrades_to = []
+description = "Najsłynniejsi procarze antyku! Rażą wroga z dystansu (zasięg 2) i dają wsparcie sojusznikom, lecz mają bardzo słabą obronę w zwarciu."
+
+[[units]]
+id = "ca_numidian_cav"
+name = "Jazda Numidyjska (Zwiad)"
+short = "NUM"
+faction = "carthage"
+class = "cavalry"
+sprite = "light_cavalry"
+cost = 125
+movement = 6
+spotting = 4
+range = 1
+ammo = 6
+soft_attack = 8
+hard_attack = 4
+defense = 6
+close_defense = 4
+initiative = 8
+can_capture = true
+upgrades_to = ["ca_heavy_cav"]
+description = "Nieuchwytna lekka jazda z Afryki Północnej — mistrzowie zwiadu, oskrzydlania i zasadzek."
+
+[[units]]
+id = "ca_heavy_cav"
+name = "Ciężka Jazda Galijsko-Iberyjska"
+short = "JAZ"
+faction = "carthage"
+class = "cavalry"
+sprite = "heavy_cavalry"
+cost = 195
+movement = 5
+spotting = 2
+range = 1
+ammo = 5
+soft_attack = 12
+hard_attack = 8
+defense = 10
+close_defense = 6
+initiative = 7
+is_hard_target = true
+can_capture = true
+upgrades_to = []
+description = "Taran kawaleryjski Hasdrubala, który pod Kannami zmiażdżył jazdę rzymską i zamknął kocioł."
+
+[[units]]
+id = "ca_war_elephants"
+name = "Słonie Bojowe (Alpejskie / Afrykańskie)"
+short = "SŁO"
+faction = "carthage"
+class = "armor"
+sprite = "war_elephant"
+cost = 240
+movement = 4
+spotting = 2
+range = 1
+ammo = 5
+soft_attack = 14
+hard_attack = 11
+defense = 11
+close_defense = 7
+initiative = 8
+is_hard_target = true
+can_capture = true
+upgrades_to = []
+description = "Żywe czołgi starożytności! Niszczą szyki piechoty i przerażają kawalerię wroga."
+
+[[units]]
+id = "ca_catapult"
+name = "Katapulty i Balisty Oblężnicze"
+short = "KAT"
+faction = "carthage"
+class = "artillery"
+sprite = "catapult"
+cost = 180
+movement = 2
+spotting = 2
+range = 2
+ammo = 6
+soft_attack = 10
+hard_attack = 13
+defense = 3
+close_defense = 2
+initiative = 5
+can_capture = false
+upgrades_to = []
+description = "Machiny miotające kruszące mury, obozy warowne i okopania przeciwnika."
+
+[[units]]
+id = "ca_quinquereme"
+name = "Pentera Kartagińska (Galera)"
+short = "PEN"
+faction = "carthage"
+class = "naval"
+sprite = "ancient_galley"
+cost = 210
+movement = 5
+spotting = 3
+range = 2
+ammo = 6
+soft_attack = 11
+hard_attack = 10
+defense = 9
+close_defense = 8
+initiative = 6
+is_hard_target = false
+can_capture = false
+upgrades_to = []
+description = "Ciężka galera wojenna Kartaginy z taranem i balistą pokładową do wsparcia z morza."
+
+# === REPUBLIKA RZYMSKA ===
+
+[[units]]
+id = "rm_hastati"
+name = "Legioniści (Hastati / Principes)"
+short = "LEG"
+faction = "rome"
+class = "infantry"
+sprite = "shield_infantry"
+cost = 110
+movement = 3
+spotting = 2
+range = 1
+ammo = 6
+soft_attack = 10
+hard_attack = 6
+defense = 10
+close_defense = 11
+initiative = 5
+can_capture = true
+description = "Zdyscyplinowana piechota manipularna Republiki Rzymskiej z pilum i gladiusem."
+
+[[units]]
+id = "rm_triarii"
+name = "Weterani Rzymscy (Triarii)"
+short = "TRI"
+faction = "rome"
+class = "elite_infantry"
+sprite = "elite_guard"
+cost = 210
+movement = 3
+spotting = 2
+range = 1
+ammo = 7
+soft_attack = 12
+hard_attack = 9
+defense = 13
+close_defense = 13
+initiative = 7
+can_capture = true
+description = "Najbardziej doświadczeni weterani legionu — mur długich włóczni i kolczug."
+
+[[units]]
+id = "rm_velites"
+name = "Welici i Łucznicy Sprzymierzeni"
+short = "WEL"
+faction = "rome"
+class = "skirmisher"
+sprite = "archer_skirmisher"
+cost = 115
+movement = 3
+spotting = 3
+range = 2
+ammo = 5
+soft_attack = 9
+hard_attack = 4
+defense = 4
+close_defense = 4
+initiative = 6
+can_capture = true
+description = "Lekkozbrojni oszczepnicy i łucznicy wspierający legiony z drugiej linii (słaba obrona w zwarciu)."
+
+[[units]]
+id = "rm_equites"
+name = "Kawaleria Rzymska (Equites)"
+short = "EQU"
+faction = "rome"
+class = "cavalry"
+sprite = "light_cavalry"
+cost = 135
+movement = 6
+spotting = 4
+range = 1
+ammo = 5
+soft_attack = 9
+hard_attack = 5
+defense = 7
+close_defense = 5
+initiative = 6
+can_capture = true
+description = "Jazda rzymskich ekwitów i sprzymierzeńców italskich."
+
+[[units]]
+id = "rm_ballista"
+name = "Skorpiony i Balisty Rzymskie"
+short = "BAL"
+faction = "rome"
+class = "artillery"
+sprite = "catapult"
+cost = 175
+movement = 2
+spotting = 2
+range = 2
+ammo = 6
+soft_attack = 10
+hard_attack = 12
+defense = 3
+close_defense = 2
+initiative = 5
+can_capture = false
+description = "Rzymska artyleria torsyjna rażąca szyki wroga i słonie bojowe z dystansu."
+
+[[units]]
+id = "rm_trireme"
+name = "Trirema Rzymska (Flota)"
+short = "GAL"
+faction = "rome"
+class = "naval"
+sprite = "ancient_galley"
+cost = 205
+movement = 5
+spotting = 3
+range = 2
+ammo = 6
+soft_attack = 11
+hard_attack = 10
+defense = 10
+close_defense = 9
+initiative = 6
+is_hard_target = false
+can_capture = false
+description = "Rzymski okręt wojenny z pomostem abordażowym i machinami miotającymi."
+
+[[units]]
+id = "rm_castrum"
+name = "Obóz Warowny (Castrum / Mury)"
+short = "CAS"
+faction = "rome"
+class = "fortification"
+sprite = "fort_redoubt"
+cost = 0
+movement = 0
+spotting = 2
+range = 1
+ammo = 8
+soft_attack = 8
+hard_attack = 8
+defense = 10
+close_defense = 11
+initiative = 5
+is_hard_target = true
+can_capture = false
+description = "Ufortyfikowany obóz rzymski z palisadą i fosą lub mury miejskie."

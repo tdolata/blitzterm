@@ -93,6 +93,11 @@ pub enum SpriteKind {
     FortRedoubt,
     CoastalBattery,
     Tank,
+    ShieldInfantry,
+    ArcherSkirmisher,
+    WarElephant,
+    AncientGalley,
+    Catapult,
 }
 
 #[allow(dead_code)]

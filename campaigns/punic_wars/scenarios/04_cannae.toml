@@ -1,0 +1,237 @@
+id = "cannae_216"
+name = "Bitwa pod Kannami"
+date = "2 sierpnia 216 p.n.e."
+location = "Apulia (Rzeka Aufidus / Równina pod Kannami)"
+briefing = "ARCYDZIEŁO TAKTYKI OKRĄŻENIA! Konsulowie Warron i Emiliusz Paulus wyprowadzili na równinę nad rzeką Aufidus największą armię w historii Rzymu (86 tys. ludzi). Powstrzymaj potężne legiony w centrum, zmiażdż rzymską kawalerię na skrzydłach ciężką jazdą Hasdrubala i Numidyjczykami Maharbala, a następnie zamknij podwójny pierścień okrążenia (poddania w kotle!) i zdobądź rzymskie obozy! WIELKIE ZWYCIĘSTWO otwiera legendarny MARSZ NA RZYM!"
+historical_note = "2 sierpnia 216 p.n.e. pod Kannami Hannibal otoczył i zniszczył dwukrotnie liczniejszą armię rzymską (~50–70 tys. poległych w jeden dzień). Maharbal powiedział wówczas: 'Wiesz, jak zwyciężać, Hannibalu, ale nie umiesz ze zwycięstwa korzystać!'"
+max_turns = 19
+major_victory_turns = 14
+player_prestige = 290
+enemy_prestige = 130
+prestige_per_turn = 45
+weather = "clear"
+weather_changes = false
+next_on_major = "rome_216"
+next_on_minor = "syracuse_212"
+
+# Mapa 22x14 (Rzeka Aufidus na północy, otwarta równina Apulii idealna dla podwójnego okrążenia!)
+map = [
+  "rr~~~~~~~r~~~~~~~~~~~~",
+  "..rrrrr==rrrrrrrrrrrrr",
+  ".......+..............",
+  "...h...+....C.........",
+  "..hCh..+..............",
+  "...h...+..............",
+  "+++++++=++++++++++++++",
+  ".......+..............",
+  ".......+........h.....",
+  ".......+.......hCh....",
+  ".......+........h.....",
+  "...f...+..............",
+  ".......+....t.........",
+  "......................",
+]
+
+[[objectives]]
+col = 3
+row = 4
+name = "Cytadela Kanny (Sztab Hannibala)"
+owner = "carthage"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 12
+row = 3
+name = "Mały Obóz Rzymski (nad Aufidusem)"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 16
+row = 9
+name = "Wielki Obóz Konsulów (Warron)"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 150
+
+[[objectives]]
+col = 12
+row = 12
+name = "Trakt na Canusium (Droga Odwrotu)"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+# === PÓŁKSIĘŻYC HANNIBALA ===
+
+[[units]]
+unit_type = "ca_heavy_cav"
+faction = "carthage"
+col = 7
+row = 2
+name = "Ciężka Jazda Hasdrubala (Skrzydło Płn.)"
+strength = 10
+experience = 180
+is_core = true
+
+[[units]]
+unit_type = "ca_african_vet"
+faction = "carthage"
+col = 7
+row = 4
+name = "Weterani Afrykańscy (Kleszcze Płn.)"
+strength = 10
+experience = 180
+is_core = true
+
+[[units]]
+unit_type = "ca_iberian_inf"
+faction = "carthage"
+col = 8
+row = 6
+name = "Centrum Galijsko-Iberyjskie (Hannibal)"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "ca_african_vet"
+faction = "carthage"
+col = 7
+row = 8
+name = "Weterani Afrykańscy (Kleszcze Płd.)"
+strength = 10
+experience = 180
+is_core = true
+
+[[units]]
+unit_type = "ca_numidian_cav"
+faction = "carthage"
+col = 7
+row = 10
+name = "Jazda Numidyjska (Maharbal)"
+strength = 10
+experience = 180
+is_core = true
+
+[[units]]
+unit_type = "ca_balearic_slingers"
+faction = "carthage"
+col = 6
+row = 6
+name = "Procarze z Balearów (Wsparcie)"
+strength = 10
+experience = 180
+is_core = true
+
+[[units]]
+unit_type = "ca_sacred_band"
+faction = "carthage"
+col = 5
+row = 5
+name = "Gwardia Barkidów (Odwód)"
+strength = 10
+experience = 200
+is_core = false
+
+[[units]]
+unit_type = "ca_heavy_cav"
+faction = "carthage"
+col = 6
+row = 3
+name = "Jazda Galijska (Wsparcie Hasdrubala)"
+strength = 10
+experience = 150
+is_core = false
+
+# === WIELKA ARMIA RZYMSKA (WARRON I EMILIUSZ PAULUS) ===
+
+[[units]]
+unit_type = "rm_equites"
+faction = "rome"
+col = 11
+row = 2
+name = "Kawaleria Rzymska (Emiliusz Paulus)"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 12
+row = 5
+name = "Centrum Legionów (I–IV Legion)"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 12
+row = 6
+name = "Centrum Legionów (V–VIII Legion)"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "rm_triarii"
+faction = "rome"
+col = 13
+row = 6
+name = "Triarii Konsulów"
+strength = 10
+experience = 150
+
+[[units]]
+unit_type = "rm_velites"
+faction = "rome"
+col = 11
+row = 7
+name = "Welici Rzymscy"
+strength = 10
+experience = 100
+
+[[units]]
+unit_type = "rm_equites"
+faction = "rome"
+col = 11
+row = 10
+name = "Jazda Sprzymierzeńców (Warron)"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "rm_castrum"
+faction = "rome"
+col = 12
+row = 3
+name = "Mały Obóz Warowny"
+strength = 10
+experience = 100
+entrenchment = 2
+
+[[units]]
+unit_type = "rm_castrum"
+faction = "rome"
+col = 16
+row = 9
+name = "Wielki Obóz Warowny"
+strength = 10
+experience = 120
+entrenchment = 3
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 12
+row = 12
+name = "Odwód na Trakcie Canusium"
+strength = 9
+experience = 100
+entrenchment = 1

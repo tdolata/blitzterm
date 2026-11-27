@@ -1,0 +1,275 @@
+id = "metaurus_207"
+name = "Bitwa nad Metaurusem"
+date = "22 czerwca 207 p.n.e."
+location = "Rzeka Metaurus, Umbria"
+briefing = "Hazdrubal Barkas przeszedł Alpy z nową armią i słoniami bojowymi, aby połączyć się z Hannibalem na południu. Konsul Gajusz Klaudiusz Nero dokonał jednak forsownego marszu i dołączył do Marka Liwiusza Salinatora. Przełam rzymską obronę na przeprawach przez Metaurus, zdobądź obozy konsulów i otwórz drogę na południe!"
+historical_note = "22 czerwca 207 p.n.e. — punkt zwrotny II Wojny Punickiej. Klęska i śmierć Hazdrubala Barkasa przekreśliła szanse na połączenie obu armii kartagińskich w Italii."
+max_turns = 16
+major_victory_turns = 11
+player_prestige = 340
+enemy_prestige = 130
+prestige_per_turn = 35
+weather = "clear"
+weather_changes = false
+
+map = [
+  "hh..ff....++...h..f..~",
+  "h..t..+...++..hh..f..~",
+  "...+..+++++...h......~",
+  "..+..f....+..f...t..~~",
+  "..+.......+.....+...~~",
+  "..+..h....+..r..+..~~~",
+  "..+..hh..r=rr..F+..~~~",
+  "...+.h..r..+....+..~~~",
+  "....+..r...+..h.+..~~~",
+  "..ff.=r....+..h.+...~~",
+  "..f..r..f..++.t.+...~~",
+  "....r..ff..+..F.+....~",
+  "...r...f...+....+....~",
+]
+
+[[weather_events]]
+turn = 8
+weather = "rain"
+
+[[weather_events]]
+turn = 11
+weather = "clear"
+
+[[objectives]]
+col = 3
+row = 1
+name = "Obóz Hazdrubala Barkasa"
+owner = "carthage"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 10
+row = 6
+name = "Most nad Metaurusem"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 85
+
+[[objectives]]
+col = 15
+row = 6
+name = "Obóz Liwiusza Salinatora"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 110
+
+[[objectives]]
+col = 14
+row = 10
+name = "Obóz Klaudiusza Nerona"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 110
+
+[[objectives]]
+col = 17
+row = 3
+name = "Sena Gallica"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+# === ARMIA ODSIECZOWA HAZDRUBALA BARKASA ===
+
+[[units]]
+unit_type = "ca_african_vet"
+faction = "carthage"
+col = 5
+row = 2
+name = "Weterani Hazdrubala"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "ca_iberian_inf"
+faction = "carthage"
+col = 4
+row = 3
+name = "Iberowie Hazdrubala"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "ca_iberian_inf"
+faction = "carthage"
+col = 3
+row = 5
+name = "Galijskie Zaciągi"
+strength = 10
+experience = 100
+
+[[units]]
+unit_type = "ca_war_elephants"
+faction = "carthage"
+col = 7
+row = 2
+name = "Słonie z Hiszpanii"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "ca_balearic_slingers"
+faction = "carthage"
+col = 6
+row = 3
+name = "Procarze Liguryjscy"
+strength = 10
+experience = 120
+is_core = true
+
+[[units]]
+unit_type = "ca_heavy_cav"
+faction = "carthage"
+col = 9
+row = 2
+name = "Jazda Hiszpańska"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "ca_numidian_cav"
+faction = "carthage"
+col = 2
+row = 6
+name = "Zwiad Numidyjski"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "ca_catapult"
+faction = "carthage"
+col = 4
+row = 1
+name = "Machiny Polowe"
+strength = 10
+experience = 110
+
+# === POŁĄCZONE ARMIE KONSULÓW LIWIUSZA I NERONA ===
+
+[[units]]
+unit_type = "rm_castrum"
+faction = "rome"
+col = 15
+row = 6
+name = "Obóz Liwiusza"
+strength = 10
+experience = 110
+entrenchment = 2
+
+[[units]]
+unit_type = "rm_triarii"
+faction = "rome"
+col = 10
+row = 6
+name = "Straż Mostu"
+strength = 10
+experience = 120
+entrenchment = 2
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 11
+row = 7
+name = "Legio III Liwiusza"
+strength = 10
+experience = 110
+entrenchment = 1
+
+[[units]]
+unit_type = "rm_velites"
+faction = "rome"
+col = 12
+row = 6
+name = "Welici Konsularni"
+strength = 10
+experience = 100
+entrenchment = 1
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 14
+row = 10
+name = "Legio IV Nerona"
+strength = 10
+experience = 110
+entrenchment = 1
+
+[[units]]
+unit_type = "rm_castrum"
+faction = "rome"
+col = 14
+row = 11
+name = "Obóz Nerona"
+strength = 10
+experience = 110
+entrenchment = 2
+
+[[units]]
+unit_type = "rm_equites"
+faction = "rome"
+col = 13
+row = 8
+name = "Equites Rzymscy"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "rm_ballista"
+faction = "rome"
+col = 16
+row = 5
+name = "Balisty z Seny"
+strength = 10
+experience = 100
+entrenchment = 1
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 17
+row = 3
+name = "Garnizon Seny Gallica"
+strength = 10
+experience = 100
+entrenchment = 2
+
+[[reinforcements]]
+turn = 4
+unit_type = "rm_triarii"
+faction = "rome"
+col = 16
+row = 12
+name = "Kolumna Marszowa Nerona"
+strength = 10
+experience = 130
+message = "Forsowna kolumna konsula Klaudiusza Nerona nadciąga od południa!"
+
+[[reinforcements]]
+turn = 5
+unit_type = "ca_sacred_band"
+faction = "carthage"
+col = 3
+row = 1
+name = "Gwardia Hazdrubala"
+strength = 10
+experience = 140
+message = "Gwardia Hazdrubala wkracza do walki z obozu północnego!"

@@ -1287,6 +1287,81 @@ fn draw_unit_sprite(
             "..KKKKKKKKKKKKKKKK..",
             "....................",
         ],
+        // Ancient Heavy Shield Infantry (Phalanx / Legion / African Veterans): crested shield + crossed spears
+        SpriteKind::ShieldInfantry => [
+            "..KK............KK..",
+            ".KLLK..KKKKKK..KLLK.",
+            "..KMK.KGGGGGGK.KMK..",
+            "...KKKGGLLLLGGKKK...",
+            "....KGGRRRRRRGGK....",
+            "....KGGRGGGGGRGK....",
+            "....KGGRRRRRRGGK....",
+            "....KGGLLLLLLGGK....",
+            ".....KGGGGGGGGK.....",
+            "......KGGGGGGK......",
+            ".......KKKKKK.......",
+            "....................",
+        ],
+        // Ancient Archers / Slingers (range 2 ranged infantry): recurve bow with drawn arrow
+        SpriteKind::ArcherSkirmisher => [
+            ".....KKKK...........",
+            "....KWWWWK..........",
+            "...KWWKKWWK...KK....",
+            "..KWWK..KMK..KLLK...",
+            "..KWK....KK.KLLLLK..",
+            "..KWKKKKKKKKMLLLLLK.",
+            "..KWK....KK.KLLLLK..",
+            "..KWWK..KMK..KLLK...",
+            "...KWWKKWWK...KK....",
+            "....KWWWWK..........",
+            ".....KKKK...........",
+            "....................",
+        ],
+        // War Elephant (heavy armored shock beast with wooden howdah tower & white tusks)
+        SpriteKind::WarElephant => [
+            "......KKKKKK........",
+            ".....KWWGGWWK.......",
+            "....KWWWWWWWWK......",
+            "...KKKKKKKKKKKK.....",
+            "..KMMMMMMMMMMMMK....",
+            ".KMMKMMMMMMMMMMMK...",
+            ".KMMMLMMMMMMMMMMK...",
+            ".KMMMLLMMSSMMMMMK...",
+            ".KMMK.KMMKKKMMKMK...",
+            "..KK..KMMK.KMMK.K...",
+            "......KKKK.KKKK.....",
+            "....................",
+        ],
+        // Ancient War Galley / Quinquereme (curved prow, ram, sail & banks of oars over waves)
+        SpriteKind::AncientGalley => [
+            "........KK..........",
+            ".......KLLKK........",
+            "......KLLLLLK.......",
+            "......KLLRRLLK......",
+            "......KLLLLLLK......",
+            "..KK...KWWWWK...KK..",
+            ".KWWKKKKWWWWKKKKWWK.",
+            "KGGGWWWWWWWWWWWWWWGK",
+            ".KKWKWKWKWKWKWKWKKK.",
+            "..K.K.K.K.K.K.K.K...",
+            ".CC..CCC..CCC..CCC..",
+            "....................",
+        ],
+        // Ancient Catapult / Ballista (wooden siege frame with throwing arm & stone boulder)
+        SpriteKind::Catapult => [
+            ".....KKKK...........",
+            "....KLLLLK..........",
+            "....KMMMMK..........",
+            ".....KWWK...........",
+            "......KWWK..KKKK....",
+            ".......KWWKKWWWWK...",
+            "...KKKKKWWWKWWWK....",
+            "..KWWWWWWWWWWWWWK...",
+            ".KWWKKWWWWWWWWKKWK..",
+            ".KWKGGKWWWWWWKGGKWK.",
+            "..KKKK.KKKKKK.KKKK..",
+            "....................",
+        ],
     };
 
     let src_w = 20i32;
@@ -1407,9 +1482,14 @@ mod tests {
             SpriteKind::FortRedoubt,
             SpriteKind::CoastalBattery,
             SpriteKind::Tank,
+            SpriteKind::ShieldInfantry,
+            SpriteKind::ArcherSkirmisher,
+            SpriteKind::WarElephant,
+            SpriteKind::AncientGalley,
+            SpriteKind::Catapult,
         ];
-        // Render crisp 2-row preview sheet of all 16 unit subtype icons on blue & red counters
-        let mut sheet = RgbaImage::from_pixel(720, 320, Rgba([46, 72, 42, 255]));
+        // Render crisp 3-row preview sheet of all 21 unit subtype icons on blue & red counters
+        let mut sheet = RgbaImage::from_pixel(720, 480, Rgba([46, 72, 42, 255]));
         for (i, &kind) in kinds.iter().enumerate() {
             let col_i = (i % 8) as i32;
             let row_i = (i / 8) as i32;

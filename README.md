@@ -4,7 +4,7 @@ Turowa gra strategiczna w terminalu inspirowana klasycznym *Panzer General*, nap
 
 ## Cechy
 - **Dwa tryby graficzne (przełączane w locie klawiszem `g`):**
-  - **Tryb pikselowy (`--gfx=sixel|kitty|iterm2|halfblocks`):** 16 ręcznie projektowanych sprajtów podtypów jednostek 20×12, płynne skalowanie mapy (`+` / `-` / `0`, 85%–200%), pikselowy baner i ilustracje kampanii w Menu Głównym.
+  - **Tryb pikselowy (`--gfx=sixel|kitty|iterm2|halfblocks`):** 21 ręcznie projektowanych sprajtów podtypów jednostek 20×12 (od starożytnych słoni, falang i galer po działa i pancerniki), płynne skalowanie mapy (`+` / `-` / `0`, 85%–200%), pikselowy baner i ilustracje kampanii w Menu Głównym.
   - **Tryb tekstowy (`--text`):** bezszwowy krajobraz RGB 10×5 z ciągłymi rzekami/drogami, pełnokolorowymi żetonami sztabowymi i interaktywną minimapą.
 - **Pełna obsługa myszy i klawiatury** (`LPM` wybierz/ruch/atak i skok na minimapie, `PPM` odznacz, kółko przewija mapę, najechanie aktualizuje Inspektor i Prognozę Walki).
 - **Rozgałęzione kampanie z Armią Rdzeniową (`Core` / `Aux`) i Sztabem (HQ):**
@@ -20,6 +20,8 @@ Turowa gra strategiczna w terminalu inspirowana klasycznym *Panzer General*, nap
    - *Austerlitz (1805)* → *Jena (1806)* → opcjonalna zimowa *Iława Pruska (1807)* → *Frydland (1807)* → *Wagram (1809)* → *Borodino (1812)* → opcjonalna *Bitwa Narodów pod Lipskiem (1813)* → *Waterloo (1815)*.
 2. **Wojna Secesyjna (1861–1865)** — `campaigns/civil_war/` (7–11 bitew, 3 rozgałęzienia, operacje rzeczne i pancerniki `⚓`):
    - *I Bull Run (1861)* → *Forty Henry i Donelson (1862)* → opcjonalne *Hampton Roads i Półwysep (1862)* → *Shiloh (1862)* → *Antietam (1862)* → opcjonalny *Fredericksburg (1862)* → *Oblężenie Vicksburga (1863)* → *Gettysburg (1863)* → opcjonalna *Chickamauga i Chattanooga (1863)* → *Atlanta (1864)* → *Petersburg i Five Forks (1865)*.
+3. **II Wojna Punicka — Kampania Hannibala (218–202 p.n.e.)** — `campaigns/punic_wars/` (5–8 bitew, 2 rozgałęzienia, słonie bojowe, procarze z Balearów ze wsparciem obronnym, kwinkweremy `⚓`):
+   - *Ticinus (218 p.n.e.)* → *Trebia (218 p.n.e.)* → *Jezioro Trazymeńskie (217 p.n.e.)* → *Kanny (216 p.n.e.)* → *Oblężenie Syrakuz (212 p.n.e.)* → *Metaurus (207 p.n.e.)* → *Zama (202 p.n.e.)* → opcjonalny finał *What-If: Marsz na Rzym (216 p.n.e.)*.
 
 ## Uruchomienie
 
@@ -59,7 +61,7 @@ Dostępne flagi CLI: `--gfx` / `--pixel`, `--gfx=sixel|kitty|iterm2|halfblocks`,
 # Standardowe testy jednostkowe i walidacja wszystkich kampanii i scenariuszy
 cargo test -j8
 
-# Automatyczny playtest i raport balansu wszystkich 19 scenariuszy osobno
+# Automatyczny playtest i raport balansu wszystkich 27 scenariuszy osobno
 cargo test -j8 playtest_balance_report -- --ignored --nocapture
 
 # Symulacja całych kampanii z rozwojem Armii Rdzeniowej (HQ: uzupełnienia, ulepszenia, Overstrength, rozgałęzienia)

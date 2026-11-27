@@ -1,0 +1,315 @@
+id = "rome_216"
+name = "Marsz na Rzym (Finał What-If)"
+date = "wrzesień 216 p.n.e."
+location = "Ostia, Tyber i Mury Serwiańskie Rzymu"
+briefing = "«Hannibal ad portas!» — Hannibal posłuchał rady Maharbala i ruszył wprost na Wieczne Miasto. Flota kartagińskich kwinkwerem blokuje ujście Tybru pod Ostią, a armia polowa naciera wzdłuż Via Appia. Zdobądź port w Ostii, sforsuj Tyber i opanuj Kapitol, aby rzucić Republikę Rzymską na kolana!"
+historical_note = "Scenariusz alternatywny («what-if»): po zwycięstwie pod Kannami Maharbal miał rzec Hannibalowi: «Umiesz zwyciężać, Hannibalu, ale nie umiesz ze zwycięstwa korzystać»."
+max_turns = 18
+major_victory_turns = 13
+player_prestige = 400
+enemy_prestige = 145
+prestige_per_turn = 40
+weather = "clear"
+weather_changes = false
+
+map = [
+  "~~~~..f....h...r..h..hh",
+  "~~~~..f...+...r..hh...h",
+  "~~~~.....+...r..h..F...",
+  "~~~~....+...r..+..+....",
+  "~~~~...+...r..F+..+C...",
+  "~~~~..+...r.=++..C+C...",
+  "~~~~.+..rr..+..F.+.....",
+  "~~~~rC+r....+...C+..h..",
+  "~~~~~+....f.+..F.+..h..",
+  "~~~~~.+..f..+....+..f..",
+  "~~~~~..+...++...++..f..",
+  "~~~~~~..+.t.+..+...t...",
+  "~~~~~~...+.++.+........",
+  "~~~~~~....++++....f....",
+]
+
+[[weather_events]]
+turn = 10
+weather = "overcast"
+
+[[weather_events]]
+turn = 14
+weather = "clear"
+
+[[objectives]]
+col = 10
+row = 11
+name = "Obóz Hannibala (Via Appia)"
+owner = "carthage"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 19
+row = 11
+name = "Wzgórza Albańskie"
+owner = "carthage"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 5
+row = 7
+name = "Port Ostia"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+[[objectives]]
+col = 12
+row = 5
+name = "Most Sublicjusza (Tyber)"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 17
+row = 5
+name = "Forum Romanum"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 125
+
+[[objectives]]
+col = 19
+row = 4
+name = "Wzgórze Kapitolińskie"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 150
+
+# === ARMIA SZTURMOWA HANNIBALA I FLOTA U UJŚCIA TYBRU ===
+
+[[units]]
+unit_type = "ca_sacred_band"
+faction = "carthage"
+col = 12
+row = 11
+name = "Święty Zastęp Hannibala"
+strength = 10
+experience = 180
+is_core = true
+
+[[units]]
+unit_type = "ca_african_vet"
+faction = "carthage"
+col = 10
+row = 11
+name = "Weterani Afrykańscy"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "ca_iberian_inf"
+faction = "carthage"
+col = 14
+row = 11
+name = "Piechota Iberyjska"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "ca_balearic_slingers"
+faction = "carthage"
+col = 11
+row = 12
+name = "Procarze z Balearów"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "ca_war_elephants"
+faction = "carthage"
+col = 13
+row = 12
+name = "Słonie Szturmowe"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "ca_heavy_cav"
+faction = "carthage"
+col = 16
+row = 11
+name = "Kawaleria Maharbala"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "ca_numidian_cav"
+faction = "carthage"
+col = 8
+row = 11
+name = "Zwiad Numidyjski"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "ca_catapult"
+faction = "carthage"
+col = 12
+row = 13
+name = "Tabor Oblężniczy"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "ca_quinquereme"
+faction = "carthage"
+col = 2
+row = 7
+name = "Kwinkwerema «Baal»"
+strength = 10
+experience = 130
+
+[[units]]
+unit_type = "ca_quinquereme"
+faction = "carthage"
+col = 2
+row = 9
+name = "Kwinkwerema «Melkart»"
+strength = 10
+experience = 130
+
+# === OBRONA RZYMU I OSTII ===
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 5
+row = 7
+name = "Garnizon Ostii"
+strength = 10
+experience = 110
+entrenchment = 2
+
+[[units]]
+unit_type = "rm_trireme"
+faction = "rome"
+col = 3
+row = 5
+name = "Eskadra Tybrzańska"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "rm_castrum"
+faction = "rome"
+col = 15
+row = 8
+name = "Brama Kapena (Via Appia)"
+strength = 10
+experience = 120
+entrenchment = 2
+
+[[units]]
+unit_type = "rm_hastati"
+faction = "rome"
+col = 16
+row = 7
+name = "Legiones Urbanae I"
+strength = 10
+experience = 110
+entrenchment = 2
+
+[[units]]
+unit_type = "rm_velites"
+faction = "rome"
+col = 15
+row = 6
+name = "Welici Murów Serwiańskich"
+strength = 10
+experience = 110
+entrenchment = 1
+
+[[units]]
+unit_type = "rm_castrum"
+faction = "rome"
+col = 14
+row = 4
+name = "Fortyfikacje Pola Marsowego"
+strength = 10
+experience = 120
+entrenchment = 2
+
+[[units]]
+unit_type = "rm_triarii"
+faction = "rome"
+col = 17
+row = 5
+name = "Gwardia Senatu (Forum)"
+strength = 10
+experience = 150
+entrenchment = 2
+
+[[units]]
+unit_type = "rm_triarii"
+faction = "rome"
+col = 19
+row = 4
+name = "Obrońcy Kapitolu"
+strength = 10
+experience = 160
+entrenchment = 2
+
+[[units]]
+unit_type = "rm_ballista"
+faction = "rome"
+col = 19
+row = 5
+name = "Machiny na Kapitolu"
+strength = 10
+experience = 130
+entrenchment = 2
+
+[[units]]
+unit_type = "rm_equites"
+faction = "rome"
+col = 12
+row = 5
+name = "Straż Mostu Sublicjusza"
+strength = 10
+experience = 120
+entrenchment = 1
+
+[[reinforcements]]
+turn = 6
+unit_type = "ca_african_vet"
+faction = "carthage"
+col = 11
+row = 13
+name = "Posiłki z Kapui"
+strength = 10
+experience = 130
+message = "Posiłki sprzymierzonych z Kapui maszerują wzdłuż Via Appia pod mury Rzymu!"
+
+[[reinforcements]]
+turn = 7
+unit_type = "rm_hastati"
+faction = "rome"
+col = 18
+row = 2
+name = "Legiony z Etrurii"
+strength = 10
+experience = 120
+message = "Rzymskie legiony rezerwowe z Etrurii wkraczają do miasta od północy!"

@@ -1,0 +1,27 @@
+id = "punic_wars"
+name = "II Wojna Punicka — Hannibal"
+era = "Starożytność (Antyk)"
+years = "218–202 p.n.e."
+description = "Poprowadź armię Hannibala Barkasa od przeprawy przez Alpy po serce Italii i Afryki (5–8 bitew: Ticinus, Trebia w śniegu, zasadzka nad Jeziorem Trazymeńskim, Kanny, a następnie historyczna ścieżka przez morsko-lądowe Syrakuzy, Metaurus i Zamę — lub po Wielkim Zwycięstwie pod Kannami legendarny Marsz na Rzym!)."
+scenarios = [
+  "01_ticinus.toml",
+  "02_trebia.toml",
+  "03_trasimene.toml",
+  "04_cannae.toml",
+  "05_syracuse.toml",
+  "06_metaurus.toml",
+  "07_zama.toml",
+  "08_march_on_rome.toml",
+]
+
+[player_faction]
+id = "carthage"
+name = "Kartagina (Hannibal)"
+short = "KAR"
+color = "blue"
+
+[enemy_faction]
+id = "rome"
+name = "Republika Rzymska"
+short = "RZY"
+color = "red"
