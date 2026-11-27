@@ -2383,6 +2383,21 @@ mod tests {
 
     /// Tactical player bot for automated playtesting & scenario balance checks.
     fn play_tactical_player_turn(game: &mut GameState) {
+        // Recruit a replacement unit in battle if player has spare prestige and open deploy hex
+        let p_count = game.units.iter().filter(|u| u.side == Side::Player && u.strength > 0).count();
+        if p_count < 10 && game.player_prestige >= 220 {
+            if let Some(hex) = game.available_deploy_hexes(Side::Player).into_iter().next() {
+                if let Some(tid) = game
+                    .purchasable_units(Side::Player)
+                    .into_iter()
+                    .find(|u| u.class == UnitClass::Infantry && u.cost >= 100 && u.cost <= game.player_prestige)
+                    .map(|u| u.id.clone())
+                {
+                    let _ = game.purchase_unit(Side::Player, &tid, hex);
+                }
+            }
+        }
+
         // Order: Artillery & Naval bombard first, then Skirmishers/Cavalry, then Infantry
         let mut ids: Vec<u32> = game
             .units
@@ -2577,6 +2592,156 @@ mod tests {
                     "  {:<28} | {:<12?} | Tura {:>2}/{:<2} (Maj<={:<2}) | Cele {}/{} | Gracz {:>2} vs AI {:>2} | P:{:>4}",
                     sc.name, st.outcome, st.turn.min(st.max_turns), st.max_turns, st.major_victory_turns, own, tot, p_cnt, e_cnt, st.player_prestige
                 );
+            }
+        }
+    }
+
+    #[test]
+    #[ignore]
+    fn playtest_full_campaigns() {
+        for camp_id in ["napoleonic", "civil_war"] {
+            let camp = campaign_by_id(camp_id);
+            println!("\n============================================================");
+            println!("  SYMULACJA PEŁNEJ KAMPANII: {} ({})", camp.meta.name, camp.meta.years);
+            println!("============================================================");
+
+            let mut sc_idx = 0usize;
+            let mut prestige = camp.scenarios[0].player_prestige;
+            let mut core_army: Vec<CoreUnit> = Vec::new();
+            let mut battle_num = 1usize;
+
+            loop {
+                let core_opt = if core_army.is_empty() {
+                    None
+                } else {
+                    Some(core_army.as_slice())
+                };
+                let mut st = GameState::new_with_core(camp.clone(), sc_idx, core_opt, Some(prestige));
+                st.fow_enabled = false;
+
+                while st.outcome == ScenarioOutcome::Ongoing && st.turn <= st.max_turns + 1 {
+                    play_tactical_player_turn(&mut st);
+                    if st.outcome == ScenarioOutcome::Ongoing {
+                        st.end_player_turn();
+                        run_enemy_turn(&mut st);
+                    }
+                }
+
+                let (own, tot) = st.victory_hex_counts();
+                let survivors = st.extract_core_army();
+                let avg_stars = if survivors.is_empty() {
+                    0.0
+                } else {
+                    survivors.iter().map(|c| c.stars() as f64).sum::<f64>() / survivors.len() as f64
+                };
+                let max_str = survivors.iter().map(|c| c.strength).max().unwrap_or(0);
+                let bonus = match st.outcome {
+                    ScenarioOutcome::MajorVictory => 150,
+                    ScenarioOutcome::MinorVictory => 80,
+                    _ => 0,
+                };
+                prestige = st.player_prestige + bonus;
+
+                println!(
+                    "  Bitwa #{}: {:<26} | {:<12?} | Tura {:>2}/{:<2} | Cele {}/{} | Rdzeń: {:>2} (śr. {:.1}★, max siła {}) | P:{}",
+                    battle_num,
+                    st.scenario.name,
+                    st.outcome,
+                    st.turn.min(st.max_turns),
+                    st.max_turns,
+                    own,
+                    tot,
+                    survivors.len(),
+                    avg_stars,
+                    max_str,
+                    prestige
+                );
+
+                if !matches!(st.outcome, ScenarioOutcome::MajorVictory | ScenarioOutcome::MinorVictory) {
+                    println!("  >>> KAMPANIA ZATRZYMANA NA BITWIE: {}", st.scenario.name);
+                    break;
+                }
+
+                let Some(next_idx) = st.next_scenario_index() else {
+                    println!("  >>> TRIUMF! UKOŃCZONO CAŁĄ KAMPANIĘ ({} bitew)!", battle_num);
+                    break;
+                };
+
+                // Simulate Campaign HQ between battles:
+                // 1. Reinforce wounded core units (elite if >= 1 star, regular otherwise)
+                core_army = survivors;
+                let mut hq_actions = Vec::new();
+                for cu in &mut core_army {
+                    if cu.strength < 10 {
+                        let ut_cost = camp.unit_types.get(&cu.type_id).map(|u| u.cost).unwrap_or(100);
+                        let missing = 10 - cu.strength;
+                        let elite = cu.stars() >= 1;
+                        let base = ((ut_cost * missing) as f64 / 10.0).ceil() as i32;
+                        let cost = if elite { (base * 3) / 2 } else { base }.max(10);
+                        if prestige >= cost {
+                            prestige -= cost;
+                            if !elite {
+                                cu.experience = (cu.experience * cu.strength) / 10;
+                            }
+                            cu.strength = 10;
+                        }
+                    }
+                }
+                // 2. First rebuild core army size up to at least 8 units so we don't enter big battles outnumbered
+                let fid = camp.meta.player_faction.id.clone();
+                if core_army.len() < 8 {
+                    if let Some(inf) = camp
+                        .unit_list
+                        .iter()
+                        .find(|u| u.faction == fid && u.class == UnitClass::Infantry && u.cost >= 100)
+                    {
+                        while core_army.len() < 8 && prestige >= inf.cost {
+                            prestige -= inf.cost;
+                            core_army.push(CoreUnit {
+                                type_id: inf.id.clone(),
+                                name: format!("Nowy {}", inf.name),
+                                strength: 10,
+                                experience: 0,
+                            });
+                            hq_actions.push(format!("Werbunek:{}", inf.short));
+                        }
+                    }
+                }
+                // 3. Upgrade core units along upgrades_to when affordable
+                for cu in &mut core_army {
+                    if let Some(from) = camp.unit_types.get(&cu.type_id).cloned() {
+                        if let Some(target_id) = from.upgrades_to.first() {
+                            if let Some(to) = camp.unit_types.get(target_id) {
+                                let cost = upgrade_cost(&from, to);
+                                if prestige >= cost + 80 {
+                                    prestige -= cost;
+                                    cu.type_id = to.id.clone();
+                                    hq_actions.push(format!("Ulepszono→{}", to.short));
+                                }
+                            }
+                        }
+                    }
+                }
+                // 4. Overstrength veteran core units (up to +2 above 10 when affordable)
+                for cu in &mut core_army {
+                    if cu.strength >= 10 && cu.strength < cu.max_overstrength().min(13) {
+                        if let Some(ut) = camp.unit_types.get(&cu.type_id) {
+                            let cost = overstrength_step_cost(ut);
+                            if prestige >= cost + 120 {
+                                prestige -= cost;
+                                cu.strength += 1;
+                                hq_actions.push(format!("OS:{}/{}", cu.strength, cu.max_overstrength()));
+                            }
+                        }
+                    }
+                }
+
+                if !hq_actions.is_empty() {
+                    println!("      [Sztab HQ] {} | Prestiż po HQ: {}", hq_actions.join(", "), prestige);
+                }
+
+                sc_idx = next_idx;
+                battle_num += 1;
             }
         }
     }

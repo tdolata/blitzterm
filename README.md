@@ -59,6 +59,9 @@ Dostępne flagi CLI: `--gfx` / `--pixel`, `--gfx=sixel|kitty|iterm2|halfblocks`,
 # Standardowe testy jednostkowe i walidacja wszystkich kampanii i scenariuszy
 cargo test -j8
 
-# Automatyczny playtest i raport balansu wszystkich scenariuszy (taktyczny bot gracza vs AI)
+# Automatyczny playtest i raport balansu wszystkich 19 scenariuszy osobno
 cargo test -j8 playtest_balance_report -- --ignored --nocapture
+
+# Symulacja całych kampanii z rozwojem Armii Rdzeniowej (HQ: uzupełnienia, ulepszenia, Overstrength, rozgałęzienia)
+cargo test -j8 playtest_full_campaigns -- --ignored --nocapture
 ```
