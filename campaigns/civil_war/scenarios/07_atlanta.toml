@@ -4,10 +4,10 @@ date = "20–22 lipca 1864"
 location = "Georgia (Peachtree Creek / Decatur / Bald Hill / Atlanta)"
 briefing = "Marsz gen. Shermana na serce Georgii! Po odsunięciu ostrożnego Johnstona, nowy dowódca Konfederacji gen. John Bell Hood rzuca gwałtowne kontrataki pod Peachtree Creek i na wschodnie skrzydło pod Bald Hill. Odeprzyj szturm Hardeego na flankę Armii Tennessee, utrzymaj Decatur i przełam pierścień fortyfikacji ziemnych wokół węzła kolejowego Atlanta!"
 historical_note = "Upadek Atlanty we wrześniu 1864 roku rozbił zaplecze przemysłowe Południa, zapewnił reelekcję Abrahama Lincolna i otworzył drogę do Marszu Shermana ku Morzu."
-max_turns = 19
-major_victory_turns = 14
-player_prestige = 320
-enemy_prestige = 150
+max_turns = 20
+major_victory_turns = 15
+player_prestige = 360
+enemy_prestige = 120
 prestige_per_turn = 50
 weather = "clear"
 weather_changes = false
@@ -148,6 +148,26 @@ strength = 10
 experience = 140
 is_core = false
 
+[[units]]
+unit_type = "us_iron_brigade"
+faction = "union"
+col = 11
+row = 3
+name = "XX Korpus Hookera (Armia Cumberland)"
+strength = 10
+experience = 170
+is_core = false
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 16
+row = 5
+name = "XVI Korpus Dodge'a (Odwód)"
+strength = 10
+experience = 160
+is_core = false
+
 # === ARMIA TENNESSEE CSA (GEN. JOHN BELL HOOD) ===
 
 [[units]]
@@ -157,8 +177,8 @@ col = 8
 row = 4
 name = "Fort Peachtree Creek"
 strength = 10
-experience = 150
-entrenchment = 4
+experience = 140
+entrenchment = 2
 
 [[units]]
 unit_type = "cs_earthwork"
@@ -167,8 +187,8 @@ col = 7
 row = 6
 name = "Szańce Wschodnie Atlanty"
 strength = 10
-experience = 150
-entrenchment = 4
+experience = 140
+entrenchment = 2
 
 [[units]]
 unit_type = "cs_earthwork"
@@ -177,8 +197,8 @@ col = 7
 row = 9
 name = "Reduta Kolejowa (Macon)"
 strength = 10
-experience = 150
-entrenchment = 4
+experience = 140
+entrenchment = 2
 
 [[units]]
 unit_type = "cs_rebel_inf"
@@ -187,8 +207,8 @@ col = 4
 row = 5
 name = "Garnizon Atlanty (Hood)"
 strength = 10
-experience = 160
-entrenchment = 3
+experience = 150
+entrenchment = 2
 
 [[units]]
 unit_type = "cs_stonewall_brigade"

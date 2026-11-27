@@ -4,11 +4,11 @@ date = "16–18 października 1813"
 location = "Saksonia (Lipsk / Wachau / Probstheida / Möckern)"
 briefing = "Jesienna ulewa w Saksonii! Niepełne rozstrzygnięcie pod Borodino zmusiło Wielką Armię do wielkiej bitwy pod Lipskiem przeciw połączonym siłom Rosji, Prus, Austrii i Szwecji. Deszcz ogranicza widoczność i spowalnia ciężką artylerię poza traktami. Utrzymaj kluczowe pozycje obronne w Probstheidzie i Wachau (z VIII Korpusem Polskim ks. Poniatowskiego na południowym skrzydle nad Pleisse), złam napór Koalicji pod Möckern, Paunsdorf i Liebertwolkwitz oraz odeprzyj wejście Armii Północnej Bernadotte'a (tura 5)!"
 historical_note = "Bitwa Narodów pod Lipskiem (16–19 października 1813) była największą bitwą w historii Europy przed I wojną światową — starło się w niej ponad pół miliona żołnierzy."
-max_turns = 20
-major_victory_turns = 15
-player_prestige = 300
-enemy_prestige = 130
-prestige_per_turn = 45
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 360
+enemy_prestige = 95
+prestige_per_turn = 50
 weather = "overcast"
 weather_changes = false
 next_on_major = "waterloo_1815"
@@ -303,14 +303,25 @@ entrenchment = 2
 # === HISTORYCZNE POSIŁKI TUROWE ===
 
 [[reinforcements]]
+turn = 3
+unit_type = "fr_old_guard"
+faction = "france"
+col = 6
+row = 5
+name = "Młoda Gwardia (Marszałek Oudinot)"
+strength = 10
+experience = 180
+message = "Marszałek Oudinot wprowadza Młodą Gwardię z Lipska do kontrataku na wschodnich rogatkach!"
+
+[[reinforcements]]
 turn = 5
 unit_type = "co_grenadier"
 faction = "coalition"
 col = 20
 row = 3
 name = "Armia Północna Bernadotte'a"
-strength = 10
-experience = 150
+strength = 8
+experience = 110
 message = "ALARM: Armia Północna Bernadotte'a wchodzi do bitwy na wschodnim skrzydle pod Paunsdorf!"
 
 [[reinforcements]]
@@ -320,8 +331,8 @@ faction = "coalition"
 col = 21
 row = 5
 name = "Jazda Armii Polskiej Bennigsena"
-strength = 9
-experience = 120
+strength = 8
+experience = 100
 message = "ALARM: Rezerwowa jazda Koalicji zagraża wschodnim rogatkom Lipska!"
 
 

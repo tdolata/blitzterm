@@ -4,11 +4,11 @@ date = "7 września 1812"
 location = "Gubernia smoleńska (Kołocza / Borodino / Szewardino)"
 briefing = "Feldmarszałek Kutuzow zagrodził drogę na Moskwę potężnym, głębokim pasem fortyfikacji ziemnych. Na północy Wicekról Eugeniusz naciera przez Borodino na Wielką Redutę Rajewskiego; w centrum Davout i Ney szturmują Flecze Bagrationa; na dalekim południu V Korpus Polski ks. Józefa Poniatowskiego uderza Starym Traktem Smoleńskim na Uticę. Zdobądź rosyjskie reduty i otwórz Nowy Trakt Smoleński pod Gorkami — i uważaj na dywersyjny rajd Kozaków Płatowa na północnej flance (tura 5)!"
 historical_note = "7 września 1812 roku rozegrała się najkrwawsza jednodniowa bitwa epoki napoleońskiej (~70 tys. zabitych i rannych)."
-max_turns = 22
-major_victory_turns = 16
-player_prestige = 300
-enemy_prestige = 110
-prestige_per_turn = 45
+max_turns = 24
+major_victory_turns = 17
+player_prestige = 360
+enemy_prestige = 85
+prestige_per_turn = 50
 weather = "clear"
 weather_changes = true
 next_on_major = "waterloo_1815"
@@ -231,7 +231,7 @@ row = 5
 name = "Wielka Reduta Rajewskiego (18 dział)"
 strength = 10
 experience = 130
-entrenchment = 3
+entrenchment = 2
 
 [[units]]
 unit_type = "co_artillery"
@@ -259,7 +259,7 @@ row = 9
 name = "Flecze Bagrationa (Północna)"
 strength = 10
 experience = 120
-entrenchment = 3
+entrenchment = 2
 
 [[units]]
 unit_type = "co_line_inf"
