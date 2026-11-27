@@ -1,0 +1,248 @@
+id = "helms_deep"
+name = "Bitwa o Helmowy Jar"
+date = "3–4 marca 3019 TE"
+location = "Rogaty Gród, Góry Białe"
+briefing = "Dziesięć tysięcy Uruk-hai Sarumana maszeruje na Rogaty Gród w strugach nocnej ulewy! Utrzymaj twierdzę i Mur Jaru przed szturmem, a o świcie (tura 5) chmury opadną i ze wschodnich wzgórz uderzy odsiecz Białego Czarodzieja (Aura ✦ +2!) oraz Éomera. WIELKIE ZWYCIĘSTWO otwiera drogę do Szturmu na Isengard!"
+historical_note = "Nocna obrona Helmowego Jaru przez króla Théodena, Aragorna, Legolasa, Gimliego i elfów Haldira, rozstrzygnięta o świcie przez szarżę Gandalfa Białego i Rohirrimów."
+max_turns = 17
+major_victory_turns = 12
+player_prestige = 300
+enemy_prestige = 140
+prestige_per_turn = 40
+weather = "rain"
+weather_changes = false
+next_on_major = "isengard"
+next_on_minor = "osgiliath"
+
+# Mapa 22x14 (Twierdza Rogaty Gród i Mur Jaru na zachodzie, dolina i obóz Isengardu na wschodzie)
+map = [
+  "MMMMhh....f.....h..hhh",
+  "MMMFFh....f....hh...hh",
+  "MMF..+.........h..t...",
+  "MMF..++...h.......+...",
+  "MMCF..+++++++..+..+...",
+  "MMCF..+.....++++++C+++",
+  "MMF..++.....+.....+...",
+  "MMF..+..f...+..h..+...",
+  "MMMFFh..ff..+..hh.t...",
+  "MMMMhh......+.....+...",
+  "MMMMh...f..++.....+...",
+  "MMMM...ff..+...h......",
+  "MMMM.......+..hh..f...",
+  "MMMMM......+......ff..",
+]
+
+[[weather_events]]
+turn = 5
+weather = "clear"
+message = "☀  Świt rozprasza deszczowe chmury nad Helmowym Jarem! Patrzcie na wschód!"
+
+[[objectives]]
+col = 2
+row = 4
+name = "Rogaty Gród (Cytadela)"
+owner = "free_peoples"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 70
+
+[[objectives]]
+col = 3
+row = 5
+name = "Mur Jaru (Brama)"
+owner = "free_peoples"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 70
+
+[[objectives]]
+col = 18
+row = 5
+name = "Kwatera Dowództwa Uruk-hai"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+[[objectives]]
+col = 18
+row = 8
+name = "Tabor Machin Sarumana"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+# === OBROŃCY HELMOWEGO JARU (GRACZ) ===
+
+[[units]]
+unit_type = "fp_citadel_guard"
+faction = "free_peoples"
+col = 3
+row = 4
+name = "Straż Króla Théodena"
+strength = 10
+experience = 150
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "fp_dwarf_phalanx"
+faction = "free_peoples"
+col = 3
+row = 5
+name = "Obrońcy Bramy (Gimli)"
+strength = 10
+experience = 150
+entrenchment = 2
+is_core = false
+
+[[units]]
+unit_type = "fp_elven_archers"
+faction = "free_peoples"
+col = 2
+row = 5
+name = "Łucznicy z Lothlórien (Haldir)"
+strength = 10
+experience = 150
+entrenchment = 2
+is_core = false
+
+[[units]]
+unit_type = "fp_gondor_inf"
+faction = "free_peoples"
+col = 3
+row = 6
+name = "Obrońcy Muru Jaru"
+strength = 10
+experience = 120
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "fp_ithilien_rangers"
+faction = "free_peoples"
+col = 2
+row = 4
+name = "Strażnicy na Blankach"
+strength = 10
+experience = 130
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "fp_royal_guard"
+faction = "free_peoples"
+col = 4
+row = 3
+name = "Jeźdźcy Rogatego Grodu"
+strength = 10
+experience = 140
+is_core = true
+
+# === ARMIA OBLĘŻNICZA ISENGARDU (WRÓG) ===
+
+[[units]]
+unit_type = "sh_uruk_hai"
+faction = "shadow"
+col = 8
+row = 4
+name = "Szturmowi Uruk-hai I"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "sh_uruk_hai"
+faction = "shadow"
+col = 8
+row = 5
+name = "Szturmowi Uruk-hai II"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "sh_uruk_hai"
+faction = "shadow"
+col = 8
+row = 6
+name = "Szturmowi Uruk-hai III"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "sh_orc_archers"
+faction = "shadow"
+col = 10
+row = 5
+name = "Kusznicy Oblężniczy"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "sh_catapult"
+faction = "shadow"
+col = 11
+row = 4
+name = "Balisty Isengardu"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "sh_warg_riders"
+faction = "shadow"
+col = 11
+row = 8
+name = "Zagon Wargów"
+strength = 10
+experience = 100
+
+[[units]]
+unit_type = "sh_orc_mob"
+faction = "shadow"
+col = 15
+row = 6
+name = "Dunlandczycy"
+strength = 10
+experience = 90
+
+[[units]]
+unit_type = "sh_dark_tower"
+faction = "shadow"
+col = 18
+row = 5
+name = "Sztab Szturmowy Uruk-hai"
+strength = 10
+experience = 110
+entrenchment = 1
+
+[[units]]
+unit_type = "sh_uruk_hai"
+faction = "shadow"
+col = 18
+row = 8
+name = "Straż Taboru Machin"
+strength = 10
+experience = 110
+entrenchment = 1
+
+[[reinforcements]]
+turn = 5
+unit_type = "fp_istari"
+faction = "free_peoples"
+col = 14
+row = 1
+name = "Gandalf Biały (Odsiecz Świtu)"
+strength = 10
+experience = 200
+message = "✦ Gandalf Biały pojawia się na wzgórzach o świcie — jego światło oślepia Uruk-hai i daje aurę +2!"
+
+[[reinforcements]]
+turn = 5
+unit_type = "fp_royal_guard"
+faction = "free_peoples"
+col = 15
+row = 1
+name = "Szarża Éomera (Rohirrimowie)"
+strength = 10
+experience = 160
+message = "Éomer prowadzi dwa tysiące Jeźdźców Rohanu w dół zbocza na tyły Isengardu!"

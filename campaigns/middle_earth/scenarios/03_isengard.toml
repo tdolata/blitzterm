@@ -1,0 +1,239 @@
+id = "isengard"
+name = "Szturm na Isengard"
+date = "5 marca 3019 TE"
+location = "Dolina Nan Curunír, Pierścień Isengardu"
+briefing = "Po triumfie w Helmowym Jarze czas uderzyć w samo serce zdrady Sarumana! Rzeka Isen otacza kamienny Pierścień Isengardu, a u jego bram stoją ostatnie kohorty Uruk-hai i strażnicze wieże. Przełam bramy, opanuj tamę na Isenie i zdobądź mury wokół wieży Orthank!"
+historical_note = "Upadek Isengardu — Entowie z Fangornu przerwali tamę na Isenie, zatapiając kuźnie Sarumana, a armia Théodena i Gandalfa zamknęła czarodzieja w wieży Orthank."
+max_turns = 16
+major_victory_turns = 11
+player_prestige = 320
+enemy_prestige = 140
+prestige_per_turn = 35
+weather = "clear"
+weather_changes = false
+
+# Mapa 22x14 (Las Fangorn na wschodzie, rzeka Isen i kamienny Krąg Isengardu z Orthankiem na północy)
+map = [
+  "MMhh....rF..Fr....ffff",
+  "Mhh....r.F..F.r....fff",
+  "hh....r..F..F..r....ff",
+  "h....r...FCCF...r....f",
+  "....r....=..=....r....",
+  "....r..+++++++...r....",
+  "...r..++.....++...r...",
+  "...r..+..hh...+...r...",
+  "..r...+.h..h..+....r..",
+  "..r...+.t..t..+....r..",
+  "..r..++......++....r..",
+  "..r..+..f..f..+....r..",
+  ".r..++........++....r.",
+  ".r..+....t.....+....r.",
+]
+
+[[objectives]]
+col = 9
+row = 13
+name = "Obóz Rohanu (Nan Curunír)"
+owner = "free_peoples"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 8
+row = 9
+name = "Zewnętrzna Brama Zachodnia"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 85
+
+[[objectives]]
+col = 11
+row = 9
+name = "Zewnętrzna Brama Wschodnia"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 85
+
+[[objectives]]
+col = 10
+row = 3
+name = "Wieża Orthank (Zachód)"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+[[objectives]]
+col = 11
+row = 3
+name = "Kuźnie Sarumana (Orthank)"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 130
+
+# === ARMIA KONTROFENSYWNA WOLNYCH LUDÓW ===
+
+[[units]]
+unit_type = "fp_istari"
+faction = "free_peoples"
+col = 10
+row = 12
+name = "Gandalf Biały"
+strength = 10
+experience = 180
+is_core = false
+
+[[units]]
+unit_type = "fp_royal_guard"
+faction = "free_peoples"
+col = 8
+row = 12
+name = "Gwardia Królewska Rohanu"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "fp_rohirrim"
+faction = "free_peoples"
+col = 12
+row = 12
+name = "Éored Éomera"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "fp_gondor_inf"
+faction = "free_peoples"
+col = 9
+row = 11
+name = "Piechota Szturmowa"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "fp_dwarf_phalanx"
+faction = "free_peoples"
+col = 11
+row = 11
+name = "Krasnoludzcy Saperzy"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "fp_elven_archers"
+faction = "free_peoples"
+col = 9
+row = 13
+name = "Łucznicy z Lothlórien"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "fp_trebuchet"
+faction = "free_peoples"
+col = 11
+row = 13
+name = "Machiny Oblężnicze"
+strength = 10
+experience = 120
+is_core = false
+
+# === GARNIZON ISENGARDU I ORTHANKU ===
+
+[[units]]
+unit_type = "sh_uruk_hai"
+faction = "shadow"
+col = 8
+row = 9
+name = "Straż Bramy Zachodniej"
+strength = 10
+experience = 110
+entrenchment = 1
+
+[[units]]
+unit_type = "sh_uruk_hai"
+faction = "shadow"
+col = 11
+row = 9
+name = "Straż Bramy Wschodniej"
+strength = 10
+experience = 110
+entrenchment = 1
+
+[[units]]
+unit_type = "sh_warg_riders"
+faction = "shadow"
+col = 6
+row = 7
+name = "Patrol Wargów"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "sh_orc_archers"
+faction = "shadow"
+col = 10
+row = 7
+name = "Kusznicy Muru"
+strength = 10
+experience = 110
+entrenchment = 1
+
+[[units]]
+unit_type = "sh_troll"
+faction = "shadow"
+col = 9
+row = 5
+name = "Strażnik Mostu (Olog-hai)"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "sh_catapult"
+faction = "shadow"
+col = 12
+row = 5
+name = "Katapulty Kuźni"
+strength = 10
+experience = 110
+entrenchment = 1
+
+[[units]]
+unit_type = "sh_dark_tower"
+faction = "shadow"
+col = 10
+row = 3
+name = "Brama Orthanku"
+strength = 10
+experience = 130
+entrenchment = 2
+
+[[units]]
+unit_type = "sh_uruk_hai"
+faction = "shadow"
+col = 11
+row = 3
+name = "Gwardia Sarumana"
+strength = 10
+experience = 130
+entrenchment = 2
+
+[[reinforcements]]
+turn = 4
+unit_type = "fp_dwarf_phalanx"
+faction = "free_peoples"
+col = 16
+row = 5
+name = "Odsiecz z Lasu Fangorn"
+strength = 10
+experience = 160
+message = "Potężni strażnicy Lasu Fangorn wkraczają ze wschodu na tyły pierścienia Isengardu!"

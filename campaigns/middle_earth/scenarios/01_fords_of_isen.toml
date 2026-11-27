@@ -1,0 +1,198 @@
+id = "fords_of_isen"
+name = "Bród na Isenie"
+date = "25 lutego 3019 TE"
+location = "Zachodnia Bruzda, Bród na rzece Isen"
+briefing = "Zastępy Białej Dłoni z Isengardu ruszyły na Rohan! Książę Théodred broni przepraw na rzece Isen przed strażą przednią Uruk-hai i Jeźdźców Wargów. Wykorzystaj zwiadowczą jazdę Rohirrimów i wsparcie ogniowe łuczników, aby rozbić przeprawiającego się wroga i zdobyć przyczółki na zachodnim brzegu!"
+historical_note = "Pierwsza wielka bitwa Wojny o Pierścień na zachodnim froncie — starcie marszałka Théodreda z siłami Sarumana o strategiczne brody na rzece Isen."
+max_turns = 16
+major_victory_turns = 11
+player_prestige = 260
+enemy_prestige = 120
+prestige_per_turn = 40
+weather = "overcast"
+weather_changes = false
+
+# Mapa 20x13 (Rzeka Isen z dwoma brodami/mostami i wyspą pośrodku)
+map = [
+  "hh..f....r....f...hh",
+  "h...f....r........h.",
+  "....+....r..h.......",
+  "....+....=..h...t...",
+  "+++++t+++=++++++C+++",
+  "....+....r..........",
+  "....+....r...f......",
+  "....f....r...f......",
+  "........r=r.........",
+  "...h....r..+..t.....",
+  "..hh....r..+........",
+  "........r..+...f....",
+  ".......r.......ff...",
+]
+
+[[objectives]]
+col = 16
+row = 4
+name = "Obóz Rohanu (Zachodnia Bruzda)"
+owner = "free_peoples"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 9
+row = 4
+name = "Główny Bród na Isenie"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 85
+
+[[objectives]]
+col = 9
+row = 8
+name = "Południowa Przeprawa"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 85
+
+[[objectives]]
+col = 5
+row = 4
+name = "Obóz Straży Przedniej Isengardu"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 120
+
+# === STRAŻ PRZEDNIA ROHANU (GRACZ) ===
+
+[[units]]
+unit_type = "fp_rohirrim"
+faction = "free_peoples"
+col = 14
+row = 3
+name = "Éored Księcia Théodreda"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "fp_rohirrim"
+faction = "free_peoples"
+col = 14
+row = 6
+name = "Zwiad Zachodniej Bruzdy"
+strength = 10
+experience = 110
+is_core = true
+
+[[units]]
+unit_type = "fp_gondor_inf"
+faction = "free_peoples"
+col = 13
+row = 4
+name = "Strażnicy Brodu (Piesi)"
+strength = 10
+experience = 110
+is_core = true
+
+[[units]]
+unit_type = "fp_rohan_mil"
+faction = "free_peoples"
+col = 14
+row = 8
+name = "Pospolite Ruszenie Bruzdy"
+strength = 10
+experience = 90
+is_core = true
+
+[[units]]
+unit_type = "fp_ithilien_rangers"
+faction = "free_peoples"
+col = 15
+row = 5
+name = "Łucznicy z Edoras"
+strength = 10
+experience = 120
+is_core = true
+
+[[units]]
+unit_type = "fp_royal_guard"
+faction = "free_peoples"
+col = 16
+row = 4
+name = "Przyboczna Gwardia Théodreda"
+strength = 10
+experience = 140
+is_core = true
+
+# === ZASTĘPY ISENGARDU (WRÓG) ===
+
+[[units]]
+unit_type = "sh_uruk_hai"
+faction = "shadow"
+col = 9
+row = 4
+name = "Oddział Uruk-hai (Bród)"
+strength = 10
+experience = 100
+entrenchment = 1
+
+[[units]]
+unit_type = "sh_orc_mob"
+faction = "shadow"
+col = 9
+row = 8
+name = "Orkowie z Dunlandu"
+strength = 10
+experience = 80
+entrenchment = 1
+
+[[units]]
+unit_type = "sh_warg_riders"
+faction = "shadow"
+col = 7
+row = 2
+name = "Jeźdźcy Wargów (Północ)"
+strength = 10
+experience = 100
+
+[[units]]
+unit_type = "sh_warg_riders"
+faction = "shadow"
+col = 7
+row = 9
+name = "Jeźdźcy Wargów (Południe)"
+strength = 9
+experience = 90
+
+[[units]]
+unit_type = "sh_orc_archers"
+faction = "shadow"
+col = 7
+row = 4
+name = "Kusznicy Białej Dłoni"
+strength = 10
+experience = 90
+
+[[units]]
+unit_type = "sh_uruk_hai"
+faction = "shadow"
+col = 5
+row = 4
+name = "Garnizon Obozu Isengardu"
+strength = 10
+experience = 110
+entrenchment = 2
+
+[[reinforcements]]
+turn = 4
+unit_type = "fp_elven_archers"
+faction = "free_peoples"
+col = 18
+row = 4
+name = "Zwiadowcy z Lórien"
+strength = 10
+experience = 130
+message = "Oddział elfickich łuczników z Lothlórien przybywa na pomoc obrońcom brodu!"

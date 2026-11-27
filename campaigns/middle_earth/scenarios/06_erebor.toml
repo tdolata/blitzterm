@@ -1,0 +1,236 @@
+id = "erebor"
+name = "Obrona Dale i Ereboru"
+date = "17 marca 3019 TE"
+location = "Miasto Dale i Samotna Góra (Erebor)"
+briefing = "W tym samym czasie, gdy płonie południe, ogromna armia ze Wschodu uderza w śnieżnej zamieci na miasto Dale i bramy Samotnej Góry! Krasnoludzcy Tarczownicy króla Dáina oraz ludzie z Dale muszą utrzymać bramy Ereboru, rozbić szturm trolli i odrzucić najeźdźców za rzekę Bystrą!"
+historical_note = "Północny front Wojny o Pierścień — heroiczna obrona Dale i Samotnej Góry przez króla Branda i króla Dáina Żelazną Stopę."
+max_turns = 16
+major_victory_turns = 11
+player_prestige = 340
+enemy_prestige = 140
+prestige_per_turn = 35
+weather = "snow"
+weather_changes = false
+
+# Mapa 22x14 (Samotna Góra Erebor na północy, miasto Dale pośrodku, rzeka Bystra na południu)
+map = [
+  "MMMMMMhh....hhMMMMMMMM",
+  "MMMMFFh..C...hFFMMMMMM",
+  "MMM..+...C....+..MMMMM",
+  "MM...++..+...++....MM.",
+  "M..h..+++++++..h......",
+  "..hh..+..C..+..hh.....",
+  "......+..C..+.........",
+  "..f...+++++++...f.....",
+  ".ff......+.....ff.....",
+  ".........+............",
+  "rrrrrr===rrrrrrr==rrrr",
+  "......+.........+.....",
+  "..h..++...t....++..h..",
+  ".hh..+....+.....+..hh.",
+]
+
+[[weather_events]]
+turn = 7
+weather = "overcast"
+message = "☁  Śnieżyca pod Samotną Górą słabnie — czas przejść do kontrataku!"
+
+[[objectives]]
+col = 9
+row = 1
+name = "Wielka Brama Ereboru"
+owner = "free_peoples"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 70
+
+[[objectives]]
+col = 9
+row = 5
+name = "Rynek Miasta Dale"
+owner = "free_peoples"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 70
+
+[[objectives]]
+col = 7
+row = 10
+name = "Zachodni Most na Bystrej"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 10
+row = 12
+name = "Obóz Najeźdźców ze Wschodu"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+# === KRASNOLUDY Z EREBORU I OBROŃCY DALE ===
+
+[[units]]
+unit_type = "fp_dwarf_phalanx"
+faction = "free_peoples"
+col = 9
+row = 2
+name = "Gwardia Króla Dáina (Erebor)"
+strength = 10
+experience = 170
+entrenchment = 2
+is_core = false
+
+[[units]]
+unit_type = "fp_dwarf_phalanx"
+faction = "free_peoples"
+col = 8
+row = 5
+name = "Żelaźni Topornicy z Wzgórz"
+strength = 10
+experience = 150
+entrenchment = 1
+is_core = true
+
+[[units]]
+unit_type = "fp_gondor_inf"
+faction = "free_peoples"
+col = 9
+row = 5
+name = "Straż Króla Branda (Dale)"
+strength = 10
+experience = 140
+entrenchment = 2
+is_core = false
+
+[[units]]
+unit_type = "fp_elven_archers"
+faction = "free_peoples"
+col = 10
+row = 4
+name = "Łucznicy z Mrocznej Puszczy"
+strength = 10
+experience = 160
+entrenchment = 1
+is_core = true
+
+[[units]]
+unit_type = "fp_ithilien_rangers"
+faction = "free_peoples"
+col = 7
+row = 4
+name = "Łucznicy z Miasta na Jeziorze"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "fp_royal_guard"
+faction = "free_peoples"
+col = 11
+row = 5
+name = "Kawaleria Północy"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "fp_trebuchet"
+faction = "free_peoples"
+col = 9
+row = 1
+name = "Machiny Bramy Ereboru"
+strength = 10
+experience = 140
+entrenchment = 2
+is_core = true
+
+# === ARMIA ZE WSCHODU (EASTERLINGOWIE I MORDOR) ===
+
+[[units]]
+unit_type = "sh_uruk_hai"
+faction = "shadow"
+col = 8
+row = 8
+name = "Falanga ze Wschodu I"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "sh_uruk_hai"
+faction = "shadow"
+col = 11
+row = 8
+name = "Falanga ze Wschodu II"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "sh_orc_mob"
+faction = "shadow"
+col = 7
+row = 10
+name = "Straż Zachodniego Mostu"
+strength = 10
+experience = 100
+entrenchment = 1
+
+[[units]]
+unit_type = "sh_warg_riders"
+faction = "shadow"
+col = 14
+row = 8
+name = "Rydwany i Jazda Rhûn"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "sh_orc_archers"
+faction = "shadow"
+col = 10
+row = 9
+name = "Łucznicy ze Wschodu"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "sh_troll"
+faction = "shadow"
+col = 9
+row = 8
+name = "Trolle Północy"
+strength = 10
+experience = 130
+
+[[units]]
+unit_type = "sh_catapult"
+faction = "shadow"
+col = 11
+row = 11
+name = "Machiny Oblężnicze Rhûn"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "sh_dark_tower"
+faction = "shadow"
+col = 10
+row = 12
+name = "Warowny Obóz Wschodu"
+strength = 10
+experience = 120
+entrenchment = 1
+
+[[reinforcements]]
+turn = 5
+unit_type = "fp_dwarf_phalanx"
+faction = "free_peoples"
+col = 12
+row = 2
+name = "Wypad z Wewnętrznych Hal"
+strength = 10
+experience = 150
+message = "Nowa chorągiew krasnoludzkich weteranów wyrusza z podziemi Samotnej Góry!"

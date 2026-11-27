@@ -1,0 +1,259 @@
+id = "pelargir"
+name = "Desant na Pelargir"
+date = "13 marca 3019 TE"
+location = "Wielki Port Pelargir, Ujście Anduiny"
+briefing = "Czarne Żagle Korsarzy z Umbaru opanowały wielki port Pelargir i szykują się do rejsu w górę Anduiny na tyły Minas Tirith! Szara Drużyna, rycerze Dol Amroth oraz eskadra Okrętów Łabędzich muszą rozbić korsarską flotę, wyzwolić nabrzeża i przejąć statki na odsiecz stolicy!"
+historical_note = "Błyskawiczny szturm na port Pelargir u ujścia Anduiny — zdobycie floty Korsarzy pozwoliło popłynąć z posiłkami pod Minas Tirith."
+max_turns = 17
+major_victory_turns = 12
+player_prestige = 340
+enemy_prestige = 140
+prestige_per_turn = 35
+weather = "clear"
+weather_changes = false
+next_on_major = "pelennor"
+next_on_minor = "pelennor"
+
+# Mapa 22x14 (Północno-zachodni brzeg Gondoru, port Pelargir nad szerokim ujściem Anduiny ~ na południowym wschodzie)
+map = [
+  "hh..f....t..+..~~~~~~~",
+  "h...f....+..+..~~~~~~~",
+  "...t++++++..+.~~~~~~~~",
+  "...+.....+..+.~~~~~~~~",
+  "..++..h..+..C..~~~~~~~",
+  "..+..hh..++.C..~~~~~~~",
+  "..+...h..+..+..~~~~~~~",
+  "..+......+..F..~~~~~~~",
+  "..+..f...++.C..~~~~~~~",
+  "..+..ff..+..+..~~~~~~~",
+  "...+.....+..C.~~~~~~~~",
+  "....++++++..+.~~~~~~~~",
+  ".......f....~~~~~~~~~~",
+  "...........~~~~~~~~~~~",
+]
+
+[[objectives]]
+col = 3
+row = 2
+name = "Obóz Szarej Drużyny (Lebennin)"
+owner = "free_peoples"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 12
+row = 4
+name = "Północne Nabrzeże Pelargiru"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+[[objectives]]
+col = 12
+row = 8
+name = "Cytadela Portowa Pelargiru"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 120
+
+[[objectives]]
+col = 12
+row = 10
+name = "Południowa Przystań Korsarzy"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+# === SZARA DRUŻYNA I FLOTA DOL AMROTH ===
+
+[[units]]
+unit_type = "fp_citadel_guard"
+faction = "free_peoples"
+col = 4
+row = 2
+name = "Szara Drużyna (Aragorn)"
+strength = 10
+experience = 180
+is_core = false
+
+[[units]]
+unit_type = "fp_royal_guard"
+faction = "free_peoples"
+col = 5
+row = 3
+name = "Rycerze Łabędzia (Imrahil)"
+strength = 10
+experience = 160
+is_core = false
+
+[[units]]
+unit_type = "fp_gondor_inf"
+faction = "free_peoples"
+col = 4
+row = 5
+name = "Piechota z Lebennin"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "fp_dwarf_phalanx"
+faction = "free_peoples"
+col = 3
+row = 7
+name = "Topornicy Gimliego"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "fp_elven_archers"
+faction = "free_peoples"
+col = 3
+row = 4
+name = "Łucznicy Legolasa"
+strength = 10
+experience = 170
+is_core = true
+
+[[units]]
+unit_type = "fp_ithilien_rangers"
+faction = "free_peoples"
+col = 4
+row = 9
+name = "Strażnicy Północy"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "fp_trebuchet"
+faction = "free_peoples"
+col = 2
+row = 6
+name = "Machiny Dol Amroth"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "fp_swan_ship"
+faction = "free_peoples"
+col = 17
+row = 1
+name = "Okręt Łabędzi «Vingilot»"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "fp_swan_ship"
+faction = "free_peoples"
+col = 18
+row = 2
+name = "Okręt Łabędzi «Belfalas»"
+strength = 10
+experience = 140
+
+# === KORSARZE Z UMBARU I GARNIZON HARADU ===
+
+[[units]]
+unit_type = "sh_uruk_hai"
+faction = "shadow"
+col = 12
+row = 4
+name = "Korsarze Północnego Nabrzeża"
+strength = 10
+experience = 120
+entrenchment = 2
+
+[[units]]
+unit_type = "sh_orc_archers"
+faction = "shadow"
+col = 12
+row = 5
+name = "Łucznicy z Haradu"
+strength = 10
+experience = 110
+entrenchment = 1
+
+[[units]]
+unit_type = "sh_dark_tower"
+faction = "shadow"
+col = 12
+row = 7
+name = "Wieża Latarni Pelargiru"
+strength = 10
+experience = 120
+entrenchment = 1
+
+[[units]]
+unit_type = "sh_uruk_hai"
+faction = "shadow"
+col = 12
+row = 8
+name = "Gwardia Kapitanów Umbaru"
+strength = 10
+experience = 130
+entrenchment = 2
+
+[[units]]
+unit_type = "sh_orc_mob"
+faction = "shadow"
+col = 12
+row = 10
+name = "Załoga Przystani Południowej"
+strength = 10
+experience = 100
+entrenchment = 1
+
+[[units]]
+unit_type = "sh_warg_riders"
+faction = "shadow"
+col = 9
+row = 6
+name = "Zwiad Haradrimów"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "sh_catapult"
+faction = "shadow"
+col = 11
+row = 8
+name = "Balisty Portowe"
+strength = 10
+experience = 110
+entrenchment = 1
+
+[[units]]
+unit_type = "sh_corsair_ship"
+faction = "shadow"
+col = 16
+row = 5
+name = "Czarne Żagle «Umbar»"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "sh_corsair_ship"
+faction = "shadow"
+col = 16
+row = 9
+name = "Czarne Żagle «Khand»"
+strength = 10
+experience = 120
+
+[[reinforcements]]
+turn = 5
+unit_type = "fp_rohirrim"
+faction = "free_peoples"
+col = 1
+row = 8
+name = "Odsiecz z Lossarnach"
+strength = 10
+experience = 130
+message = "Posiłki z południowych lenn Gondoru nadciągają pod Pelargir!"

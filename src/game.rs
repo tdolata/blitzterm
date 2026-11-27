@@ -90,6 +90,8 @@ pub struct CombatPreview {
     pub terrain_bonus: i32,
     pub entrenchment: i32,
     pub defender_trapped: bool,
+    pub attacker_aura: i32,
+    pub defender_aura: i32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -1015,6 +1017,27 @@ impl GameState {
             .map(|u| u.id)
     }
 
+    /// Returns the highest command/support aura bonus provided by an adjacent living friendly unit.
+    pub fn aura_bonus_for(&self, unit_id: u32) -> i32 {
+        let Some(u) = self.unit_by_id(unit_id) else {
+            return 0;
+        };
+        let mut best = 0;
+        for ally in &self.units {
+            if ally.id != u.id
+                && ally.side == u.side
+                && ally.strength > 0
+                && ally.pos.distance(u.pos) == 1
+            {
+                let bonus = self.unit_type(&ally.type_id).aura_bonus;
+                if bonus > best {
+                    best = bonus;
+                }
+            }
+        }
+        best
+    }
+
     pub fn preview_combat(&self, attacker_id: u32, defender_id: u32) -> Option<CombatPreview> {
         let att = self.unit_by_id(attacker_id)?;
         let def = self.unit_by_id(defender_id)?;
@@ -1028,6 +1051,8 @@ impl GameState {
 
         let def_terrain = self.terrain_at(def.pos);
         let att_terrain = self.terrain_at(att.pos);
+        let attacker_aura = self.aura_bonus_for(attacker_id);
+        let defender_aura = self.aura_bonus_for(defender_id);
 
         // Defensive artillery support fires FIRST before close assault (range 1)
         let support_artillery_id = self.find_supporting_artillery(attacker_id, defender_id);
@@ -1038,14 +1063,15 @@ impl GameState {
                     art_t.hard_attack
                 } else {
                     art_t.soft_attack
-                } + art.stars();
+                } + art.stars()
+                    + self.aura_bonus_for(art_id);
                 let att_base = if att_terrain.is_close_terrain() {
                     att_t.close_defense
                 } else {
                     att_t.defense
                 };
                 let att_defense =
-                    att_base + att_terrain.defense_bonus() + att.entrenchment + att.stars();
+                    att_base + att_terrain.defense_bonus() + att.entrenchment + att.stars() + attacker_aura;
                 let art_eff_str = (art.strength - art.suppressed).max(1);
                 calc_expected_damage(art_eff_str, art_power, att_defense).min(att.strength)
             } else {
@@ -1062,6 +1088,7 @@ impl GameState {
         } else {
             att_t.soft_attack
         } + att.stars()
+            + attacker_aura
             - self.weather.attack_penalty())
         .max(1);
 
@@ -1071,7 +1098,7 @@ impl GameState {
             def_t.defense
         };
         let terrain_bonus = def_terrain.defense_bonus();
-        let def_defense = def_base + terrain_bonus + def.entrenchment + def.stars();
+        let def_defense = def_base + terrain_bonus + def.entrenchment + def.stars() + defender_aura;
 
         // Attacker strength after surviving defensive artillery support fire
         let att_after_support = (att.strength - expected_support_loss).max(0);
@@ -1100,13 +1127,15 @@ impl GameState {
                     def_t.hard_attack
                 } else {
                     def_t.soft_attack
-                } + def.stars();
+                } + def.stars()
+                    + defender_aura;
                 let att_base = if att_terrain.is_close_terrain() {
                     att_t.close_defense
                 } else {
                     att_t.defense
                 };
-                let att_defense = att_base + att_terrain.defense_bonus() + att.entrenchment + att.stars();
+                let att_defense =
+                    att_base + att_terrain.defense_bonus() + att.entrenchment + att.stars() + attacker_aura;
                 calc_expected_damage(def_firing_str, def_power, att_defense)
             }
         } else {
@@ -1128,6 +1157,8 @@ impl GameState {
             terrain_bonus,
             entrenchment: def.entrenchment,
             defender_trapped,
+            attacker_aura,
+            defender_aura,
         })
     }
 
@@ -2595,7 +2626,7 @@ mod tests {
     #[test]
     #[ignore]
     fn playtest_full_campaigns() {
-        for camp_id in ["napoleonic", "civil_war", "punic_wars"] {
+        for camp_id in ["napoleonic", "civil_war", "punic_wars", "middle_earth"] {
             let camp = campaign_by_id(camp_id);
             println!("\n============================================================");
             println!("  SYMULACJA PEŁNEJ KAMPANII: {} ({})", camp.meta.name, camp.meta.years);

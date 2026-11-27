@@ -1,0 +1,421 @@
+# Jednostki kampanii: Wojna o Pierścień — Śródziemie (3018–3019 TE)
+
+# ==================== WOLNE LUDY ZACHODU (GRACZ) ====================
+
+[[units]]
+id = "fp_rohan_mil"
+name = "Pospolite Ruszenie Rohanu"
+short = "POS"
+faction = "free_peoples"
+class = "infantry"
+sprite = "militia_infantry"
+cost = 80
+movement = 3
+spotting = 2
+range = 1
+ammo = 7
+soft_attack = 8
+hard_attack = 4
+defense = 7
+close_defense = 8
+initiative = 2
+upgrades_to = ["fp_gondor_inf"]
+description = "Lekka piechota Marchii Jeźdźców. Tania do werbunku, dobra do osłony brodów i murów."
+
+[[units]]
+id = "fp_gondor_inf"
+name = "Żołnierze Gondoru"
+short = "GON"
+faction = "free_peoples"
+class = "infantry"
+sprite = "shield_infantry"
+cost = 125
+movement = 3
+spotting = 2
+range = 1
+ammo = 7
+soft_attack = 10
+hard_attack = 6
+defense = 9
+close_defense = 10
+initiative = 3
+upgrades_to = ["fp_citadel_guard"]
+description = "Zdyscyplinowana piechota liniowa Białego Miasta w stalowych zbrojach i z tarczami."
+
+[[units]]
+id = "fp_citadel_guard"
+name = "Straż Cytadeli Minas Tirith"
+short = "CYT"
+faction = "free_peoples"
+class = "elite_infantry"
+sprite = "elite_guard"
+cost = 215
+movement = 3
+spotting = 3
+range = 1
+ammo = 8
+soft_attack = 13
+hard_attack = 9
+defense = 12
+close_defense = 13
+initiative = 5
+description = "Elitarna gwardia Białego Drzewa. Niezachwiana w obronie miast i w decydującym szturmie."
+
+[[units]]
+id = "fp_dwarf_phalanx"
+name = "Tarczownicy z Ereboru"
+short = "KRS"
+faction = "free_peoples"
+class = "infantry"
+sprite = "dwarf_axe"
+cost = 185
+movement = 2
+spotting = 2
+range = 1
+ammo = 8
+soft_attack = 12
+hard_attack = 10
+defense = 12
+close_defense = 12
+initiative = 3
+is_hard_target = true
+description = "Ciężkozbrojni krasnoludzcy wojownicy z toporami. Powolni, lecz niemal nie do przełamania."
+
+[[units]]
+id = "fp_ithilien_rangers"
+name = "Strażnicy z Ithilien"
+short = "STR"
+faction = "free_peoples"
+class = "skirmisher"
+sprite = "archer_skirmisher"
+cost = 145
+movement = 4
+spotting = 4
+range = 2
+ammo = 6
+soft_attack = 10
+hard_attack = 5
+defense = 4
+close_defense = 5
+initiative = 5
+description = "Zwiadowcy z wieloetapowym ruchem i łukami (zasięg 2, wsparcie obronne). Słabi w walce wręcz!"
+
+[[units]]
+id = "fp_elven_archers"
+name = "Łucznicy z Lothlórien"
+short = "ELF"
+faction = "free_peoples"
+class = "infantry"
+sprite = "archer_skirmisher"
+cost = 175
+movement = 3
+spotting = 3
+range = 2
+ammo = 7
+soft_attack = 13
+hard_attack = 7
+defense = 5
+close_defense = 4
+initiative = 6
+description = "Mistrzowie łuku o zabójczej celności i wsparciu obronnym z drugiej linii. Bardzo wrażliwi w zwarciu."
+
+[[units]]
+id = "fp_rohirrim"
+name = "Jeźdźcy Rohanu (Éored)"
+short = "ROH"
+faction = "free_peoples"
+class = "cavalry"
+sprite = "lancer_cavalry"
+cost = 155
+movement = 5
+spotting = 4
+range = 1
+ammo = 7
+soft_attack = 11
+hard_attack = 6
+defense = 7
+close_defense = 5
+initiative = 5
+upgrades_to = ["fp_royal_guard"]
+description = "Szybka kawaleria zwiadowcza (Recon Move!) zdolna do błyskawicznych manewrów oskrzydlających."
+
+[[units]]
+id = "fp_royal_guard"
+name = "Gwardia Królewska Rohanu"
+short = "GWR"
+faction = "free_peoples"
+class = "cavalry"
+sprite = "heavy_cavalry"
+cost = 230
+movement = 5
+spotting = 3
+range = 1
+ammo = 7
+soft_attack = 14
+hard_attack = 10
+defense = 10
+close_defense = 7
+initiative = 6
+is_hard_target = true
+description = "Ciężka jazda szturmowa Króla Rohanu. Niszczycielska szarża na otwartym polu."
+
+[[units]]
+id = "fp_trebuchet"
+name = "Trebusz Minas Tirith"
+short = "TRB"
+faction = "free_peoples"
+class = "artillery"
+sprite = "catapult"
+cost = 210
+movement = 2
+spotting = 2
+range = 3
+ammo = 6
+soft_attack = 12
+hard_attack = 11
+defense = 4
+close_defense = 3
+initiative = 3
+can_capture = false
+description = "Dalekosiężna machina oblężnicza (zasięg 3). Burzy okopy, wieże i przygważdża wroga."
+
+[[units]]
+id = "fp_swan_ship"
+name = "Okręt Łabędzi (Dol Amroth)"
+short = "OKR"
+faction = "free_peoples"
+class = "naval"
+sprite = "ancient_galley"
+cost = 200
+movement = 5
+spotting = 3
+range = 2
+ammo = 7
+soft_attack = 11
+hard_attack = 10
+defense = 9
+close_defense = 7
+initiative = 4
+is_hard_target = true
+can_capture = false
+description = "Szybki okręt wojenny książąt Dol Amroth. Zwalcza Korsarzy i wspiera brzeg ostrzałem."
+
+[[units]]
+id = "fp_istari"
+name = "Mag Światła (Istari)"
+short = "MAG"
+faction = "free_peoples"
+class = "elite_infantry"
+sprite = "arcane_staff"
+cost = 320
+movement = 4
+spotting = 4
+range = 2
+ammo = 4
+soft_attack = 12
+hard_attack = 15
+defense = 6
+close_defense = 5
+initiative = 7
+aura_bonus = 2
+description = "Potężny czarodziej (Aura ✦ +2 dla sąsiadów!). Zasięg 2, zabójczy dla Trolli i Mumakili, lecz wrażliwy w zwarciu."
+
+# ==================== ZASTĘPY CIEMNOŚCI (WRÓG / AI) ====================
+
+[[units]]
+id = "sh_orc_mob"
+name = "Horda Orków z Mordoru"
+short = "ORK"
+faction = "shadow"
+class = "infantry"
+sprite = "militia_infantry"
+cost = 70
+movement = 3
+spotting = 2
+range = 1
+ammo = 6
+soft_attack = 8
+hard_attack = 4
+defense = 6
+close_defense = 7
+initiative = 2
+description = "Liczne, zdziczałe zastępy orków rzucane falami na mury Wolnych Ludów."
+
+[[units]]
+id = "sh_uruk_hai"
+name = "Uruk-hai Białej Dłoni"
+short = "URU"
+faction = "shadow"
+class = "infantry"
+sprite = "shield_infantry"
+cost = 140
+movement = 3
+spotting = 2
+range = 1
+ammo = 7
+soft_attack = 11
+hard_attack = 7
+defense = 10
+close_defense = 10
+initiative = 3
+description = "Ciężkozbrojni wojownicy Isengardu z tarczami i pikami — trzon armii Ciemności."
+
+[[units]]
+id = "sh_orc_archers"
+name = "Kusznicy Uruk-hai"
+short = "KUS"
+faction = "shadow"
+class = "infantry"
+sprite = "archer_skirmisher"
+cost = 125
+movement = 3
+spotting = 2
+range = 2
+ammo = 6
+soft_attack = 10
+hard_attack = 6
+defense = 4
+close_defense = 4
+initiative = 4
+description = "Strzelcy Ciemności o zasięgu 2 zapewniający wsparcie obronne. Łatwi do rozbicia w zwarciu."
+
+[[units]]
+id = "sh_warg_riders"
+name = "Jeźdźcy Wargów"
+short = "WRG"
+faction = "shadow"
+class = "cavalry"
+sprite = "light_cavalry"
+cost = 135
+movement = 5
+spotting = 4
+range = 1
+ammo = 6
+soft_attack = 10
+hard_attack = 5
+defense = 6
+close_defense = 5
+initiative = 5
+description = "Szybcy zwiadowcy i łupieżcy z Isengardu dosiadający dzikich wargów."
+
+[[units]]
+id = "sh_troll"
+name = "Trolle Bojowe Olog-hai"
+short = "TRL"
+faction = "shadow"
+class = "armor"
+sprite = "heavy_monster"
+cost = 230
+movement = 3
+spotting = 2
+range = 1
+ammo = 6
+soft_attack = 13
+hard_attack = 11
+defense = 11
+close_defense = 8
+initiative = 4
+is_hard_target = true
+description = "Opancerzone olbrzymy z maczugami taranujące bramy i szyki piechoty."
+
+[[units]]
+id = "sh_mumakil"
+name = "Mumakile z Haradu"
+short = "MUM"
+faction = "shadow"
+class = "armor"
+sprite = "war_elephant"
+cost = 250
+movement = 4
+spotting = 2
+range = 1
+ammo = 6
+soft_attack = 14
+hard_attack = 12
+defense = 10
+close_defense = 7
+initiative = 5
+is_hard_target = true
+description = "Gigantyczne bestie bojowe Haradrimów z wieżami łuczników — postrach kawalerii."
+
+[[units]]
+id = "sh_catapult"
+name = "Katapulty Mordoru"
+short = "KAT"
+faction = "shadow"
+class = "artillery"
+sprite = "catapult"
+cost = 180
+movement = 2
+spotting = 2
+range = 2
+ammo = 6
+soft_attack = 11
+hard_attack = 10
+defense = 4
+close_defense = 3
+initiative = 2
+can_capture = false
+description = "Machiny oblężnicze miotające płonące głazy na mury i pozycje obrońców."
+
+[[units]]
+id = "sh_corsair_ship"
+name = "Czarne Żagle Korsarzy"
+short = "KOR"
+faction = "shadow"
+class = "naval"
+sprite = "ancient_galley"
+cost = 185
+movement = 5
+spotting = 3
+range = 2
+ammo = 6
+soft_attack = 10
+hard_attack = 9
+defense = 8
+close_defense = 6
+initiative = 4
+is_hard_target = true
+can_capture = false
+description = "Szybkie galery korsarskie z Umbaru grasujące na wodach Anduiny."
+
+[[units]]
+id = "sh_dark_tower"
+name = "Wieża Ciemności"
+short = "WŻA"
+faction = "shadow"
+class = "fortification"
+sprite = "fort_redoubt"
+cost = 160
+movement = 0
+spotting = 3
+range = 2
+ammo = 8
+soft_attack = 9
+hard_attack = 8
+defense = 11
+close_defense = 11
+initiative = 3
+is_hard_target = true
+can_capture = false
+description = "Ufortyfikowana kamienna strażnica lub brama broniąca kluczowych przełęczy."
+
+[[units]]
+id = "sh_nazgul"
+name = "Upiór Pierścienia (Nazgûl)"
+short = "NZG"
+faction = "shadow"
+class = "elite_infantry"
+sprite = "dark_wraith"
+cost = 320
+movement = 4
+spotting = 4
+range = 2
+ammo = 4
+soft_attack = 12
+hard_attack = 14
+defense = 7
+close_defense = 5
+initiative = 7
+aura_bonus = 2
+description = "Sługa Ciemności siejący grozę (Aura ✦ +2 dla sąsiednich zastępów Ciemności!)."

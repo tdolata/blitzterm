@@ -1,0 +1,242 @@
+id = "osgiliath"
+name = "Obrona Osgiliath"
+date = "11 marca 3019 TE"
+location = "Ruiny Osgiliath, Rzeka Anduina"
+briefing = "Zastępy Minas Morgul pod wodzą Upiora Pierścienia (Nazgûl — Aura ✦ +2!) uderzyły na ruiny Osgiliath nad Wielką Rzeką Anduiną. Kapitan Faramir i Strażnicy z Ithilien muszą utrzymać zachodni brzeg, rozbić przeprawiające się łodzie i kontratakować na wschodni przyczółek. WIELKIE ZWYCIĘSTWO otwiera Desant na Pelargir, ZWYKŁE prowadzi na północ do Ereboru!"
+historical_note = "Zacięta bitwa o ruiny dawnej stolicy Gondoru nad rzeką Anduiną — ostatnia linia obrony przed Polami Pelennoru."
+max_turns = 17
+major_victory_turns = 12
+player_prestige = 340
+enemy_prestige = 145
+prestige_per_turn = 40
+weather = "overcast"
+weather_changes = false
+next_on_major = "pelargir"
+next_on_minor = "erebor"
+
+# Mapa 22x14 (Wielka Rzeka Anduina dzieląca ruiny Osgiliath na pół; 2 mosty i wody dla okrętów!)
+map = [
+  "hh..f....rrr.....f..hh",
+  "h........rrr.....ff..h",
+  "....t....rrr....t.....",
+  "....+....rrr....+.....",
+  "+++++C++r=r++C++++++++",
+  "....+C...rrr...C+.....",
+  "....+....rrr....+.....",
+  "....+....rrr....+.....",
+  "....+C...rrr...C+.....",
+  "+++++C++r=r++C++++++++",
+  "....+....rrr....+.....",
+  "....f....rrr....f.....",
+  "...ff....rrr...ff.....",
+  ".........rrr..........",
+]
+
+[[objectives]]
+col = 5
+row = 4
+name = "Zachodnie Osgiliath (Kopuła Gwiazd)"
+owner = "free_peoples"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 70
+
+[[objectives]]
+col = 5
+row = 9
+name = "Zachodni Przyczółek Mostowy"
+owner = "free_peoples"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 70
+
+[[objectives]]
+col = 13
+row = 4
+name = "Wschodnie Osgiliath (Północ)"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 115
+
+[[objectives]]
+col = 13
+row = 9
+name = "Wschodnie Osgiliath (Południe)"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 115
+
+# === GARNIZON GONDORU I STRAŻNICY FARAMIRA ===
+
+[[units]]
+unit_type = "fp_gondor_inf"
+faction = "free_peoples"
+col = 5
+row = 4
+name = "I Pułk Osgiliath"
+strength = 10
+experience = 130
+entrenchment = 2
+is_core = false
+
+[[units]]
+unit_type = "fp_gondor_inf"
+faction = "free_peoples"
+col = 5
+row = 9
+name = "II Pułk Osgiliath"
+strength = 10
+experience = 130
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "fp_ithilien_rangers"
+faction = "free_peoples"
+col = 4
+row = 5
+name = "Strażnicy z Ithilien (Faramir)"
+strength = 10
+experience = 160
+entrenchment = 1
+is_core = false
+
+[[units]]
+unit_type = "fp_elven_archers"
+faction = "free_peoples"
+col = 4
+row = 8
+name = "Łucznicy z Lothlórien"
+strength = 10
+experience = 150
+entrenchment = 1
+is_core = true
+
+[[units]]
+unit_type = "fp_citadel_guard"
+faction = "free_peoples"
+col = 3
+row = 6
+name = "Straż Cytadeli (Odwód)"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "fp_rohirrim"
+faction = "free_peoples"
+col = 2
+row = 4
+name = "Jazda Zwiadowcza"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "fp_trebuchet"
+faction = "free_peoples"
+col = 2
+row = 9
+name = "Trebusz Zachodniego Brzegu"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "fp_swan_ship"
+faction = "free_peoples"
+col = 10
+row = 12
+name = "Barka Wojenna Gondoru"
+strength = 10
+experience = 120
+
+# === ARMIA Z MINAS MORGUL (WRÓG) ===
+
+[[units]]
+unit_type = "sh_orc_mob"
+faction = "shadow"
+col = 13
+row = 4
+name = "Horda Morgulu I"
+strength = 10
+experience = 100
+entrenchment = 1
+
+[[units]]
+unit_type = "sh_uruk_hai"
+faction = "shadow"
+col = 13
+row = 5
+name = "Gwardia Gothmoga"
+strength = 10
+experience = 130
+entrenchment = 1
+
+[[units]]
+unit_type = "sh_orc_mob"
+faction = "shadow"
+col = 13
+row = 9
+name = "Horda Morgulu II"
+strength = 10
+experience = 100
+entrenchment = 1
+
+[[units]]
+unit_type = "sh_orc_archers"
+faction = "shadow"
+col = 14
+row = 4
+name = "Łucznicy z Morgulu"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "sh_troll"
+faction = "shadow"
+col = 14
+row = 8
+name = "Trolle Szturmowe"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "sh_nazgul"
+faction = "shadow"
+col = 15
+row = 6
+name = "Upiór z Minas Morgul (Nazgûl)"
+strength = 10
+experience = 150
+
+[[units]]
+unit_type = "sh_catapult"
+faction = "shadow"
+col = 16
+row = 5
+name = "Katapulty Morgulu"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "sh_corsair_ship"
+faction = "shadow"
+col = 10
+row = 1
+name = "Barki Szturmowe Orków"
+strength = 10
+experience = 110
+
+[[reinforcements]]
+turn = 5
+unit_type = "fp_istari"
+faction = "free_peoples"
+col = 1
+row = 6
+name = "Gandalf Biały (Wsparcie z Minas Tirith)"
+strength = 10
+experience = 180
+message = "✦ Gandalf Biały wyjeżdża z Minas Tirith, by wesprzeć obrońców Osgiliath aurą światła!"

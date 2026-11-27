@@ -92,6 +92,15 @@
   6b. Chickamauga i Chattanooga (1863) — **23×15**, `overcast` → `clear`, Snodgrass Hill, Lookout Mountain, Missionary Ridge
   7. Bitwa o Atlantę (1864) — **23×14**, `clear` → `rain` → `clear`, Peachtree Creek, Bald Hill, korpus Hardeego
   8. Petersburg i Five Forks (1865) — **25×15**, `mud` → `clear`, okopy Petersburga, monitory na rzece James (`⚓`), kawaleria Sheridana
+- [x] **Wojna o Pierścień — Śródziemie (3018–3019 TE)** (`campaigns/middle_earth/`) — **8 epickich bitew fantasy** (2 rozgałęzienia, 21 jednostek Wolnych Ludów i Zastępów Ciemności, 4 nowe sprajty `28×16`: `HeavyMonster` Troll, `DwarfAxe` Krasnoludzki Topór, `ArcaneStaff` Mag Światła/Istari, `DarkWraith` Upiór Pierścienia/Nazgûl, uniwersalna mechanika **Aury Wsparcia `aura_bonus` (`✦ +2`)**, operacje rzeczne/morskie `⚓`, ilustracja `preview.jpg`):
+  1. Bród na Isenie (20×13, `overcast`)
+  2. Bitwa o Helmowy Jar (22×14, `rain` → `clear` świt z Gandalfem i Éomerem w t. 5; **rozgałęzienie:** Wielkie → Szturm na Isengard, Zwykłe → Osgiliath)
+  3. Szturm na Isengard (22×14, opcjonalna, krąg Isengardu i wieża Orthank + odsiecz z Fangornu)
+  4. Obrona Osgiliath (22×14, rzeka Anduina + barki `⚓`, Nazgûl vs Faramir; **rozgałęzienie:** Wielkie → Pelargir, Zwykłe → Erebor)
+  5. Desant na Pelargir (22×14, operacja lądowo-morska `⚓` przeciw Korsarzom z Umbaru)
+  6. Obrona Dale i Ereboru (22×14, `snow`, Krasnoludy króla Dáina pod Samotną Górą)
+  7. Bitwa na Polach Pelennoru (24×15, `overcast` → `clear`, Minas Tirith, Mumakile, Czarnoksiężnik, szarża Rohirrimów t. 4, flota Aragorna w Harlondzie t. 6)
+  8. Bitwa pod Czarną Bramą — Morannon (23×14, finał pod Wieżami Zębów Carchost i Narchost)
 - [ ] **Wojna Krymska (1853–1856)** (`campaigns/crimean/`) — planowana
 - [ ] **I Wojna Światowa (1914–1918)** (`campaigns/ww1/`) — planowana
 - [x] **II Wojna Punicka — Kampania Hannibala (218–202 p.n.e.)** (`campaigns/punic_wars/`) — **8 historycznie odwzorowanych bitew** (rozgałęziona kampania z 2 rozgałęzieniami, 16 historycznych jednostek Kartaginy i Rzymu, 5 nowych sprajtów antycznych 20×12: tarcza/falanga, łucznicy/procarze, słoń bojowy, galera/kwinkwerema, katapulta/balista, wsparcie obronne piechoty dystansowej z zasięgiem 2, ilustracja `preview.jpg`):
@@ -119,6 +128,7 @@
 - [x] **Ograniczenie uzupełnień przy wrogu (*Supply / Encirclement*):** `supply_level` — 1 sąsiedni wróg ogranicza uzupełnienia i amunicję do 50%, ≥2 sąsiednich wrogów (okrążenie) całkowicie blokuje uzupełnienia (0%); wskaźnik `📦` w Inspektorze.
 - [x] **Pogoda (*Weather*):** Słonecznie / Pochmurno / Deszcz / Błoto / Śnieg z prognozą (`→` na pasku HUD), dynamicznymi zmianami i historycznym harmonogramem między turami (`[[weather_events]]` w scenariuszach TOML — np. Słońce Austerlitz w t. 4, zamieć pod Iławą w t. 3, ulewa i błoto pod Lipskiem, przesychanie pól pod Waterloo w t. 6).
 - [x] **Rozgałęziona kampania (*Branching*):** opcjonalne pola `next_on_major` i `next_on_minor` w `ScenarioDef` pozwalające kierować kampanię na różne kolejne bitwy zależnie od Wielkiego vs Zwykłego Zwycięstwa.
+- [x] **Aura Dowodzenia / Wsparcia (`aura_bonus` w `UnitType`, ikona `✦ +X`):** ponadepokowa mechanika — specjalne jednostki (np. Magowie/Upiorni Dowódcy w kampanii fantasy lub Sztaby/Generałowie w kampaniach historycznych) wzmacniają sąsiadujących sojuszników (odl. 1) premią `+X` do ataku i obrony w walce; widoczna w Inspektorze, Prognozie Walki i Pomocy (`?`).
 
 ### Epokowe (Wojna Krymska / Wojna Secesyjna / I WŚ / II WŚ)
 - [x] **Okręty wojenne i ostrzał z morza (`UnitClass::Naval`, ikona `⚓`):** pływają po wodzie (`Water`, koszt 1) i rzekach/mostach (`River`/`Bridge`, koszt 2, nie zatrzymują się na rzece), nie mogą wchodzić na ląd; ostrzeliwują brzeg z dystansu 2–3 heksów (redukcja okopania `-1 🧱` i przygwożdżenie `+2`), wspierają obronę brzegu ogniem zaporowym, wodują się w portach (na polu wodnym lub sąsiadującym z przyjaznym punktem mobilizacji). Posiadają dedykowany sprajt pixel-art 20×12 oraz opis w Pomocy (`?`).

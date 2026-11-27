@@ -1,0 +1,298 @@
+id = "pelennor"
+name = "Bitwa na Polach Pelennoru"
+date = "15 marca 3019 TE"
+location = "Minas Tirith i Pola Pelennoru"
+briefing = "Największa bitwa Trzeciej Ery! Zastępy Mordoru, Mumakile z Haradu i Czarnoksiężnik z Angmaru (Nazgûl — Aura ✦ +2!) oblegają Białe Miasto. Broń murów Minas Tirith wraz z Gandalfem Białym (Aura ✦ +2!) — w turze 4 wiatr rozproszy mrok i z północy uderzy szarża Rohirrimów, a w turze 6 od południa przypłyną okręty Aragorna do przystani Harlond!"
+historical_note = "15 marca 3019 TE — triumf Wolnych Ludów pod murami Minas Tirith: szarża króla Théodena, upadek Czarnoksiężnika z Angmaru oraz przybycie Aragorna z południa."
+max_turns = 18
+major_victory_turns = 13
+player_prestige = 380
+enemy_prestige = 155
+prestige_per_turn = 45
+weather = "overcast"
+weather_changes = false
+
+# Mapa 24x15 (Minas Tirith przy górach Mindolluiny na zachodzie, rozległe Pola Pelennoru, rzeka Anduina i Harlond na wschodzie/południu)
+map = [
+  "MMMMhh....+........rr~~~",
+  "MMMhh.....+..f.....rr~~~",
+  "MMFF......+........rr~~~",
+  "MMCF..+++++........rr~~~",
+  "MMCCF.+......h.....rr~~~",
+  "MMCF..+.....hh.....rr~~~",
+  "MMFF..+++++++......rr~~~",
+  "MMM..+......+++++++==~~~",
+  "MMMM.+...h.........rr~~~",
+  "MMMM.+..hh....f....rr~~~",
+  "MMM..+........ff...rr~~~",
+  "MM...++++++........rr~~~",
+  "M..f......++++++C..rr~~~",
+  "..ff...............rr~~~",
+  "...................rr~~~",
+]
+
+[[weather_events]]
+turn = 4
+weather = "clear"
+message = "☀  Południowy wiatr rozwiewa Ciemność z Mordoru! Słychać rogi Rohanu z północy!"
+
+[[objectives]]
+col = 3
+row = 4
+name = "Białe Miasto (Minas Tirith)"
+owner = "free_peoples"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 70
+
+[[objectives]]
+col = 16
+row = 12
+name = "Przystań Harlond"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 12
+row = 4
+name = "Północny Obóz Mordoru"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 115
+
+[[objectives]]
+col = 17
+row = 7
+name = "Przeprawa na Rammas Echor"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+# === OBROŃCY MINAS TIRITH (GRACZ) ===
+
+[[units]]
+unit_type = "fp_istari"
+faction = "free_peoples"
+col = 3
+row = 4
+name = "Gandalf Biały (Obrońca Miasta)"
+strength = 10
+experience = 200
+entrenchment = 2
+is_core = false
+
+[[units]]
+unit_type = "fp_citadel_guard"
+faction = "free_peoples"
+col = 4
+row = 4
+name = "Straż Cytadeli (Brama Główna)"
+strength = 10
+experience = 170
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "fp_gondor_inf"
+faction = "free_peoples"
+col = 4
+row = 3
+name = "Obrońcy Pierwszego Kręgu"
+strength = 10
+experience = 140
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "fp_gondor_inf"
+faction = "free_peoples"
+col = 4
+row = 5
+name = "Rycerze Dol Amroth (Piesi)"
+strength = 10
+experience = 150
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "fp_elven_archers"
+faction = "free_peoples"
+col = 3
+row = 5
+name = "Łucznicy z Murów"
+strength = 10
+experience = 160
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "fp_trebuchet"
+faction = "free_peoples"
+col = 3
+row = 3
+name = "Trebusze Białej Wieży"
+strength = 10
+experience = 160
+entrenchment = 2
+is_core = false
+
+[[units]]
+unit_type = "fp_royal_guard"
+faction = "free_peoples"
+col = 10
+row = 1
+name = "Awangarda Rohanu (Théoden)"
+strength = 10
+experience = 170
+is_core = true
+
+[[units]]
+unit_type = "fp_rohirrim"
+faction = "free_peoples"
+col = 8
+row = 1
+name = "Éored Éomera"
+strength = 10
+experience = 160
+is_core = true
+
+# === WIELKA ARMIA MORDORU I HARADU ===
+
+[[units]]
+unit_type = "sh_troll"
+faction = "shadow"
+col = 7
+row = 4
+name = "Trolle Taranujące (Grond)"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "sh_orc_mob"
+faction = "shadow"
+col = 8
+row = 5
+name = "Hordy Mordoru I"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "sh_uruk_hai"
+faction = "shadow"
+col = 9
+row = 6
+name = "Czarne Uruki z Mordoru"
+strength = 10
+experience = 130
+
+[[units]]
+unit_type = "sh_nazgul"
+faction = "shadow"
+col = 11
+row = 5
+name = "Czarnoksiężnik z Angmaru (Nazgûl)"
+strength = 10
+experience = 180
+
+[[units]]
+unit_type = "sh_mumakil"
+faction = "shadow"
+col = 11
+row = 8
+name = "Mumakile z Haradu I"
+strength = 10
+experience = 150
+
+[[units]]
+unit_type = "sh_mumakil"
+faction = "shadow"
+col = 13
+row = 9
+name = "Mumakile z Haradu II"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "sh_orc_archers"
+faction = "shadow"
+col = 12
+row = 4
+name = "Łucznicy z Minas Morgul"
+strength = 10
+experience = 120
+entrenchment = 1
+
+[[units]]
+unit_type = "sh_catapult"
+faction = "shadow"
+col = 10
+row = 4
+name = "Katapulty Oblężnicze"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "sh_uruk_hai"
+faction = "shadow"
+col = 16
+row = 12
+name = "Straż Przystani Harlond"
+strength = 10
+experience = 120
+entrenchment = 1
+
+[[units]]
+unit_type = "sh_dark_tower"
+faction = "shadow"
+col = 17
+row = 7
+name = "Sztab Gothmoga (Rammas)"
+strength = 10
+experience = 130
+entrenchment = 2
+
+[[units]]
+unit_type = "sh_corsair_ship"
+faction = "shadow"
+col = 19
+row = 11
+name = "Czarne Żagle na Anduinie"
+strength = 10
+experience = 120
+
+[[reinforcements]]
+turn = 4
+unit_type = "fp_royal_guard"
+faction = "free_peoples"
+col = 11
+row = 0
+name = "Szarża Sześciu Tysięcy Włóczni"
+strength = 10
+experience = 170
+message = "«Śmierć! Naprzód Eorlingowie!» — główna fala Rohirrimów uderza na Pola Pelennoru!"
+
+[[reinforcements]]
+turn = 6
+unit_type = "fp_swan_ship"
+faction = "free_peoples"
+col = 20
+row = 13
+name = "Flota Aragorna (Okręt Flagowy)"
+strength = 10
+experience = 160
+message = "⚓  Na Anduinie rozwija się sztandar Białego Drzewa — okręty Aragorna wpływają do Harlondu!"
+
+[[reinforcements]]
+turn = 6
+unit_type = "fp_citadel_guard"
+faction = "free_peoples"
+col = 14
+row = 13
+name = "Desant Szarej Drużyny"
+strength = 10
+experience = 180
+message = "Aragorn, Legolas i Gimli schodzą na ląd w Harlondzie i uderzają w tyły Haradrimów!"

@@ -4,7 +4,7 @@ Turowa gra strategiczna w terminalu inspirowana klasycznym *Panzer General*, nap
 
 ## Cechy
 - **Dwa tryby graficzne (przełączane w locie klawiszem `g`):**
-  - **Tryb pikselowy (`--gfx=sixel|kitty|iterm2|halfblocks`):** 21 ręcznie projektowanych sprajtów podtypów jednostek 20×12 (od starożytnych słoni, falang i galer po działa i pancerniki), płynne skalowanie mapy (`+` / `-` / `0`, 85%–200%), pikselowy baner i ilustracje kampanii w Menu Głównym.
+  - **Tryb pikselowy (`--gfx=sixel|kitty|iterm2|halfblocks`):** 25 ręcznie projektowanych sprajtów podtypów jednostek (do `28×16`: od słoni bojowych, galer, trolli, krasnoludzkich toporów i magów po działa i pancerniki), płynne skalowanie mapy (`+` / `-` / `0`, 85%–200%), pikselowy baner i ilustracje kampanii w Menu Głównym.
   - **Tryb tekstowy (`--text`):** bezszwowy krajobraz RGB 10×5 z ciągłymi rzekami/drogami, pełnokolorowymi żetonami sztabowymi i interaktywną minimapą.
 - **Pełna obsługa myszy i klawiatury** (`LPM` wybierz/ruch/atak i skok na minimapie, `PPM` odznacz, kółko przewija mapę, najechanie aktualizuje Inspektor i Prognozę Walki).
 - **Rozgałęzione kampanie z Armią Rdzeniową (`Core` / `Aux`) i Sztabem (HQ):**
@@ -22,6 +22,8 @@ Turowa gra strategiczna w terminalu inspirowana klasycznym *Panzer General*, nap
    - *I Bull Run (1861)* → *Forty Henry i Donelson (1862)* → opcjonalne *Hampton Roads i Półwysep (1862)* → *Shiloh (1862)* → *Antietam (1862)* → opcjonalny *Fredericksburg (1862)* → *Oblężenie Vicksburga (1863)* → *Gettysburg (1863)* → opcjonalna *Chickamauga i Chattanooga (1863)* → *Atlanta (1864)* → *Petersburg i Five Forks (1865)*.
 3. **II Wojna Punicka — Kampania Hannibala (218–202 p.n.e.)** — `campaigns/punic_wars/` (5–8 bitew, 2 rozgałęzienia, słonie bojowe, procarze z Balearów ze wsparciem obronnym, kwinkweremy `⚓`):
    - *Ticinus (218 p.n.e.)* → *Trebia (218 p.n.e.)* → *Jezioro Trazymeńskie (217 p.n.e.)* → *Kanny (216 p.n.e.)* → *Oblężenie Syrakuz (212 p.n.e.)* → *Metaurus (207 p.n.e.)* → *Zama (202 p.n.e.)* → opcjonalny finał *What-If: Marsz na Rzym (216 p.n.e.)*.
+4. **Wojna o Pierścień — Śródziemie (3018–3019 TE)** — `campaigns/middle_earth/` (6–8 bitew fantasy, 2 rozgałęzienia, jednostki magiczne z Aurą Wsparcia `✦ +2`, Trolle, Mumakile, Korsarze `⚓`):
+   - *Bród na Isenie* → *Helmowy Jar* → opcjonalny *Szturm na Isengard* → *Obrona Osgiliath* → *Desant na Pelargir (`⚓`)* lub *Obrona Dale i Ereboru* → *Bitwa na Polach Pelennoru* → *Bitwa pod Czarną Bramą (Morannon)*.
 
 ## Uruchomienie
 
@@ -61,7 +63,7 @@ Dostępne flagi CLI: `--gfx` / `--pixel`, `--gfx=sixel|kitty|iterm2|halfblocks`,
 # Standardowe testy jednostkowe i walidacja wszystkich kampanii i scenariuszy
 cargo test -j8
 
-# Automatyczny playtest i raport balansu wszystkich 27 scenariuszy osobno
+# Automatyczny playtest i raport balansu wszystkich 35 scenariuszy osobno
 cargo test -j8 playtest_balance_report -- --ignored --nocapture
 
 # Symulacja całych kampanii z rozwojem Armii Rdzeniowej (HQ: uzupełnienia, ulepszenia, Overstrength, rozgałęzienia)

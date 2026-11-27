@@ -1824,6 +1824,22 @@ fn draw_inspector(
                     .add_modifier(Modifier::BOLD),
             ));
         }
+        if ut.aura_bonus > 0 {
+            meta_spans.push(Span::styled(
+                format!(" ✦ +{}", ut.aura_bonus),
+                Style::default()
+                    .fg(Color::Rgb(120, 235, 255))
+                    .add_modifier(Modifier::BOLD),
+            ));
+        } else {
+            let received_aura = game.aura_bonus_for(u.id);
+            if received_aura > 0 {
+                meta_spans.push(Span::styled(
+                    format!(" ✦ +{}", received_aura),
+                    Style::default().fg(Color::Rgb(120, 235, 255)),
+                ));
+            }
+        }
         if u.side == Side::Player {
             meta_spans.push(Span::styled(" │ ", Style::default().fg(Color::DarkGray)));
             if u.is_core {
@@ -2025,9 +2041,14 @@ fn draw_inspector(
                                 .add_modifier(Modifier::BOLD),
                         ),
                     ]));
+                    let aura_txt = if p.attacker_aura > 0 || p.defender_aura > 0 {
+                        format!(" │ ✦ +{} / +{}", p.attacker_aura, p.defender_aura)
+                    } else {
+                        String::new()
+                    };
                     combat_lines.push(Line::from(format!(
-                        "Teren: {:+} │ Okopanie wroga: {}",
-                        p.terrain_bonus, p.entrenchment
+                        "Teren: {:+} │ Okop.: {}{}",
+                        p.terrain_bonus, p.entrenchment, aura_txt
                     )));
                     let art_visible = p
                         .support_artillery_id
@@ -2455,6 +2476,8 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("  • Atak i kontratak zużywają po 1 szt. amunicji; brak amunicji = brak kontrataku!"),
                 Line::from("  • Odwrót i poddanie (↩ / 🏳): rozbity obrońca cofa się o 1 heks; okrążony bez drogi"),
                 Line::from("    odwrotu PODDAJE SIĘ, dając atakującemu premię prestiżu!"),
+                Line::from("  • Aura dowodzenia/wsparcia (✦ +X): specjalne oddziały dowódcze lub wsparcia dają"),
+                Line::from("    sąsiadującym sojusznikom (odl. 1) premię +X do ataku i obrony w walce."),
             ]);
         }
         2 => {

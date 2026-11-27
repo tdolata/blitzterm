@@ -1386,6 +1386,82 @@ fn draw_unit_sprite(
             "...KKKK.KKKKKKKKKKKK.KKKK...",
             "............................",
         ],
+        // Heavy Armored Monster / Troll (28x16): hulking horned brute with massive spiked war club
+        SpriteKind::HeavyMonster => &[
+            ".........KK....KK.....KKK...",
+            "........KLLK..KLLK...KWWWK..",
+            "........KMMKKKKMMK..KWWLWWK.",
+            "........KSSSSSSSSK..KWWWWWKK",
+            ".......KSSRSSSSRRK.KWWLWWWK.",
+            "......KKSSSSSSSSSSKKWWWWK...",
+            ".....KSSMMMMMMMMMMSSKWWK....",
+            "....KSSMMGGGGGGGGMMSSKK.....",
+            "....KSSMMGSSSSSSGMMSSK......",
+            "....KSSMMMMMMMMMMMMSSK......",
+            "....KKKSSMMMMMMMMSSKKK......",
+            "......KSSSMMKKMMSSSK........",
+            "......KSSSK....KSSSK........",
+            "......KSSSK....KSSSK........",
+            ".....KSSSSK....KSSSSK.......",
+            ".....KKKKK......KKKKK.......",
+        ],
+        // Dwarven Battle Axe (28x16): gleaming double-headed bearded battleaxe with golden shaft
+        SpriteKind::DwarfAxe => &[
+            "......KK....KK....KK........",
+            ".....KLLKK.KGGK.KKLLK.......",
+            "....KLLLLKKGGGGKKLLLLK......",
+            "...KLLMMMLKGGGGKLMMMLLK.....",
+            "...KLLMMMMKGGGGKMMMMLLK.....",
+            "...KLLMMSSKGGGGKSSMMLLK.....",
+            "....KLLMMMKGGGGKMMMLLK......",
+            ".....KLLKKKGGGGKKKLLK.......",
+            "......KK...KGGK...KK........",
+            "...........KWWK.............",
+            "...........KWWK.............",
+            "...........KGGK.............",
+            "...........KWWK.............",
+            "...........KWWK.............",
+            "..........KGGGGK............",
+            "..........KKKKKK............",
+        ],
+        // Arcane Staff / Light Wizard (28x16): tall white-gold wizard staff crowned with radiant cyan crystal star
+        SpriteKind::ArcaneStaff => &[
+            ".............KK.............",
+            "..........KKKCCKKK..........",
+            ".........KCCLLLLCCK.........",
+            "........KCLCCCCCCLCK........",
+            ".......KCLCCLLLLCCLCK.......",
+            "........KCLCCCCCCLCK........",
+            ".........KCCLLLLCCK.........",
+            "..........KKGGGGKK..........",
+            "...........KGGGGK...........",
+            "............KLLK............",
+            "............KLLK............",
+            "............KGGK............",
+            "............KLLK............",
+            "............KLLK............",
+            "...........KGGGGK...........",
+            "...........KKKKKK...........",
+        ],
+        // Dark Wraith / Ringwraith (28x16): jagged iron crown, shadowed hood, glowing crimson eyes & dark blade
+        SpriteKind::DarkWraith => &[
+            ".......KK...KK...KK.........",
+            "......KMMK.KMMK.KMMK........",
+            "......KSSKKMSSSKKSSK........",
+            ".....KSSSSSSSSSSSSSSK...KK..",
+            "....KSSKKKKKKKKKKKKSSK.KLLK.",
+            "....KSKKKRRKKKKRRKKKSKKMLK..",
+            "....KSKKKRRKKKKRRKKKSKMMK...",
+            "....KSSKKKKKKKKKKKKSSKMK....",
+            ".....KSSSSSSSSSSSSSSKMK.....",
+            "....KSSKSSSSSSSSSSKSSK......",
+            "...KSSKKSSSSSSSSSSKKGK......",
+            "...KSSK.KSSSSSSSSK.KWK......",
+            "..KSSK..KSSSSSSSSK..KK......",
+            "..KSSK..KSSSSSSSSK..........",
+            "..KKKK..KKKKKKKKKK..........",
+            "............................",
+        ],
     };
 
     let src_h = sprite.len() as i32;
@@ -1511,9 +1587,13 @@ mod tests {
             SpriteKind::WarElephant,
             SpriteKind::AncientGalley,
             SpriteKind::Catapult,
+            SpriteKind::HeavyMonster,
+            SpriteKind::DwarfAxe,
+            SpriteKind::ArcaneStaff,
+            SpriteKind::DarkWraith,
         ];
-        // Render crisp 3-row preview sheet of all 21 unit subtype icons on blue & red counters
-        let mut sheet = RgbaImage::from_pixel(720, 480, Rgba([46, 72, 42, 255]));
+        // Render crisp 4-row preview sheet of all 25 unit subtype icons on blue & red counters
+        let mut sheet = RgbaImage::from_pixel(720, 640, Rgba([46, 72, 42, 255]));
         for (i, &kind) in kinds.iter().enumerate() {
             let col_i = (i % 8) as i32;
             let row_i = (i / 8) as i32;

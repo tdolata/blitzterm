@@ -98,6 +98,10 @@ pub enum SpriteKind {
     WarElephant,
     AncientGalley,
     Catapult,
+    HeavyMonster,
+    DwarfAxe,
+    ArcaneStaff,
+    DarkWraith,
 }
 
 #[allow(dead_code)]
@@ -124,6 +128,8 @@ pub struct UnitType {
     pub is_hard_target: bool,
     #[serde(default = "default_true")]
     pub can_capture: bool,
+    #[serde(default)]
+    pub aura_bonus: i32,
     #[serde(default)]
     pub upgrades_to: Vec<String>,
     #[serde(default)]

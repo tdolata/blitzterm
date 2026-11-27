@@ -1,0 +1,302 @@
+id = "morannon"
+name = "Bitwa pod Czarną Bramą (Morannon)"
+date = "25 marca 3019 TE"
+location = "Dolina Udûn, Czarna Brama Mordoru"
+briefing = "Ostatni marsz Wolnych Ludów Zachodu! Armia Aragorna i Gandalfa Białego staje u stóp Czarnej Bramy Mordoru, by odwrócić Oko Ciemności od Góry Przeznaczenia. Przełam zastępy Olog-hai i Nazgûli, zdobądź Wzgórza Żużlowe i obie Wieże Zębów (Carchost i Narchost), aby przypieczętować upadek Ciemności!"
+historical_note = "25 marca 3019 TE — finałowa bitwa Wojny o Pierścień przed Czarną Bramą Morannonu, zwieńczona zniszczeniem Jedynego Pierścienia."
+max_turns = 18
+major_victory_turns = 13
+player_prestige = 420
+enemy_prestige = 165
+prestige_per_turn = 45
+weather = "overcast"
+weather_changes = false
+
+# Mapa 23x14 (Pustkowia Dagorladu na zachodzie, Wzgórza Żużlowe pośrodku, Czarna Brama i Wieże Zębów w górach na wschodzie)
+map = [
+  "hh....f.....h.....MMMMM",
+  "h...........hh...MMFFMM",
+  "....t..+.........MF..FM",
+  "....+..+....hh...MF..FM",
+  "..++++++...h..h..MFC.FM",
+  "..+....+++++..+++++=..M",
+  "..+....+.........+F..MM",
+  "..+....+....hh...+F..MM",
+  "..+....+++++..+++++=..M",
+  "..++++++...h..h..MFC.FM",
+  "....+..+....hh...MF..FM",
+  "....t..+.........MF..FM",
+  "h...........hh...MMFFMM",
+  "hh....f.....h.....MMMMM",
+]
+
+[[weather_events]]
+turn = 10
+weather = "clear"
+message = "☀  Czarne chmury nad Mordorem pękają — jasny promień słońca pada na Armię Zachodu!"
+
+[[objectives]]
+col = 4
+row = 2
+name = "Obóz Armii Zachodu (Północ)"
+owner = "free_peoples"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 4
+row = 11
+name = "Obóz Armii Zachodu (Południe)"
+owner = "free_peoples"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 12
+row = 4
+name = "Północne Wzgórze Żużlowe"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 12
+row = 9
+name = "Południowe Wzgórze Żużlowe"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 19
+row = 4
+name = "Wieża Zębów — Carchost (Płn.)"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+[[objectives]]
+col = 19
+row = 9
+name = "Wieża Zębów — Narchost (Płd.)"
+owner = "shadow"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+# === ARMIA ZACHODU POD CZARNĄ BRAMĄ ===
+
+[[units]]
+unit_type = "fp_istari"
+faction = "free_peoples"
+col = 6
+row = 6
+name = "Gandalf Biały (Światło Zachodu)"
+strength = 10
+experience = 220
+is_core = false
+
+[[units]]
+unit_type = "fp_citadel_guard"
+faction = "free_peoples"
+col = 7
+row = 5
+name = "Król Elessar i Straż Cytadeli"
+strength = 10
+experience = 200
+is_core = false
+
+[[units]]
+unit_type = "fp_dwarf_phalanx"
+faction = "free_peoples"
+col = 7
+row = 7
+name = "Krasnoludy z Ereboru (Gimli)"
+strength = 10
+experience = 190
+is_core = true
+
+[[units]]
+unit_type = "fp_gondor_inf"
+faction = "free_peoples"
+col = 7
+row = 8
+name = "Chorągwie Gondoru"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "fp_elven_archers"
+faction = "free_peoples"
+col = 5
+row = 5
+name = "Łucznicy z Lórien (Legolas)"
+strength = 10
+experience = 190
+is_core = true
+
+[[units]]
+unit_type = "fp_ithilien_rangers"
+faction = "free_peoples"
+col = 5
+row = 8
+name = "Strażnicy z Ithilien"
+strength = 10
+experience = 170
+is_core = true
+
+[[units]]
+unit_type = "fp_royal_guard"
+faction = "free_peoples"
+col = 6
+row = 3
+name = "Gwardia Króla Éomera"
+strength = 10
+experience = 190
+is_core = true
+
+[[units]]
+unit_type = "fp_rohirrim"
+faction = "free_peoples"
+col = 6
+row = 10
+name = "Rycerze Dol Amroth"
+strength = 10
+experience = 170
+is_core = true
+
+[[units]]
+unit_type = "fp_trebuchet"
+faction = "free_peoples"
+col = 4
+row = 6
+name = "Trebusze Armii Zachodu"
+strength = 10
+experience = 160
+is_core = true
+
+# === OSTATNIE ZASTĘPY MORDORU (MORANNON) ===
+
+[[units]]
+unit_type = "sh_uruk_hai"
+faction = "shadow"
+col = 12
+row = 4
+name = "Czarne Uruki Wzgórza Płn."
+strength = 10
+experience = 130
+entrenchment = 1
+
+[[units]]
+unit_type = "sh_uruk_hai"
+faction = "shadow"
+col = 12
+row = 9
+name = "Czarne Uruki Wzgórza Płd."
+strength = 10
+experience = 130
+entrenchment = 1
+
+[[units]]
+unit_type = "sh_troll"
+faction = "shadow"
+col = 14
+row = 5
+name = "Trolle Olog-hai (Północ)"
+strength = 10
+experience = 150
+
+[[units]]
+unit_type = "sh_troll"
+faction = "shadow"
+col = 14
+row = 8
+name = "Trolle Olog-hai (Południe)"
+strength = 10
+experience = 150
+
+[[units]]
+unit_type = "sh_nazgul"
+faction = "shadow"
+col = 15
+row = 6
+name = "Khamûl — Upiór ze Wschodu (Nazgûl)"
+strength = 10
+experience = 180
+
+[[units]]
+unit_type = "sh_orc_archers"
+faction = "shadow"
+col = 15
+row = 4
+name = "Łucznicy z Udûn"
+strength = 10
+experience = 120
+entrenchment = 1
+
+[[units]]
+unit_type = "sh_orc_mob"
+faction = "shadow"
+col = 13
+row = 6
+name = "Horda z Barad-dûr"
+strength = 10
+experience = 110
+
+[[units]]
+unit_type = "sh_catapult"
+faction = "shadow"
+col = 17
+row = 6
+name = "Katapulty Morannonu"
+strength = 10
+experience = 130
+entrenchment = 2
+
+[[units]]
+unit_type = "sh_dark_tower"
+faction = "shadow"
+col = 19
+row = 4
+name = "Wieża Carchost"
+strength = 10
+experience = 140
+entrenchment = 2
+
+[[units]]
+unit_type = "sh_dark_tower"
+faction = "shadow"
+col = 19
+row = 9
+name = "Wieża Narchost"
+strength = 10
+experience = 140
+entrenchment = 2
+
+[[reinforcements]]
+turn = 6
+unit_type = "fp_istari"
+faction = "free_peoples"
+col = 3
+row = 6
+name = "Posiłki Białej Rady (Elrond)"
+strength = 10
+experience = 190
+message = "✦ Posiłki Białej Rady wzmacniają linię Zachodu nową aurą światła!"
+
+[[reinforcements]]
+turn = 7
+unit_type = "sh_mumakil"
+faction = "shadow"
+col = 18
+row = 7
+name = "Odwód Haradrimów (Mumakile)"
+strength = 10
+experience = 140
+message = "Z Czarnej Bramy wychodzą ostatnie odwody Haradu i Mumakile!"
