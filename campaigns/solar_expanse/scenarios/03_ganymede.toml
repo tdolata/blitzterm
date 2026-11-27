@@ -1,0 +1,234 @@
+id = "ganymede"
+name = "Bitwa nad Ganimedesem"
+date = "2352 — Układ Jowisza"
+location = "Orbita Księżyca Ganimedes (Lustra Orbitalne)"
+briefing = "Otwarta wojna flot nad spichlerzem Układu Zewnętrznego! Magnetosfera Jowisza wywołuje burzę słoneczną obniżającą celność na otwartej przestrzeni, a marsjańskie pancerniki klasy Donnager nacierają na stacje luster orbitalnych Ganimedesa. Utrzymaj Kopuły Rolnicze, odeprzyj uderzenie pancerników i przełam wrogie pozycje na orbicie zewnętrznej!"
+historical_note = "Wielka bitwa flot pancerników ONZ i Marsa nad Ganimedesem, podczas której zniszczenie luster orbitalnych zagroziło całej kolonii."
+max_turns = 17
+major_victory_turns = 12
+player_prestige = 340
+enemy_prestige = 145
+prestige_per_turn = 40
+weather = "rain"
+weather_changes = false
+next_on_major = "io_shipyards"
+next_on_minor = "io_shipyards"
+
+# Mapa 23x14 (Księżyc Ganimedes m/C na zachodzie, pasy radiacyjne Jowisza r/=, orbita zewnętrzna na wschodzie)
+map = [
+  "mm...hh....r.....ff..hh",
+  "m.....h....r....fff...h",
+  "....+......r..........+",
+  "..C++++++++=+++++t+++++",
+  "..C.+..f...r.....+.....",
+  "....+..ff..r..h..+..f..",
+  "....+......r.hh..+.ff..",
+  "....+..h...=+++++C.....",
+  "....+..hh..r.....+.....",
+  "..t++......r..f..+.....",
+  "....+..ff..r.ff..+..h..",
+  "....+......r.....+.hh..",
+  "m..........r....F......",
+  "mm...hh....r...........",
+]
+
+[[weather_events]]
+turn = 6
+weather = "clear"
+message = "✨ Burza magnetosferyczna Jowisza słabnie — systemy celownicze dział szynowych odzyskują pełną moc!"
+
+[[objectives]]
+col = 2
+row = 3
+name = "Stacja Lustrzana Ganimedesa"
+owner = "unn_opa"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 75
+
+[[objectives]]
+col = 11
+row = 3
+name = "Korytarz Przelotowy Jowisza"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 17
+row = 3
+name = "Stacja Przekaźnikowa Północna"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 120
+
+[[objectives]]
+col = 17
+row = 7
+name = "Węzeł Floty Marsa (Orbita Zewn.)"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 135
+
+# === FLOTA OBRONY GANIMEDESA ===
+
+[[units]]
+unit_type = "un_dreadnought"
+faction = "unn_opa"
+col = 5
+row = 3
+name = "Pancernik «UNN Souther»"
+strength = 10
+experience = 160
+is_core = false
+
+[[units]]
+unit_type = "un_missile_cruiser"
+faction = "unn_opa"
+col = 3
+row = 4
+name = "Krążownik «UNN Yojimbo»"
+strength = 10
+experience = 150
+is_core = false
+
+[[units]]
+unit_type = "un_destroyer"
+faction = "unn_opa"
+col = 5
+row = 5
+name = "Niszczyciel «UNN Leonidas»"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "un_frigate"
+faction = "unn_opa"
+col = 5
+row = 7
+name = "Fregata «UNN Arboghast»"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "un_corvette_recon"
+faction = "unn_opa"
+col = 6
+row = 2
+name = "Korweta «Rocinante»"
+strength = 10
+experience = 170
+is_core = true
+
+[[units]]
+unit_type = "un_pdc_escort"
+faction = "unn_opa"
+col = 4
+row = 6
+name = "Fregata PDC «Osłona»"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "un_fast_raider"
+faction = "unn_opa"
+col = 5
+row = 9
+name = "Ścigacz «Błękitny Pas»"
+strength = 10
+experience = 140
+is_core = true
+
+# === FLOTA UDERZENIOWA MARSA (MCRN) ===
+
+[[units]]
+unit_type = "mr_donnager"
+faction = "mcrn_rogue"
+col = 14
+row = 4
+name = "Pancernik «MCRN Donnager II»"
+strength = 10
+experience = 150
+
+[[units]]
+unit_type = "mr_heavy_frigate"
+faction = "mcrn_rogue"
+col = 11
+row = 3
+name = "Fregata «MCRN Scirocco»"
+strength = 10
+experience = 130
+entrenchment = 1
+
+[[units]]
+unit_type = "mr_heavy_frigate"
+faction = "mcrn_rogue"
+col = 13
+row = 7
+name = "Fregata «MCRN Hammurabi»"
+strength = 10
+experience = 130
+
+[[units]]
+unit_type = "mr_stealth_ship"
+faction = "mcrn_rogue"
+col = 12
+row = 9
+name = "Fregata Stealth «Horus»"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "mr_torpedo_frigate"
+faction = "mcrn_rogue"
+col = 15
+row = 5
+name = "Fregata Rakietowa «Valkyrie»"
+strength = 10
+experience = 130
+
+[[units]]
+unit_type = "mr_railgun_cruiser"
+faction = "mcrn_rogue"
+col = 17
+row = 3
+name = "Krążownik Artyleryjski «Mars I»"
+strength = 10
+experience = 130
+entrenchment = 1
+
+[[units]]
+unit_type = "mr_orbital_station"
+faction = "mcrn_rogue"
+col = 17
+row = 7
+name = "Baza Orbitalna Marsa"
+strength = 10
+experience = 130
+entrenchment = 2
+
+[[units]]
+unit_type = "mr_interceptor"
+faction = "mcrn_rogue"
+col = 15
+row = 10
+name = "Eskadra Przechwytująca"
+strength = 10
+experience = 120
+
+[[reinforcements]]
+turn = 5
+unit_type = "un_dreadnought"
+faction = "unn_opa"
+col = 1
+row = 7
+name = "Pancernik «UNN King» (Odsiecz)"
+strength = 10
+experience = 150
+message = "Ciężki pancernik Floty ONZ wchodzi z orbity Ganimedesa do kontrofensywy!"

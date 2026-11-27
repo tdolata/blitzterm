@@ -1,0 +1,198 @@
+id = "ceres_belt"
+name = "Incydent w Pasie Asteroid (Ceres)"
+date = "2350 — Sektor Ceres"
+location = "Pas Planetoid, Orbita Stacji Ceres"
+briefing = "Nieznane fregaty stealth zaatakowały transportowce lodowe w Pasie Asteroid! Zbuntowana frakcja militarna próbuje przejąć kluczowe węzły nawigacyjne wokół Stacji Ceres. Wykorzystaj zwrotne korwety zwiadowcze (Recon Move!), osłonę pasa asteroid oraz fregaty PDC (wsparcie obronne z zasięgu 2), aby rozbić eskadrę wroga i zabezpieczyć szlaki na Ceres!"
+historical_note = "Pierwsza potyczka kryzysu w Układzie Słonecznym — starcie okrętów patrolowych ONZ i Pasa z tajemniczymi fregatami stealth klasy Amun-Ra."
+max_turns = 16
+major_victory_turns = 11
+player_prestige = 280
+enemy_prestige = 125
+prestige_per_turn = 40
+weather = "clear"
+weather_changes = false
+
+# Mapa 21x13 (Pas Asteroid f, Mgławica h, Szlak Trajektorii +, Stacja Ceres na zachodzie, węzły i pas min na wschodzie)
+map = [
+  "....ff....r....hh....",
+  "...fff....r.....h....",
+  "....+.....r...ff.....",
+  "..C++++++++=+++t.....",
+  "....+.....r....+.....",
+  "...h+..f..r....+..f..",
+  "..hh+..ff.r....+.ff..",
+  "....+.....=+++++t....",
+  "....+.....r....+.....",
+  "...f+..h..r....+..h..",
+  "..ff+..hh.r..F.+.....",
+  "..........r....+.....",
+  "....ff....r..........",
+]
+
+[[objectives]]
+col = 2
+row = 3
+name = "Stacja Orbitalna Ceres (Stocznia)"
+owner = "unn_opa"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 11
+row = 3
+name = "Węzeł Przelotowy Północny"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 85
+
+[[objectives]]
+col = 15
+row = 3
+name = "Boja Nawigacyjna Alfa"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 110
+
+[[objectives]]
+col = 16
+row = 7
+name = "Stacja Przeładunkowa Beta"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 115
+
+# === FLOTA PATROLOWA KOALICJI (SEKTOR CERES) ===
+
+[[units]]
+unit_type = "un_corvette_recon"
+faction = "unn_opa"
+col = 5
+row = 3
+name = "Korweta «Rocinante» (Zwiad)"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "un_frigate"
+faction = "unn_opa"
+col = 5
+row = 5
+name = "Fregata «UNN Nathan Hale»"
+strength = 10
+experience = 110
+is_core = true
+
+[[units]]
+unit_type = "un_patrol_craft"
+faction = "unn_opa"
+col = 4
+row = 7
+name = "Kanonierka Pasa «Tynan»"
+strength = 10
+experience = 100
+is_core = true
+
+[[units]]
+unit_type = "un_pdc_escort"
+faction = "unn_opa"
+col = 4
+row = 4
+name = "Fregata Osłony PDC «Scipio»"
+strength = 10
+experience = 120
+is_core = true
+
+[[units]]
+unit_type = "un_fast_raider"
+faction = "unn_opa"
+col = 5
+row = 8
+name = "Ścigacz Torpedowy «Guy Molinari»"
+strength = 10
+experience = 110
+is_core = true
+
+[[units]]
+unit_type = "un_destroyer"
+faction = "unn_opa"
+col = 3
+row = 3
+name = "Niszczyciel «UNN Thomas Prince»"
+strength = 10
+experience = 130
+is_core = true
+
+# === ESKADRA STEALTH I PATROLE MARSA ===
+
+[[units]]
+unit_type = "mr_patrol_corvette"
+faction = "mcrn_rogue"
+col = 11
+row = 3
+name = "Korweta «MCRN Kittur»"
+strength = 10
+experience = 100
+entrenchment = 1
+
+[[units]]
+unit_type = "mr_stealth_ship"
+faction = "mcrn_rogue"
+col = 12
+row = 6
+name = "Fregata Stealth «Anubis I»"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "mr_torpedo_frigate"
+faction = "mcrn_rogue"
+col = 14
+row = 4
+name = "Fregata Rakietowa «Kestrel»"
+strength = 10
+experience = 100
+
+[[units]]
+unit_type = "mr_heavy_frigate"
+faction = "mcrn_rogue"
+col = 15
+row = 3
+name = "Fregata «MCRN Sirocco»"
+strength = 10
+experience = 110
+entrenchment = 1
+
+[[units]]
+unit_type = "mr_patrol_corvette"
+faction = "mcrn_rogue"
+col = 16
+row = 7
+name = "Garnizon Stacji Beta"
+strength = 10
+experience = 100
+entrenchment = 2
+
+[[units]]
+unit_type = "mr_interceptor"
+faction = "mcrn_rogue"
+col = 14
+row = 9
+name = "Eskadra Przechwytująca"
+strength = 9
+experience = 100
+
+[[reinforcements]]
+turn = 4
+unit_type = "un_missile_cruiser"
+faction = "unn_opa"
+col = 1
+row = 4
+name = "Krążownik Torpedowy «UNN Agatha King»"
+strength = 10
+experience = 120
+message = "Krążownik torpedowy ONZ wchodzi na orbitę Ceres ze wsparciem salw dalekiego zasięgu!"

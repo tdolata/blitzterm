@@ -1,0 +1,246 @@
+id = "io_shipyards"
+name = "Szturm na Stocznie Io"
+date = "2353 — Wulkaniczny Księżyc Io"
+location = "Orbita Io, Tajna Baza Konstrukcyjna"
+briefing = "Na orbicie wulkanicznego księżyca Io ukryto główne stocznie produkujące okręty stealth i głowice hybrydowe! Wulkaniczne chmury siarki zakłócają skanery (tury 1–5), a podejścia chronią platformy railgun i pancernik klasy Donnager. Zniszcz orbitalne stocznie Io! WIELKIE ZWYCIĘSTWO otwiera bezpośredni skok ku Bramie Pierścienia, ZWYKŁE prowadzi na Rajd na Stocznie Callisto!"
+historical_note = "Zmasowany szturm floty Koalicji na tajne zakłady na orbicie Io, który przerwał produkcję broni hybrydowej."
+max_turns = 17
+major_victory_turns = 12
+player_prestige = 360
+enemy_prestige = 150
+prestige_per_turn = 40
+weather = "overcast"
+weather_changes = false
+next_on_major = "ring_gate"
+next_on_minor = "callisto_raid"
+
+# Mapa 23x14 (Stocznie Io na wschodzie za pasem radiacji i asteroidami)
+map = [
+  "hh....f.....r....hh..mm",
+  "h....ff.....r.....h...m",
+  "....+.......r..F..+....",
+  "..t+++++..h.=+++++C....",
+  "....+....hh.r.....+....",
+  "...f+.......r..f..+..m.",
+  "..ff+..h....r.ff..+.mm.",
+  "....+..hh...=+++++C....",
+  "....+.......r..F..+....",
+  "..t+++++..f.r.....+....",
+  "....+....ff.r..h..+....",
+  "h....f......r.hh.......",
+  "hh..........r........mm",
+  "............r.........m",
+]
+
+[[weather_events]]
+turn = 6
+weather = "clear"
+message = "✨ Skanery orbitalne przebijają się przez chmury pyłu wulkanicznego Io!"
+
+[[objectives]]
+col = 2
+row = 3
+name = "Wektor Podejścia Północny"
+owner = "unn_opa"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 2
+row = 9
+name = "Wektor Podejścia Południowy"
+owner = "unn_opa"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 18
+row = 3
+name = "Stocznia Orbitalna Io-Północ"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+[[objectives]]
+col = 18
+row = 7
+name = "Kompleks Badawczy Io-Południe"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 135
+
+[[objectives]]
+col = 12
+row = 3
+name = "Brama Przelotowa Pasa Radiacji"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+# === FLOTA SZTURMOWA KOALICJI ===
+
+[[units]]
+unit_type = "un_dreadnought"
+faction = "unn_opa"
+col = 5
+row = 3
+name = "Pancernik «UNN Agatha King»"
+strength = 10
+experience = 170
+is_core = false
+
+[[units]]
+unit_type = "un_missile_cruiser"
+faction = "unn_opa"
+col = 3
+row = 5
+name = "Krążownik «UNN Seung Un»"
+strength = 10
+experience = 160
+is_core = false
+
+[[units]]
+unit_type = "un_destroyer"
+faction = "unn_opa"
+col = 5
+row = 5
+name = "Niszczyciel «UNN Edward Israel»"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "un_frigate"
+faction = "unn_opa"
+col = 5
+row = 8
+name = "Fregata «UNN Sagarmatha»"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "un_corvette_recon"
+faction = "unn_opa"
+col = 6
+row = 2
+name = "Korweta «Rocinante»"
+strength = 10
+experience = 180
+is_core = true
+
+[[units]]
+unit_type = "un_pdc_escort"
+faction = "unn_opa"
+col = 4
+row = 7
+name = "Fregata PDC «Strażnik»"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "un_fast_raider"
+faction = "unn_opa"
+col = 5
+row = 10
+name = "Ścigacz Pasa «Behemoth Scout»"
+strength = 10
+experience = 150
+is_core = true
+
+# === OBRONA STOCZNI IO ===
+
+[[units]]
+unit_type = "mr_heavy_frigate"
+faction = "mcrn_rogue"
+col = 12
+row = 3
+name = "Straż Korytarza Północnego"
+strength = 10
+experience = 130
+entrenchment = 1
+
+[[units]]
+unit_type = "mr_stealth_ship"
+faction = "mcrn_rogue"
+col = 13
+row = 6
+name = "Fregata Stealth «Anubis II»"
+strength = 10
+experience = 150
+
+[[units]]
+unit_type = "mr_donnager"
+faction = "mcrn_rogue"
+col = 15
+row = 5
+name = "Pancernik «MCRN Barkeith»"
+strength = 10
+experience = 160
+
+[[units]]
+unit_type = "mr_orbital_station"
+faction = "mcrn_rogue"
+col = 15
+row = 2
+name = "Platforma Railgun Io-1"
+strength = 10
+experience = 140
+entrenchment = 2
+
+[[units]]
+unit_type = "mr_orbital_station"
+faction = "mcrn_rogue"
+col = 15
+row = 8
+name = "Platforma Railgun Io-2"
+strength = 10
+experience = 140
+entrenchment = 2
+
+[[units]]
+unit_type = "mr_heavy_frigate"
+faction = "mcrn_rogue"
+col = 18
+row = 3
+name = "Garnizon Stoczni Północ"
+strength = 10
+experience = 140
+entrenchment = 2
+
+[[units]]
+unit_type = "mr_torpedo_frigate"
+faction = "mcrn_rogue"
+col = 18
+row = 7
+name = "Ochrona Kompleksu Południe"
+strength = 10
+experience = 140
+entrenchment = 2
+
+[[units]]
+unit_type = "mr_railgun_cruiser"
+faction = "mcrn_rogue"
+col = 17
+row = 5
+name = "Krążownik Artyleryjski Io"
+strength = 10
+experience = 140
+entrenchment = 1
+
+[[reinforcements]]
+turn = 5
+unit_type = "un_destroyer"
+faction = "unn_opa"
+col = 1
+row = 6
+name = "Niszczyciel «UNN Hammurabi» (Posiłki)"
+strength = 10
+experience = 150
+message = "Niszczyciel wsparcia wchodzi w sektor Io z posiłkami!"

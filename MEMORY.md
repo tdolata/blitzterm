@@ -109,6 +109,14 @@
   5. Bitwa nad Czarną Rzeką (16 VIII 1855) — **23×14**, `overcast` → `clear`, Most Traktir, Francuzi i Bersalierzy Sardyńscy La Marmory vs Gorczakow; **rozgałęzienie:** Wielkie → Sewastopol, Zwykłe → Kinburn
   6. Bombardowanie Twierdzy Kinburn (17 X 1855) — **23×14**, `overcast`, historyczny debiut pływających baterii pancernych *Dévastation*, *Lave*, *Tonnante* (`⚓`) + desant gen. Bazaine'a
   7. Wielki Szturm na Sewastopol (8 IX 1855) — **25×15**, `overcast` → `clear`, finał: Bastion Flagowy, Wielki Redan, Kurhan Małachowa (Mac-Mahon), Zatoka Sewastopolska (`HMS Britannia`, `Władimir`)
+- [x] **Ekspansja — Wojna o Układ Słoneczny (2350–2354)** (`campaigns/solar_expanse/`, `theme = "space"`) — **7 taktycznych bitew kosmicznych w stylu *The Expanse*** (2 rozgałęzienia, 16 okrętów i platform bojowych UNN/OPA vs MCRN/Stealth, **7 nowych sprajtów `28×16`** z płomieniami silników Epsteina, dedykowany tryb wizualny `CampaignTheme::Space` z gwiazdami, pasami asteroid, mgławicami, stacjami orbitalnymi, polami minowymi i kosmiczną pogodą, ilustracja `preview.jpg`):
+  1. Incydent w Pasie Asteroid — Ceres (21×13)
+  2. Szturm na Stację Thoth (22×14, zakłócenia sensorów; **rozgałęzienie:** Wielkie → Ganimedes, Zwykłe → Eros)
+  3. Bitwa nad Ganimedesem (23×14, burza słoneczna Jowisza, pancerniki klasy *Donnager*)
+  4. Blokada Stacji Eros (22×14, deszcz mikrometeorów)
+  5. Szturm na Stocznie Io (23×14; **rozgałęzienie:** Wielkie → Brama Pierścienia, Zwykłe → Callisto)
+  6. Rajd na Stocznie Callisto (22×14, fala grawitacyjna)
+  7. Bitwa o Bramę Pierścienia (24×15, finał przy Stacji Medina w Strefie Wolnej)
 - [ ] **I Wojna Światowa (1914–1918)** (`campaigns/ww1/`) — planowana
 - [x] **II Wojna Punicka — Kampania Hannibala (218–202 p.n.e.)** (`campaigns/punic_wars/`) — **8 historycznie odwzorowanych bitew** (rozgałęziona kampania z 2 rozgałęzieniami, 16 historycznych jednostek Kartaginy i Rzymu, 5 nowych sprajtów antycznych 20×12: tarcza/falanga, łucznicy/procarze, słoń bojowy, galera/kwinkwerema, katapulta/balista, wsparcie obronne piechoty dystansowej z zasięgiem 2, ilustracja `preview.jpg`):
   1. Bitwa nad rzeką Ticinus (218 p.n.e.) — **20×13**, `overcast`, starcie kawalerii i procarzy

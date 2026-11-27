@@ -1,5 +1,5 @@
 use crate::app::{App, ConfirmAction, HqMode, Screen, MAX_CORE_UNITS};
-use crate::data::{TerrainType, UnitClass};
+use crate::data::{CampaignTheme, TerrainType, UnitClass};
 use crate::game::{overstrength_step_cost, GameState, ScenarioOutcome, Side};
 use crate::gfx::GfxRenderer;
 use crate::hex::Hex;
@@ -61,7 +61,23 @@ fn parse_color(name: &str) -> Color {
     }
 }
 
-fn terrain_bg_rgb(t: TerrainType) -> (u8, u8, u8) {
+fn terrain_bg_rgb(t: TerrainType, theme: CampaignTheme) -> (u8, u8, u8) {
+    if theme == CampaignTheme::Space {
+        return match t {
+            TerrainType::Clear => (10, 14, 26),
+            TerrainType::Forest => (22, 26, 36),
+            TerrainType::Hill => (34, 22, 52),
+            TerrainType::Mountain => (30, 32, 40),
+            TerrainType::Town => (22, 34, 52),
+            TerrainType::City => (28, 40, 62),
+            TerrainType::Fort => (44, 26, 52),
+            TerrainType::River => (30, 18, 40),
+            TerrainType::Bridge => (20, 42, 58),
+            TerrainType::Swamp => (20, 40, 46),
+            TerrainType::Road => (18, 30, 48),
+            TerrainType::Water => (6, 8, 16),
+        };
+    }
     match t {
         TerrainType::Clear => (24, 38, 25),
         TerrainType::Forest => (14, 46, 22),
@@ -957,12 +973,16 @@ fn draw_playing(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer) {
                     if g.next_weather != g.weather {
                         format!(
                             "{}{}→ {}│ ",
-                            g.weather.icon(),
-                            g.weather.label(),
-                            g.next_weather.icon()
+                            g.weather.icon_for(g.campaign.meta.theme),
+                            g.weather.label_for(g.campaign.meta.theme),
+                            g.next_weather.icon_for(g.campaign.meta.theme)
                         )
                     } else {
-                        format!("{}{} │ ", g.weather.icon(), g.weather.label())
+                        format!(
+                            "{}{} │ ",
+                            g.weather.icon_for(g.campaign.meta.theme),
+                            g.weather.label_for(g.campaign.meta.theme)
+                        )
                     },
                     Style::default().fg(Color::Rgb(170, 215, 255)),
                 ),
@@ -1113,7 +1133,7 @@ fn render_hex_map(buf: &mut Buffer, area: Rect, app: &App, game: &GameState) {
             let mut bg_rgb = if !explored {
                 (16, 18, 22)
             } else {
-                let textured = hex_texture_rgb(terrain_bg_rgb(terrain), hex);
+                let textured = hex_texture_rgb(terrain_bg_rgb(terrain, game.campaign.meta.theme), hex);
                 if visible { textured } else { dim_rgb(textured) }
             };
 
@@ -1723,10 +1743,11 @@ fn draw_inspector(
         )));
     } else {
         let t = game.terrain_at(h);
+        let theme = game.campaign.meta.theme;
         hex_lines.push(Line::from(vec![
-            Span::raw(t.inspector_icon()),
+            Span::raw(t.inspector_icon_for(theme)),
             Span::styled(
-                t.name(),
+                t.name_for(theme),
                 Style::default()
                     .fg(terrain_fg(t))
                     .add_modifier(Modifier::BOLD),

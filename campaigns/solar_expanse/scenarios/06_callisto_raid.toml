@@ -1,0 +1,231 @@
+id = "callisto_raid"
+name = "Rajd na Stocznie Callisto"
+date = "2353 — Zewnętrzna Orbita Jowisza"
+location = "Stocznie Marynarki na Callisto"
+briefing = "Zanim ruszymy na Bramę Pierścienia, musimy odciąć zaplecze paliwowe i stocznie naprawcze wroga na orbicie Callisto! Fala grawitacyjna utrudnia manewry poza wyznaczonymi szlakami trajektorii. Przełam osłonę fregat stealth, zniszcz suche doki orbitalne i przejmij rezerwuary paliwa Epsteina!"
+historical_note = "Błyskawiczny rajd na marsjańskie stocznie na Callisto, który pozbawił flotę przeciwnika możliwości naprawy pancerników."
+max_turns = 18
+major_victory_turns = 12
+player_prestige = 380
+enemy_prestige = 120
+prestige_per_turn = 45
+weather = "mud"
+weather_changes = false
+
+# Mapa 22x14 (Szlaki trajektorii + omijające anomalię s i pas asteroid f do stoczni Callisto C na wschodzie)
+map = [
+  "hh..ff......ss....hh..",
+  "h..fff......s......h..",
+  "....+..............+..",
+  "..t++++++++++++++++C..",
+  "....+..f....h......+..",
+  "....+.ff...hh..F...+..",
+  "...s+..........+..f+..",
+  "..ss+..h.......+.ff+..",
+  "....+.hh...f...F...+..",
+  "..t++++++++++++++++C..",
+  "....+..............+..",
+  "h..fff......s......h..",
+  "hh..ff......ss....hh..",
+  "......................",
+]
+
+[[weather_events]]
+turn = 6
+weather = "clear"
+message = "✨ Fala grawitacyjna wygasa — pełny ciąg silników Epsteina przywrócony!"
+
+[[objectives]]
+col = 2
+row = 3
+name = "Baza Wypadowa Północ"
+owner = "unn_opa"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 2
+row = 9
+name = "Baza Wypadowa Południe"
+owner = "unn_opa"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 19
+row = 3
+name = "Suche Doki Callisto (Północ)"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+[[objectives]]
+col = 19
+row = 9
+name = "Rezerwuary Paliwa Epsteina"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+[[objectives]]
+col = 15
+row = 5
+name = "Węzeł Obrony Orbitalnej"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+# === GRUPA RAJDOWA KOALICJI ===
+
+[[units]]
+unit_type = "un_dreadnought"
+faction = "unn_opa"
+col = 5
+row = 3
+name = "Pancernik «UNN Montcalm»"
+strength = 10
+experience = 170
+is_core = false
+
+[[units]]
+unit_type = "un_missile_cruiser"
+faction = "unn_opa"
+col = 4
+row = 6
+name = "Krążownik «UNN Xerxes»"
+strength = 10
+experience = 160
+is_core = false
+
+[[units]]
+unit_type = "un_destroyer"
+faction = "unn_opa"
+col = 5
+row = 9
+name = "Niszczyciel «UNN Munroe»"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "un_corvette_recon"
+faction = "unn_opa"
+col = 6
+row = 4
+name = "Korweta «Rocinante»"
+strength = 10
+experience = 180
+is_core = true
+
+[[units]]
+unit_type = "un_frigate"
+faction = "unn_opa"
+col = 5
+row = 5
+name = "Fregata «UNN Leonidas II»"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "un_pdc_escort"
+faction = "unn_opa"
+col = 4
+row = 8
+name = "Fregata PDC «Aegis»"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "un_fast_raider"
+faction = "unn_opa"
+col = 6
+row = 10
+name = "Ścigacz Pasa «Pella Hunter»"
+strength = 10
+experience = 150
+is_core = true
+
+# === GARNIZON STOCZNI CALLISTO ===
+
+[[units]]
+unit_type = "mr_orbital_station"
+faction = "mcrn_rogue"
+col = 15
+row = 5
+name = "Platforma Callisto-Alfa"
+strength = 10
+experience = 140
+entrenchment = 1
+
+[[units]]
+unit_type = "mr_orbital_station"
+faction = "mcrn_rogue"
+col = 15
+row = 8
+name = "Platforma Callisto-Beta"
+strength = 10
+experience = 140
+entrenchment = 1
+
+[[units]]
+unit_type = "mr_stealth_ship"
+faction = "mcrn_rogue"
+col = 11
+row = 4
+name = "Fregata Stealth «Bastet»"
+strength = 10
+experience = 150
+
+[[units]]
+unit_type = "mr_heavy_frigate"
+faction = "mcrn_rogue"
+col = 12
+row = 9
+name = "Fregata «MCRN Xuesen»"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "mr_torpedo_frigate"
+faction = "mcrn_rogue"
+col = 17
+row = 6
+name = "Fregata Wsparcia Callisto"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "mr_heavy_frigate"
+faction = "mcrn_rogue"
+col = 19
+row = 3
+name = "Ochrona Suchych Doków"
+strength = 10
+experience = 140
+entrenchment = 2
+
+[[units]]
+unit_type = "mr_heavy_frigate"
+faction = "mcrn_rogue"
+col = 19
+row = 9
+name = "Ochrona Rezerwuarów"
+strength = 10
+experience = 140
+entrenchment = 2
+
+[[units]]
+unit_type = "mr_interceptor"
+faction = "mcrn_rogue"
+col = 14
+row = 2
+name = "Eskadra Alarmowa Callisto"
+strength = 10
+experience = 130

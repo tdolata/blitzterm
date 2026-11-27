@@ -12,6 +12,14 @@ pub struct FactionInfo {
     pub color: String,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CampaignTheme {
+    #[default]
+    Land,
+    Space,
+}
+
 #[allow(dead_code)]
 #[derive(Debug, Clone, Deserialize)]
 pub struct CampaignMeta {
@@ -20,6 +28,8 @@ pub struct CampaignMeta {
     pub era: String,
     pub years: String,
     pub description: String,
+    #[serde(default)]
+    pub theme: CampaignTheme,
     pub player_faction: FactionInfo,
     pub enemy_faction: FactionInfo,
     pub scenarios: Vec<String>,
@@ -102,6 +112,13 @@ pub enum SpriteKind {
     DwarfAxe,
     ArcaneStaff,
     DarkWraith,
+    SpaceCorvette,
+    SpaceFrigate,
+    SpaceDestroyer,
+    SpaceCruiser,
+    SpaceDreadnought,
+    SpaceStealth,
+    SpaceStation,
 }
 
 #[allow(dead_code)]
@@ -258,6 +275,26 @@ impl TerrainType {
         }
     }
 
+    pub fn name_for(self, theme: CampaignTheme) -> &'static str {
+        if theme == CampaignTheme::Space {
+            return match self {
+                TerrainType::Clear => "Otwarta Przestrzeń",
+                TerrainType::Forest => "Pas Asteroid",
+                TerrainType::Hill => "Mgławica Pyłowa",
+                TerrainType::Mountain => "Planetoida / Gruz",
+                TerrainType::Town => "Stacja Orbitalna",
+                TerrainType::City => "Kolonia / Węzeł",
+                TerrainType::Fort => "Baza Bojowa Railgun",
+                TerrainType::River => "Pas Min / Radiacji",
+                TerrainType::Bridge => "Korytarz Przelotowy",
+                TerrainType::Swamp => "Pole Zakłóceń",
+                TerrainType::Road => "Szlak Trajektorii",
+                TerrainType::Water => "Głęboka Pustka",
+            };
+        }
+        self.name()
+    }
+
     /// Expressive emoji icon (with trailing spacing) for the Inspector panel.
     pub fn inspector_icon(self) -> &'static str {
         match self {
@@ -274,6 +311,26 @@ impl TerrainType {
             TerrainType::Road => "🛣  ",
             TerrainType::Water => "🌊 ",
         }
+    }
+
+    pub fn inspector_icon_for(self, theme: CampaignTheme) -> &'static str {
+        if theme == CampaignTheme::Space {
+            return match self {
+                TerrainType::Clear => "🌌 ",
+                TerrainType::Forest => "☄  ",
+                TerrainType::Hill => "🌫  ",
+                TerrainType::Mountain => "⚫ ",
+                TerrainType::Town => "🛰  ",
+                TerrainType::City => "🪐 ",
+                TerrainType::Fort => "🛡  ",
+                TerrainType::River => "☢  ",
+                TerrainType::Bridge => "🚪 ",
+                TerrainType::Swamp => "🌀 ",
+                TerrainType::Road => "⚡ ",
+                TerrainType::Water => "🌑 ",
+            };
+        }
+        self.inspector_icon()
     }
 
     /// Movement cost for a given unit class; None means impassable.
@@ -399,6 +456,19 @@ impl Weather {
         }
     }
 
+    pub fn label_for(self, theme: CampaignTheme) -> &'static str {
+        if theme == CampaignTheme::Space {
+            return match self {
+                Weather::Clear => "Czyste Skanery",
+                Weather::Overcast => "Zakłócenia",
+                Weather::Rain => "Burza Słoneczna",
+                Weather::Mud => "Fala Grawitac.",
+                Weather::Snow => "Mikrometeory",
+            };
+        }
+        self.label()
+    }
+
     pub fn icon(self) -> &'static str {
         match self {
             Weather::Clear => "☀  ",
@@ -407,6 +477,19 @@ impl Weather {
             Weather::Mud => "🟤 ",
             Weather::Snow => "❄  ",
         }
+    }
+
+    pub fn icon_for(self, theme: CampaignTheme) -> &'static str {
+        if theme == CampaignTheme::Space {
+            return match self {
+                Weather::Clear => "✨ ",
+                Weather::Overcast => "📡 ",
+                Weather::Rain => "☀  ",
+                Weather::Mud => "🌀 ",
+                Weather::Snow => "☄  ",
+            };
+        }
+        self.icon()
     }
 
     pub fn spotting_penalty(self) -> i32 {

@@ -1,0 +1,318 @@
+# Okręty i platformy bojowe kampanii: Ekspansja — Wojna o Układ Słoneczny (2350–2354)
+
+# ==================== KOALICJA ZIEMI I PASA — UNN / OPA (GRACZ) ====================
+
+[[units]]
+id = "un_patrol_craft"
+name = "Kanonierka Pasa (OPA)"
+short = "KAN"
+faction = "unn_opa"
+class = "infantry"
+sprite = "space_corvette"
+cost = 85
+movement = 3
+spotting = 3
+range = 1
+ammo = 7
+soft_attack = 8
+hard_attack = 5
+defense = 7
+close_defense = 8
+initiative = 3
+upgrades_to = ["un_frigate"]
+description = "Przerobiony statek górniczy Pasa z działkami PDC i wyrzutniami torped. Tani i wszechstronny."
+
+[[units]]
+id = "un_frigate"
+name = "Fregata Rakietowa (kl. Leonidas)"
+short = "FRG"
+faction = "unn_opa"
+class = "infantry"
+sprite = "space_frigate"
+cost = 135
+movement = 3
+spotting = 3
+range = 1
+ammo = 8
+soft_attack = 11
+hard_attack = 8
+defense = 10
+close_defense = 10
+initiative = 4
+upgrades_to = ["un_destroyer"]
+description = "Podstawowy okręt liniowy Floty ONZ z gęstą siecią obrony punktowej PDC i torpedami."
+
+[[units]]
+id = "un_destroyer"
+name = "Niszczyciel Liniowy (kl. Munroe)"
+short = "NSZ"
+faction = "unn_opa"
+class = "elite_infantry"
+sprite = "space_destroyer"
+cost = 215
+movement = 3
+spotting = 3
+range = 1
+ammo = 8
+soft_attack = 13
+hard_attack = 12
+defense = 12
+close_defense = 12
+initiative = 5
+description = "Ciężki niszczyciel z dziobowym działem szynowym (railgun) i wzmocnionym pancerzem."
+
+[[units]]
+id = "un_corvette_recon"
+name = "Korweta Zwiadowcza (kl. Rocinante)"
+short = "KOR"
+faction = "unn_opa"
+class = "skirmisher"
+sprite = "space_corvette"
+cost = 165
+movement = 5
+spotting = 4
+range = 1
+ammo = 8
+soft_attack = 12
+hard_attack = 9
+defense = 9
+close_defense = 11
+initiative = 6
+description = "Niezwykle zwrotna korweta z napędem Epsteina (Recon Move!) i 6 działkami PDC — postrach okrętów stealth."
+
+[[units]]
+id = "un_pdc_escort"
+name = "Fregata Eskortowa PDC (Zasięg 2)"
+short = "PDC"
+faction = "unn_opa"
+class = "infantry"
+sprite = "space_frigate"
+cost = 155
+movement = 3
+spotting = 3
+range = 2
+ammo = 7
+soft_attack = 11
+hard_attack = 7
+defense = 5
+close_defense = 4
+initiative = 5
+description = "Okręt osłony rakietowej (zasięg 2, wsparcie obronne sojuszników!). Słaby pancerz w walce z bliska."
+
+[[units]]
+id = "un_fast_raider"
+name = "Szybki Ścigacz Torpedowy"
+short = "ŚCG"
+faction = "unn_opa"
+class = "cavalry"
+sprite = "space_corvette"
+cost = 155
+movement = 5
+spotting = 4
+range = 1
+ammo = 7
+soft_attack = 11
+hard_attack = 8
+defense = 7
+close_defense = 6
+initiative = 5
+upgrades_to = ["un_dreadnought"]
+description = "Szybka jednostka uderzeniowa (Recon Move!) do oskrzydlania i dobijania okrętów rakietowych."
+
+[[units]]
+id = "un_dreadnought"
+name = "Pancernik Liniowy (kl. Truman)"
+short = "PNC"
+faction = "unn_opa"
+class = "armor"
+sprite = "space_dreadnought"
+cost = 250
+movement = 3
+spotting = 3
+range = 1
+ammo = 8
+soft_attack = 14
+hard_attack = 14
+defense = 13
+close_defense = 10
+initiative = 5
+is_hard_target = true
+description = "Flagowy kolos Floty ONZ — ciężkie działa szynowe i gruby pancerz ablacyjny."
+
+[[units]]
+id = "un_missile_cruiser"
+name = "Krążownik Torpedowy (kl. Xerxes)"
+short = "KRŻ"
+faction = "unn_opa"
+class = "artillery"
+sprite = "space_cruiser"
+cost = 220
+movement = 3
+spotting = 3
+range = 3
+ammo = 6
+soft_attack = 13
+hard_attack = 12
+defense = 5
+close_defense = 4
+initiative = 4
+can_capture = false
+description = "Okręt salw torpedowych dalekiego zasięgu (zasięg 3). Niszczy stacje orbitalne i przygważdża flotę wroga."
+
+# ==================== FRAKCJA MARSA I OKRĘTY STEALTH — MCRN (WRÓG / AI) ====================
+
+[[units]]
+id = "mr_patrol_corvette"
+name = "Korweta Patrol. (kl. Morrigan)"
+short = "MRG"
+faction = "mcrn_rogue"
+class = "infantry"
+sprite = "space_corvette"
+cost = 90
+movement = 3
+spotting = 3
+range = 1
+ammo = 7
+soft_attack = 9
+hard_attack = 6
+defense = 8
+close_defense = 8
+initiative = 3
+description = "Lekki, zwinny niszczyciel patrolowy Marsjańskiej Floty Kongresowej."
+
+[[units]]
+id = "mr_heavy_frigate"
+name = "Fregata Szturmowa (kl. Sirocco)"
+short = "SIR"
+faction = "mcrn_rogue"
+class = "infantry"
+sprite = "space_frigate"
+cost = 145
+movement = 3
+spotting = 3
+range = 1
+ammo = 7
+soft_attack = 11
+hard_attack = 9
+defense = 10
+close_defense = 10
+initiative = 4
+description = "Nowoczesna marsjańska fregata szturmowa z zaawansowaną elektroniką i oddziałami marines."
+
+[[units]]
+id = "mr_stealth_ship"
+name = "Fregata Stealth (kl. Amun-Ra)"
+short = "STL"
+faction = "mcrn_rogue"
+class = "skirmisher"
+sprite = "space_stealth"
+cost = 185
+movement = 5
+spotting = 4
+range = 1
+ammo = 7
+soft_attack = 12
+hard_attack = 10
+defense = 8
+close_defense = 9
+initiative = 6
+description = "Tajny okręt o obniżonej wykrywalności z działem szynowym — idealny do zasadzek w pasie asteroid."
+
+[[units]]
+id = "mr_torpedo_frigate"
+name = "Fregata Rakietowa (Zasięg 2)"
+short = "RAK"
+faction = "mcrn_rogue"
+class = "infantry"
+sprite = "space_cruiser"
+cost = 150
+movement = 3
+spotting = 3
+range = 2
+ammo = 6
+soft_attack = 11
+hard_attack = 8
+defense = 5
+close_defense = 4
+initiative = 4
+description = "Marsjański okręt wsparcia torpedowego (zasięg 2, ogień zaporowy). Wrażliwy w walce z bliska."
+
+[[units]]
+id = "mr_interceptor"
+name = "Eskadra Przechwytująca MCRN"
+short = "PRZ"
+faction = "mcrn_rogue"
+class = "cavalry"
+sprite = "space_stealth"
+cost = 155
+movement = 5
+spotting = 4
+range = 1
+ammo = 6
+soft_attack = 11
+hard_attack = 7
+defense = 7
+close_defense = 6
+initiative = 5
+description = "Szybkie okręty pościgowe dalekiego rozpoznania i przechwytu."
+
+[[units]]
+id = "mr_donnager"
+name = "Pancernik (kl. Donnager)"
+short = "DON"
+faction = "mcrn_rogue"
+class = "armor"
+sprite = "space_dreadnought"
+cost = 260
+movement = 3
+spotting = 3
+range = 1
+ammo = 8
+soft_attack = 14
+hard_attack = 14
+defense = 13
+close_defense = 10
+initiative = 5
+is_hard_target = true
+description = "Potężny marsjański pancernik-lotniskowiec z podwójnymi działami szynowymi."
+
+[[units]]
+id = "mr_railgun_cruiser"
+name = "Krążownik Artyleryjski MCRN"
+short = "KRA"
+faction = "mcrn_rogue"
+class = "artillery"
+sprite = "space_cruiser"
+cost = 205
+movement = 3
+spotting = 2
+range = 3
+ammo = 6
+soft_attack = 12
+hard_attack = 11
+defense = 5
+close_defense = 3
+initiative = 3
+can_capture = false
+description = "Ciężki krążownik rakietowy prowadzący ostrzał z bezpiecznej orbity (zasięg 3)."
+
+[[units]]
+id = "mr_orbital_station"
+name = "Platforma Bojowa Railgun"
+short = "PLT"
+faction = "mcrn_rogue"
+class = "fortification"
+sprite = "space_station"
+cost = 175
+movement = 0
+spotting = 3
+range = 2
+ammo = 8
+soft_attack = 11
+hard_attack = 11
+defense = 11
+close_defense = 11
+initiative = 4
+is_hard_target = true
+can_capture = false
+description = "Ufortyfikowana stacja orbitalna z ciężkimi działami szynowymi broniąca kluczowych węzłów."

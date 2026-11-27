@@ -1,0 +1,245 @@
+id = "eros_blockade"
+name = "Blokada Stacji Eros"
+date = "2352 — Planetoida Eros"
+location = "Kwarantanna Orbitalna wokół Erosa"
+briefing = "Wroga eskadra założyła kordon blokadowy wokół stacji Eros w gęstym deszczu mikrometeorów! Przełam pierścień platform railgun i okrętów blokadowych, opanuj stacje przekaźnikowe i przywróć kontrolę nad strefą kwarantanny, aby zabezpieczyć szlaki ku Jowiszowi!"
+historical_note = "Operacja przełamania kwarantanny wokół planetoidy Eros — kluczowy etap wyścigu po kontrolę nad zewnętrznymi szlakami Pasa."
+max_turns = 18
+major_victory_turns = 12
+player_prestige = 360
+enemy_prestige = 115
+prestige_per_turn = 45
+weather = "snow"
+weather_changes = false
+next_on_major = "io_shipyards"
+next_on_minor = "io_shipyards"
+
+# Mapa 22x14 (Planetoida Eros m w centrum, pierścień stacji i platform wokół niej)
+map = [
+  "hh....ff......ff....hh",
+  "h....fff......fff....h",
+  "....+............+....",
+  "..t+++...h..h...+++t..",
+  "....+...hh..hh...+....",
+  "....+....F..F....+....",
+  "...f+...CmmmmC...+f...",
+  "..ff+....F..F....+ff..",
+  "....+...hh..hh...+....",
+  "..t+++...h..h...+++t..",
+  "....+............+....",
+  "h....fff......fff....h",
+  "hh....ff......ff....hh",
+  "......................",
+]
+
+[[weather_events]]
+turn = 7
+weather = "clear"
+message = "✨ Strumień mikrometeorów mija orbitę Erosa — pełna moc silników i czujników!"
+
+[[objectives]]
+col = 2
+row = 3
+name = "Punkt Zborny Koalicji (Płn.)"
+owner = "unn_opa"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 2
+row = 9
+name = "Punkt Zborny Koalicji (Płd.)"
+owner = "unn_opa"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 8
+row = 6
+name = "Doki Zachodnie Erosa"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 13
+row = 6
+name = "Doki Wschodnie Erosa"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 125
+
+[[objectives]]
+col = 19
+row = 3
+name = "Przekaźnik Blokady (Północ)"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 110
+
+# === FLOTA PRZEŁAMANIA KOALICJI ===
+
+[[units]]
+unit_type = "un_dreadnought"
+faction = "unn_opa"
+col = 4
+row = 5
+name = "Pancernik «UNN Zheng Fei»"
+strength = 10
+experience = 150
+is_core = false
+
+[[units]]
+unit_type = "un_missile_cruiser"
+faction = "unn_opa"
+col = 3
+row = 6
+name = "Krążownik «Tycho II»"
+strength = 10
+experience = 150
+is_core = false
+
+[[units]]
+unit_type = "un_destroyer"
+faction = "unn_opa"
+col = 4
+row = 4
+name = "Niszczyciel «UNN Breitenfeld»"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "un_frigate"
+faction = "unn_opa"
+col = 4
+row = 8
+name = "Fregata «UNN Koto»"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "un_corvette_recon"
+faction = "unn_opa"
+col = 5
+row = 3
+name = "Korweta «Rocinante»"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "un_pdc_escort"
+faction = "unn_opa"
+col = 3
+row = 8
+name = "Fregata PDC «Tarcza»"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "un_fast_raider"
+faction = "unn_opa"
+col = 5
+row = 9
+name = "Ścigacz Pasa «Sling»"
+strength = 10
+experience = 140
+is_core = true
+
+# === KORDON BLOKADOWY EROSA ===
+
+[[units]]
+unit_type = "mr_heavy_frigate"
+faction = "mcrn_rogue"
+col = 8
+row = 6
+name = "Garnizon Doków Zachodnich"
+strength = 10
+experience = 130
+entrenchment = 2
+
+[[units]]
+unit_type = "mr_orbital_station"
+faction = "mcrn_rogue"
+col = 9
+row = 5
+name = "Platforma Kwarantanny Płn."
+strength = 10
+experience = 130
+entrenchment = 1
+
+[[units]]
+unit_type = "mr_orbital_station"
+faction = "mcrn_rogue"
+col = 12
+row = 7
+name = "Platforma Kwarantanny Płd."
+strength = 10
+experience = 130
+entrenchment = 1
+
+[[units]]
+unit_type = "mr_stealth_ship"
+faction = "mcrn_rogue"
+col = 11
+row = 3
+name = "Fregata Stealth «Ra»"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "mr_torpedo_frigate"
+faction = "mcrn_rogue"
+col = 13
+row = 6
+name = "Okręt Dowodzenia Doków Wsch."
+strength = 10
+experience = 130
+entrenchment = 2
+
+[[units]]
+unit_type = "mr_railgun_cruiser"
+faction = "mcrn_rogue"
+col = 16
+row = 5
+name = "Krążownik Blokady"
+strength = 10
+experience = 130
+
+[[units]]
+unit_type = "mr_patrol_corvette"
+faction = "mcrn_rogue"
+col = 19
+row = 3
+name = "Straż Przekaźnika Północnego"
+strength = 10
+experience = 120
+entrenchment = 1
+
+[[units]]
+unit_type = "mr_interceptor"
+faction = "mcrn_rogue"
+col = 16
+row = 9
+name = "Eskadra Pościgowa"
+strength = 10
+experience = 120
+
+[[reinforcements]]
+turn = 4
+unit_type = "un_destroyer"
+faction = "unn_opa"
+col = 1
+row = 6
+name = "Niszczyciel «UNN Thomas Prince» (Posiłki)"
+strength = 10
+experience = 150
+message = "Niszczyciel liniowy ONZ dołącza do przełamania blokady Erosa!"

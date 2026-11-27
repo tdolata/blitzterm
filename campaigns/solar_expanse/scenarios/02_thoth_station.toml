@@ -1,0 +1,235 @@
+id = "thoth_station"
+name = "Szturm na Stację Thoth"
+date = "2351 — Ukryty Sektor Pasa"
+location = "Gęsty Pas Asteroid, Stacja Badawcza Thoth"
+briefing = "Wywiad stoczni Tycho namierzył ukrytą stację badawczą Thoth w głębokim pasie asteroid! Zakłócenia sensorów ograniczają zasięg wykrywania, a stacji bronią platformy railgun i tajne fregaty stealth klasy Amun-Ra. Zniszcz platformy obronne i opanuj moduły Stacji Thoth! WIELKIE ZWYCIĘSTWO otwiera Bitwę nad Ganimedesem, ZWYKŁE prowadzi na Blokadę Erosa!"
+historical_note = "Błyskawiczny rajd korwety Rocinante i oddziałów Pasa na tajną stację Thoth — punkt zwrotny w ujawnieniu spisku okrętów stealth."
+max_turns = 17
+major_victory_turns = 12
+player_prestige = 330
+enemy_prestige = 120
+prestige_per_turn = 40
+weather = "overcast"
+weather_changes = false
+next_on_major = "ganymede"
+next_on_minor = "eros_blockade"
+
+# Mapa 22x14 (Gęste pasy asteroid f, planetoidy m, ukryta Stacja Thoth C/F na wschodzie)
+map = [
+  "..ff...mm.....ff...hh.",
+  ".fff...m.....fff....h.",
+  "....+........ff..F....",
+  ".t+++++...f.....+C....",
+  "....+..f..ff...++.....",
+  "...h+..ff.....+..f....",
+  "..hh+....m...++..ff...",
+  "....+....mm..+...F....",
+  "....+++++....+..+C....",
+  "...f....+...++...+....",
+  "..ff..h.+..++..f.+....",
+  ".....hh.++++..ff......",
+  "..ff.........mm.......",
+  ".............m....hh..",
+]
+
+[[weather_events]]
+turn = 6
+weather = "clear"
+message = "✨ Skanery bojowe przebijają się przez zakłócenia — pełna widoczność Stacji Thoth!"
+
+[[objectives]]
+col = 1
+row = 3
+name = "Punkt Skoku Floty Tycho"
+owner = "unn_opa"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 17
+row = 3
+name = "Stacja Thoth (Moduł Północny)"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 125
+
+[[objectives]]
+col = 17
+row = 8
+name = "Stacja Thoth (Centrum Danych)"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+[[objectives]]
+col = 17
+row = 2
+name = "Platforma Railgun Północna"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+# === GRUPA UDERZENIOWA TYCHO / UNN ===
+
+[[units]]
+unit_type = "un_corvette_recon"
+faction = "unn_opa"
+col = 4
+row = 3
+name = "Korweta «Rocinante» (Szpica)"
+strength = 10
+experience = 160
+is_core = false
+
+[[units]]
+unit_type = "un_missile_cruiser"
+faction = "unn_opa"
+col = 2
+row = 4
+name = "Krążownik Torpedowy «Tycho I»"
+strength = 10
+experience = 140
+is_core = false
+
+[[units]]
+unit_type = "un_destroyer"
+faction = "unn_opa"
+col = 4
+row = 5
+name = "Niszczyciel «UNN Tripolis»"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "un_frigate"
+faction = "unn_opa"
+col = 4
+row = 7
+name = "Fregata «UNN Karakum»"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "un_pdc_escort"
+faction = "unn_opa"
+col = 3
+row = 6
+name = "Fregata PDC «Eskorta»"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "un_fast_raider"
+faction = "unn_opa"
+col = 5
+row = 8
+name = "Ścigacz Pasa «Mowteng»"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "un_patrol_craft"
+faction = "unn_opa"
+col = 4
+row = 9
+name = "Kanonierka Abordażowa"
+strength = 10
+experience = 120
+is_core = true
+
+# === OBRONA STACJI THOTH (PROTOGEN / STEALTH) ===
+
+[[units]]
+unit_type = "mr_stealth_ship"
+faction = "mcrn_rogue"
+col = 11
+row = 4
+name = "Fregata Stealth «Osiris»"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "mr_stealth_ship"
+faction = "mcrn_rogue"
+col = 12
+row = 9
+name = "Fregata Stealth «Set»"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "mr_orbital_station"
+faction = "mcrn_rogue"
+col = 17
+row = 2
+name = "Platforma Railgun Alfa"
+strength = 10
+experience = 130
+entrenchment = 1
+
+[[units]]
+unit_type = "mr_orbital_station"
+faction = "mcrn_rogue"
+col = 17
+row = 7
+name = "Platforma Railgun Beta"
+strength = 10
+experience = 130
+entrenchment = 1
+
+[[units]]
+unit_type = "mr_heavy_frigate"
+faction = "mcrn_rogue"
+col = 17
+row = 3
+name = "Ochrona Modułu Północnego"
+strength = 10
+experience = 130
+entrenchment = 2
+
+[[units]]
+unit_type = "mr_heavy_frigate"
+faction = "mcrn_rogue"
+col = 17
+row = 8
+name = "Ochrona Centrum Danych"
+strength = 10
+experience = 130
+entrenchment = 2
+
+[[units]]
+unit_type = "mr_torpedo_frigate"
+faction = "mcrn_rogue"
+col = 15
+row = 5
+name = "Fregata Wsparcia Thoth"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "mr_interceptor"
+faction = "mcrn_rogue"
+col = 14
+row = 10
+name = "Patrol Przechwytujący"
+strength = 10
+experience = 120
+
+[[reinforcements]]
+turn = 5
+unit_type = "un_dreadnought"
+faction = "unn_opa"
+col = 1
+row = 8
+name = "Pancernik «UNN Truman» (Odsiecz)"
+strength = 10
+experience = 140
+message = "Pancernik klasy Truman wchodzi w sektor Thoth na pełnym ciągu Epsteina!"

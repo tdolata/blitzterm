@@ -1,0 +1,294 @@
+id = "ring_gate"
+name = "Bitwa o Bramę Pierścienia"
+date = "2354 — Strefa Wolna (Za Orbitą Urana)"
+location = "Kolosalny Pierścień i Stacja Medina"
+briefing = "WIELKI FINAŁ EKSPANSJI! Za orbitą Urana unosi się pradawna Brama Pierścienia — klucz do tysiąca nowych układów słonecznych! Połączona Flota Koalicji Ziemi i Pasa (w tym gigantyczny okręt-stacja «Behemoth / Medina») staje naprzeciw głównych sił pancerników klasy Donnager i platform railgun blokujących Strefę Wolną. Zdobądź oba Węzły Bramy i Stację Medina, aby otworzyć ludzkości drogę do gwiazd!"
+historical_note = "Decydujące starcie o kontrolę nad Bramą Pierścienia i Stacją Medina w Strefie Wolnej — finał wojny o przyszłość Układu Słonecznego."
+max_turns = 19
+major_victory_turns = 14
+player_prestige = 420
+enemy_prestige = 175
+prestige_per_turn = 45
+weather = "overcast"
+weather_changes = false
+
+# Mapa 24x15 (Otwarta przestrzeń przed Bramą Pierścienia: kolosalny pierścień m/F na wschodzie, Stacja Medina C w centrum pierścienia!)
+map = [
+  "hh....f...........m..mmm",
+  "h....ff..........mm...mm",
+  "....+...........m..F...m",
+  "..t+++++..h....+..+C...m",
+  "....+....hh....+...+..mm",
+  "...f+..........+...F...m",
+  "..ff+.....r....+.......m",
+  "....++++++=+++++..+C...m",
+  "..ff+.....r....+.......m",
+  "...f+..........+...F...m",
+  "....+....hh....+...+..mm",
+  "..t+++++..h....+..+C...m",
+  "....+...........m..F...m",
+  "h....ff..........mm...mm",
+  "hh....f...........m..mmm",
+]
+
+[[weather_events]]
+turn = 8
+weather = "clear"
+message = "✨ Pole elektromagnetyczne Bramy Pierścienia stabilizuje się — pełny zasięg skanerów i dział szynowych!"
+
+[[objectives]]
+col = 2
+row = 3
+name = "Flota ONZ (Punkt Skoku Płn.)"
+owner = "unn_opa"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 2
+row = 11
+name = "Flota Pasa (Punkt Skoku Płd.)"
+owner = "unn_opa"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 10
+row = 7
+name = "Węzeł Przelotowy Pierścienia"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 19
+row = 3
+name = "Północny Pylon Bramy"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 135
+
+[[objectives]]
+col = 19
+row = 7
+name = "Stacja Medina (Centrum Pierścienia)"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 160
+
+[[objectives]]
+col = 19
+row = 11
+name = "Południowy Pylon Bramy"
+owner = "mcrn_rogue"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 135
+
+# === POŁĄCZONA FLOTA KOALICJI ZIEMI I PASA ===
+
+[[units]]
+unit_type = "un_dreadnought"
+faction = "unn_opa"
+col = 5
+row = 6
+name = "Okręt Flagowy «OPAS Behemoth»"
+strength = 10
+experience = 200
+is_core = false
+
+[[units]]
+unit_type = "un_missile_cruiser"
+faction = "unn_opa"
+col = 4
+row = 7
+name = "Krążownik «UNN Thomas Prince II»"
+strength = 10
+experience = 180
+is_core = false
+
+[[units]]
+unit_type = "un_dreadnought"
+faction = "unn_opa"
+col = 5
+row = 4
+name = "Pancernik «UNN Truman»"
+strength = 10
+experience = 180
+is_core = true
+
+[[units]]
+unit_type = "un_destroyer"
+faction = "unn_opa"
+col = 5
+row = 8
+name = "Niszczyciel «UNN Zenobia»"
+strength = 10
+experience = 170
+is_core = true
+
+[[units]]
+unit_type = "un_corvette_recon"
+faction = "unn_opa"
+col = 6
+row = 3
+name = "Korweta «Rocinante»"
+strength = 10
+experience = 200
+is_core = true
+
+[[units]]
+unit_type = "un_frigate"
+faction = "unn_opa"
+col = 5
+row = 10
+name = "Fregata «UNN Mowteng»"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "un_pdc_escort"
+faction = "unn_opa"
+col = 4
+row = 5
+name = "Fregata PDC «Tarcza Pierścienia»"
+strength = 10
+experience = 170
+is_core = true
+
+[[units]]
+unit_type = "un_fast_raider"
+faction = "unn_opa"
+col = 6
+row = 11
+name = "Ścigacz Pasa «Drummer»"
+strength = 10
+experience = 170
+is_core = true
+
+# === FLOTA OBRONY BRAMY PIERŚCIENIA (MCRN / STEALTH) ===
+
+[[units]]
+unit_type = "mr_donnager"
+faction = "mcrn_rogue"
+col = 14
+row = 5
+name = "Pancernik «MCRN Donnager Prime»"
+strength = 10
+experience = 180
+
+[[units]]
+unit_type = "mr_donnager"
+faction = "mcrn_rogue"
+col = 14
+row = 9
+name = "Pancernik «MCRN Tempest»"
+strength = 10
+experience = 170
+
+[[units]]
+unit_type = "mr_stealth_ship"
+faction = "mcrn_rogue"
+col = 10
+row = 7
+name = "Fregata Stealth «Anubis Prime»"
+strength = 10
+experience = 170
+entrenchment = 1
+
+[[units]]
+unit_type = "mr_orbital_station"
+faction = "mcrn_rogue"
+col = 19
+row = 5
+name = "Platforma Railgun Pierścienia I"
+strength = 10
+experience = 160
+entrenchment = 2
+
+[[units]]
+unit_type = "mr_orbital_station"
+faction = "mcrn_rogue"
+col = 19
+row = 9
+name = "Platforma Railgun Pierścienia II"
+strength = 10
+experience = 160
+entrenchment = 2
+
+[[units]]
+unit_type = "mr_heavy_frigate"
+faction = "mcrn_rogue"
+col = 19
+row = 3
+name = "Garnizon Pylonu Północnego"
+strength = 10
+experience = 150
+entrenchment = 2
+
+[[units]]
+unit_type = "mr_heavy_frigate"
+faction = "mcrn_rogue"
+col = 19
+row = 11
+name = "Garnizon Pylonu Południowego"
+strength = 10
+experience = 150
+entrenchment = 2
+
+[[units]]
+unit_type = "mr_torpedo_frigate"
+faction = "mcrn_rogue"
+col = 19
+row = 7
+name = "Gwardia Stacji Medina"
+strength = 10
+experience = 160
+entrenchment = 2
+
+[[units]]
+unit_type = "mr_railgun_cruiser"
+faction = "mcrn_rogue"
+col = 17
+row = 7
+name = "Krążownik Artyleryjski Bramy"
+strength = 10
+experience = 160
+entrenchment = 1
+
+[[units]]
+unit_type = "mr_interceptor"
+faction = "mcrn_rogue"
+col = 13
+row = 3
+name = "Eskadra Przechwytująca Płn."
+strength = 10
+experience = 150
+
+[[reinforcements]]
+turn = 6
+unit_type = "un_dreadnought"
+faction = "unn_opa"
+col = 1
+row = 7
+name = "Pancernik «UNN Tripolis Prime» (Odsiecz)"
+strength = 10
+experience = 170
+message = "Główny pancernik rezerwowy ONZ wchodzi w Strefę Wolną na pomoc pod Stacją Medina!"
+
+[[reinforcements]]
+turn = 7
+unit_type = "mr_stealth_ship"
+faction = "mcrn_rogue"
+col = 17
+row = 12
+name = "Odwód Stealth (Zasadzka)"
+strength = 10
+experience = 160
+message = "ALARM: Ukryta fregata stealth wychodzi z cienia południowego pylonu!"

@@ -1,5 +1,5 @@
 use crate::app::App;
-use crate::data::{SpriteKind, TerrainType};
+use crate::data::{CampaignTheme, SpriteKind, TerrainType};
 use crate::game::{GameState, Side};
 use crate::hex::Hex;
 use image::{DynamicImage, Rgba, RgbaImage};
@@ -290,10 +290,15 @@ fn render_pixel_map(img_w: u32, img_h: u32, app: &App, game: &GameState) -> Rgba
             let explored = game.is_explored_by_player(hex);
             let terrain = game.terrain_at(hex);
 
+            let theme = game.campaign.meta.theme;
             let base = if !explored {
-                [20, 22, 28]
+                if theme == CampaignTheme::Space {
+                    [8, 10, 18]
+                } else {
+                    [20, 22, 28]
+                }
             } else {
-                let t = pixel_terrain_rgb(terrain);
+                let t = pixel_terrain_rgb(terrain, theme);
                 if visible {
                     t
                 } else {
@@ -303,12 +308,21 @@ fn render_pixel_map(img_w: u32, img_h: u32, app: &App, game: &GameState) -> Rgba
 
             fill_hex(&mut img, cx, cy, hex_r + 0.6, base, hex, !explored);
 
-            let grid_col = [
-                base[0].saturating_sub(18),
-                base[1].saturating_sub(18),
-                base[2].saturating_sub(18),
-                135,
-            ];
+            let grid_col = if theme == CampaignTheme::Space {
+                [
+                    base[0].saturating_add(16),
+                    base[1].saturating_add(20),
+                    base[2].saturating_add(30),
+                    135,
+                ]
+            } else {
+                [
+                    base[0].saturating_sub(18),
+                    base[1].saturating_sub(18),
+                    base[2].saturating_sub(18),
+                    135,
+                ]
+            };
             draw_hex_outline(&mut img, cx, cy, hex_r, grid_col, 1);
         }
     }
@@ -333,7 +347,16 @@ fn render_pixel_map(img_w: u32, img_h: u32, app: &App, game: &GameState) -> Rgba
             let (cx, cy) = hex_center_px(c_off, r_off, col, zoom);
 
             draw_pixel_connections(&mut img, cx, cy, hex, app, game, terrain, visible, zoom);
-            draw_terrain_art(&mut img, cx, cy, terrain, visible, hex, zoom);
+            draw_terrain_art(
+                &mut img,
+                cx,
+                cy,
+                terrain,
+                game.campaign.meta.theme,
+                visible,
+                hex,
+                zoom,
+            );
         }
     }
 
@@ -566,7 +589,23 @@ fn render_campaign_card(w: u32, h: u32, campaign_id: &str, _era: &str) -> RgbaIm
     img
 }
 
-fn pixel_terrain_rgb(t: TerrainType) -> [u8; 3] {
+fn pixel_terrain_rgb(t: TerrainType, theme: CampaignTheme) -> [u8; 3] {
+    if theme == CampaignTheme::Space {
+        return match t {
+            TerrainType::Clear => [12, 16, 28],
+            TerrainType::Forest => [24, 28, 38],
+            TerrainType::Hill => [38, 24, 56],
+            TerrainType::Mountain => [34, 36, 44],
+            TerrainType::Town => [24, 34, 52],
+            TerrainType::City => [30, 40, 62],
+            TerrainType::Fort => [46, 28, 52],
+            TerrainType::River => [30, 18, 42],
+            TerrainType::Bridge => [20, 42, 60],
+            TerrainType::Swamp => [22, 42, 48],
+            TerrainType::Road => [18, 28, 46],
+            TerrainType::Water => [6, 8, 16],
+        };
+    }
     match t {
         TerrainType::Clear => [82, 126, 68],
         TerrainType::Forest => [46, 94, 48],
@@ -756,8 +795,17 @@ fn draw_pixel_connections(
     }
 
     let dim = if visible { 1.0 } else { 0.5 };
-    let river_col = [(38.0 * dim) as u8, (112.0 * dim) as u8, (192.0 * dim) as u8, 255];
-    let road_col = [(175.0 * dim) as u8, (152.0 * dim) as u8, (104.0 * dim) as u8, 255];
+    let is_space = game.campaign.meta.theme == CampaignTheme::Space;
+    let river_col = if is_space {
+        [(145.0 * dim) as u8, (55.0 * dim) as u8, (95.0 * dim) as u8, 220]
+    } else {
+        [(38.0 * dim) as u8, (112.0 * dim) as u8, (192.0 * dim) as u8, 255]
+    };
+    let road_col = if is_space {
+        [(55.0 * dim) as u8, (165.0 * dim) as u8, (215.0 * dim) as u8, 220]
+    } else {
+        [(175.0 * dim) as u8, (152.0 * dim) as u8, (104.0 * dim) as u8, 255]
+    };
     let rw = (7.0 * zoom).round().max(4.0) as i32;
     let rdw = (4.0 * zoom).round().max(2.0) as i32;
 
@@ -788,11 +836,13 @@ fn sc(val: i32, zoom: f32) -> i32 {
     (val as f32 * zoom).round() as i32
 }
 
+#[allow(clippy::too_many_arguments)]
 fn draw_terrain_art(
     img: &mut RgbaImage,
     cx: i32,
     cy: i32,
     terrain: TerrainType,
+    theme: CampaignTheme,
     visible: bool,
     hex: Hex,
     zoom: f32,
@@ -804,6 +854,81 @@ fn draw_terrain_art(
             [c[0] / 2, c[1] / 2, c[2] / 2, 255]
         }
     };
+
+    if theme == CampaignTheme::Space {
+        // Subtle deterministic background stars in every explored space hex
+        let seed = (hex.col.wrapping_mul(37) ^ hex.row.wrapping_mul(91)).abs();
+        let stars = [
+            (((seed * 13) % 24) - 12, ((seed * 7) % 18) - 9, [215, 228, 255]),
+            (((seed * 29 + 5) % 24) - 12, ((seed * 17 + 3) % 18) - 9, [160, 195, 245]),
+            (((seed * 43 + 11) % 22) - 11, ((seed * 23 + 7) % 16) - 8, [255, 232, 185]),
+        ];
+        for (sx, sy, col) in stars {
+            fill_rect(img, cx + sc(sx, zoom), cy + sc(sy, zoom), 1, 1, d(col));
+        }
+
+        match terrain {
+            TerrainType::Forest => {
+                // Asteroid belt: irregular rocky asteroids with sunlit highlights
+                let rocks = [(-9, -4, 4), (7, -5, 5), (-3, 6, 4), (9, 5, 3)];
+                for (ox, oy, r) in rocks {
+                    let rx = cx + sc(ox, zoom) + ((hex.col + oy) % 2);
+                    let ry = cy + sc(oy, zoom);
+                    fill_circle(img, rx, ry, sc(r, zoom).max(2), d([94, 88, 84]));
+                    fill_circle(img, rx - 1, ry - 1, sc(r - 1, zoom).max(1), d([148, 140, 134]));
+                }
+            }
+            TerrainType::Hill => {
+                // Ion / Dust Nebula: glowing violet-blue wisps
+                fill_circle(img, cx - sc(6, zoom), cy - sc(2, zoom), sc(8, zoom).max(4), d([86, 52, 132]));
+                fill_circle(img, cx + sc(6, zoom), cy + sc(3, zoom), sc(7, zoom).max(4), d([64, 78, 146]));
+                fill_circle(img, cx, cy, sc(5, zoom).max(3), d([128, 84, 182]));
+            }
+            TerrainType::Mountain => {
+                // Large planetoid / impassable debris moon
+                fill_circle(img, cx, cy, sc(11, zoom).max(7), d([98, 92, 96]));
+                fill_circle(img, cx - sc(3, zoom), cy - sc(3, zoom), sc(7, zoom).max(4), d([136, 130, 134]));
+                fill_circle(img, cx + sc(3, zoom), cy + sc(2, zoom), sc(3, zoom).max(2), d([64, 60, 66]));
+            }
+            TerrainType::Town | TerrainType::City => {
+                // Orbital Station / Colony Hub with solar arrays (City also has planet arc)
+                if terrain == TerrainType::City {
+                    fill_circle(img, cx - sc(4, zoom), cy + sc(2, zoom), sc(9, zoom).max(6), d([58, 108, 168]));
+                    fill_circle(img, cx - sc(6, zoom), cy, sc(5, zoom).max(3), d([104, 168, 224]));
+                }
+                fill_rect(img, cx - sc(11, zoom), cy - sc(2, zoom), sc(22, zoom), sc(4, zoom).max(2), d([68, 132, 196]));
+                fill_rect(img, cx - sc(4, zoom), cy - sc(5, zoom), sc(8, zoom).max(5), sc(10, zoom).max(6), d([188, 198, 214]));
+                fill_rect(img, cx - sc(1, zoom), cy - sc(1, zoom), sc(3, zoom).max(2), sc(3, zoom).max(2), d([95, 235, 255]));
+            }
+            TerrainType::Fort => {
+                // Orbital Railgun Defense Platform
+                fill_rect(img, cx - sc(10, zoom), cy - sc(6, zoom), sc(20, zoom), sc(12, zoom), d([84, 92, 110]));
+                fill_rect(img, cx - sc(6, zoom), cy - sc(4, zoom), sc(12, zoom), sc(8, zoom), d([142, 152, 172]));
+                fill_rect(img, cx - sc(2, zoom), cy - sc(2, zoom), sc(4, zoom).max(3), sc(4, zoom).max(3), d([95, 235, 255]));
+            }
+            TerrainType::Bridge => {
+                // Safe transit gate / navigation beacon
+                fill_rect(img, cx - sc(8, zoom), cy - sc(2, zoom), sc(16, zoom), sc(4, zoom).max(2), d([75, 205, 240]));
+                fill_circle(img, cx, cy, sc(3, zoom).max(2), d([225, 250, 255]));
+            }
+            TerrainType::River => {
+                // Minefield / radiation belt
+                for (ox, oy) in [(-8, -3), (2, -4), (8, 2), (-4, 5)] {
+                    fill_circle(img, cx + sc(ox, zoom), cy + sc(oy, zoom), sc(2, zoom).max(1), d([235, 82, 92]));
+                }
+            }
+            TerrainType::Swamp => {
+                // Sensor interference anomaly
+                draw_hex_outline(img, cx, cy, sc(9, zoom) as f32, d([75, 195, 205]), 1);
+                fill_circle(img, cx, cy, sc(3, zoom).max(2), d([105, 225, 235]));
+            }
+            TerrainType::Road => {
+                fill_circle(img, cx, cy, sc(2, zoom).max(2), d([85, 205, 245]));
+            }
+            TerrainType::Clear | TerrainType::Water => {}
+        }
+        return;
+    }
 
     match terrain {
         TerrainType::Forest => {
@@ -1494,6 +1619,139 @@ fn draw_unit_sprite(
             "..KKKK..KKKKKKKKKK..........",
             "............................",
         ],
+        // Expanse-style Agile Corvette (Rocinante class, 28x16): sleek wedge hull + bright cyan Epstein drive plume
+        SpriteKind::SpaceCorvette => &[
+            "............................",
+            "............................",
+            ".............KKKK...........",
+            "............KSSSSKK.........",
+            "........KKKKMMMMMSSKK.......",
+            "..CCC..KSSSMMMMMMMMMLKK.....",
+            ".CLLCCKSSMMGGGGMMMMMMLLKK...",
+            "CLLLLCKSSMMMMMMMMMMMMMMLLK..",
+            "CLLLLCKSSMMMMMMMMMMMMMMLLK..",
+            ".CLLCCKSSMMGGGGMMMMMMLLKK...",
+            "..CCC..KSSSMMMMMMMMMLKK.....",
+            "........KKKKMMMMMSSKK.......",
+            "............KSSSSKK.........",
+            ".............KKKK...........",
+            "............................",
+            "............................",
+        ],
+        // Expanse-style Missile Frigate (Morrigan / Leonidas, 28x16): boxy utilitarian hull + twin drive plumes
+        SpriteKind::SpaceFrigate => &[
+            "............................",
+            "..........KKKKKK............",
+            ".........KSSSSSSKK..........",
+            ".....KKKKSMMMMMMSSKK........",
+            "..CCKSSSSMMMMMMMMMSSKKK.....",
+            ".CLCKSSMMGMMMMMMGMMMMLLKK...",
+            "..CCKSSMMMMMMMMMMMMMMMMLLK..",
+            "....KSSMMSSSSSSSSMMMMMMLLK..",
+            "....KSSMMSSSSSSSSMMMMMMLLK..",
+            "..CCKSSMMMMMMMMMMMMMMMMLLK..",
+            ".CLCKSSMMGMMMMMMGMMMMLLKK...",
+            "..CCKSSSSMMMMMMMMMSSKKK.....",
+            ".....KKKKSMMMMMMSSKK........",
+            ".........KSSSSSSKK..........",
+            "..........KKKKKK............",
+            "............................",
+        ],
+        // Expanse-style Line Destroyer (Truman / Munroe, 28x16): heavy armored prow + forward railgun barrel
+        SpriteKind::SpaceDestroyer => &[
+            "............................",
+            "........KKKKKKKKK...........",
+            ".......KSSSSSSSSSKK.........",
+            "..CCC..KSMMMMMMMMSSKKKKKK...",
+            ".CLLCCKSSMMGGGGMMMMMMMMLLK..",
+            "..CCC.KSSMMMMMMMMMMMMMMMMKK.",
+            "......KSSMMSSSSSSSSSSMMKKKKK",
+            "......KSSMMSSCCCCCCSSMMLLLLK",
+            "......KSSMMSSCCCCCCSSMMLLLLK",
+            "......KSSMMSSSSSSSSSSMMKKKKK",
+            "..CCC.KSSMMMMMMMMMMMMMMMMKK.",
+            ".CLLCCKSSMMGGGGMMMMMMMMLLK..",
+            "..CCC..KSMMMMMMMMSSKKKKKK...",
+            ".......KSSSSSSSSSKK.........",
+            "........KKKKKKKKK...........",
+            "............................",
+        ],
+        // Expanse-style Missile Cruiser (Scirocco, 28x16): long torpedo bays (red/gold) + triple drives
+        SpriteKind::SpaceCruiser => &[
+            "............................",
+            ".......KKKKKKKKKKK..........",
+            "......KSSRRRRRRSSSKK........",
+            "..CC..KSMMMMMMMMMMSSKKKK....",
+            ".CLCCKSSMMGGGGGGMMMMMMLLK...",
+            "..CC.KSSMMMMMMMMMMMMMMMMKK..",
+            ".CLCCKSSMMRRRRRRMMMMMMLLLLK.",
+            "CLLLCKSSMMMMMMMMMMMMMMMMLLK.",
+            "CLLLCKSSMMMMMMMMMMMMMMMMLLK.",
+            ".CLCCKSSMMRRRRRRMMMMMMLLLLK.",
+            "..CC.KSSMMMMMMMMMMMMMMMMKK..",
+            ".CLCCKSSMMGGGGGGMMMMMMLLK...",
+            "..CC..KSMMMMMMMMMMSSKKKK....",
+            "......KSSRRRRRRSSSKK........",
+            ".......KKKKKKKKKKK..........",
+            "............................",
+        ],
+        // Expanse-style Heavy Dreadnought (Donnager class, 28x16): massive blocky battleship + quad Epstein drives
+        SpriteKind::SpaceDreadnought => &[
+            ".....KKKKKKKKKKKKKKKKK......",
+            "....KSSSSSSSSSSSSSSSSSKK....",
+            ".CC.KSMMMMGGGGGGMMMMMMSSK...",
+            "CLCKSSMMMMMMMMMMMMMMMMMMLK..",
+            ".CC.KSMMRRRRRRRRRRMMMMMMLK..",
+            "CLCKSSMMSSSSSSSSSSMMMMMMLLK.",
+            "CLCKSSMMSSCCCCCCSSMMMMMMLLK.",
+            "CLCKSSMMSSCCCCCCSSMMMMMMLLK.",
+            "CLCKSSMMSSCCCCCCSSMMMMMMLLK.",
+            "CLCKSSMMSSSSSSSSSSMMMMMMLLK.",
+            ".CC.KSMMRRRRRRRRRRMMMMMMLK..",
+            "CLCKSSMMMMMMMMMMMMMMMMMMLK..",
+            ".CC.KSMMMMGGGGGGMMMMMMSSK...",
+            "....KSSSSSSSSSSSSSSSSSKK....",
+            ".....KKKKKKKKKKKKKKKKK......",
+            "............................",
+        ],
+        // Expanse-style Stealth Frigate (Amun-Ra class, 28x16): razor-thin dark angular dagger silhouette
+        SpriteKind::SpaceStealth => &[
+            "............................",
+            "............................",
+            "..............KKKK..........",
+            "...........KKKSSSSK.........",
+            "........KKKSSSSSSSSKK.......",
+            ".....KKKSSSSSKKKSSSSSKK.....",
+            "...KKSSSSKKKRRRRKKKSSSSKK...",
+            "..KSSSSSKKRRRRRRRRKKSSSSSK..",
+            "..KSSSSSKKRRRRRRRRKKSSSSSK..",
+            "...KKSSSSKKKRRRRKKKSSSSKK...",
+            ".....KKKSSSSSKKKSSSSSKK.....",
+            "........KKKSSSSSSSSKK.......",
+            "...........KKKSSSSK.........",
+            "..............KKKK..........",
+            "............................",
+            "............................",
+        ],
+        // Expanse-style Orbital Defense Station / Railgun Platform (28x16): rotating hub + solar wings + cyan core
+        SpriteKind::SpaceStation => &[
+            "...........KKKKKK...........",
+            "..........KCCCCCCK..........",
+            "..........KCSSSSCK..........",
+            "..........KCCCCCCK..........",
+            ".......KKKKSSSSSSKKKK.......",
+            ".....KKSSMMMMMMMMMMSSKK.....",
+            ".KKKKSMMMMSSCCCCSSMMMMSKKKK.",
+            "KCCCCSMMMMSCCLLCCSMMMMSCCCCK",
+            "KCCCCSMMMMSCCLLCCSMMMMSCCCCK",
+            ".KKKKSMMMMSSCCCCSSMMMMSKKKK.",
+            ".....KKSSMMMMMMMMMMSSKK.....",
+            ".......KKKKSSSSSSKKKK.......",
+            "..........KCCCCCCK..........",
+            "..........KCSSSSCK..........",
+            "..........KCCCCCCK..........",
+            "...........KKKKKK...........",
+        ],
     };
 
     let src_h = sprite.len() as i32;
@@ -1623,9 +1881,16 @@ mod tests {
             SpriteKind::DwarfAxe,
             SpriteKind::ArcaneStaff,
             SpriteKind::DarkWraith,
+            SpriteKind::SpaceCorvette,
+            SpriteKind::SpaceFrigate,
+            SpriteKind::SpaceDestroyer,
+            SpriteKind::SpaceCruiser,
+            SpriteKind::SpaceDreadnought,
+            SpriteKind::SpaceStealth,
+            SpriteKind::SpaceStation,
         ];
-        // Render crisp 4-row preview sheet of all 25 unit subtype icons on blue & red counters
-        let mut sheet = RgbaImage::from_pixel(720, 640, Rgba([46, 72, 42, 255]));
+        // Render crisp 4-row preview sheet of all 32 unit subtype icons on blue & red counters
+        let mut sheet = RgbaImage::from_pixel(720, 640, Rgba([22, 28, 42, 255]));
         for (i, &kind) in kinds.iter().enumerate() {
             let col_i = (i % 8) as i32;
             let row_i = (i / 8) as i32;

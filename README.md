@@ -4,7 +4,7 @@ Turowa gra strategiczna w terminalu inspirowana klasycznym *Panzer General*, nap
 
 ## Cechy
 - **Dwa tryby graficzne (przełączane w locie klawiszem `g`):**
-  - **Tryb pikselowy (`--gfx=sixel|kitty|iterm2|halfblocks`):** 25 ręcznie projektowanych sprajtów podtypów jednostek (do `28×16`: od słoni bojowych, galer, trolli, krasnoludzkich toporów i magów po działa i pancerniki), płynne skalowanie mapy (`+` / `-` / `0`, 85%–200%), pikselowy baner i ilustracje kampanii w Menu Głównym.
+  - **Tryb pikselowy (`--gfx=sixel|kitty|iterm2|halfblocks`):** 32 ręcznie projektowane sprajty podtypów jednostek (do `28×16`: od słoni bojowych, galer, trolli i magów przez pancerniki XIX w. aż po kosmiczne korwety, okręty stealth i drednoty) + dedykowany kosmiczny motyw mapy (`theme = "space"`), płynne skalowanie (`+` / `-` / `0`, 85%–200%), pikselowy baner i ilustracje kampanii w Menu Głównym.
   - **Tryb tekstowy (`--text`):** bezszwowy krajobraz RGB 10×5 z ciągłymi rzekami/drogami, pełnokolorowymi żetonami sztabowymi i interaktywną minimapą.
 - **Pełna obsługa myszy i klawiatury** (`LPM` wybierz/ruch/atak i skok na minimapie, `PPM` odznacz, kółko przewija mapę, najechanie aktualizuje Inspektor i Prognozę Walki).
 - **Rozgałęzione kampanie z Armią Rdzeniową (`Core` / `Aux`) i Sztabem (HQ):**
@@ -26,6 +26,8 @@ Turowa gra strategiczna w terminalu inspirowana klasycznym *Panzer General*, nap
    - *Alma (1854)* → *Bałakława (1854)* → *Inkerman (1854)* → opcjonalna zimowa *Eupatoria (1855)* → *Czarna Rzeka (1855)* → opcjonalne *Bombardowanie Kinburnu (1855, baterie pancerne `⚓`)* → *Wielki Szturm na Sewastopol — Małachow i Redan (1855)*.
 5. **Wojna o Pierścień — Śródziemie (3018–3019 TE)** — `campaigns/middle_earth/` (6–8 bitew fantasy, 2 rozgałęzienia, jednostki magiczne z Aurą Wsparcia `✦ +2`, Trolle, Mumakile, Korsarze `⚓`):
    - *Bród na Isenie* → *Helmowy Jar* → opcjonalny *Szturm na Isengard* → *Obrona Osgiliath* → *Desant na Pelargir (`⚓`)* lub *Obrona Dale i Ereboru* → *Bitwa na Polach Pelennoru* → *Bitwa pod Czarną Bramą (Morannon)*.
+6. **Ekspansja — Wojna o Układ Słoneczny (2350–2354)** — `campaigns/solar_expanse/` (5–7 bitew kosmicznych hard sci-fi w stylu *The Expanse*, `theme = "space"`, 2 rozgałęzienia):
+   - *Pas Asteroid (Ceres)* → *Stacja Thoth* → *Ganimedes* lub *Blokada Erosa* → *Stocznie Io* → opcjonalny *Rajd na Callisto* → *Bitwa o Bramę Pierścienia (Stacja Medina)*.
 
 ## Uruchomienie
 
@@ -65,7 +67,7 @@ Dostępne flagi CLI: `--gfx` / `--pixel`, `--gfx=sixel|kitty|iterm2|halfblocks`,
 # Standardowe testy jednostkowe i walidacja wszystkich kampanii i scenariuszy
 cargo test -j8
 
-# Automatyczny playtest i raport balansu wszystkich 42 scenariuszy osobno
+# Automatyczny playtest i raport balansu wszystkich 49 scenariuszy osobno
 cargo test -j8 playtest_balance_report -- --ignored --nocapture
 
 # Symulacja całych kampanii z rozwojem Armii Rdzeniowej (HQ: uzupełnienia, ulepszenia, Overstrength, rozgałęzienia)
