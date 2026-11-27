@@ -1,0 +1,229 @@
+id = "chickamauga_1863"
+name = "Chickamauga i Chattanooga"
+date = "19 września – 25 listopada 1863"
+location = "Georgia / Tennessee (Potok Chickamauga / Missionary Ridge)"
+briefing = "Ciężkie walki w gęstych lasach Georgii i na stromych grzbietach pod Chattanoogą! Armia Bragga wsparta korpusem Longstreeta z Wirginii próbuje rozbić Armię Cumberland nad potokiem Chickamauga. Utrzymaj pozycję 'Skały z Chickamaugi' (gen. Thomas na Snodgrass Hill), a po przybyciu posiłków Granta i Shermana (tura 4) zdobądź Lookout Mountain i Missionary Ridge!"
+historical_note = "Pod Chickamaugą (IX 1863) nieugięta obrona gen. George'a Thomasa uratowała Armię Unii przed zagładą, a dwa miesiące później słynny szturm na Missionary Ridge otworzył drogę na Atlantę."
+max_turns = 19
+major_victory_turns = 14
+player_prestige = 290
+enemy_prestige = 250
+prestige_per_turn = 45
+weather = "overcast"
+weather_changes = false
+next_on_major = "atlanta_1864"
+next_on_minor = "atlanta_1864"
+
+# Mapa 23x15 (Chattanooga i Lookout Mountain na północy, Missionary Ridge, gęste lasy nad Chickamaugą)
+map = [
+  "....r..C+++++..........",
+  "...r...+....hhh........",
+  "..r...mh....hFh........",
+  "..r....h....hhh........",
+  "...r...f.....h....r....",
+  "....r.ff..f..+...r.....",
+  "......ff.ff..+...r.....",
+  ".....h...fff.+..r......",
+  "....hh...ff..+..r......",
+  ".....h....f..+..=......",
+  "......f......+..r......",
+  ".....ff.....t+..r......",
+  ".............+..r......",
+  ".............+...r.....",
+  ".............+...r.....",
+]
+
+[[objectives]]
+col = 7
+row = 0
+name = "Chattanooga (Baza Unii)"
+owner = "union"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 5
+row = 8
+name = "Snodgrass Hill (Skała z Chickamaugi)"
+owner = "union"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 7
+row = 2
+name = "Lookout Mountain (Bitwa ponad chmurami)"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 13
+row = 2
+name = "Missionary Ridge (Sztab Bragga)"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+[[objectives]]
+col = 12
+row = 11
+name = "LaFayette Road (Przeprawa)"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+# === ARMIA CUMBERLAND (THOMAS / ROSECRANS) ===
+
+[[units]]
+unit_type = "us_iron_brigade"
+faction = "union"
+col = 5
+row = 8
+name = "XIV Korpus Thomasa (Skała z Chickamaugi)"
+strength = 10
+experience = 200
+entrenchment = 3
+is_core = true
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 8
+row = 5
+name = "XX Korpus McCooka"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 8
+row = 8
+name = "XXI Korpus Crittendena"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "us_sharpshooters"
+faction = "union"
+col = 10
+row = 6
+name = "Brygada Strzelców Wildera"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "us_repeating_cav"
+faction = "union"
+col = 6
+row = 4
+name = "Kawaleria Minty'ego"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "us_parrott_art"
+faction = "union"
+col = 8
+row = 1
+name = "Artyleria z Chattanoogi"
+strength = 10
+experience = 140
+is_core = true
+
+# === ARMIA TENNESSEE (BRAGG & LONGSTREET) ===
+
+[[units]]
+unit_type = "cs_earthwork"
+faction = "confederacy"
+col = 13
+row = 2
+name = "Umocnienia Missionary Ridge"
+strength = 10
+experience = 150
+entrenchment = 4
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 7
+row = 2
+name = "Obrona Lookout Mountain (Stevenson)"
+strength = 10
+experience = 140
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_stonewall_brigade"
+faction = "confederacy"
+col = 12
+row = 8
+name = "Korpus Longstreeta (z Wirginii)"
+strength = 10
+experience = 180
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 12
+row = 11
+name = "Dywizja Cleburne'a"
+strength = 10
+experience = 170
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 14
+row = 3
+name = "Korpus Hardeego (Missionary Ridge)"
+strength = 10
+experience = 150
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_rifled_art"
+faction = "confederacy"
+col = 12
+row = 2
+name = "Bateria Missionary Ridge"
+strength = 10
+experience = 140
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_raiders"
+faction = "confederacy"
+col = 14
+row = 10
+name = "Kawaleria Forresta"
+strength = 10
+experience = 170
+
+[[reinforcements]]
+turn = 4
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 8
+row = 0
+name = "Posiłki Granta i Shermana (z Missisipi)"
+strength = 10
+experience = 170
+is_core = false
+message = "POSIŁKI! Gen. Grant i Sherman przybywają pod Chattanoogę, przełamując blokadę zaopatrzenia!"
+
+[[weather_events]]
+turn = 5
+weather = "clear"
+message = "☀  Chmury nad Lookout Mountain ustępują — 'Bitwa ponad chmurami' rozstrzyga się w słońcu!"

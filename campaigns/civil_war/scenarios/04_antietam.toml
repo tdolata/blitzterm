@@ -1,0 +1,259 @@
+id = "antietam_1862"
+name = "Bitwa nad Antietam"
+date = "17 września 1862"
+location = "Maryland (Sharpsburg / Pole Kukurydzy / Krwawa Droga / Most Burnside'a)"
+briefing = "Najkrwawszy jeden dzień w historii Ameryki! Generał Robert E. Lee wkroczył do Marylandu i zajął pozycje za potokiem Antietam pod Sharpsburgiem. Uderz o świcie I Korpusem Hookera przez Pole Kukurydzy na Kościół Dunker, przełam centrum Konfederatów w Krwawej Drodze (Sunken Road) i sforsuj Most Burnside'a na południu — zanim lekka dywizja A.P. Hilla dotrze z Harpers Ferry (tura 5)!"
+historical_note = "17 września 1862 roku nad potokiem Antietam poległo i odniosło rany blisko 23 tys. żołnierzy w ciągu 12 godzin. Powstrzymanie inwazji Lee pozwoliło Lincolnowi ogłosić Proklamację Emancypacji."
+max_turns = 19
+major_victory_turns = 14
+player_prestige = 280
+enemy_prestige = 240
+prestige_per_turn = 45
+weather = "overcast"
+weather_changes = false
+next_on_major = "vicksburg_1863"
+next_on_minor = "fredericksburg_1862"
+
+# Mapa 22x16 (Potok Antietam N-S, Pole Kukurydzy, Kościół Dunker, Sunken Road, Most Burnside'a, Sharpsburg)
+map = [
+  "....f....+....r.......",
+  "...ff....+....r...h...",
+  "........t+...r=..hh...",
+  ".....f...+...r........",
+  "....ff...+..r....h....",
+  "......t..+..r...hh....",
+  ".........+..=.........",
+  "....h..h.+..r....h....",
+  "...hh.hC+++++++++C++++",
+  "....h....+..r....h....",
+  ".........+..r.........",
+  "......h..+..=....h....",
+  ".....hh..+..r...hh....",
+  "....f....+..r.........",
+  "...ff....+...r........",
+  ".........+...r........",
+]
+
+[[objectives]]
+col = 17
+row = 8
+name = "Sztab McClellana (Pry House)"
+owner = "union"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 8
+row = 2
+name = "Kościół Dunker (Pole Kukurydzy)"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 6
+row = 5
+name = "Krwawa Droga (Sunken Road)"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 12
+row = 11
+name = "Most Burnside'a"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 85
+
+[[objectives]]
+col = 7
+row = 8
+name = "Sharpsburg (Sztab Gen. Lee)"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+# === ARMIA POTOMAKU (MCCLELLAN) ===
+
+[[units]]
+unit_type = "us_iron_brigade"
+faction = "union"
+col = 12
+row = 1
+name = "I Korpus Hookera (Żelazna Brygada)"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 13
+row = 3
+name = "XII Korpus Mansfielda"
+strength = 10
+experience = 120
+is_core = true
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 15
+row = 6
+name = "II Korpus Sumnera (Sunken Road)"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 15
+row = 11
+name = "IX Korpus Burnside'a"
+strength = 10
+experience = 120
+is_core = true
+
+[[units]]
+unit_type = "us_sharpshooters"
+faction = "union"
+col = 14
+row = 8
+name = "Strzelcy V Korpusu Portera"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "us_cavalry"
+faction = "union"
+col = 16
+row = 9
+name = "Kawaleria Pleasontona"
+strength = 10
+experience = 110
+is_core = true
+
+[[units]]
+unit_type = "us_parrott_art"
+faction = "union"
+col = 16
+row = 7
+name = "Bateria Gwintowana na Wzgórzach"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "us_napoleon_art"
+faction = "union"
+col = 15
+row = 12
+name = "Artyleria IX Korpusu"
+strength = 10
+experience = 110
+is_core = false
+
+# === ARMIA PÓŁNOCNEJ WIRGINII (GEN. ROBERT E. LEE) ===
+
+[[units]]
+unit_type = "cs_stonewall_brigade"
+faction = "confederacy"
+col = 8
+row = 2
+name = "Korpus Jacksona (Kościół Dunker)"
+strength = 10
+experience = 180
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 9
+row = 3
+name = "Teksańska Brygada Hooda"
+strength = 10
+experience = 160
+entrenchment = 1
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 6
+row = 5
+name = "Dywizja D.H. Hilla (Sunken Road)"
+strength = 10
+experience = 150
+entrenchment = 3
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 7
+row = 8
+name = "Korpus Longstreeta (Sharpsburg)"
+strength = 10
+experience = 160
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_sharpshooters"
+faction = "confederacy"
+col = 11
+row = 11
+name = "Strzelcy z Georgii (Most Burnside'a)"
+strength = 9
+experience = 140
+entrenchment = 3
+
+[[units]]
+unit_type = "cs_cavalry"
+faction = "confederacy"
+col = 5
+row = 2
+name = "Kawaleria J.E.B. Stuarta"
+strength = 10
+experience = 160
+
+[[units]]
+unit_type = "cs_rifled_art"
+faction = "confederacy"
+col = 6
+row = 7
+name = "Artyleria Waszyngtońska CSA"
+strength = 10
+experience = 140
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_napoleon_art"
+faction = "confederacy"
+col = 9
+row = 11
+name = "Bateria Południowa (Toombs)"
+strength = 9
+experience = 120
+entrenchment = 2
+
+[[reinforcements]]
+turn = 5
+unit_type = "cs_stonewall_brigade"
+faction = "confederacy"
+col = 7
+row = 14
+name = "Lekka Dywizja A.P. Hilla (z Harpers Ferry)"
+strength = 10
+experience = 180
+message = "ALARM! Lekka Dywizja gen. A.P. Hilla dotarła forsownym marszem z Harpers Ferry na południową flankę!"
+
+[[weather_events]]
+turn = 4
+weather = "clear"
+message = "☀  Poranna mgła nad potokiem Antietam rozprasza się w słonecznym świetle."

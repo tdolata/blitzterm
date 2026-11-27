@@ -1,0 +1,260 @@
+id = "vicksburg_1863"
+name = "Oblężenie Vicksburga"
+date = "18 maja – 4 lipca 1863"
+location = "Missisipi (Zakole Missisipi / Vicksburg / Champion Hill)"
+briefing = "Klucz do rzeki Missisipi! Twierdza Vicksburg góruje na stromych skarpach nad ostrym zakolem rzeki, blokując żeglugę Unii. Po śmiałym manewrze okrążającym od południa armia gen. Granta odcina gen. Pembertona od wschodu, podczas gdy flotylla pancerników rzecznych adm. Portera (USS Benton, USS Cairo, USS Carondelet) prowadzi morderczy pojedynek z bateriami nadbrzeżnymi! Zdobądź Champion Hill, Big Black River oraz reduty i miasto Vicksburg, aby przeciąć Konfederację na pół!"
+historical_note = "4 lipca 1863 roku — dzień po klęsce Lee pod Gettysburgiem — twierdza Vicksburg skapitulowała przed Grantem, oddając Unii pełną kontrolę nad rzeką Missisipi."
+max_turns = 20
+major_victory_turns = 15
+player_prestige = 300
+enemy_prestige = 250
+prestige_per_turn = 45
+weather = "clear"
+weather_changes = false
+
+# Mapa 24x15 (Zakole Missisipi na zachodzie, skarpy i twierdza Vicksburg, rzeka Big Black, Champion Hill)
+map = [
+  "~~~r....................",
+  "~~~r.....h.....f........",
+  "~~~r....hF....ff........",
+  "~~~~r...hC+++++++t++++++",
+  "~~~~~r..hF.......+..r...",
+  "~~~~r....h.......+..r...",
+  "~~~r.............+..=...",
+  "~~r..............+..r...",
+  "~~r.....f........+..r...",
+  "~~r....ff....h...+..r...",
+  "~~~r........hhC+++++r...",
+  "~~~~r........h...+.r....",
+  "~~~~r........f...+r.....",
+  "~~~~r.....C++++++r......",
+  "~~~~r............r......",
+]
+
+[[objectives]]
+col = 10
+row = 13
+name = "Grand Gulf (Przyczółek Granta)"
+owner = "union"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 14
+row = 10
+name = "Champion Hill"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 17
+row = 3
+name = "Big Black River Bridge"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+[[objectives]]
+col = 9
+row = 2
+name = "Reduta Stockade (Północ)"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 9
+row = 3
+name = "Twierdza Vicksburg"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 160
+
+# === ARMIA TENNESSEE (GRANT) + ESKADRA MISSISIPI (ADM. PORTER) ===
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 11
+row = 13
+name = "XV Korpus Shermana"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 13
+row = 13
+name = "XVII Korpus McPhersona"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 15
+row = 13
+name = "XIII Korpus McClernanda"
+strength = 10
+experience = 130
+is_core = true
+
+[[units]]
+unit_type = "us_sharpshooters"
+faction = "union"
+col = 12
+row = 12
+name = "Strzelcy Illinois"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "us_repeating_cav"
+faction = "union"
+col = 16
+row = 12
+name = "Kawaleria Griersona"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "us_parrott_art"
+faction = "union"
+col = 10
+row = 12
+name = "Bateria Oblężnicza Granta"
+strength = 10
+experience = 140
+is_core = true
+
+[[units]]
+unit_type = "us_monitor"
+faction = "union"
+col = 3
+row = 3
+name = "USS Benton (Flagowy Adm. Portera)"
+strength = 10
+experience = 180
+is_core = true
+
+[[units]]
+unit_type = "us_city_ironclad"
+faction = "union"
+col = 3
+row = 5
+name = "USS Carondelet (Pancernik Rzeczny)"
+strength = 10
+experience = 150
+is_core = false
+
+[[units]]
+unit_type = "us_city_ironclad"
+faction = "union"
+col = 2
+row = 8
+name = "USS Pittsburgh (Pancernik Rzeczny)"
+strength = 10
+experience = 140
+is_core = false
+
+# === GARNIZON VICKSBURGA (PEMBERTON) ===
+
+[[units]]
+unit_type = "cs_earthwork"
+faction = "confederacy"
+col = 9
+row = 2
+name = "Reduta Stockade"
+strength = 10
+experience = 150
+entrenchment = 4
+
+[[units]]
+unit_type = "cs_earthwork"
+faction = "confederacy"
+col = 9
+row = 4
+name = "Baterie Nadbrzeżne Missisipi"
+strength = 10
+experience = 150
+entrenchment = 4
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 9
+row = 3
+name = "Garnizon Vicksburga (Pemberton)"
+strength = 10
+experience = 150
+entrenchment = 3
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 14
+row = 10
+name = "Dywizja Bowena (Champion Hill)"
+strength = 10
+experience = 150
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 17
+row = 3
+name = "Obrona Mostu Big Black River"
+strength = 10
+experience = 130
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_rifled_art"
+faction = "confederacy"
+col = 10
+row = 3
+name = "Ciężkie Działa Vicksburga"
+strength = 10
+experience = 140
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_ironclad_ram"
+faction = "confederacy"
+col = 4
+row = 4
+name = "CSS Arkansas (Taran Pancerny)"
+strength = 9
+experience = 150
+
+[[units]]
+unit_type = "cs_raiders"
+faction = "confederacy"
+col = 19
+row = 7
+name = "Kawaleria Wirtsa Adamsa"
+strength = 9
+experience = 130
+
+[[reinforcements]]
+turn = 6
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 22
+row = 3
+name = "Armia Odsieczowa Gen. Johnstona"
+strength = 10
+experience = 140
+message = "ALARM! Gen. Joseph E. Johnston próbuje przyjść z odsieczą Vicksburgowi od wschodu!"

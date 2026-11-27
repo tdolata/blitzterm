@@ -1,0 +1,246 @@
+id = "gettysburg_1863"
+name = "Bitwa pod Gettysburgiem"
+date = "1–3 lipca 1863"
+location = "Pensylwania (Gettysburg / Cemetery Ridge / Little Round Top)"
+briefing = "Punkt zwrotny Wojny Secesyjnej! Armia Północnej Wirginii gen. Lee uderza na Pensylwanię. Armia Potomaku gen. Meade'a obsadziła słynną pozycję 'haczyka na ryby' — od Culp's Hill przez Cmentarne Wzgórze (Cemetery Ridge) aż po skaliste Little Round Top! Utrzymaj wzgórza przeciwko zaciekłym szturmom Longstreeta i szarży Picketta (tura 5), a następnie przejdź do kontrataku, odbijając Gettysburg i Seminary Ridge!"
+historical_note = "1–3 lipca 1863 roku pod Gettysburgiem rozegrała się największa bitwa w historii Ameryki Północnej (~51 tys. strat). Załamanie szarży Picketta na Cemetery Ridge ostatecznie zatrzymało pochód Południa na Północ."
+max_turns = 20
+major_victory_turns = 15
+player_prestige = 300
+enemy_prestige = 260
+prestige_per_turn = 45
+weather = "clear"
+weather_changes = false
+next_on_major = "atlanta_1864"
+next_on_minor = "chickamauga_1863"
+
+# Mapa 24x16 (Seminary Ridge na zachodzie, Gettysburg, Culp's Hill, Cemetery Ridge, Little Round Top na wschodzie)
+map = [
+  "....f....+..............",
+  "...hh....+....f.........",
+  "...h.....C++++++........",
+  "...h.....+....hh........",
+  "...h.....+...hhh........",
+  "...h.....+...h+h........",
+  "...h.....+...h+.........",
+  "...h.....+...h+.........",
+  "...h....t+...h+.........",
+  "...h.....+...h+.........",
+  "...h....f+...h+.........",
+  "...h...ff+..hh+.........",
+  "...h.....+..hm+.........",
+  ".........+...h+.........",
+  ".........+....+.........",
+  ".........+....+.........",
+]
+
+[[objectives]]
+col = 14
+row = 4
+name = "Cemetery Hill (Sztab Meade'a)"
+owner = "union"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 90
+
+[[objectives]]
+col = 13
+row = 12
+name = "Little Round Top"
+owner = "union"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 9
+row = 2
+name = "Gettysburg"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 8
+row = 8
+name = "Sad Brzoskwiniowy (Peach Orchard)"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 85
+
+[[objectives]]
+col = 3
+row = 6
+name = "Seminary Ridge (Sztab Gen. Lee)"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 150
+
+# === ARMIA POTOMAKU (GEN. GEORGE MEADE) ===
+
+[[units]]
+unit_type = "us_iron_brigade"
+faction = "union"
+col = 14
+row = 3
+name = "I Korpus (Żelazna Brygada - Culp's Hill)"
+strength = 10
+experience = 200
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 13
+row = 6
+name = "II Korpus Hancocka (Cemetery Ridge)"
+strength = 10
+experience = 160
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 13
+row = 9
+name = "III Korpus Sicklesa"
+strength = 10
+experience = 130
+entrenchment = 1
+is_core = true
+
+[[units]]
+unit_type = "us_sharpshooters"
+faction = "union"
+col = 12
+row = 12
+name = "20. Pułk Maine (Chamberlain - Round Top)"
+strength = 10
+experience = 200
+entrenchment = 3
+is_core = true
+
+[[units]]
+unit_type = "us_repeating_cav"
+faction = "union"
+col = 15
+row = 11
+name = "Kawaleria Buforda i Custera"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "us_parrott_art"
+faction = "union"
+col = 14
+row = 6
+name = "Artyleria Rezerwowa Hunta (Cemetery)"
+strength = 10
+experience = 170
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "us_napoleon_art"
+faction = "union"
+col = 14
+row = 9
+name = "Bateria Cushinga (Angle)"
+strength = 10
+experience = 150
+entrenchment = 2
+is_core = false
+
+# === ARMIA PÓŁNOCNEJ WIRGINII (LEE, LONGSTREET, EWELL, HILL) ===
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 9
+row = 2
+name = "II Korpus Ewella (Gettysburg)"
+strength = 10
+experience = 160
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 6
+row = 5
+name = "III Korpus A.P. Hilla"
+strength = 10
+experience = 160
+
+[[units]]
+unit_type = "cs_stonewall_brigade"
+faction = "confederacy"
+col = 8
+row = 8
+name = "I Korpus Longstreeta (Dyw. Hooda)"
+strength = 10
+experience = 180
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 7
+row = 11
+name = "Dywizja McLawsa (Diabelska Jama)"
+strength = 10
+experience = 150
+
+[[units]]
+unit_type = "cs_sharpshooters"
+faction = "confederacy"
+col = 7
+row = 10
+name = "Strzelcy z Alabamy"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "cs_rifled_art"
+faction = "confederacy"
+col = 3
+row = 6
+name = "Wielka Bateria Alexandra (Seminary Ridge)"
+strength = 10
+experience = 170
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_napoleon_art"
+faction = "confederacy"
+col = 3
+row = 8
+name = "Bateria Polowa Longstreeta"
+strength = 10
+experience = 140
+entrenchment = 1
+
+[[units]]
+unit_type = "cs_cavalry"
+faction = "confederacy"
+col = 12
+row = 0
+name = "Kawaleria J.E.B. Stuarta"
+strength = 10
+experience = 170
+
+[[reinforcements]]
+turn = 5
+unit_type = "cs_stonewall_brigade"
+faction = "confederacy"
+col = 4
+row = 7
+name = "Dywizja Picketta (Szarża na Centrum!)"
+strength = 10
+experience = 200
+message = "ALARM! Świeża dywizja gen. George'a Picketta rusza z Seminary Ridge do słynnej szarży na Cemetery Ridge!"

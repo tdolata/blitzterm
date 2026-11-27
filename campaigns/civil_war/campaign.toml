@@ -1,0 +1,30 @@
+id = "civil_war"
+name = "Wojna Secesyjna"
+era = "XIX wiek — Wojna Przemysłowa"
+years = "1861–1865"
+description = "Poprowadź Armię Unii oraz flotyllę pancerników rzecznych przez rozgałęzioną kampanię Wojny Secesyjnej (7–11 bitew: Bull Run, Forty Henry i Donelson, Hampton Roads, Shiloh, Antietam, Fredericksburg, Vicksburg, Gettysburg, Chickamauga, Atlanta i finał pod Petersburgiem). Wielkie Zwycięstwa otwierają krótszą ścieżkę!"
+scenarios = [
+  "01_bull_run.toml",
+  "02_fort_donelson.toml",
+  "02b_hampton_roads.toml",
+  "03_shiloh.toml",
+  "04_antietam.toml",
+  "04b_fredericksburg.toml",
+  "05_vicksburg.toml",
+  "06_gettysburg.toml",
+  "06b_chickamauga.toml",
+  "07_atlanta.toml",
+  "08_petersburg.toml",
+]
+
+[player_faction]
+id = "union"
+name = "Unia (Stany Zjednoczone)"
+short = "USA"
+color = "blue"
+
+[enemy_faction]
+id = "confederacy"
+name = "Konfederacja (CSA)"
+short = "CSA"
+color = "red"

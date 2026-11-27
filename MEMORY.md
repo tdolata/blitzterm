@@ -80,8 +80,19 @@
   5. Bitwa pod Borodino (1812) — **23×15**, pogoda: `clear` (rajd Płatowa w t. 5; **rozgałęzienie:** Wielkie Zwycięstwo → Waterloo, Zwykłe → Lipsk!)
   5b. Bitwa Narodów pod Lipskiem (1813) — **25×14**, pogoda: `rain` (jesienne deszcze, Lipsk/Probstheida/Wachau/Möckern, posiłki Poniatowskiego t. 4 i Bernadotte'a t. 5 → Waterloo)
   6. Bitwa pod Waterloo (1815) — **21×13**, pogoda: `mud` (rozmokłe pola po nocnej ulewie, Prusacy Bülowa/Zietena w t. 6 i 8)
+- [x] **Wojna Secesyjna (1861–1865)** (`campaigns/civil_war/`) — **11 historycznie odwzorowanych bitew** (rozgałęziona kampania 7–11 bitew z 3 rozgałęzieniami, 24 historyczne typy jednostek USA/CSA z drzewkiem ulepszeń, operacje rzeczne/morskie `⚓`, historyczna pogoda `[[weather_events]]` oraz ilustracja `preview.jpg`):
+  1. I Bitwa nad Bull Run (1861) — **22×14**
+  2. Forty Henry i Donelson (1862) — **22×15**, `snow` → `mud`, pancerniki rzeczne Foote'a (`⚓`); **rozgałęzienie:** Wielkie → Shiloh, Zwykłe → Hampton Roads
+  2b. Hampton Roads i Półwysep (1862) — **24×14**, `overcast` → `rain`, pojedynek *USS Monitor* vs *CSS Virginia* (`⚓`) + desant gen. Woola
+  3. Bitwa pod Shiloh (1862) — **22×15**, `clear` → `rain` → `mud` → `clear`, kanonierki na Tennessee (`⚓`), posiłki Buella
+  4. Bitwa nad Antietam (1862) — **22×16**, `overcast` → `clear`, posiłki A.P. Hilla; **rozgałęzienie:** Wielkie → Vicksburg, Zwykłe → Fredericksburg
+  4b. Bitwa pod Fredericksburgiem (1862) — **22×14**, `overcast` → `clear`, Rappahannock i Marye's Heights
+  5. Oblężenie Vicksburga (1863) — **24×15**, zakole Missisipi + eskadra pancerników Portera (`⚓`) vs *CSS Arkansas*
+  6. Bitwa pod Gettysburgiem (1863) — **24×16**, Cemetery Ridge, Little Round Top, szarża Picketta; **rozgałęzienie:** Wielkie → Atlanta, Zwykłe → Chickamauga
+  6b. Chickamauga i Chattanooga (1863) — **23×15**, `overcast` → `clear`, Snodgrass Hill, Lookout Mountain, Missionary Ridge
+  7. Bitwa o Atlantę (1864) — **23×14**, `clear` → `rain` → `clear`, Peachtree Creek, Bald Hill, korpus Hardeego
+  8. Petersburg i Five Forks (1865) — **25×15**, `mud` → `clear`, okopy Petersburga, monitory na rzece James (`⚓`), kawaleria Sheridana
 - [ ] **Wojna Krymska (1853–1856)** (`campaigns/crimean/`) — planowana
-- [ ] **Wojna Secesyjna (1861–1865)** (`campaigns/civil_war/`) — planowana
 - [ ] **I Wojna Światowa (1914–1918)** (`campaigns/ww1/`) — planowana
 
 ---

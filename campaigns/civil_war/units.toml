@@ -1,0 +1,479 @@
+# Historyczne jednostki Wojny Secesyjnej (1861–1865)
+
+# === UNIA (STANY ZJEDNOCZONE — USA) ===
+
+[[units]]
+id = "us_volunteer_inf"
+name = "Ochotnicy Unii"
+short = "OCH"
+faction = "union"
+class = "infantry"
+cost = 85
+movement = 3
+spotting = 2
+range = 1
+ammo = 6
+soft_attack = 7
+hard_attack = 4
+defense = 7
+close_defense = 8
+initiative = 3
+can_capture = true
+upgrades_to = ["us_rifle_inf", "us_sharpshooters"]
+description = "Pułki ochotnicze z początku wojny uzbrojone w starsze muszkiety gładkolufowe."
+
+[[units]]
+id = "us_rifle_inf"
+name = "Piechota Gwintowana (Springfield)"
+short = "PIE"
+faction = "union"
+class = "infantry"
+cost = 115
+movement = 3
+spotting = 2
+range = 1
+ammo = 7
+soft_attack = 10
+hard_attack = 6
+defense = 9
+close_defense = 10
+initiative = 5
+can_capture = true
+upgrades_to = ["us_iron_brigade", "us_sharpshooters"]
+description = "Trzon Armii Unii uzbrojony w celne karabiny gwintowane Springfield wz. 1861 z pociskami Minié."
+
+[[units]]
+id = "us_sharpshooters"
+name = "Strzelcy Berdana (Sharps)"
+short = "STR"
+faction = "union"
+class = "skirmisher"
+cost = 140
+movement = 4
+spotting = 3
+range = 1
+ammo = 6
+soft_attack = 9
+hard_attack = 5
+defense = 8
+close_defense = 11
+initiative = 7
+can_capture = true
+upgrades_to = ["us_iron_brigade"]
+description = "Elitarni tyralierzy w zielonych mundurach z odtylcowymi karabinami Sharpsa. Znakomity zwiad."
+
+[[units]]
+id = "us_iron_brigade"
+name = "Żelazna Brygada (Elita)"
+short = "ŻEL"
+faction = "union"
+class = "elite_infantry"
+cost = 220
+movement = 3
+spotting = 2
+range = 1
+ammo = 7
+soft_attack = 13
+hard_attack = 8
+defense = 12
+close_defense = 13
+initiative = 7
+can_capture = true
+upgrades_to = []
+description = "Niezłomna brygada weteranów z Zachodu w czarnych kapeluszach Hardee."
+
+[[units]]
+id = "us_cavalry"
+name = "Kawaleria Unii"
+short = "KAW"
+faction = "union"
+class = "cavalry"
+cost = 130
+movement = 6
+spotting = 4
+range = 1
+ammo = 5
+soft_attack = 8
+hard_attack = 4
+defense = 6
+close_defense = 5
+initiative = 6
+can_capture = true
+upgrades_to = ["us_repeating_cav"]
+description = "Szybka jazda zwiadowcza i osłonowa zdolna walczyć pieszo lub w siodle."
+
+[[units]]
+id = "us_repeating_cav"
+name = "Kawaleria Spencera"
+short = "SPE"
+faction = "union"
+class = "cavalry"
+cost = 195
+movement = 6
+spotting = 4
+range = 1
+ammo = 6
+soft_attack = 12
+hard_attack = 7
+defense = 9
+close_defense = 8
+initiative = 8
+can_capture = true
+upgrades_to = []
+description = "Jazda uzbrojona w 7-strzałowe karabinki powtarzalne Spencera — zabójcza siła ognia w manewrze."
+
+[[units]]
+id = "us_napoleon_art"
+name = "Bateria 12-funt. Napoleon"
+short = "NAP"
+faction = "union"
+class = "artillery"
+cost = 175
+movement = 2
+spotting = 2
+range = 2
+ammo = 6
+soft_attack = 12
+hard_attack = 9
+defense = 4
+close_defense = 3
+initiative = 5
+can_capture = false
+upgrades_to = ["us_parrott_art", "us_horse_art"]
+description = "Brązowe haubicoarmaty gładkolufowe — niszczycielskie przeciw piechocie z bliskiego i średniego dystansu."
+
+[[units]]
+id = "us_parrott_art"
+name = "Działa Gwintowane Parrotta"
+short = "PAR"
+faction = "union"
+class = "artillery"
+cost = 225
+movement = 2
+spotting = 2
+range = 3
+ammo = 6
+soft_attack = 11
+hard_attack = 13
+defense = 4
+close_defense = 3
+initiative = 6
+can_capture = false
+upgrades_to = []
+description = "Dalekosiężna artyleria gwintowana krusząca fortyfikacje ziemne i pancerze z dystansu 3 heksów."
+
+[[units]]
+id = "us_horse_art"
+name = "Artyleria Konna Unii"
+short = "AKN"
+faction = "union"
+class = "artillery"
+cost = 165
+movement = 4
+spotting = 2
+range = 2
+ammo = 5
+soft_attack = 9
+hard_attack = 8
+defense = 4
+close_defense = 3
+initiative = 6
+can_capture = false
+upgrades_to = ["us_parrott_art"]
+description = "Lekkie baterie gwintowane 3-calowe towarzyszące korpusom kawalerii."
+
+[[units]]
+id = "us_timberclad"
+name = "Kanonierka Drewniana (Timberclad)"
+short = "KAN"
+faction = "union"
+class = "naval"
+cost = 180
+movement = 5
+spotting = 3
+range = 2
+ammo = 7
+soft_attack = 11
+hard_attack = 8
+defense = 7
+close_defense = 6
+initiative = 5
+is_hard_target = false
+can_capture = false
+upgrades_to = ["us_city_ironclad"]
+description = "Parowa kanonierka rzeczna z grubym dębowym poszyciem (np. USS Tyler, USS Lexington)."
+
+[[units]]
+id = "us_city_ironclad"
+name = "Pancernik Rzeczny typu City"
+short = "PAN"
+faction = "union"
+class = "naval"
+cost = 250
+movement = 4
+spotting = 3
+range = 2
+ammo = 8
+soft_attack = 13
+hard_attack = 12
+defense = 12
+close_defense = 10
+initiative = 6
+is_hard_target = true
+can_capture = false
+upgrades_to = ["us_monitor"]
+description = "Opancerzona żelazem kanonierka kazamatowa (np. USS Cairo, USS St. Louis) — taran na Missisipi."
+
+[[units]]
+id = "us_monitor"
+name = "Monitor Pancerny (USS Monitor)"
+short = "MON"
+faction = "union"
+class = "naval"
+cost = 310
+movement = 4
+spotting = 3
+range = 3
+ammo = 8
+soft_attack = 14
+hard_attack = 15
+defense = 15
+close_defense = 13
+initiative = 7
+is_hard_target = true
+can_capture = false
+upgrades_to = []
+description = "Niskoburtowy okręt pancerny z obrotową wieżą i ciężkimi działami Dahlgrena (zasięg 3)."
+
+# === KONFEDERACJA (CSA) ===
+
+[[units]]
+id = "cs_militia_inf"
+name = "Ochotnicy Południa"
+short = "OCH"
+faction = "confederacy"
+class = "infantry"
+cost = 80
+movement = 3
+spotting = 2
+range = 1
+ammo = 6
+soft_attack = 8
+hard_attack = 4
+defense = 7
+close_defense = 8
+initiative = 4
+can_capture = true
+description = "Brawurowi ochotnicy Konfederacji z początku wojny."
+
+[[units]]
+id = "cs_rebel_inf"
+name = "Piechota Konfederacji"
+short = "CSA"
+faction = "confederacy"
+class = "infantry"
+cost = 110
+movement = 3
+spotting = 2
+range = 1
+ammo = 6
+soft_attack = 10
+hard_attack = 6
+defense = 9
+close_defense = 10
+initiative = 6
+can_capture = true
+description = "Zahartowana piechota Południa słynąca z zaciekłych szturmów z okrzykiem Rebel Yell."
+
+[[units]]
+id = "cs_sharpshooters"
+name = "Strzelcy Whitwortha"
+short = "STR"
+faction = "confederacy"
+class = "skirmisher"
+cost = 135
+movement = 4
+spotting = 3
+range = 1
+ammo = 6
+soft_attack = 9
+hard_attack = 5
+defense = 8
+close_defense = 11
+initiative = 7
+can_capture = true
+description = "Snajperzy i tyralierzy Południa z precyzyjnymi karabinami Whitwortha."
+
+[[units]]
+id = "cs_stonewall_brigade"
+name = "Brygada Stonewall / Teksańczycy"
+short = "STW"
+faction = "confederacy"
+class = "elite_infantry"
+cost = 215
+movement = 3
+spotting = 2
+range = 1
+ammo = 7
+soft_attack = 13
+hard_attack = 8
+defense = 12
+close_defense = 13
+initiative = 8
+can_capture = true
+description = "Elitarne brygady szturmowe Konfederacji (Brygada Stonewall Jacksona, Teksańska Brygada Hooda)."
+
+[[units]]
+id = "cs_cavalry"
+name = "Kawaleria Stuarta"
+short = "KAW"
+faction = "confederacy"
+class = "cavalry"
+cost = 135
+movement = 6
+spotting = 4
+range = 1
+ammo = 5
+soft_attack = 9
+hard_attack = 5
+defense = 7
+close_defense = 5
+initiative = 8
+can_capture = true
+description = "Znakomita lekka kawaleria Południa do rajdów na tyły i rozpoznania."
+
+[[units]]
+id = "cs_raiders"
+name = "Rajdowcy Forresta"
+short = "RAJ"
+faction = "confederacy"
+class = "cavalry"
+cost = 185
+movement = 6
+spotting = 4
+range = 1
+ammo = 6
+soft_attack = 11
+hard_attack = 6
+defense = 8
+close_defense = 7
+initiative = 8
+can_capture = true
+description = "Mobilna jazda konno-piesza gen. Forresta uderzająca tam, gdzie wróg najmniej się spodziewa."
+
+[[units]]
+id = "cs_napoleon_art"
+name = "Bateria Polowa CSA"
+short = "ART"
+faction = "confederacy"
+class = "artillery"
+cost = 170
+movement = 2
+spotting = 2
+range = 2
+ammo = 6
+soft_attack = 11
+hard_attack = 9
+defense = 4
+close_defense = 3
+initiative = 5
+can_capture = false
+description = "Baterie 12-funtowe wspierające obronę i kontrataki Konfederacji."
+
+[[units]]
+id = "cs_rifled_art"
+name = "Działa Gwintowane CSA"
+short = "GWN"
+faction = "confederacy"
+class = "artillery"
+cost = 215
+movement = 2
+spotting = 2
+range = 3
+ammo = 6
+soft_attack = 11
+hard_attack = 12
+defense = 4
+close_defense = 3
+initiative = 6
+can_capture = false
+description = "Dalekosiężne działa gwintowane Whitwortha i Parrotta."
+
+[[units]]
+id = "cs_horse_art"
+name = "Artyleria Konna Pelhama"
+short = "AKN"
+faction = "confederacy"
+class = "artillery"
+cost = 160
+movement = 4
+spotting = 2
+range = 2
+ammo = 5
+soft_attack = 9
+hard_attack = 7
+defense = 4
+close_defense = 3
+initiative = 6
+can_capture = false
+description = "Szybkie baterie towarzyszące kawalerii Stuarta."
+
+[[units]]
+id = "cs_gunboat"
+name = "Kanonierka Rzeczna CSA"
+short = "KAN"
+faction = "confederacy"
+class = "naval"
+cost = 175
+movement = 5
+spotting = 3
+range = 2
+ammo = 6
+soft_attack = 10
+hard_attack = 8
+defense = 7
+close_defense = 6
+initiative = 5
+is_hard_target = false
+can_capture = false
+description = "Uzbrojony parowiec rzeczny Konfederacji (tzw. cottonclad)."
+
+[[units]]
+id = "cs_ironclad_ram"
+name = "Taran Pancerny (CSS Virginia)"
+short = "TAR"
+faction = "confederacy"
+class = "naval"
+cost = 290
+movement = 4
+spotting = 3
+range = 2
+ammo = 7
+soft_attack = 13
+hard_attack = 14
+defense = 14
+close_defense = 12
+initiative = 6
+is_hard_target = true
+can_capture = false
+description = "Ciężko opancerzony taran kazamatowy Południa (CSS Virginia, CSS Arkansas)."
+
+[[units]]
+id = "cs_earthwork"
+name = "Fort / Bateria Nadbrzeżna"
+short = "FRT"
+faction = "confederacy"
+class = "fortification"
+cost = 0
+movement = 0
+spotting = 3
+range = 2
+ammo = 8
+soft_attack = 9
+hard_attack = 11
+defense = 13
+close_defense = 13
+initiative = 6
+is_hard_target = true
+can_capture = false
+description = "Ciężkie fortyfikacje ziemne z działami nadbrzeżnymi zdolne prowadzić pojedynek z pancernikami."

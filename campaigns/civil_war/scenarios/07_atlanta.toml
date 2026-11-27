@@ -1,0 +1,240 @@
+id = "atlanta_1864"
+name = "Bitwa o Atlantę"
+date = "20–22 lipca 1864"
+location = "Georgia (Peachtree Creek / Decatur / Bald Hill / Atlanta)"
+briefing = "Marsz gen. Shermana na serce Georgii! Po odsunięciu ostrożnego Johnstona, nowy dowódca Konfederacji gen. John Bell Hood rzuca gwałtowne kontrataki pod Peachtree Creek i na wschodnie skrzydło pod Bald Hill. Odeprzyj szturm Hardeego na flankę Armii Tennessee, utrzymaj Decatur i przełam pierścień fortyfikacji ziemnych wokół węzła kolejowego Atlanta!"
+historical_note = "Upadek Atlanty we wrześniu 1864 roku rozbił zaplecze przemysłowe Południa, zapewnił reelekcję Abrahama Lincolna i otworzył drogę do Marszu Shermana ku Morzu."
+max_turns = 19
+major_victory_turns = 14
+player_prestige = 310
+enemy_prestige = 260
+prestige_per_turn = 50
+weather = "clear"
+weather_changes = false
+
+# Mapa 23x14 (Peachtree Creek na północy, Decatur na wschodzie, Bald Hill, ufortyfikowana Atlanta na zachodzie)
+map = [
+  "....r.....r..r.........",
+  "...r..rr===rr..f.......",
+  "..r..r....+...ff.......",
+  "....r.....+............",
+  "....+..hF.+.....f......",
+  "++++C++h..+...h.+..t+++",
+  "....+..F..+..hh.+..+...",
+  "....+..h..+++++.+..+...",
+  "....+.....+..h..+..+...",
+  "....+..F..+.....++++...",
+  "....+.....+..f.........",
+  "....+.....+.ff.........",
+  "....+.....+............",
+  "....+.....+............",
+]
+
+[[objectives]]
+col = 19
+row = 5
+name = "Decatur (Baza Shermana)"
+owner = "union"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 13
+row = 6
+name = "Bald Hill (Leggett's Hill)"
+owner = "union"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 8
+row = 4
+name = "Umocnienia Peachtree"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 7
+row = 9
+name = "Linia Kolejowa Macon"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 4
+row = 5
+name = "Atlanta (Węzeł Kolejowy)"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 160
+
+# === GRUPA ARMII SHERMANA ===
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 10
+row = 2
+name = "Armia Cumberland (Thomas - Peachtree)"
+strength = 10
+experience = 180
+is_core = true
+
+[[units]]
+unit_type = "us_iron_brigade"
+faction = "union"
+col = 13
+row = 6
+name = "XVII Korpus Blaira (Bald Hill)"
+strength = 10
+experience = 190
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 15
+row = 5
+name = "XV Korpus Logana (Armia Tennessee)"
+strength = 10
+experience = 170
+is_core = true
+
+[[units]]
+unit_type = "us_sharpshooters"
+faction = "union"
+col = 16
+row = 7
+name = "XXIII Korpus Schofielda"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "us_repeating_cav"
+faction = "union"
+col = 18
+row = 6
+name = "Kawaleria Garrarda (Decatur)"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "us_parrott_art"
+faction = "union"
+col = 14
+row = 5
+name = "Artyleria Oblężnicza Shermana"
+strength = 10
+experience = 160
+is_core = true
+
+[[units]]
+unit_type = "us_horse_art"
+faction = "union"
+col = 12
+row = 3
+name = "Bateria Konna Armii Cumberland"
+strength = 10
+experience = 140
+is_core = false
+
+# === ARMIA TENNESSEE CSA (GEN. JOHN BELL HOOD) ===
+
+[[units]]
+unit_type = "cs_earthwork"
+faction = "confederacy"
+col = 8
+row = 4
+name = "Fort Peachtree Creek"
+strength = 10
+experience = 150
+entrenchment = 4
+
+[[units]]
+unit_type = "cs_earthwork"
+faction = "confederacy"
+col = 7
+row = 6
+name = "Szańce Wschodnie Atlanty"
+strength = 10
+experience = 150
+entrenchment = 4
+
+[[units]]
+unit_type = "cs_earthwork"
+faction = "confederacy"
+col = 7
+row = 9
+name = "Reduta Kolejowa (Macon)"
+strength = 10
+experience = 150
+entrenchment = 4
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 4
+row = 5
+name = "Garnizon Atlanty (Hood)"
+strength = 10
+experience = 160
+entrenchment = 3
+
+[[units]]
+unit_type = "cs_stonewall_brigade"
+faction = "confederacy"
+col = 10
+row = 8
+name = "Korpus Cheathama"
+strength = 10
+experience = 180
+
+[[units]]
+unit_type = "cs_rifled_art"
+faction = "confederacy"
+col = 6
+row = 5
+name = "Ciężka Bateria Atlanty"
+strength = 10
+experience = 150
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_raiders"
+faction = "confederacy"
+col = 17
+row = 9
+name = "Kawaleria Wheelera (Rajd na Decatur)"
+strength = 10
+experience = 160
+
+[[reinforcements]]
+turn = 4
+unit_type = "cs_stonewall_brigade"
+faction = "confederacy"
+col = 13
+row = 12
+name = "Korpus Hardeego (Nocny Marsz Oskrzydl.)"
+strength = 10
+experience = 180
+message = "ALARM! Korpus gen. Hardeego wyszedł z lasów na południu, uderzając na odsłoniętą flankę pod Bald Hill!"
+
+[[weather_events]]
+turn = 7
+weather = "rain"
+message = "🌧  Letnia burza nad Georgią zalewa okopy wokół Atlanty!"
+
+[[weather_events]]
+turn = 11
+weather = "clear"
+message = "☀  Burza mija — nad Atlantą znowu świeci słońce."

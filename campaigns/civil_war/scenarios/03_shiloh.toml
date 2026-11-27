@@ -1,0 +1,251 @@
+id = "shiloh_1862"
+name = "Bitwa pod Shiloh"
+date = "6–7 kwietnia 1862"
+location = "Tennessee (Pittsburg Landing / Kościół Shiloh / Gniazdo Szerszeni)"
+briefing = "Zaskakujące uderzenie Konfederatów gen. A.S. Johnstona i Beauregarda na obóz Granta nad rzeką Tennessee! Utrzymaj przyczółek Pittsburg Landing i kluczową pozycję w 'Gnieździe Szerszeni' (Hornet's Nest), osłaniając linię ogniem kanonierek USS Lexington i USS Tyler z rzeki Tennessee. Przetrwaj pierwszy dzień i nocną ulewę — w turze 4 przez rzekę przeprawi się Armia Ohio gen. Buella, umożliwiając kontrofensywę aż po Kościół Shiloh!"
+historical_note = "6–7 kwietnia 1862 roku pod Shiloh padło ponad 23 tys. żołnierzy — więcej niż we wszystkich wcześniejszych wojnach USA razem wziętych. Ogień kanonierek z rzeki Tennessee i przybycie Buella uratowały Granta."
+max_turns = 19
+major_victory_turns = 14
+player_prestige = 270
+enemy_prestige = 230
+prestige_per_turn = 45
+weather = "clear"
+weather_changes = false
+
+# Mapa 22x15 (Rzeka Tennessee na wschodzie, Pittsburg Landing, Gniazdo Szerszeni, Kościół Shiloh)
+map = [
+  "....ff...........r~~~~",
+  "...fff....f.....Cr~~~~",
+  ".........ff..h...+r~~~",
+  "....f.......hh...+r~~~",
+  "...ff..t++++++...+r~~~",
+  ".......+..f......r~~~~",
+  "...f...+..ff..h..r~~~~",
+  "..ff...+..h..hh..r~~~~",
+  ".......+.hh......r~~~~",
+  "....f..+..s.....r~~~~~",
+  "...ff..+..ss....r~~~~~",
+  ".......++++t+++r~~~~~~",
+  "....f..+.......r~~~~~~",
+  "...ff..C.......r~~~~~~",
+  ".......+.......r~~~~~~",
+]
+
+[[objectives]]
+col = 16
+row = 1
+name = "Pittsburg Landing (Port Unii)"
+owner = "union"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 7
+row = 4
+name = "Gniazdo Szerszeni (Hornet's Nest)"
+owner = "union"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 11
+row = 11
+name = "Staw Krwawy (Peach Orchard)"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 85
+
+[[objectives]]
+col = 7
+row = 13
+name = "Kościół Shiloh (Sztab CSA)"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+# === ARMIA TENNESSEE (GRANT) + KANONIERKI ===
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 7
+row = 4
+name = "Dywizja Prentissa (Gniazdo Szerszeni)"
+strength = 10
+experience = 110
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 11
+row = 4
+name = "Dywizja Shermana"
+strength = 10
+experience = 130
+entrenchment = 1
+is_core = true
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 13
+row = 3
+name = "Dywizja McClernanda"
+strength = 10
+experience = 110
+is_core = true
+
+[[units]]
+unit_type = "us_sharpshooters"
+faction = "union"
+col = 14
+row = 6
+name = "Dywizja Hurlbuta"
+strength = 10
+experience = 100
+is_core = true
+
+[[units]]
+unit_type = "us_napoleon_art"
+faction = "union"
+col = 15
+row = 2
+name = "Ostatnia Linia Artylerii Granta"
+strength = 10
+experience = 120
+entrenchment = 1
+is_core = true
+
+[[units]]
+unit_type = "us_timberclad"
+faction = "union"
+col = 18
+row = 4
+name = "USS Lexington (Rzeka Tennessee)"
+strength = 10
+experience = 120
+is_core = false
+
+[[units]]
+unit_type = "us_timberclad"
+faction = "union"
+col = 17
+row = 8
+name = "USS Tyler (Rzeka Tennessee)"
+strength = 10
+experience = 120
+is_core = false
+
+# === ARMIA MISSISIPI (JOHNSTON & BEAUREGARD) ===
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 6
+row = 8
+name = "Korpus Hardeego"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 9
+row = 8
+name = "Korpus Bragga"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "cs_stonewall_brigade"
+faction = "confederacy"
+col = 11
+row = 11
+name = "Korpus Polka (Szturm na Sad)"
+strength = 10
+experience = 150
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 7
+row = 13
+name = "Rezerwa Breckinridge'a (Shiloh)"
+strength = 10
+experience = 120
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_cavalry"
+faction = "confederacy"
+col = 13
+row = 10
+name = "Kawaleria Forresta"
+strength = 10
+experience = 140
+
+[[units]]
+unit_type = "cs_napoleon_art"
+faction = "confederacy"
+col = 8
+row = 10
+name = "Wielka Bateria Rugglesa (62 działa)"
+strength = 10
+experience = 130
+entrenchment = 1
+
+[[units]]
+unit_type = "cs_sharpshooters"
+faction = "confederacy"
+col = 4
+row = 9
+name = "Strzelcy Cleburne'a"
+strength = 10
+experience = 130
+
+# === POSIŁKI ARMII OHIO (GEN. BUELL) ===
+
+[[reinforcements]]
+turn = 4
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 15
+row = 1
+name = "Armia Ohio (Dywizja Nelsona - Buell)"
+strength = 10
+experience = 120
+is_core = false
+message = "POSIŁKI! Świeże dywizje Armii Ohio gen. Buella lądują w Pittsburg Landing — czas na kontrofensywę!"
+
+[[reinforcements]]
+turn = 5
+unit_type = "us_iron_brigade"
+faction = "union"
+col = 16
+row = 2
+name = "Dywizja Crittendena (Buell)"
+strength = 10
+experience = 140
+is_core = false
+message = "POSIŁKI! Kolejna dywizja Armii Ohio wchodzi do walki na brzegu Tennessee!"
+
+[[weather_events]]
+turn = 4
+weather = "rain"
+message = "🌧  Nocna ulewa zalewa pole bitwy pod Shiloh!"
+
+[[weather_events]]
+turn = 7
+weather = "mud"
+message = "🟤 Deszcz ustaje, ale leśne drogi wokół Shiloh zamieniły się w błoto!"
+
+[[weather_events]]
+turn = 11
+weather = "clear"
+message = "☀  Słońce osusza pole bitwy drugiego dnia starcia."

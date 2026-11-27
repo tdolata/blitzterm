@@ -2043,10 +2043,18 @@ mod tests {
         }
     }
 
+    fn campaign_by_id(id: &str) -> LoadedCampaign {
+        load_all_campaigns(Path::new("campaigns"))
+            .expect("campaigns must load")
+            .into_iter()
+            .find(|c| c.meta.id == id)
+            .unwrap_or_else(|| panic!("campaign {} must exist", id))
+    }
+
     #[test]
     fn test_gameplay_loop_fow_purchase_and_ai() {
-        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
-        let mut game = GameState::new(campaigns[0].clone(), 0, None);
+        let camp = campaign_by_id("napoleonic");
+        let mut game = GameState::new(camp.clone(), 0, None);
 
         // FoW should reveal some hexes but not the whole map
         assert!(!game.visible_hexes.is_empty());
@@ -2069,7 +2077,7 @@ mod tests {
         // Core army carryover (only core units carry over; scenario auxiliaries deploy alongside them)
         let core = game.extract_core_army();
         assert!(!core.is_empty());
-        let next_battle = GameState::new_with_core(campaigns[0].clone(), 1, Some(&core), Some(500));
+        let next_battle = GameState::new_with_core(camp.clone(), 1, Some(&core), Some(500));
         assert_eq!(
             next_battle
                 .units
@@ -2085,22 +2093,26 @@ mod tests {
                 .any(|u| u.side == Side::Player && !u.is_core),
             "expected at least one auxiliary unit in scenario 2"
         );
-        for ut in &campaigns[0].unit_list {
-            for target in &ut.upgrades_to {
-                assert!(
-                    campaigns[0].unit_types.contains_key(target),
-                    "invalid upgrade target {} on {}",
-                    target,
-                    ut.id
-                );
+        // Validate upgrade chains for ALL campaigns (Napoleonic + Civil War + future)
+        for c in load_all_campaigns(Path::new("campaigns")).unwrap() {
+            for ut in &c.unit_list {
+                for target in &ut.upgrades_to {
+                    assert!(
+                        c.unit_types.contains_key(target),
+                        "invalid upgrade target {} on {} in {}",
+                        target,
+                        ut.id,
+                        c.meta.id
+                    );
+                }
             }
         }
     }
 
     #[test]
     fn test_river_stops_movement_and_double_attack_blocked() {
-        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
-        let mut game = GameState::new(campaigns[0].clone(), 0, None);
+        let camp = campaign_by_id("napoleonic");
+        let mut game = GameState::new(camp.clone(), 0, None);
         game.fow_enabled = false;
 
         // Place a cavalry unit on (4, 1) next to river column 5 in Austerlitz
@@ -2136,7 +2148,7 @@ mod tests {
 
         // Save/Load battle roundtrip
         let saved = game.to_saved_state();
-        let restored = GameState::from_saved_state(campaigns[0].clone(), saved);
+        let restored = GameState::from_saved_state(camp, saved);
         assert_eq!(restored.turn, game.turn);
         assert_eq!(restored.units.len(), game.units.len());
         assert_eq!(restored.player_prestige, game.player_prestige);
@@ -2144,8 +2156,8 @@ mod tests {
 
     #[test]
     fn test_undo_move_works_and_ambush_blocks_undo() {
-        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
-        let mut game = GameState::new(campaigns[0].clone(), 0, None);
+        let camp = campaign_by_id("napoleonic");
+        let mut game = GameState::new(camp, 0, None);
 
         // Pick a player unit, move it, and undo
         let uid = game
@@ -2174,8 +2186,8 @@ mod tests {
 
     #[test]
     fn test_defensive_artillery_support() {
-        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
-        let mut game = GameState::new(campaigns[0].clone(), 0, None);
+        let camp = campaign_by_id("napoleonic");
+        let mut game = GameState::new(camp, 0, None);
         game.fow_enabled = false;
 
         // Place a player infantry adjacent to an enemy infantry backed by an adjacent enemy artillery
@@ -2229,8 +2241,8 @@ mod tests {
 
     #[test]
     fn test_panzer_general_universal_mechanics() {
-        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
-        let mut game = GameState::new(campaigns[0].clone(), 0, None);
+        let nap = campaign_by_id("napoleonic");
+        let mut game = GameState::new(nap.clone(), 0, None);
         game.fow_enabled = false;
 
         // 1. Deployment phase: redeploy/swap player unit inside deployment zone
@@ -2270,7 +2282,7 @@ mod tests {
         game.move_unit(recon_id, hop2).expect("recon hop 2");
 
         // 3. Supply / Encirclement (0 enemies = 100%, 1 enemy = 50%, 2 enemies = 0% blocks reinforce)
-        let mut game2 = GameState::new(campaigns[0].clone(), 0, None);
+        let mut game2 = GameState::new(nap.clone(), 0, None);
         game2.fow_enabled = false;
         let u_id = game2.units.iter().find(|u| u.side == Side::Player).unwrap().id;
         let enemies: Vec<u32> = game2.units.iter().filter(|u| u.side == Side::Enemy).map(|u| u.id).collect();
@@ -2305,7 +2317,7 @@ mod tests {
             experience: 300,
         }];
         assert_eq!(over_core[0].max_overstrength(), 13);
-        let os_battle = GameState::new_with_core(campaigns[0].clone(), 1, Some(&over_core), Some(500));
+        let os_battle = GameState::new_with_core(nap.clone(), 1, Some(&over_core), Some(500));
         let deployed_os = os_battle
             .units
             .iter()
@@ -2314,16 +2326,16 @@ mod tests {
         assert_eq!(deployed_os.strength, 12);
 
         // 6. Branching campaign routing
-        let mut branch_game = GameState::new(campaigns[0].clone(), 0, None);
-        branch_game.scenario.next_on_major = Some(campaigns[0].scenarios[2].id.clone());
-        branch_game.scenario.next_on_minor = Some(campaigns[0].scenarios[1].id.clone());
+        let mut branch_game = GameState::new(nap.clone(), 0, None);
+        branch_game.scenario.next_on_major = Some(nap.scenarios[2].id.clone());
+        branch_game.scenario.next_on_minor = Some(nap.scenarios[1].id.clone());
         branch_game.outcome = ScenarioOutcome::MajorVictory;
         assert_eq!(branch_game.next_scenario_index(), Some(2));
         branch_game.outcome = ScenarioOutcome::MinorVictory;
         assert_eq!(branch_game.next_scenario_index(), Some(1));
 
         // 7. Scripted historical weather transitions between turns (Austerlitz: Overcast -> Clear on turn 4)
-        let mut w_game = GameState::new(campaigns[0].clone(), 0, None);
+        let mut w_game = GameState::new(nap, 0, None);
         assert_eq!(w_game.weather, Weather::Overcast);
         w_game.end_enemy_turn(); // turn 2
         assert_eq!(w_game.weather, Weather::Overcast);
@@ -2333,12 +2345,34 @@ mod tests {
         w_game.end_enemy_turn(); // turn 4 -> Sun of Austerlitz!
         assert_eq!(w_game.weather, Weather::Clear);
 
-        // 8. Naval movement rules (Water=1, River/Bridge=2, Land=impassable)
+        // 8. Naval movement rules (Water=1, River/Bridge=2, Land=impassable) & Civil War Hampton Roads monitor
         assert_eq!(TerrainType::Water.move_cost(UnitClass::Naval), Some(1));
         assert_eq!(TerrainType::River.move_cost(UnitClass::Naval), Some(2));
         assert_eq!(TerrainType::Bridge.move_cost(UnitClass::Naval), Some(2));
         assert_eq!(TerrainType::Clear.move_cost(UnitClass::Naval), None);
         assert_eq!(TerrainType::Forest.move_cost(UnitClass::Naval), None);
         assert_eq!(TerrainType::Fort.move_cost(UnitClass::Naval), None);
+
+        let cw = campaign_by_id("civil_war");
+        let hr_idx = cw
+            .scenarios
+            .iter()
+            .position(|s| s.id == "hampton_roads_1862")
+            .expect("hampton_roads_1862 must exist");
+        let hr = GameState::new(cw, hr_idx, None);
+        let monitor_id = hr
+            .units
+            .iter()
+            .find(|u| u.type_id == "us_monitor")
+            .expect("USS Monitor must be present")
+            .id;
+        let naval_reach = hr.reachable_for_unit(monitor_id);
+        assert!(!naval_reach.is_empty(), "USS Monitor must be able to sail in Hampton Roads");
+        assert!(
+            naval_reach
+                .keys()
+                .all(|&h| hr.terrain_at(h).move_cost(UnitClass::Naval).is_some()),
+            "Naval unit must never reach land hexes"
+        );
     }
 }

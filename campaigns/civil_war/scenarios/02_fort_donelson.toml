@@ -1,0 +1,237 @@
+id = "fort_donelson_1862"
+name = "Forty Henry i Donelson"
+date = "6–16 lutego 1862"
+location = "Tennessee (Rzeki Tennessee i Cumberland / Dover)"
+briefing = "Pierwsza wielka operacja połączona armii lądowej gen. Granta i flotylli pancerników rzecznych komodora Foote'a! Wykorzystaj nowe pancerniki rzeczne typu City (USS St. Louis, USS Carondelet) oraz drewnianą kanonierkę na rzekach Tennessee i Cumberland, aby uciszyć baterie nadbrzeżne Konfederatów, a piechotą okrąż Fort Donelson i Dover w zimowej śnieżycy! Wielkie Zwycięstwo otwiera prostą drogę w głąb Tennessee pod Shiloh."
+historical_note = "W lutym 1862 roku gen. Ulysses S. Grant zdobył Fort Henry i Fort Donelson, żądając słynnej 'bezwarunkowej kapitulacji' (Unconditional Surrender) i otwierając Unii drogi wodne w głąb Południa."
+max_turns = 18
+major_victory_turns = 13
+player_prestige = 260
+enemy_prestige = 210
+prestige_per_turn = 40
+weather = "snow"
+weather_changes = false
+next_on_major = "shiloh_1862"
+next_on_minor = "hampton_roads_1862"
+
+# Mapa 22x15 (Rzeka Tennessee na zachodzie, rzeka Cumberland na wschodzie, Forty Henry i Donelson)
+map = [
+  "~~r.............r~~~~~",
+  "~~r...C+........r~~~~~",
+  "~~r....+..f.....r~~~~~",
+  "~~r....+..ff....r~~~~~",
+  "~~r....+........r~~~~~",
+  "~~rF...+....f...r~~~~~",
+  "~~r....+...ff..Fr~~~~~",
+  "~~r....+.......hr~~~~~",
+  "~~r....++++++h++r~~~~~",
+  "~~r....f.....h.Cr~~~~~",
+  "~~r...ff.....f..r~~~~~",
+  "~~r..........f..r~~~~~",
+  "~~r.....t.......r~~~~~",
+  "~~r.............r~~~~~",
+  "~~r.............r~~~~~",
+]
+
+[[objectives]]
+col = 6
+row = 1
+name = "Przyczółek Granta (Port)"
+owner = "union"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 3
+row = 5
+name = "Fort Henry (nad Tennessee)"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+[[objectives]]
+col = 15
+row = 6
+name = "Fort Donelson (Baterie Rzeczne)"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 110
+
+[[objectives]]
+col = 15
+row = 9
+name = "Dover (Sztab CSA)"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+[[objectives]]
+col = 8
+row = 12
+name = "Trakt na Nashville"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 75
+
+# === ARMIA GRANTA I FLOTYLLA RZECZNA FOOTE'A ===
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 6
+row = 2
+name = "1. Dywizja (Gen. C.F. Smith)"
+strength = 10
+experience = 100
+is_core = true
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 8
+row = 2
+name = "2. Dywizja (Gen. McClernand)"
+strength = 10
+experience = 100
+is_core = true
+
+[[units]]
+unit_type = "us_sharpshooters"
+faction = "union"
+col = 5
+row = 3
+name = "3. Dywizja (Gen. Lew Wallace)"
+strength = 10
+experience = 100
+is_core = true
+
+[[units]]
+unit_type = "us_cavalry"
+faction = "union"
+col = 9
+row = 3
+name = "Kawaleria Illinois"
+strength = 10
+experience = 90
+is_core = true
+
+[[units]]
+unit_type = "us_napoleon_art"
+faction = "union"
+col = 7
+row = 1
+name = "Bateria Polowa Granta"
+strength = 10
+experience = 100
+is_core = true
+
+[[units]]
+unit_type = "us_city_ironclad"
+faction = "union"
+col = 1
+row = 2
+name = "USS St. Louis (Komodor Foote)"
+strength = 10
+experience = 120
+is_core = true
+
+[[units]]
+unit_type = "us_city_ironclad"
+faction = "union"
+col = 18
+row = 2
+name = "USS Carondelet (Cumberland)"
+strength = 10
+experience = 120
+is_core = false
+
+[[units]]
+unit_type = "us_timberclad"
+faction = "union"
+col = 19
+row = 3
+name = "USS Tyler (Kanonierka)"
+strength = 10
+experience = 100
+is_core = false
+
+# === GARNIZON KONFEDERACJI (FLOYD, PILLOW, BUCKNER, FORREST) ===
+
+[[units]]
+unit_type = "cs_earthwork"
+faction = "confederacy"
+col = 3
+row = 5
+name = "Bateria Fortu Henry (Tilghman)"
+strength = 9
+experience = 80
+entrenchment = 3
+
+[[units]]
+unit_type = "cs_earthwork"
+faction = "confederacy"
+col = 15
+row = 6
+name = "Baterie Nadbrzeżne Fortu Donelson"
+strength = 10
+experience = 120
+entrenchment = 4
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 13
+row = 7
+name = "Dywizja Bucknera"
+strength = 10
+experience = 100
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 13
+row = 9
+name = "Dywizja Pillowa (Próba Wyłomu)"
+strength = 10
+experience = 100
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_militia_inf"
+faction = "confederacy"
+col = 15
+row = 9
+name = "Garnizon Dover"
+strength = 10
+experience = 80
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_raiders"
+faction = "confederacy"
+col = 8
+row = 12
+name = "Kawaleria Nathana B. Forresta"
+strength = 10
+experience = 150
+
+[[units]]
+unit_type = "cs_napoleon_art"
+faction = "confederacy"
+col = 14
+row = 8
+name = "Artyleria Polowa Donelson"
+strength = 9
+experience = 90
+entrenchment = 2
+
+[[weather_events]]
+turn = 6
+weather = "mud"
+message = "🟤 Śnieżyca ustaje, lecz odwilż zamienia drogi wokół Fortu Donelson w grząskie błoto!"

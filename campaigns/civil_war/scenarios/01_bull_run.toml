@@ -1,0 +1,241 @@
+id = "bull_run_1861"
+name = "I Bitwa nad Bull Run"
+date = "21 lipca 1861"
+location = "Wirginia (Manassas / Potok Bull Run / Henry House Hill)"
+briefing = "Pierwsza wielka bitwa lądowa Wojny Secesyjnej! Armia Północno-Wschodniej Wirginii gen. McDowella przekracza potok Bull Run przez Sudley Ford, aby obejść lewe skrzydło Konfederatów gen. Beauregarda. Zdobądź Matthews Hill, przełam opór brygady 'Stonewall' Jacksona na wzgórzu Henry House Hill i opanuj węzeł kolejowy Manassas — zanim z doliny Shenandoah nadjadą koleją posiłki gen. Johnstona (tura 5)!"
+historical_note = "21 lipca 1861 roku pod Manassas (Bull Run) obie strony składały się z niedoświadczonych ochotników. To tu gen. Thomas Jackson zyskał przydomek 'Stonewall' (Kamienny Mur), a przybycie posiłków koleją przesądziło o wyniku starcia."
+max_turns = 18
+major_victory_turns = 13
+player_prestige = 240
+enemy_prestige = 200
+prestige_per_turn = 40
+weather = "clear"
+weather_changes = false
+
+# Mapa 22x14 (potok Bull Run, Stone Bridge, Matthews Hill, Henry House Hill, Manassas)
+map = [
+  "....f..+....r....ff...",
+  "...ff..+....r...fff...",
+  ".......+...r..........",
+  ".....t.+..r....f......",
+  ".......+=r............",
+  "....h..+r......f......",
+  "...hh..r....h.........",
+  "......r....hh....t....",
+  "+++++=+++++++++++C++++",
+  ".....r...hh...........",
+  "....r...hCh....f......",
+  "....r....h....ff......",
+  "...r...........+......",
+  "...r........+++C++++++",
+]
+
+[[objectives]]
+col = 17
+row = 8
+name = "Centreville (Baza Unii)"
+owner = "union"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 5
+row = 3
+name = "Sudley Springs"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 70
+
+[[objectives]]
+col = 4
+row = 6
+name = "Matthews Hill"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 80
+
+[[objectives]]
+col = 9
+row = 10
+name = "Henry House Hill"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 110
+
+[[objectives]]
+col = 15
+row = 13
+name = "Manassas Junction"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+# === ARMIA UNII (GEN. MCDOWELL) ===
+
+[[units]]
+unit_type = "us_volunteer_inf"
+faction = "union"
+col = 13
+row = 2
+name = "Dywizja Huntera (Kolumna Oskrzydl.)"
+strength = 10
+experience = 50
+is_core = true
+
+[[units]]
+unit_type = "us_volunteer_inf"
+faction = "union"
+col = 14
+row = 4
+name = "Dywizja Heintzelmana"
+strength = 10
+experience = 50
+is_core = true
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 14
+row = 8
+name = "Dywizja Tylera (Stone Bridge)"
+strength = 10
+experience = 80
+is_core = true
+
+[[units]]
+unit_type = "us_sharpshooters"
+faction = "union"
+col = 12
+row = 6
+name = "Tyralierzy Burnside'a"
+strength = 10
+experience = 80
+is_core = true
+
+[[units]]
+unit_type = "us_cavalry"
+faction = "union"
+col = 15
+row = 3
+name = "Batalion Kawalerii Regularnej"
+strength = 10
+experience = 80
+is_core = true
+
+[[units]]
+unit_type = "us_napoleon_art"
+faction = "union"
+col = 15
+row = 8
+name = "Bateria Rickettsa i Griffina"
+strength = 10
+experience = 100
+is_core = true
+
+[[units]]
+unit_type = "us_volunteer_inf"
+faction = "union"
+col = 16
+row = 9
+name = "Brygada Rezerwowa Milesa"
+strength = 9
+experience = 40
+is_core = false
+
+# === ARMIA KONFEDERACJI (BEAUREGARD & JOHNSTON) ===
+
+[[units]]
+unit_type = "cs_militia_inf"
+faction = "confederacy"
+col = 5
+row = 3
+name = "Półbrygada Evansa (Sudley)"
+strength = 9
+experience = 60
+entrenchment = 1
+
+[[units]]
+unit_type = "cs_militia_inf"
+faction = "confederacy"
+col = 4
+row = 6
+name = "Brygada Bee i Bartowa (Matthews Hill)"
+strength = 10
+experience = 80
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_stonewall_brigade"
+faction = "confederacy"
+col = 9
+row = 10
+name = "Brygada 'Stonewall' Jacksona"
+strength = 10
+experience = 150
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 7
+row = 8
+name = "Brygada Cocke'a (Stone Bridge)"
+strength = 9
+experience = 80
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_cavalry"
+faction = "confederacy"
+col = 6
+row = 11
+name = "1. Kawaleria Wirginii (J.E.B. Stuart)"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "cs_napoleon_art"
+faction = "confederacy"
+col = 10
+row = 10
+name = "Bateria Imbodena (Henry Hill)"
+strength = 10
+experience = 100
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_militia_inf"
+faction = "confederacy"
+col = 15
+row = 13
+name = "Garnizon Manassas (Beauregard)"
+strength = 10
+experience = 80
+entrenchment = 2
+
+[[reinforcements]]
+turn = 5
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 12
+row = 13
+name = "Brygada Kirby Smitha (z Shenandoah)"
+strength = 10
+experience = 100
+message = "ALARM! Pociąg z doliny Shenandoah dowiózł pod Manassas posiłki gen. Kirby Smitha!"
+
+[[reinforcements]]
+turn = 6
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 13
+row = 12
+name = "Brygada Jubala Early'ego"
+strength = 9
+experience = 100
+message = "ALARM! Brygada gen. Early'ego uderza na prawe skrzydło Unii!"

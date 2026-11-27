@@ -1,0 +1,259 @@
+id = "hampton_roads_1862"
+name = "Hampton Roads i Półwysep"
+date = "9 marca – 5 maja 1862"
+location = "Wirginia (Zatoka Hampton Roads / Fort Monroe / Norfolk / Yorktown)"
+briefing = "HISTORYCZNE STARCIE PANCERNIKÓW! Konfederacki taran pancerny CSS Virginia (dawny USS Merrimack) wyszedł z Norfolk, by przełamać blokadę zatoki Hampton Roads. Do walki wchodzi rewolucyjny wieżowy USS Monitor! Pokonaj CSS Virginia na wodach zatoki, wesprzyj ogniem okrętowym desant Armii Potomaku z Fortu Monroe i zdobądź ufortyfikowane Yorktown oraz bazę morską w Norfolk!"
+historical_note = "9 marca 1862 roku w zatoce Hampton Roads doszło do pierwszego w dziejach pojedynku okrętów pancernych (USS Monitor vs CSS Virginia), który na zawsze zakończył epokę drewnianych okrętów wojennych."
+max_turns = 18
+major_victory_turns = 13
+player_prestige = 270
+enemy_prestige = 230
+prestige_per_turn = 45
+weather = "overcast"
+weather_changes = false
+next_on_major = "shiloh_1862"
+next_on_minor = "shiloh_1862"
+
+# Mapa 24x14 (Półwysep Wirginijski na północy, Zatoka Hampton Roads w środku, Norfolk na południu)
+map = [
+  "....f..t+++++++f........",
+  "....ff.+.......ff..h....",
+  "..C+++++...f.......+....",
+  "....F..+..ff.......+C...",
+  "....~~~+~~~~~~~~~~~+~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~F~~~~~~~~~~~~~~~~",
+  "~~~~~~+C+++++++t~~~~~~~~",
+  "~~~~~~+...f....+f~~~~~~~",
+  "~~~~~~+..ff....+~~~~~~~~",
+  "~~~~~~+........+~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~",
+]
+
+[[objectives]]
+col = 20
+row = 3
+name = "Fort Monroe (Baza Unii)"
+owner = "union"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+[[objectives]]
+col = 2
+row = 2
+name = "Yorktown (Linia Warwick)"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 110
+
+[[objectives]]
+col = 7
+row = 0
+name = "Williamsburg"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+[[objectives]]
+col = 7
+row = 9
+name = "Norfolk (Stocznia Gosport)"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+[[objectives]]
+col = 15
+row = 9
+name = "Sewell's Point"
+owner = "confederacy"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 85
+
+# === FLOTA UNII I ARMIA POTOMAKU ===
+
+[[units]]
+unit_type = "us_monitor"
+faction = "union"
+col = 18
+row = 6
+name = "USS Monitor (Kpt. Worden)"
+strength = 10
+experience = 180
+is_core = true
+
+[[units]]
+unit_type = "us_timberclad"
+faction = "union"
+col = 19
+row = 5
+name = "USS Minnesota (Fregata Parowa)"
+strength = 10
+experience = 100
+is_core = false
+
+[[units]]
+unit_type = "us_city_ironclad"
+faction = "union"
+col = 17
+row = 7
+name = "USS Galena (Kanonierka Panc.)"
+strength = 10
+experience = 100
+is_core = false
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 18
+row = 2
+name = "III Korpus (Heintzelman)"
+strength = 10
+experience = 100
+is_core = true
+
+[[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 17
+row = 3
+name = "IV Korpus (Keyes)"
+strength = 10
+experience = 100
+is_core = true
+
+[[units]]
+unit_type = "us_sharpshooters"
+faction = "union"
+col = 16
+row = 1
+name = "Strzelcy Berdana"
+strength = 10
+experience = 120
+is_core = true
+
+[[units]]
+unit_type = "us_parrott_art"
+faction = "union"
+col = 19
+row = 2
+name = "Artyleria Oblężnicza (Parrott)"
+strength = 10
+experience = 110
+is_core = true
+
+# === FLOTA I GARNIZONY KONFEDERACJI ===
+
+[[units]]
+unit_type = "cs_ironclad_ram"
+faction = "confederacy"
+col = 9
+row = 6
+name = "CSS Virginia (Merrimack)"
+strength = 10
+experience = 180
+
+[[units]]
+unit_type = "cs_gunboat"
+faction = "confederacy"
+col = 8
+row = 5
+name = "CSS Patrick Henry"
+strength = 9
+experience = 100
+
+[[units]]
+unit_type = "cs_gunboat"
+faction = "confederacy"
+col = 10
+row = 7
+name = "CSS Jamestown"
+strength = 9
+experience = 100
+
+[[units]]
+unit_type = "cs_earthwork"
+faction = "confederacy"
+col = 4
+row = 3
+name = "Reduta Yorktown (Magruder)"
+strength = 10
+experience = 120
+entrenchment = 4
+
+[[units]]
+unit_type = "cs_earthwork"
+faction = "confederacy"
+col = 7
+row = 8
+name = "Bateria Craney Island (Norfolk)"
+strength = 10
+experience = 110
+entrenchment = 3
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 7
+row = 0
+name = "Dywizja Longstreeta (Williamsburg)"
+strength = 10
+experience = 130
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 7
+row = 9
+name = "Garnizon Norfolk (Huger)"
+strength = 10
+experience = 100
+entrenchment = 2
+
+[[units]]
+unit_type = "cs_rebel_inf"
+faction = "confederacy"
+col = 15
+row = 9
+name = "Obrona Sewell's Point"
+strength = 9
+experience = 90
+entrenchment = 2
+
+[[weather_events]]
+turn = 5
+weather = "rain"
+message = "🌧  Wiosenna ulewa zalewa Półwysep Wirginijski — wzburzona zatoka spowalnia okręty!"
+
+
+[[reinforcements]]
+turn = 3
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 14
+row = 12
+name = "Korpus Desantowy Gen. Woola (Norfolk)"
+strength = 10
+experience = 120
+is_core = false
+message = "POSIŁKI! Korpus desantowy gen. Woola wylądował na południowym brzegu zatoki, maszerując na Norfolk!"
+
+[[reinforcements]]
+turn = 4
+unit_type = "us_sharpshooters"
+faction = "union"
+col = 13
+row = 12
+name = "Brygada Desantowa (Sewell's Point)"
+strength = 10
+experience = 110
+is_core = false
+message = "POSIŁKI! Druga brygada desantowa wspiera natarcie na Sewell's Point i Norfolk!"
