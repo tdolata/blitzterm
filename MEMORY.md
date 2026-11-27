@@ -94,6 +94,10 @@
   8. Petersburg i Five Forks (1865) — **25×15**, `mud` → `clear`, okopy Petersburga, monitory na rzece James (`⚓`), kawaleria Sheridana
 - [ ] **Wojna Krymska (1853–1856)** (`campaigns/crimean/`) — planowana
 - [ ] **I Wojna Światowa (1914–1918)** (`campaigns/ww1/`) — planowana
+- [ ] **II Wojna Punicka — Kampania Hannibala (218–202 p.n.e.)** (`campaigns/punic_wars/`) — planowana (Polibiusz/Liwiusz: Ticinus, Trebia w śniegu, zasadzka nad Jeziorem Trazymeńskim we mgle, Kanny + rozgałęzienie na Marsz na Rzym vs Syrakuzy `⚓` / Metaurus → Zama; słonie bojowe, jazda numidyjska, procarze z Balearów, penterki)
+- [ ] **Wojny Galijskie Juliusza Cezara (58–51 p.n.e.)** (`campaigns/gallic_wars/`) — planowana (*Commentarii de bello Gallico*: Bibrakte, Wogezy, zasadzka nad Sabis, desant na Brytanię `⚓`, Gergowia, podwójne oblężenie Alezji; X Legion, skorpiony/balisty, triremy)
+- [ ] **Podboje Aleksandra Wielkiego (334–326 p.n.e.)** (`campaigns/alexander/`) — planowana (Arrian/Plutarch: Granik, Issos, morsko-lądowe oblężenie Tyru `⚓`, Gaugamela, Brama Perska, Hydaspes w deszczu monsunowym przeciw słoniom Porosa; falanga macedońska, Hetajrowie, Agrianowie)
+  - *Notatka GFX dla starożytności:* dodać opcjonalne sprajty `SpriteKind` 20×12 (falanga/legion z tarczą, słoń bojowy, antyczna galera z wiosłami, katapulta/balista).
 
 ---
 
