@@ -16,25 +16,26 @@ next_on_minor = "03_ypres1"
 
 # 34x19 operational map: Paris (west), Ourcq & Marne rivers, Meaux, Château-Thierry, Reims
 map = [
-  "......ff....ff..........hh....ff..",
-  ".....ffff..............hhhh..ffff.",
-  "......ff...=............hh....ff..",
-  ".........=t.==...........===C.....",
-  ".......==.....====.....==...=...hh",
-  ".....==......rr=..=====.....=...hh",
-  "...t=.......r.=r....hh......=...hh",
-  ".==.........r.=r...hhhh.....=..hhh",
-  "C.....ff....r.=B....hh.....=t..hhh",
-  ".....ffff...r==r==.......==....hhh",
-  "......ff....B..r..=======...r...hh",
-  "...........rr...rr........rr..rrrr",
-  "..........r.......rrr..Brr...f....",
-  "....t.....B..........rrt.....ff...",
-  "..........r..................ff...",
-  ".........rr....ff...........hhf...",
-  ".........r....ffff........hhhhf...",
-  "...............ff..........hhff...",
-  "...........................hhhh...",
+  "..............r...........................",
+  ".........f....r...........................",
+  "......fffffff.r......hhhhhhh..............",
+  ".....fffffffff.r....hhhhhhhhh.............",
+  "....fffffffffffr..=============...........",
+  ".....fffffffff.r.=..hhhhhhhhh.===.........",
+  "......fffffff..r=....hhhhhhh....===.......",
+  ".........f.....B...................==...rr",
+  "..............=.r......rrrr.........===rr.",
+  ".............=..r.===B====Crrrr..==Bt.....",
+  "......rrrrrB======rrr.....=======rr.......",
+  "..rrrrr.===.rrrtrr........................",
+  "rrr...===.................................",
+  "....==............fffffff....sssssss......",
+  "...CC............fffffffff..sssssssss.....",
+  "................fffffffffffsssssssssss....",
+  ".......A.........fffffffff..sssssssss.....",
+  "..................fffffff....sssssss......",
+  "..........................................",
+  "..........................................",
 ]
 
 [[weather_events]]
@@ -53,7 +54,7 @@ is_deploy_hex = true
 prestige_bonus = 40
 
 [[objectives]]
-col = 10
+col = 12
 row = 3
 name = "Meaux (Ourcq)"
 owner = "central"
@@ -62,8 +63,8 @@ is_deploy_hex = true
 prestige_bonus = 75
 
 [[objectives]]
-col = 23
-row = 13
+col = 29
+row = 14
 name = "Château-Thierry"
 owner = "central"
 is_victory_hex = true
@@ -71,7 +72,7 @@ is_deploy_hex = true
 prestige_bonus = 80
 
 [[objectives]]
-col = 28
+col = 35
 row = 3
 name = "Reims"
 owner = "central"
@@ -83,7 +84,7 @@ prestige_bonus = 90
 [[units]]
 unit_type = "ent_inf_1914"
 faction = "entente"
-col = 3
+col = 4
 row = 6
 name = "6. Armia Maunoury'ego"
 transport = "ent_truck"
@@ -100,23 +101,23 @@ is_core = true
 [[units]]
 unit_type = "ent_guards_1914"
 faction = "entente"
-col = 7
-row = 10
+col = 9
+row = 11
 name = "Brygada Gwardii"
 is_core = true
 
 [[units]]
 unit_type = "ent_inf_1914"
 faction = "entente"
-col = 9
-row = 13
+col = 11
+row = 14
 name = "5. Armia Franchet d'Espèreya"
 is_core = true
 
 [[units]]
 unit_type = "ent_recon_1914"
 faction = "entente"
-col = 8
+col = 10
 row = 8
 name = "Zwiad nad Ourcq"
 is_core = true
@@ -124,24 +125,24 @@ is_core = true
 [[units]]
 unit_type = "ent_cav_1914"
 faction = "entente"
-col = 12
-row = 13
+col = 15
+row = 14
 name = "Korpus Kawalerii Conneau"
 is_core = true
 
 [[units]]
 unit_type = "ent_art_75"
 faction = "entente"
-col = 6
-row = 11
+col = 7
+row = 12
 name = "Bateria 75mm (6. Armia)"
 is_core = true
 
 [[units]]
 unit_type = "ent_art_75"
 faction = "entente"
-col = 11
-row = 14
+col = 14
+row = 15
 name = "Bateria 75mm (5. Armia)"
 is_core = true
 
@@ -150,7 +151,7 @@ is_core = true
 unit_type = "ent_inf_1914"
 faction = "entente"
 col = 1
-row = 9
+row = 10
 name = "7. Dywizja (Taksówki Marny)"
 transport = "ent_truck"
 embarked = true
@@ -159,7 +160,7 @@ is_core = false
 [[units]]
 unit_type = "ent_inf_1914"
 faction = "entente"
-col = 5
+col = 6
 row = 7
 name = "45. Dywizja (Ourcq)"
 is_core = false
@@ -167,7 +168,7 @@ is_core = false
 [[units]]
 unit_type = "ent_art_75"
 faction = "entente"
-col = 4
+col = 5
 row = 8
 name = "Bateria 75mm (Odwód Paryża)"
 is_core = false
@@ -176,7 +177,7 @@ is_core = false
 [[units]]
 unit_type = "ger_inf_1914"
 faction = "central"
-col = 10
+col = 12
 row = 3
 name = "IV Korpus Rezerwowy (Ourcq)"
 entrenchment = 2
@@ -184,7 +185,7 @@ entrenchment = 2
 [[units]]
 unit_type = "ger_inf_1914"
 faction = "central"
-col = 15
+col = 19
 row = 8
 name = "II Korpus von Klucka"
 entrenchment = 2
@@ -192,22 +193,22 @@ entrenchment = 2
 [[units]]
 unit_type = "ger_uhlan"
 faction = "central"
-col = 17
-row = 10
+col = 21
+row = 11
 name = "Kawaleria von der Marwitza"
 
 [[units]]
 unit_type = "ger_inf_1914"
 faction = "central"
-col = 23
-row = 13
+col = 29
+row = 14
 name = "X Korpus (Château-Thierry)"
 entrenchment = 2
 
 [[units]]
 unit_type = "ger_jaeger"
 faction = "central"
-col = 21
+col = 26
 row = 7
 name = "Jägerzy na Wzgórzach"
 entrenchment = 1
@@ -215,7 +216,7 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_guards"
 faction = "central"
-col = 28
+col = 35
 row = 3
 name = "Pruska Gwardia (Reims)"
 strength = 8
@@ -224,7 +225,7 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_inf_1914"
 faction = "central"
-col = 28
+col = 35
 row = 8
 name = "2. Armia von Bülowa"
 entrenchment = 1
@@ -232,7 +233,7 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_art_77"
 faction = "central"
-col = 13
+col = 16
 row = 4
 name = "Artyleria 1. Armii"
 entrenchment = 1
@@ -240,7 +241,7 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_art_77"
 faction = "central"
-col = 26
+col = 32
 row = 5
 name = "Artyleria 2. Armii"
 entrenchment = 1
@@ -250,7 +251,7 @@ turn = 4
 unit_type = "ent_inf_1914"
 faction = "entente"
 col = 2
-row = 9
+row = 10
 name = "62. Dywizja (Taksówki z Paryża)"
 transport = "ent_truck"
 embarked = true

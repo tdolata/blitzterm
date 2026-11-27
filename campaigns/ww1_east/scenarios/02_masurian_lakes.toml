@@ -16,25 +16,30 @@ next_on_minor = "03_lodz"
 
 # 34x19 Masurian Lakes operational map: huge lakes (~), swamps (s), Lötzen/Giżycko, Insterburg, Lyck/Ełk
 map = [
-  "....ff....sss.~~~~.....ff...C.....",
-  "...ffff......~~~~~~...ffff..C.....",
-  "...t..ff......~~~~f....ff...=.....",
-  "f............f~~~~f.........=.....",
-  "ff......ss..ff~~~~ff...ss...=.....",
-  "ff.....ssss.ff~~~~f...hh....=.....",
-  "........ss..f~~~~~~..hhhh...=.....",
-  "...t........fF~~~~....hh.===t.....",
-  "....==.===.==~~~~~~....==ff.=.....",
-  "......=.ff=.=f~~~~...==.fff.=.....",
-  ".......ffff.=.~~~~..=.fffff.=.....",
-  "........ff..=.~~~~.==fffff.s=.....",
-  "...tff...h..=.~~~~=..fff...s=.....",
-  "...fff...hh.==~~~~=.ffff....=.....",
-  "...fff..sshh.=.~~==.ffhh....=.....",
-  "ss..f..ssssh..===..ffhhhh...C.....",
-  "ss......ssh.....ffffffhh....C.....",
-  "ss.......h....ffffffffff..........",
-  "ss.......h....ffffff..............",
+  "......................................",
+  "......................................",
+  "...............~~~....................",
+  "..............~~~~~.......f...........",
+  "......A......~~~~~~~...fffffff........",
+  "..............~~~~~...fffffffff.......",
+  "...............~~~...fffff======C.....",
+  "..................=========ffff.......",
+  "....=============F.....fffffff........",
+  "........fffff....~~~......f...........",
+  ".......fffffff..~~~~~.................",
+  ".....t.fffffff.~~~~~~~................",
+  "......fffffffff.~~~~~.................",
+  ".......fffffff...~~~........f.........",
+  ".......fffffff....===========fff......",
+  "....===============sssssssff====C.....",
+  "..........f.......sssssssssfffffff....",
+  "..............~~~~~sssssssfffffff.....",
+  ".............~~~~~~~..s..fffffff......",
+  "............~~~~~~~~~.......f.........",
+  ".............~~~~~~~..................",
+  "..............~~~~~...................",
+  "......................................",
+  "......................................",
 ]
 
 [[weather_events]]
@@ -50,7 +55,7 @@ message = "Deszcz ustaje, nad jeziorami unosi się gęsta jesienna mgła."
 
 [[objectives]]
 col = 3
-row = 7
+row = 9
 name = "Kętrzyn (Baza 8. Armii)"
 owner = "central"
 is_victory_hex = false
@@ -58,8 +63,8 @@ is_deploy_hex = true
 prestige_bonus = 40
 
 [[objectives]]
-col = 13
-row = 7
+col = 15
+row = 9
 name = "Twierdza Boyen (Giżycko)"
 owner = "central"
 is_victory_hex = false
@@ -67,7 +72,7 @@ is_deploy_hex = true
 prestige_bonus = 40
 
 [[objectives]]
-col = 28
+col = 31
 row = 0
 name = "Wystruć (Insterburg)"
 owner = "east_allies"
@@ -76,8 +81,8 @@ is_deploy_hex = true
 prestige_bonus = 90
 
 [[objectives]]
-col = 28
-row = 7
+col = 31
+row = 9
 name = "Gołdap"
 owner = "east_allies"
 is_victory_hex = true
@@ -85,8 +90,8 @@ is_deploy_hex = false
 prestige_bonus = 85
 
 [[objectives]]
-col = 28
-row = 15
+col = 31
+row = 19
 name = "Ełk (Lyck)"
 owner = "east_allies"
 is_victory_hex = true
@@ -97,32 +102,32 @@ prestige_bonus = 95
 [[units]]
 unit_type = "cen_inf_1914"
 faction = "central"
-col = 7
-row = 2
+col = 8
+row = 3
 name = "XI Korpus (Północ)"
 is_core = true
 
 [[units]]
 unit_type = "cen_guards_1914"
 faction = "central"
-col = 11
-row = 7
+col = 12
+row = 9
 name = "Korpus Gwardii (Giżycko)"
 is_core = true
 
 [[units]]
 unit_type = "cen_inf_1914"
 faction = "central"
-col = 8
-row = 12
+col = 9
+row = 15
 name = "XX Korpus"
 is_core = true
 
 [[units]]
 unit_type = "cen_inf_1914"
 faction = "central"
-col = 8
-row = 16
+col = 9
+row = 20
 name = "I Korpus (Południe)"
 is_core = true
 
@@ -130,39 +135,39 @@ is_core = true
 unit_type = "cen_jaeger"
 faction = "central"
 col = 12
-row = 15
+row = 18
 name = "Jägerzy Mazurscy"
 is_core = true
 
 [[units]]
 unit_type = "cen_uhlan"
 faction = "central"
-col = 15
-row = 16
+col = 19
+row = 21
 name = "Kawaleria Oskrzydlająca"
 is_core = true
 
 [[units]]
 unit_type = "cen_art_77"
 faction = "central"
-col = 9
-row = 7
+col = 10
+row = 9
 name = "Bateria 77mm (Boyen)"
 is_core = true
 
 [[units]]
 unit_type = "cen_art_77"
 faction = "central"
-col = 9
-row = 15
+col = 10
+row = 19
 name = "Artyleria Południowa"
 is_core = true
 
 [[units]]
 unit_type = "cen_inf_1914"
 faction = "central"
-col = 6
-row = 2
+col = 7
+row = 3
 name = "Odwód Północny (Ciężarówki)"
 transport = "cen_truck"
 embarked = true
@@ -172,15 +177,15 @@ is_core = false
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
-col = 21
-row = 2
+col = 24
+row = 3
 name = "III Korpus (Północ)"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
-col = 28
+col = 31
 row = 0
 name = "Garnizon Wystruci"
 entrenchment = 2
@@ -188,44 +193,44 @@ entrenchment = 2
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
-col = 23
-row = 7
+col = 26
+row = 9
 name = "IV Korpus (Przesmyk)"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_guards"
 faction = "east_allies"
-col = 28
-row = 7
+col = 31
+row = 9
 name = "Odwód Gołdap"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
-col = 28
-row = 15
+col = 31
+row = 19
 name = "II Korpus (Ełk)"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_cossacks"
 faction = "east_allies"
-col = 22
-row = 14
+col = 25
+row = 18
 name = "Kozacy nad Ełkiem"
 
 [[units]]
 unit_type = "rus_art_76"
 faction = "east_allies"
-col = 26
+col = 29
 row = 1
 name = "Bateria 76mm (Wystruć)"
 
 [[units]]
 unit_type = "rus_art_76"
 faction = "east_allies"
-col = 26
-row = 14
+col = 29
+row = 18
 name = "Bateria 76mm (Ełk)"

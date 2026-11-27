@@ -16,25 +16,28 @@ next_on_minor = "06_brusilov"
 
 # 34x19 Danube/Sava & Belgrade operational map: Zemun (N), Danube/Sava river (r/B), Belgrade Citadel (C/F), Avala hills, Morava valley
 map = [
-  "....ff...h......A=.===...........f",
-  "...ffff..h......=.=...==.........f",
-  "...t==ffrr......t.......==..tr....",
-  ".....rrrrrr.r====f.......rrBrrrrr.",
-  "...rrrrr..rrrrr.......rrrrrBr.rrrr",
-  "...rr......r.rr.....rr.rr........r",
-  "rrr.hh.......C=BrrrrFFr....=......",
-  "...hhhh.s....C....rr.......=......",
-  "....hh..s.....==.....hh....=...ff.",
-  "................t...hhhh....t.ffff",
-  "................=....hh.....=..ff.",
-  "........ff......=......h....=.....",
-  ".......ffff.....=....mmh....=.....",
-  "........ff......=...mmmm....=.....",
-  "................t....mmh.m..=.....",
-  "............................==....",
-  "....hh..hh...........hh.......=C..",
-  "....hh.hhhh.........hhhh.......C..",
-  "....hh..hh...........hh...........",
+  "....................................",
+  "....................................",
+  "....................................",
+  "........A...........................",
+  "....=t=====.........................",
+  "..........======....................",
+  "rrrrr...........=........rrrrr......",
+  ".....rrrrrrrrr...=..rrrrr.....rrr...",
+  "..............rrrr=rr............rrr",
+  "..............rrr.CF................",
+  "............rrr....==...............",
+  "..........rrr.......=...............",
+  "......rrrr...........==......h......",
+  "..rrrrr...............=========Ch...",
+  "rrr.......h........m.....hhhhhhhhh..",
+  ".......hhhhhhh.mmmmmmmmmhhhhhhhhhhh.",
+  "......hhhhhhhhmmmhmmmmmmmhhhhhhhhh..",
+  ".....hhhhhhhhmmmmmmmmmmmmmhhhhhhh...",
+  "......hhhhhhhhmmmmmmmmmmm....h......",
+  ".......hhhhhhh.mmmmmmmmm............",
+  "..........h........m................",
+  "....................................",
 ]
 
 [[weather_events]]
@@ -52,7 +55,7 @@ is_deploy_hex = true
 prestige_bonus = 40
 
 [[objectives]]
-col = 16
+col = 17
 row = 0
 name = "Lotnisko Banat"
 owner = "central"
@@ -61,8 +64,8 @@ is_deploy_hex = true
 prestige_bonus = 30
 
 [[objectives]]
-col = 13
-row = 6
+col = 14
+row = 7
 name = "Belgrad (Kalemegdan)"
 owner = "east_allies"
 is_victory_hex = true
@@ -70,8 +73,8 @@ is_deploy_hex = true
 prestige_bonus = 100
 
 [[objectives]]
-col = 16
-row = 14
+col = 17
+row = 16
 name = "Kragujevac"
 owner = "east_allies"
 is_victory_hex = true
@@ -79,8 +82,8 @@ is_deploy_hex = false
 prestige_bonus = 95
 
 [[objectives]]
-col = 31
-row = 16
+col = 33
+row = 19
 name = "Nisz (Dolina Morawy)"
 owner = "east_allies"
 is_victory_hex = true
@@ -91,7 +94,7 @@ prestige_bonus = 110
 [[units]]
 unit_type = "cen_guards_1914"
 faction = "central"
-col = 12
+col = 13
 row = 2
 name = "c.k. 3. Armia (Belgrad)"
 is_core = true
@@ -99,7 +102,7 @@ is_core = true
 [[units]]
 unit_type = "cen_inf_1914"
 faction = "central"
-col = 16
+col = 17
 row = 2
 name = "11. Armia von Gallwitza"
 is_core = true
@@ -107,7 +110,7 @@ is_core = true
 [[units]]
 unit_type = "cen_alpenkorps"
 faction = "central"
-col = 20
+col = 21
 row = 2
 name = "Alpenkorps (Góry)"
 is_core = true
@@ -115,7 +118,7 @@ is_core = true
 [[units]]
 unit_type = "cen_inf_1914"
 faction = "central"
-col = 26
+col = 28
 row = 2
 name = "IV Korpus Rezerwowy"
 is_core = true
@@ -123,7 +126,7 @@ is_core = true
 [[units]]
 unit_type = "cen_uhlan"
 faction = "central"
-col = 28
+col = 30
 row = 2
 name = "Huzarzy (Morawa)"
 is_core = true
@@ -131,23 +134,23 @@ is_core = true
 [[units]]
 unit_type = "cen_art_150"
 faction = "central"
-col = 14
-row = 3
+col = 15
+row = 4
 name = "Haubice 150mm"
 is_core = true
 
 [[units]]
 unit_type = "cen_skoda_305"
 faction = "central"
-col = 18
-row = 3
+col = 19
+row = 4
 name = "Moździerz Škoda 305mm"
 is_core = true
 
 [[units]]
 unit_type = "cen_flak_77"
 faction = "central"
-col = 15
+col = 16
 row = 1
 name = "Flak 77mm"
 is_core = true
@@ -156,23 +159,23 @@ is_core = true
 [[units]]
 unit_type = "cen_torpedo_boat"
 faction = "central"
-col = 11
-row = 4
+col = 10
+row = 7
 name = "Monitor SMS Temes"
 is_core = false
 
 [[units]]
 unit_type = "cen_torpedo_boat"
 faction = "central"
-col = 22
-row = 4
+col = 25
+row = 6
 name = "Monitor SMS Bodrog"
 is_core = false
 
 [[units]]
 unit_type = "cen_fokker_e3"
 faction = "central"
-col = 16
+col = 17
 row = 0
 name = "Eskadra Fokker E.III"
 is_core = false
@@ -181,8 +184,8 @@ is_core = false
 [[units]]
 unit_type = "rus_guards"
 faction = "east_allies"
-col = 13
-row = 6
+col = 14
+row = 7
 name = "Obrońcy Belgradu (Mjr Gavrilović)"
 entrenchment = 3
 
@@ -197,45 +200,45 @@ entrenchment = 3
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
-col = 16
-row = 9
+col = 17
+row = 10
 name = "1. Armia Serbska (Avala)"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
-col = 28
-row = 9
+col = 30
+row = 10
 name = "3. Armia Serbska"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
-col = 16
-row = 14
+col = 17
+row = 16
 name = "Garnizon Kragujevac"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
-col = 31
-row = 16
+col = 33
+row = 19
 name = "Garnizon Nisz"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_art_76"
 faction = "east_allies"
-col = 14
+col = 15
 row = 7
 name = "Artyleria Belgradu"
 
 [[units]]
 unit_type = "rus_art_152"
 faction = "east_allies"
-col = 29
-row = 16
+col = 31
+row = 19
 name = "Haubice Morawy"

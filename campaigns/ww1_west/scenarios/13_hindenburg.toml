@@ -14,27 +14,27 @@ weather_changes = true
 
 # 38x21 grand finale map: Allied staging (west), St-Quentin Canal (r/B), Hindenburg forts (FF), Argonne Forest, St-Quentin, Le Catelet, Sedan
 map = [
-  "....ff.......hhhhhhh.r.r...=...A......",
-  "...ffff..=....hhhhhh.=r..=====........",
-  "....ff.==.==t=.=h====.=B=.....==C.....",
-  "...=A==.......=.=FFss..=r.......Cff...",
-  "...==.............sssss=r.hh....=fff..",
-  "...C...................=rhhhh...=ff...",
-  "...C...................=r.hh....=.....",
-  ".................FF....B........=.....",
-  "......ff...............r........==....",
-  ".....ffff...t.........r...FF......=C..",
-  "......ff.............r..........t..C..",
-  ".................FF..B.............=..",
-  ".........h......ff..r...........h..=..",
-  "............t...ff..r.....ff....hh.=..",
-  ".........h...fffff..r....ffff...hh.=..",
-  "....fhh..h..fffffFF.r.....ff.....==...",
-  "ffffhhhh.h..ffffff...B..........C.....",
-  "fffffhh..h..ffffffh...r.........C.....",
-  "ff.......h..fff...hh...r..............",
-  ".........h..ff....h....r..............",
-  ".........h..ff..........r.............",
+  "...............................r............",
+  "...............................r............",
+  ".............f..................r...........",
+  "..........fffffff...............r...........",
+  ".........fffffffff..............r...........",
+  ".......Afffffffffff..............r..........",
+  "........fffffffffff....h.........r..........",
+  ".......fffffffffffff.hhhhh......r.....=C....",
+  "........fffffffffff.hhhhhhh.....r.=====C....",
+  "........fffffffffff.hhhhhhh.====F==...=.....",
+  ".........f=============F=====..r.....==.....",
+  "....t=====ffffff==..hhhhhhh...r.....h=hhh...",
+  "............ffffff=.hhhhhhh...r....h=hhhhh..",
+  "...........ffffffff==hhhhh.....r..hh=hhhhhh.",
+  "...........fffffffff===h.......rr..=hhhhhh..",
+  "..........fffffffffff.==........r..=hhhhh...",
+  "...........fffffffff....=========B=...h.....",
+  "...........fffffffff.............r..........",
+  "............fffffff...............r.........",
+  "...............f..................r.........",
+  ".................................r..........",
 ]
 
 [[weather_events]]
@@ -58,7 +58,7 @@ is_deploy_hex = true
 prestige_bonus = 50
 
 [[objectives]]
-col = 4
+col = 5
 row = 3
 name = "Lotnisko Główne Ententy"
 owner = "entente"
@@ -67,7 +67,7 @@ is_deploy_hex = true
 prestige_bonus = 30
 
 [[objectives]]
-col = 32
+col = 37
 row = 2
 name = "Le Catelet"
 owner = "central"
@@ -76,7 +76,7 @@ is_deploy_hex = true
 prestige_bonus = 120
 
 [[objectives]]
-col = 35
+col = 41
 row = 9
 name = "St-Quentin"
 owner = "central"
@@ -85,7 +85,7 @@ is_deploy_hex = true
 prestige_bonus = 130
 
 [[objectives]]
-col = 32
+col = 37
 row = 16
 name = "Sedan (Moza-Argonny)"
 owner = "central"
@@ -97,7 +97,7 @@ prestige_bonus = 140
 [[units]]
 unit_type = "ent_storm_1917"
 faction = "entente"
-col = 7
+col = 8
 row = 5
 name = "4. Armia Rawlinsona"
 is_core = true
@@ -105,7 +105,7 @@ is_core = true
 [[units]]
 unit_type = "ent_storm_1917"
 faction = "entente"
-col = 7
+col = 8
 row = 9
 name = "Korpus Australijsko-Amerykański"
 is_core = true
@@ -113,7 +113,7 @@ is_core = true
 [[units]]
 unit_type = "ent_inf_1918"
 faction = "entente"
-col = 7
+col = 8
 row = 13
 name = "1. Armia Francuska"
 is_core = true
@@ -121,7 +121,7 @@ is_core = true
 [[units]]
 unit_type = "ent_mark5"
 faction = "entente"
-col = 9
+col = 10
 row = 5
 name = "Batalion Mark V (Kanał)"
 is_core = true
@@ -129,7 +129,7 @@ is_core = true
 [[units]]
 unit_type = "ent_whippet"
 faction = "entente"
-col = 9
+col = 10
 row = 9
 name = "Brygada Whippet"
 is_core = true
@@ -137,7 +137,7 @@ is_core = true
 [[units]]
 unit_type = "ent_ft17"
 faction = "entente"
-col = 9
+col = 10
 row = 13
 name = "Brygada Renault FT"
 is_core = true
@@ -145,7 +145,7 @@ is_core = true
 [[units]]
 unit_type = "ent_art_siege"
 faction = "entente"
-col = 5
+col = 6
 row = 7
 name = "Moździerze 280mm"
 is_core = true
@@ -153,7 +153,7 @@ is_core = true
 [[units]]
 unit_type = "ent_aa_1917"
 faction = "entente"
-col = 5
+col = 6
 row = 4
 name = "Obrona Plot. 1917"
 is_core = true
@@ -162,7 +162,7 @@ is_core = true
 [[units]]
 unit_type = "ent_fighter_1918"
 faction = "entente"
-col = 4
+col = 5
 row = 3
 name = "Skrzydło RAF S.E.5a"
 is_core = false
@@ -170,7 +170,7 @@ is_core = false
 [[units]]
 unit_type = "ent_bomber_1918"
 faction = "entente"
-col = 5
+col = 6
 row = 3
 name = "Dywizjon Handley Page"
 is_core = false
@@ -178,7 +178,7 @@ is_core = false
 [[units]]
 unit_type = "ent_inf_1918"
 faction = "entente"
-col = 6
+col = 7
 row = 16
 name = "1. Armia USA (Pershing)"
 transport = "ent_truck"
@@ -189,7 +189,7 @@ is_core = false
 [[units]]
 unit_type = "ger_fort"
 faction = "central"
-col = 17
+col = 20
 row = 3
 name = "Linia Zygfryda (Płn.)"
 entrenchment = 3
@@ -197,7 +197,7 @@ entrenchment = 3
 [[units]]
 unit_type = "ger_fort"
 faction = "central"
-col = 17
+col = 20
 row = 7
 name = "Linia Zygfryda (Centrum)"
 entrenchment = 3
@@ -205,7 +205,7 @@ entrenchment = 3
 [[units]]
 unit_type = "ger_fort"
 faction = "central"
-col = 17
+col = 20
 row = 11
 name = "Umocnienia Bellenglise"
 entrenchment = 3
@@ -213,7 +213,7 @@ entrenchment = 3
 [[units]]
 unit_type = "ger_fort"
 faction = "central"
-col = 17
+col = 20
 row = 15
 name = "Bunkry Lasu Argońskiego"
 entrenchment = 3
@@ -221,7 +221,7 @@ entrenchment = 3
 [[units]]
 unit_type = "ger_stosstruppen"
 faction = "central"
-col = 26
+col = 30
 row = 9
 name = "Odwód Szturmowy"
 entrenchment = 3
@@ -229,14 +229,14 @@ entrenchment = 3
 [[units]]
 unit_type = "ger_a7v"
 faction = "central"
-col = 28
+col = 33
 row = 7
 name = "Ciężkie Czołgi A7V"
 
 [[units]]
 unit_type = "ger_guards"
 faction = "central"
-col = 32
+col = 37
 row = 2
 name = "Pruska Gwardia (Le Catelet)"
 entrenchment = 3
@@ -244,7 +244,7 @@ entrenchment = 3
 [[units]]
 unit_type = "ger_stosstruppen"
 faction = "central"
-col = 35
+col = 41
 row = 9
 name = "Sztab St-Quentin"
 entrenchment = 3
@@ -252,7 +252,7 @@ entrenchment = 3
 [[units]]
 unit_type = "ger_inf_1916"
 faction = "central"
-col = 32
+col = 37
 row = 16
 name = "Armia Moza-Argonny (Sedan)"
 entrenchment = 3
@@ -260,7 +260,7 @@ entrenchment = 3
 [[units]]
 unit_type = "ger_dicke_bertha"
 faction = "central"
-col = 30
+col = 35
 row = 10
 name = "Gruba Berta 420mm"
 entrenchment = 1
@@ -268,7 +268,7 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_art_150"
 faction = "central"
-col = 29
+col = 34
 row = 3
 name = "Haubice 150mm"
 entrenchment = 1
@@ -276,7 +276,7 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_flak_88"
 faction = "central"
-col = 30
+col = 35
 row = 5
 name = "Flak 88mm"
 entrenchment = 1
@@ -284,7 +284,7 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_fokker_d7"
 faction = "central"
-col = 31
+col = 36
 row = 0
 name = "Eskadra Fokker D.VII"
 experience = 120
@@ -292,7 +292,7 @@ experience = 120
 [[units]]
 unit_type = "ger_gotha"
 faction = "central"
-col = 32
+col = 37
 row = 0
 name = "Bombowce Gotha G.V"
 
@@ -300,7 +300,7 @@ name = "Bombowce Gotha G.V"
 turn = 6
 unit_type = "ent_mark5"
 faction = "entente"
-col = 5
+col = 6
 row = 11
 name = "301. Batalion Czołgów (USA/UK)"
 is_core = false

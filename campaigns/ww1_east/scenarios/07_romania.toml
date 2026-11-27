@@ -16,26 +16,28 @@ next_on_minor = "08_albion"
 
 # 36x20 Carpathians & Wallachia operational map: Carpathian mountains (NW), passes, Ploiești (NE), Argeș river (r/B), Bucharest (SE)
 map = [
-  "mmmmm.t.............ffff.......Ah...",
-  "mmmmmm..............ffff.......hh...",
-  ".mmmm....hh.........fff.......Chh...",
-  "..mm....hhhh.......ffff.......Chh...",
-  "s...A....hhm.hth....ff.......=thhh..",
-  "....==.....m.hhh...........====hh...",
-  "...t=.t=..............r..==...=.h...",
-  "f.......==............r==.....=.....",
-  "ff......hh==.......s.r.=.hh...=.....",
-  "ff.....hhhh.==.......r.=hhhh..=.....",
-  "ff......hhh...t=...=B.=..hhmmmt=....",
-  "f.......hhh.....===.r.=..mmmm...==..",
-  "h.....ffffhh........r.=..ff......C..",
-  ".......ffffhh......B..=.ffff..t..C..",
-  "....ff..ffhhhh.....r.....ff.........",
-  "....ff..hhhhh.......r...............",
-  "....ff..hhhh........r...............",
-  "....ff.hhhh..........B..............",
-  "...hhhhhhhh......hhh.r..........hhhh",
-  "...hhhh..........hhh..r.............",
+  "............m...........r...............",
+  "..........mmmmm.........r...............",
+  ".........mmmmmmm........rr..............",
+  "........mmmmmmmmm...h....r..............",
+  ".........mmmmmmm..hhhhh..r..............",
+  "..........mmmmm..hhhhhhh.r..............",
+  "............m...hhhhhhhhh.r.............",
+  "....t=========F====hhhhh..r.............",
+  ".............m....=======B=====.........",
+  "...........mmmmm....h....r....=====CC...",
+  "..........mmmmmmm.......rr......===.....",
+  "......A..mmmmmmmhm......rt....===.......",
+  "..........mmmmmmm...f...r....==.........",
+  "...........mmmmm..fffffr...==...........",
+  ".............m...ffffffr.==.............",
+  "....===================B=...............",
+  ".................fffffffr...............",
+  "............m.....fffff.r...............",
+  ".........mmmmmmm....f...rr..............",
+  "........mmmmmmmmm........r..............",
+  ".........mmmmmmm.........rr.............",
+  "............m.............r.............",
 ]
 
 [[weather_events]]
@@ -45,7 +47,7 @@ message = "Po zejściu z Karpat na Nizinę Wołoską śnieżyca ustaje!"
 
 [[objectives]]
 col = 3
-row = 6
+row = 7
 name = "Przełęcz Czerwonej Wieży"
 owner = "central"
 is_victory_hex = false
@@ -62,7 +64,7 @@ is_deploy_hex = true
 prestige_bonus = 30
 
 [[objectives]]
-col = 30
+col = 33
 row = 2
 name = "Pola Naftowe Ploeszti"
 owner = "east_allies"
@@ -71,8 +73,8 @@ is_deploy_hex = true
 prestige_bonus = 115
 
 [[objectives]]
-col = 33
-row = 12
+col = 37
+row = 13
 name = "Bukareszt"
 owner = "east_allies"
 is_victory_hex = true
@@ -80,8 +82,8 @@ is_deploy_hex = true
 prestige_bonus = 120
 
 [[objectives]]
-col = 14
-row = 10
+col = 16
+row = 11
 name = "Pitești"
 owner = "east_allies"
 is_victory_hex = true
@@ -92,7 +94,7 @@ prestige_bonus = 85
 [[units]]
 unit_type = "cen_alpenkorps"
 faction = "central"
-col = 6
+col = 7
 row = 0
 name = "Alpenkorps (Przełęcze)"
 is_core = true
@@ -100,8 +102,8 @@ is_core = true
 [[units]]
 unit_type = "cen_inf_1916"
 faction = "central"
-col = 6
-row = 6
+col = 7
+row = 7
 name = "9. Armia Falkenhayna"
 transport = "cen_truck"
 is_core = true
@@ -109,48 +111,48 @@ is_core = true
 [[units]]
 unit_type = "cen_guards_1914"
 faction = "central"
-col = 6
-row = 10
+col = 7
+row = 11
 name = "Korpus Szturmowy (Wołoszczyzna)"
 is_core = true
 
 [[units]]
 unit_type = "cen_inf_1916"
 faction = "central"
-col = 6
-row = 13
+col = 7
+row = 14
 name = "Grupa Kraffta"
 is_core = true
 
 [[units]]
 unit_type = "cen_armored_car"
 faction = "central"
-col = 8
-row = 6
+col = 9
+row = 7
 name = "Zwiad Pancerny Ehrhardt"
 is_core = true
 
 [[units]]
 unit_type = "cen_uhlan"
 faction = "central"
-col = 8
-row = 13
+col = 9
+row = 14
 name = "Korpus Kawalerii Schmettow"
 is_core = true
 
 [[units]]
 unit_type = "cen_art_150"
 faction = "central"
-col = 5
-row = 8
+col = 6
+row = 9
 name = "Haubice 150mm"
 is_core = true
 
 [[units]]
 unit_type = "cen_skoda_305"
 faction = "central"
-col = 5
-row = 11
+col = 6
+row = 12
 name = "Moździerz Škoda 305mm"
 transport = "cen_halftrack"
 is_core = true
@@ -167,15 +169,15 @@ is_core = false
 [[units]]
 unit_type = "rus_inf_1916"
 faction = "east_allies"
-col = 14
-row = 10
+col = 16
+row = 11
 name = "1. Armia Rumuńska (Pitești)"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_inf_1916"
 faction = "east_allies"
-col = 14
+col = 16
 row = 4
 name = "2. Armia Rumuńska"
 entrenchment = 2
@@ -183,7 +185,7 @@ entrenchment = 2
 [[units]]
 unit_type = "rus_guards"
 faction = "east_allies"
-col = 30
+col = 33
 row = 2
 name = "Obrona Ploeszti"
 entrenchment = 2
@@ -191,43 +193,43 @@ entrenchment = 2
 [[units]]
 unit_type = "rus_inf_1916"
 faction = "east_allies"
-col = 33
-row = 12
+col = 37
+row = 13
 name = "Garnizon Bukaresztu"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_fort"
 faction = "east_allies"
-col = 30
-row = 13
+col = 33
+row = 14
 name = "Forty Bukaresztu"
 entrenchment = 3
 
 [[units]]
 unit_type = "rus_cossacks"
 faction = "east_allies"
-col = 25
-row = 8
+col = 28
+row = 9
 name = "Korpus Rosyjski (Odsiecz)"
 
 [[units]]
 unit_type = "rus_art_152"
 faction = "east_allies"
-col = 31
-row = 11
+col = 35
+row = 12
 name = "Haubice 152mm (Bukareszt)"
 
 [[units]]
 unit_type = "rus_art_76"
 faction = "east_allies"
-col = 28
+col = 31
 row = 3
 name = "Bateria 76mm (Ploeszti)"
 
 [[units]]
 unit_type = "rus_fighter_1915"
 faction = "east_allies"
-col = 31
+col = 35
 row = 0
 name = "Eskadra Rumuńska"

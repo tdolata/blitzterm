@@ -16,26 +16,26 @@ next_on_minor = "12_amiens"
 
 # 36x20 operational map: Amiens (west), Villers-Bretonneux, Somme river, Albert, Péronne
 map = [
-  "h...ff............r.rffffffs.A..h...",
-  "...ffff............rffffffffff......",
-  "....ff..............B=.....==Cf.....",
-  "....A...............=r==.==ffCf.....",
-  "...==..........hh...=r..=..fff==....",
-  "...C........t.hhhhh.=r.ff...fff=....",
-  "...C==.........hh=..=rffff..fff=....",
-  "......==.......==.==B=.ff....tf=....",
-  "......ff==...==.....rf====..fff.=...",
-  ".....ffff.==t......r.f.hh.==ff.=C...",
-  "......ff..........r..fhhhh..=t=.C...",
-  "..................B..ffhh....f......",
-  "f................r...ff.............",
-  "f................r...ffff...........",
-  ".................r....ffff.........h",
-  ".....hh..........r.....ff..........h",
-  "....hhhh..........B................h",
-  ".....hh......f.....r...............h",
-  ".............f......r..............h",
-  "....f.......ff......r...............",
+  "......................r...................",
+  "......................r...................",
+  ".............f.......rr...................",
+  "..........fffffff....r.....h..............",
+  ".......A.fffffffff..rr..hhhhhhh...........",
+  "........fffffffffff.r..hhhhhhhhh..........",
+  ".........fffffffff..r...hhhhhhh...........",
+  "..........fffffff...r......h..............",
+  ".............f.......r........======C.....",
+  "....=C================t=======............",
+  "...............==.....r...................",
+  "................==....r.......h...........",
+  "..................=....r...hhhhhhh........",
+  "...................==.r...hhhhhhhhh.......",
+  "....................==r..hhhhhhhhhhh......",
+  ".....................r=============t......",
+  "....................rr.....hhhhhhh........",
+  "....................r.........h...........",
+  "...................rr.....................",
+  "...................r......................",
 ]
 
 [[weather_events]]
@@ -45,7 +45,7 @@ message = "Gęsta marcowa mgła opada — myśliwce SE5a i bombowce Handley Page
 
 
 [[objectives]]
-col = 3
+col = 4
 row = 5
 name = "Amiens (Kluczowy Węzeł)"
 owner = "entente"
@@ -54,7 +54,7 @@ is_deploy_hex = true
 prestige_bonus = 70
 
 [[objectives]]
-col = 4
+col = 5
 row = 3
 name = "Lotnisko Amiens"
 owner = "entente"
@@ -63,7 +63,7 @@ is_deploy_hex = true
 prestige_bonus = 30
 
 [[objectives]]
-col = 12
+col = 14
 row = 9
 name = "Villers-Bretonneux"
 owner = "central"
@@ -72,7 +72,7 @@ is_deploy_hex = false
 prestige_bonus = 100
 
 [[objectives]]
-col = 29
+col = 34
 row = 2
 name = "Albert"
 owner = "central"
@@ -81,7 +81,7 @@ is_deploy_hex = true
 prestige_bonus = 105
 
 [[objectives]]
-col = 32
+col = 37
 row = 9
 name = "Péronne"
 owner = "central"
@@ -93,7 +93,7 @@ prestige_bonus = 115
 [[units]]
 unit_type = "ent_storm_1917"
 faction = "entente"
-col = 7
+col = 8
 row = 5
 name = "Korpus Australijski (Villers)"
 entrenchment = 2
@@ -102,7 +102,7 @@ is_core = true
 [[units]]
 unit_type = "ent_inf_1918"
 faction = "entente"
-col = 7
+col = 8
 row = 9
 name = "18. Dywizja Szturmowa"
 entrenchment = 2
@@ -111,7 +111,7 @@ is_core = true
 [[units]]
 unit_type = "ent_inf_1918"
 faction = "entente"
-col = 7
+col = 8
 row = 13
 name = "1. Armia Francuska (Debeney)"
 entrenchment = 1
@@ -120,7 +120,7 @@ is_core = true
 [[units]]
 unit_type = "ent_mark5"
 faction = "entente"
-col = 8
+col = 9
 row = 7
 name = "1. Batalion Mark V"
 is_core = true
@@ -128,7 +128,7 @@ is_core = true
 [[units]]
 unit_type = "ent_ft17"
 faction = "entente"
-col = 8
+col = 9
 row = 11
 name = "Kompania Renault FT"
 is_core = true
@@ -136,7 +136,7 @@ is_core = true
 [[units]]
 unit_type = "ent_art_heavy"
 faction = "entente"
-col = 5
+col = 6
 row = 6
 name = "Haubice 155mm"
 is_core = true
@@ -144,7 +144,7 @@ is_core = true
 [[units]]
 unit_type = "ent_art_siege"
 faction = "entente"
-col = 5
+col = 6
 row = 10
 name = "Moździerz 280mm"
 is_core = true
@@ -152,7 +152,7 @@ is_core = true
 [[units]]
 unit_type = "ent_aa_1917"
 faction = "entente"
-col = 5
+col = 6
 row = 4
 name = "Bateria Plot. 1917"
 is_core = true
@@ -160,7 +160,7 @@ is_core = true
 [[units]]
 unit_type = "ent_fighter_1918"
 faction = "entente"
-col = 4
+col = 5
 row = 3
 name = "Eskadra RAF S.E.5a"
 is_core = false
@@ -168,7 +168,7 @@ is_core = false
 [[units]]
 unit_type = "ent_bomber_1918"
 faction = "entente"
-col = 5
+col = 6
 row = 3
 name = "Bombowce Handley Page"
 is_core = false
@@ -177,7 +177,7 @@ is_core = false
 [[units]]
 unit_type = "ger_stosstruppen"
 faction = "central"
-col = 12
+col = 14
 row = 9
 name = "Stoßtruppen (Villers-Bretonneux)"
 entrenchment = 2
@@ -185,14 +185,14 @@ entrenchment = 2
 [[units]]
 unit_type = "ger_a7v"
 faction = "central"
-col = 14
+col = 16
 row = 9
 name = "Abteilung 1 (Czołgi A7V)"
 
 [[units]]
 unit_type = "ger_stosstruppen"
 faction = "central"
-col = 15
+col = 18
 row = 5
 name = "18. Armia von Hutiera"
 entrenchment = 1
@@ -200,7 +200,7 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_inf_1916"
 faction = "central"
-col = 15
+col = 18
 row = 13
 name = "2. Armia von der Marwitza"
 entrenchment = 1
@@ -208,7 +208,7 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_guards"
 faction = "central"
-col = 29
+col = 34
 row = 2
 name = "Dywizja Gwardii (Albert)"
 entrenchment = 2
@@ -216,7 +216,7 @@ entrenchment = 2
 [[units]]
 unit_type = "ger_inf_1916"
 faction = "central"
-col = 32
+col = 37
 row = 9
 name = "Garnizon Péronne"
 entrenchment = 2
@@ -224,7 +224,7 @@ entrenchment = 2
 [[units]]
 unit_type = "ger_art_150"
 faction = "central"
-col = 26
+col = 30
 row = 3
 name = "Haubice 150mm"
 entrenchment = 1
@@ -232,7 +232,7 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_art_150"
 faction = "central"
-col = 29
+col = 34
 row = 10
 name = "Artyleria Péronne"
 entrenchment = 1
@@ -240,7 +240,7 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_flak_88"
 faction = "central"
-col = 28
+col = 33
 row = 7
 name = "Flak 88mm"
 entrenchment = 1
@@ -248,7 +248,7 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_fokker_d7"
 faction = "central"
-col = 29
+col = 34
 row = 0
 name = "Jagdgeschwader 1 (Fokker D.VII)"
 experience = 100
@@ -256,7 +256,7 @@ experience = 100
 [[units]]
 unit_type = "ger_gotha"
 faction = "central"
-col = 30
+col = 35
 row = 0
 name = "Bombowce Gotha G.V"
 
@@ -264,7 +264,7 @@ name = "Bombowce Gotha G.V"
 turn = 4
 unit_type = "ent_whippet"
 faction = "entente"
-col = 4
+col = 5
 row = 6
 name = "3. Batalion Whippet (Kontratak)"
 is_core = false

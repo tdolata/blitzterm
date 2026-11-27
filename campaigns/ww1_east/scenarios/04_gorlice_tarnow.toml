@@ -16,25 +16,26 @@ next_on_minor = "05a_brest"
 
 # 36x19 Galicia operational map: Dunajec/Biała, Tarnów (N), Gorlice (central), Wisłoka river (r/B), Jasło (E), Carpathian foothills (S)
 map = [
-  "hhhhffhhhhhhhhhhhhhhrh.r....A....ff.",
-  "hhhffffhh..hhhhhhhhhr...............",
-  "hhhhhhff...hh=C=h===B=..............",
-  "hhhhhhh===.==hCh=hhhr.=.............",
-  "hhhh.=A.ff=hhh=hhhhh.r=.ffffff..hh..",
-  "hhhh=......hhh=hhhhh.r=.ffffff.hhhh.",
-  "...t=h......hhth.hhh..B=ff.ff...hh..",
-  "....h.h.....hh=hhhhh...r==fff.......",
-  "....hhh.FF..hh=hhffh...rff==........",
-  "....hhh.....hh=hffff....rfff==..C...",
-  "...th.h.....hhthhffh....B....t==C...",
-  "....hhh......hhhhhhh....r....f......",
-  "...hhhhhhhffff...FF.....r....f..hh..",
-  "...hhhhhhhhfff.........r.....f.hhhh.",
-  "..hthhh.hhf...t.......B......tf.hh..",
-  ".....mmmmm...........r......fff.....",
-  "....mmmmmmm....hh....r......mmmmm...",
-  ".....mmmmm....hhhh..r......mmmmmmm..",
-  "...............hh...r.hh....mmmmm...",
+  "...............r........................",
+  "...............r........................",
+  "................r.......................",
+  ".......A.f......r.......................",
+  ".......fffff....r............h..........",
+  "......fffffff....r........hhhhhhh.......",
+  "....=t===========B=C============hh......",
+  "......fffffff....r......hhhhhhhh=====...",
+  ".......fffff....r....h...hhhhhhhhh......",
+  ".........f......r.hhhhhhh.hhhhhhh..C....",
+  "...............rrhhhhhhhhh...h..........",
+  "...............rhhhh================....",
+  "....================Chhhhh..............",
+  "............m.r...hhhhhhh.m.............",
+  "........mmmmmmrmm....mmmmmmmmmmm........",
+  ".......mmmmmmmmrmm..mmmmmmmmmmmmm.......",
+  "......mmmmmmmmmrmmmmmmmmmmmmmmmmmm......",
+  ".......mmmmmmmmrmm..mmmmmmmmmmmmm.......",
+  "........mmmmmmmmr....mmmmmmmmmmm........",
+  "............m...r.........m.............",
 ]
 
 [[weather_events]]
@@ -58,7 +59,7 @@ is_deploy_hex = true
 prestige_bonus = 40
 
 [[objectives]]
-col = 6
+col = 7
 row = 4
 name = "Lotnisko Tarnów-Zach."
 owner = "central"
@@ -67,8 +68,8 @@ is_deploy_hex = true
 prestige_bonus = 30
 
 [[objectives]]
-col = 14
-row = 2
+col = 16
+row = 1
 name = "Tarnów"
 owner = "east_allies"
 is_victory_hex = true
@@ -76,8 +77,8 @@ is_deploy_hex = true
 prestige_bonus = 90
 
 [[objectives]]
-col = 14
-row = 10
+col = 16
+row = 11
 name = "Gorlice"
 owner = "east_allies"
 is_victory_hex = true
@@ -85,8 +86,8 @@ is_deploy_hex = false
 prestige_bonus = 90
 
 [[objectives]]
-col = 32
-row = 10
+col = 36
+row = 11
 name = "Jasło (Wisłoka)"
 owner = "east_allies"
 is_victory_hex = true
@@ -97,7 +98,7 @@ prestige_bonus = 110
 [[units]]
 unit_type = "cen_guards_1914"
 faction = "central"
-col = 7
+col = 8
 row = 6
 name = "Korpus Gwardii (Gorlice)"
 is_core = true
@@ -105,7 +106,7 @@ is_core = true
 [[units]]
 unit_type = "cen_inf_1914"
 faction = "central"
-col = 7
+col = 8
 row = 2
 name = "c.k. 4. Armia (Tarnów)"
 is_core = true
@@ -113,8 +114,8 @@ is_core = true
 [[units]]
 unit_type = "cen_inf_1914"
 faction = "central"
-col = 7
-row = 10
+col = 8
+row = 11
 name = "XXXXI Korpus Rezerwowy"
 is_core = true
 
@@ -129,15 +130,15 @@ is_core = true
 [[units]]
 unit_type = "cen_uhlan"
 faction = "central"
-col = 9
-row = 11
+col = 10
+row = 12
 name = "Huzarzy Austro-Węgierscy"
 is_core = true
 
 [[units]]
 unit_type = "cen_art_150"
 faction = "central"
-col = 5
+col = 6
 row = 7
 name = "Haubice 150mm"
 is_core = true
@@ -145,15 +146,15 @@ is_core = true
 [[units]]
 unit_type = "cen_skoda_305"
 faction = "central"
-col = 5
-row = 10
+col = 6
+row = 11
 name = "Moździerz Škoda 305mm"
 is_core = true
 
 [[units]]
 unit_type = "cen_flak_77"
 faction = "central"
-col = 5
+col = 6
 row = 5
 name = "Flak 77mm"
 is_core = true
@@ -162,7 +163,7 @@ is_core = true
 [[units]]
 unit_type = "cen_fokker_e3"
 faction = "central"
-col = 6
+col = 7
 row = 4
 name = "Eskadra Fokker E.III"
 is_core = false
@@ -170,7 +171,7 @@ is_core = false
 [[units]]
 unit_type = "cen_zeppelin"
 faction = "central"
-col = 7
+col = 8
 row = 4
 name = "Sterowiec LZ-39 (Galicja)"
 is_core = false
@@ -179,23 +180,23 @@ is_core = false
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
-col = 14
-row = 2
+col = 16
+row = 1
 name = "IX Korpus (Tarnów)"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_fort"
 faction = "east_allies"
-col = 14
-row = 10
+col = 16
+row = 11
 name = "Umocnienia Gorlic"
 entrenchment = 3
 
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
-col = 16
+col = 18
 row = 6
 name = "X Korpus (Pustki)"
 entrenchment = 2
@@ -203,51 +204,51 @@ entrenchment = 2
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
-col = 16
-row = 14
+col = 18
+row = 15
 name = "XXIV Korpus"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_guards"
 faction = "east_allies"
-col = 32
-row = 10
+col = 36
+row = 11
 name = "Odwód (Jasło)"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_cossacks"
 faction = "east_allies"
-col = 26
+col = 29
 row = 6
 name = "Kozacy Kaukascy"
 
 [[units]]
 unit_type = "rus_art_152"
 faction = "east_allies"
-col = 29
-row = 10
+col = 32
+row = 11
 name = "Haubice 152mm (Jasło)"
 entrenchment = 1
 
 [[units]]
 unit_type = "rus_art_76"
 faction = "east_allies"
-col = 16
+col = 18
 row = 3
 name = "Bateria 76mm (Tarnów)"
 
 [[units]]
 unit_type = "rus_fighter_1915"
 faction = "east_allies"
-col = 28
+col = 31
 row = 0
 name = "Eskadra Carska"
 
 [[units]]
 unit_type = "rus_ilya_muromets"
 faction = "east_allies"
-col = 29
+col = 32
 row = 0
 name = "Bombowiec Ilja Muromiec"

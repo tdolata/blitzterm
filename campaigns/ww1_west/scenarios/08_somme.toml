@@ -16,26 +16,26 @@ next_on_minor = "09_vimy"
 
 # 36x20 operational map: Albert (west), Somme river (south), Thiepval ridge, Flers, Delville Wood, Bapaume
 map = [
-  "....ff.............hh......hhA......",
-  "...ffff...........hhhh.....hh.......",
-  "....ff.......=.....hh....====C......",
-  "...ffh..s..==.====...====....C......",
-  "fff=A===s==..hhhFF===.ff.f...=......",
-  "...==h..=....hhh=hh..fffff...=......",
-  "...C.........hhh=hh...ff.....=......",
-  "...C...........h=hhh.........=......",
-  "........ff.....==hhh..FF.....=..hh..",
-  "......ff.f.....=hhhh.........t.hhhh.",
-  ".....ffff......=hhhh.........=..hh..",
-  "......ff.......=.hhh..FF.....t......",
-  "...............=.............=......",
-  "........hh.....=......ff.....=......",
-  ".......hhhh....=...=.ffff....=......",
-  "..rt....hh.....=.==.=rrf.=...t......",
-  "rr.rrrr........==.rrr..rrr===.......",
-  "...r...rr.......rr........rr........",
-  ".........rrrrrrB............Brrrrrrr",
-  "....................................",
+  "........................................",
+  "........................................",
+  "................h.......................",
+  ".............hhhhhhh....................",
+  ".......A....hhhhhhhhh...h...............",
+  "...........hhhhhhhhhhhhhhhhh............",
+  "............hhhhhFhhhhhhhhhhh...........",
+  ".............hhhhhhhhhhhhhhhhh=====C....",
+  "................h..=======t===..........",
+  "..........=========..hhhhhhhffff........",
+  "....=C====.....==.......hffffffff.......",
+  "................==.......fffffff........",
+  "..................=.........f.........rr",
+  "....rrrrrr.........==.rrr...........rrr.",
+  "rrrrr.....rrr......rB====B=B=B===Brr....",
+  ".........sssrrrsrrr...........rrr.......",
+  "........ssssssrrr.......................",
+  ".........sssssss........................",
+  "............s...........................",
+  "........................................",
 ]
 
 [[weather_events]]
@@ -68,7 +68,7 @@ is_deploy_hex = true
 prestige_bonus = 30
 
 [[objectives]]
-col = 16
+col = 18
 row = 4
 name = "Grzbiet Thiepval"
 owner = "central"
@@ -77,7 +77,7 @@ is_deploy_hex = false
 prestige_bonus = 90
 
 [[objectives]]
-col = 29
+col = 32
 row = 9
 name = "Flers-Courcelette"
 owner = "central"
@@ -86,7 +86,7 @@ is_deploy_hex = true
 prestige_bonus = 95
 
 [[objectives]]
-col = 29
+col = 32
 row = 2
 name = "Bapaume"
 owner = "central"
@@ -98,7 +98,7 @@ prestige_bonus = 110
 [[units]]
 unit_type = "ent_inf_1916"
 faction = "entente"
-col = 8
+col = 9
 row = 6
 name = "41. Dywizja (Flers)"
 is_core = true
@@ -106,7 +106,7 @@ is_core = true
 [[units]]
 unit_type = "ent_guards_1914"
 faction = "entente"
-col = 8
+col = 9
 row = 9
 name = "Dywizja Gwardii"
 is_core = true
@@ -114,7 +114,7 @@ is_core = true
 [[units]]
 unit_type = "ent_inf_1916"
 faction = "entente"
-col = 8
+col = 9
 row = 12
 name = "Dywizja Nowozelandzka"
 is_core = true
@@ -122,7 +122,7 @@ is_core = true
 [[units]]
 unit_type = "ent_inf_1916"
 faction = "entente"
-col = 10
+col = 11
 row = 15
 name = "6. Armia Francuska (Somma)"
 is_core = true
@@ -130,7 +130,7 @@ is_core = true
 [[units]]
 unit_type = "ent_armored_car"
 faction = "entente"
-col = 9
+col = 10
 row = 5
 name = "Zwiad Pancerny"
 is_core = true
@@ -138,7 +138,7 @@ is_core = true
 [[units]]
 unit_type = "ent_art_75"
 faction = "entente"
-col = 6
+col = 7
 row = 7
 name = "Bateria Polowa"
 is_core = true
@@ -146,7 +146,7 @@ is_core = true
 [[units]]
 unit_type = "ent_art_siege"
 faction = "entente"
-col = 6
+col = 7
 row = 10
 name = "Moździerz 280mm"
 is_core = true
@@ -154,7 +154,7 @@ is_core = true
 [[units]]
 unit_type = "ent_aa_1915"
 faction = "entente"
-col = 6
+col = 7
 row = 5
 name = "Bateria Plot."
 is_core = true
@@ -163,7 +163,7 @@ is_core = true
 [[units]]
 unit_type = "ent_mark1"
 faction = "entente"
-col = 10
+col = 11
 row = 6
 name = "Kompania Czołgów Mark I (D-1)"
 is_core = false
@@ -171,7 +171,7 @@ is_core = false
 [[units]]
 unit_type = "ent_mark1"
 faction = "entente"
-col = 10
+col = 11
 row = 9
 name = "Kompania Czołgów Mark I (C-2)"
 is_core = false
@@ -187,7 +187,7 @@ is_core = false
 [[units]]
 unit_type = "ent_bomber_1916"
 faction = "entente"
-col = 5
+col = 6
 row = 4
 name = "Bombowce Breguet 14"
 is_core = false
@@ -196,7 +196,7 @@ is_core = false
 [[units]]
 unit_type = "ger_fort"
 faction = "central"
-col = 16
+col = 18
 row = 4
 name = "Twierdza Thiepval"
 entrenchment = 3
@@ -204,7 +204,7 @@ entrenchment = 3
 [[units]]
 unit_type = "ger_inf_1916"
 faction = "central"
-col = 17
+col = 19
 row = 6
 name = "26. Dywizja Rezerwowa"
 entrenchment = 3
@@ -212,7 +212,7 @@ entrenchment = 3
 [[units]]
 unit_type = "ger_fort"
 faction = "central"
-col = 22
+col = 25
 row = 8
 name = "Linia Switch (Delville)"
 entrenchment = 3
@@ -220,7 +220,7 @@ entrenchment = 3
 [[units]]
 unit_type = "ger_inf_1916"
 faction = "central"
-col = 22
+col = 25
 row = 11
 name = "IV Korpus (Południe)"
 entrenchment = 2
@@ -228,7 +228,7 @@ entrenchment = 2
 [[units]]
 unit_type = "ger_guards"
 faction = "central"
-col = 29
+col = 32
 row = 9
 name = "Dywizja Bawarska (Flers)"
 entrenchment = 2
@@ -236,7 +236,7 @@ entrenchment = 2
 [[units]]
 unit_type = "ger_inf_1916"
 faction = "central"
-col = 29
+col = 32
 row = 2
 name = "Garnizon Bapaume"
 entrenchment = 2
@@ -244,7 +244,7 @@ entrenchment = 2
 [[units]]
 unit_type = "ger_art_150"
 faction = "central"
-col = 26
+col = 29
 row = 3
 name = "Haubice 150mm (Bapaume)"
 entrenchment = 1
@@ -252,7 +252,7 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_art_150"
 faction = "central"
-col = 26
+col = 29
 row = 10
 name = "Haubice 150mm (Flers)"
 entrenchment = 1
@@ -260,7 +260,7 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_flak_88"
 faction = "central"
-col = 27
+col = 30
 row = 5
 name = "Flak 88mm"
 entrenchment = 1
@@ -268,6 +268,6 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_fokker_e3"
 faction = "central"
-col = 29
+col = 32
 row = 0
 name = "Jasta 2 (Boelcke)"

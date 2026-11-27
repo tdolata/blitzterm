@@ -16,26 +16,30 @@ next_on_minor = "10_piave"
 
 # 36x20 Alpine Isonzo operational map: Julian Alps (m/h), Isonzo river (r/B), Tolmin (E-start -> actually Player west->east for consistency: Tolmin W, Caporetto central, Cividale, Udine E!)
 map = [
-  "mmmmmh.....rhhr.......mmmmm...A.....",
-  "mmmmmm...=.r.hh......mmmmmmm........",
-  ".mmmmh.t=.==B=.......t.mmmm..=C.....",
-  "f.mmh==......r=.........mmm==.C.....",
-  "ff.=A.h...hh.r=.FFhh.======...==h...",
-  "f..=hhh..hhhh.B=.=h=t..hhhh....h==..",
-  "...thh.t..hh...r=.=.....hh.....hh=..",
-  "...hh..........rmmm......m...hhhh=..",
-  "...hhh.hh......rmmm.....fffhhhhhh=..",
-  "...hhhhhhh.....Bmm..t..ffffhhhhhh=h.",
-  "....h..hh..m..r.........fffhhhhhh=hh",
-  "..........mm..r.FF.......ffhhhhhhChh",
-  "........mm.m.r..ff.......hhhhh.hhChh",
-  "....f..mmmm.r...ff......hhhhhhhhhhhh",
-  "...t....mmhB........t....hhhhhthhhhh",
-  "........hhhr..............hhhhhhhhhh",
-  ".....mm..h.r..............mmhfhhhhhh",
-  "....mmmm...B.............mmmmffhhhhh",
-  "hh...mm.....r.............mmhhhhhhhh",
-  "hh..........r..............hhhhhhhhh",
+  "............m..r................",
+  "......mmmmmmmmmrmmm.....m.......",
+  "....mmmmmmmmmmrmmmmmmmmmmmmh....",
+  "...mmmmmmmmmmmrmmmmmmmmmmmmmm...",
+  "....mmmmmmmmmmrmmmmmmmmmmmmmmm..",
+  "......mmmmmmmrmmmmm.mmmmmmmmm...",
+  "............mr....h..mmmmmmm....",
+  "..............r.hhhhh...m.......",
+  "......A.......rhhhhhhh..........",
+  "..............rhhhhFhhh.........",
+  "...............rhhhhhh..........",
+  "....t=========C==========.......",
+  "................r.h......===C...",
+  "................r.h.............",
+  "...............rhhhhhh..........",
+  "..............rhhhhhhhh.........",
+  "..............rhhhhhhh..m.......",
+  "..............r...h..mmmmmmm....",
+  "........mmmmmrmmmmmmmmmmmmmmm...",
+  "......mmmmmmmrmmmmmmmmmmmmmmmm..",
+  ".....mmmmmmmmmrmmmmmmmmmmmmmm...",
+  "......mmmmmmmmrmmmmmmmmmmmmm....",
+  "........mmmmmmrrmmmmm...m.......",
+  "..............mr................",
 ]
 
 [[weather_events]]
@@ -50,7 +54,7 @@ message = "Po zejściu w dolinę Friuli pogoda poprawia się — droga na Udine 
 
 [[objectives]]
 col = 3
-row = 6
+row = 7
 name = "Tolmin (Baza 14. Armii)"
 owner = "central"
 is_victory_hex = false
@@ -59,7 +63,7 @@ prestige_bonus = 40
 
 [[objectives]]
 col = 4
-row = 4
+row = 5
 name = "Lotnisko Alpejskie"
 owner = "central"
 is_victory_hex = false
@@ -67,8 +71,8 @@ is_deploy_hex = true
 prestige_bonus = 30
 
 [[objectives]]
-col = 20
-row = 5
+col = 18
+row = 6
 name = "Caporetto (Kobarid)"
 owner = "east_allies"
 is_victory_hex = true
@@ -76,7 +80,7 @@ is_deploy_hex = false
 prestige_bonus = 100
 
 [[objectives]]
-col = 30
+col = 27
 row = 2
 name = "Cividale del Friuli"
 owner = "east_allies"
@@ -85,8 +89,8 @@ is_deploy_hex = true
 prestige_bonus = 105
 
 [[objectives]]
-col = 33
-row = 11
+col = 29
+row = 13
 name = "Udine (Kwatera Włoska)"
 owner = "east_allies"
 is_victory_hex = true
@@ -97,64 +101,64 @@ prestige_bonus = 120
 [[units]]
 unit_type = "cen_alpenkorps"
 faction = "central"
-col = 7
-row = 2
+col = 5
+row = 1
 name = "Alpenkorps (Oddział Rommla)"
 is_core = true
 
 [[units]]
 unit_type = "cen_inf_1916"
 faction = "central"
-col = 7
-row = 6
+col = 6
+row = 7
 name = "12. Dywizja Śląska"
 is_core = true
 
 [[units]]
 unit_type = "cen_guards_1914"
 faction = "central"
-col = 7
-row = 10
+col = 6
+row = 12
 name = "c.k. Korpus Kraussa"
 is_core = true
 
 [[units]]
 unit_type = "cen_inf_1916"
 faction = "central"
-col = 7
-row = 14
+col = 6
+row = 17
 name = "200. Dywizja Jägerów"
 is_core = true
 
 [[units]]
 unit_type = "cen_beutepanzer"
 faction = "central"
-col = 9
-row = 6
+col = 8
+row = 7
 name = "Oddział Pancerny (Dolina)"
 is_core = true
 
 [[units]]
 unit_type = "cen_armored_car"
 faction = "central"
-col = 9
-row = 9
+col = 8
+row = 11
 name = "Zwiad Pancerny"
 is_core = true
 
 [[units]]
 unit_type = "cen_art_150"
 faction = "central"
-col = 5
-row = 7
+col = 4
+row = 8
 name = "Haubice 150mm"
 is_core = true
 
 [[units]]
 unit_type = "cen_skoda_305"
 faction = "central"
-col = 5
-row = 10
+col = 4
+row = 12
 name = "Moździerz Škoda 305mm"
 transport = "cen_halftrack"
 is_core = true
@@ -163,14 +167,14 @@ is_core = true
 unit_type = "cen_albatros_d3"
 faction = "central"
 col = 4
-row = 4
+row = 5
 name = "Eskadra Albatros D.III"
 is_core = false
 
 [[units]]
 unit_type = "cen_gotha"
 faction = "central"
-col = 5
+col = 3
 row = 4
 name = "Bombowce Gotha G.V"
 is_core = false
@@ -178,16 +182,16 @@ is_core = false
 [[units]]
 unit_type = "cen_alpenkorps"
 faction = "central"
-col = 8
-row = 5
+col = 7
+row = 6
 name = "Batalion Górski Wirtembergii"
 is_core = false
 
 [[units]]
 unit_type = "cen_inf_1916"
 faction = "central"
-col = 8
-row = 11
+col = 7
+row = 13
 name = "50. Dywizja c.k. (Isonzo)"
 is_core = false
 
@@ -195,39 +199,39 @@ is_core = false
 [[units]]
 unit_type = "rus_fort"
 faction = "east_allies"
-col = 16
-row = 4
+col = 14
+row = 6
 name = "Reduta Matajur"
 entrenchment = 3
 
 [[units]]
 unit_type = "rus_fort"
 faction = "east_allies"
-col = 16
-row = 11
+col = 14
+row = 13
 name = "Umocnienia Kolovrat"
 entrenchment = 3
 
 [[units]]
 unit_type = "rus_guards"
 faction = "east_allies"
-col = 20
-row = 5
+col = 18
+row = 6
 name = "Brygada Alpini (Caporetto)"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_inf_1916"
 faction = "east_allies"
-col = 20
-row = 9
+col = 18
+row = 11
 name = "IV Korpus Włoski"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_inf_1916"
 faction = "east_allies"
-col = 30
+col = 27
 row = 2
 name = "Garnizon Cividale"
 entrenchment = 2
@@ -235,42 +239,42 @@ entrenchment = 2
 [[units]]
 unit_type = "rus_guards"
 faction = "east_allies"
-col = 33
-row = 11
+col = 29
+row = 13
 name = "Odwód Udine (Arditi)"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_art_152"
 faction = "east_allies"
-col = 27
-row = 4
+col = 22
+row = 7
 name = "Artyleria Górska 149mm"
 
 [[units]]
 unit_type = "rus_art_152"
 faction = "east_allies"
-col = 30
-row = 12
+col = 27
+row = 15
 name = "Haubice Udine"
 
 [[units]]
 unit_type = "rus_aa"
 faction = "east_allies"
-col = 29
-row = 6
+col = 26
+row = 7
 name = "Obrona Plot."
 
 [[units]]
 unit_type = "rus_fighter_1917"
 faction = "east_allies"
-col = 30
+col = 27
 row = 0
 name = "Eskadra Baracci (SPAD)"
 
 [[units]]
 unit_type = "rus_ilya_muromets"
 faction = "east_allies"
-col = 31
+col = 26
 row = 0
 name = "Bombowce Caproni Ca.3"

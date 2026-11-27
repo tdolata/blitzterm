@@ -16,25 +16,24 @@ next_on_minor = "05a_baghdad"
 
 # 36x19 Northern Sinai map: Mediterranean coast (N ~), Romani railway, Katia oasis (f), Wellington Ridge dunes (h), El Arish (E C)
 map = [
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "...t==...............hhhh.....C.....",
-  "......A=.............hhhh....=C.....",
-  "........==.........ff.hhh..==....A..",
-  "........hh==......ffffhhh==........h",
-  ".......hhhh.==.....ff.hhh=..........",
-  "...t....hh....t=.........=..........",
-  "................==.=.....=..........",
-  "........hh........=h==...=....hh....",
-  ".......hhhh.......hhhh==.=...hhhh...",
-  "...t....hh....t....hh...=t....hh....",
-  ".............................f......",
-  "......ff...........ffhhh.....fff....",
-  ".....ffff.....thhhffffhh.....ffff...",
-  "......ff..........hff.........ff....",
-  "....................................",
-  "h...................................",
-  "h...................................",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~............~~~~~~~~~~",
+  "..~~~~~~~~~~~..................~~~~~~~",
+  "...................sssssss............",
+  "......A..........sssssssssss..........",
+  "...................sssssss............",
+  "..==t====================.............",
+  ".........f.=........h...=============.",
+  "........fff==....hFhhhhh......fffff...",
+  ".......fffff=h..hhhhhhhhh...hfffCfff..",
+  "........fffh==hhhhhhhhhhhhhhh===fff...",
+  ".........fhhh=hhhhhhhhhhhhhh=hhhh.....",
+  ".........hhhhh======hhhhh===hhhhhh....",
+  "..........hhhhhhh...====thhhhhhhh.....",
+  "...........hhhhh.........hhhhhhh......",
+  ".............h..............h.........",
+  "......................................",
+  "......................................",
 ]
 
 [[weather_events]]
@@ -49,8 +48,8 @@ message = "Wiatr pustynny cichnie — czyste niebo nad Romani."
 
 
 [[objectives]]
-col = 3
-row = 2
+col = 4
+row = 6
 name = "Romani (Baza EEF)"
 owner = "empire"
 is_victory_hex = true
@@ -59,7 +58,7 @@ prestige_bonus = 50
 
 [[objectives]]
 col = 6
-row = 3
+row = 4
 name = "Lotnisko Romani"
 owner = "empire"
 is_victory_hex = false
@@ -67,8 +66,8 @@ is_deploy_hex = true
 prestige_bonus = 30
 
 [[objectives]]
-col = 14
-row = 7
+col = 18
+row = 8
 name = "Oaza Katia"
 owner = "ottoman"
 is_victory_hex = true
@@ -76,8 +75,8 @@ is_deploy_hex = false
 prestige_bonus = 95
 
 [[objectives]]
-col = 30
-row = 2
+col = 24
+row = 13
 name = "El Arisz"
 owner = "ottoman"
 is_victory_hex = true
@@ -85,8 +84,8 @@ is_deploy_hex = true
 prestige_bonus = 110
 
 [[objectives]]
-col = 25
-row = 11
+col = 32
+row = 9
 name = "Bir el Abd"
 owner = "ottoman"
 is_victory_hex = true
@@ -97,8 +96,8 @@ prestige_bonus = 95
 [[units]]
 unit_type = "emp_inf_1916"
 faction = "empire"
-col = 7
-row = 2
+col = 6
+row = 3
 name = "52. Dywizja Lowland"
 entrenchment = 2
 is_core = true
@@ -115,8 +114,8 @@ is_core = true
 [[units]]
 unit_type = "emp_light_horse"
 faction = "empire"
-col = 9
-row = 9
+col = 10
+row = 8
 name = "1. Brygada ANZAC Light Horse"
 is_core = true
 
@@ -124,14 +123,14 @@ is_core = true
 unit_type = "emp_camel_raiders"
 faction = "empire"
 col = 8
-row = 11
+row = 10
 name = "Imperial Camel Corps"
 is_core = true
 
 [[units]]
 unit_type = "emp_rolls_royce"
 faction = "empire"
-col = 9
+col = 10
 row = 6
 name = "Dywizjon Rolls-Royce"
 is_core = true
@@ -181,7 +180,7 @@ is_core = false
 unit_type = "emp_cruiser"
 faction = "empire"
 col = 18
-row = 1
+row = 0
 name = "HMS Grafton (Osłona)"
 is_core = false
 
@@ -189,7 +188,7 @@ is_core = false
 [[units]]
 unit_type = "osm_inf_1916"
 faction = "ottoman"
-col = 14
+col = 15
 row = 7
 name = "3. Dywizja Anatolijska (Katia)"
 entrenchment = 2
@@ -197,58 +196,58 @@ entrenchment = 2
 [[units]]
 unit_type = "osm_inf_1916"
 faction = "ottoman"
-col = 14
-row = 11
+col = 15
+row = 10
 name = "Kolumna Oskrzydlająca"
 entrenchment = 1
 
 [[units]]
 unit_type = "osm_cavalry"
 faction = "ottoman"
-col = 18
-row = 14
+col = 19
+row = 13
 name = "Jazda Pustynna"
 
 [[units]]
 unit_type = "osm_inf_1916"
 faction = "ottoman"
-col = 25
-row = 11
+col = 26
+row = 10
 name = "Garnizon Bir el Abd"
 entrenchment = 2
 
 [[units]]
 unit_type = "osm_inf_1916"
 faction = "ottoman"
-col = 30
-row = 2
+col = 31
+row = 3
 name = "Garnizon El Arisz"
 entrenchment = 2
 
 [[units]]
 unit_type = "osm_art_150"
 faction = "ottoman"
-col = 27
+col = 29
 row = 3
 name = "Haubice 150mm"
 
 [[units]]
 unit_type = "osm_flak"
 faction = "ottoman"
-col = 29
+col = 31
 row = 4
 name = "Flak 88mm"
 
 [[units]]
 unit_type = "osm_fighter_1915"
 faction = "ottoman"
-col = 33
+col = 35
 row = 4
 name = "Eskadra Pasza"
 
 [[units]]
 unit_type = "osm_bomber"
 faction = "ottoman"
-col = 32
+col = 34
 row = 4
 name = "Bombowiec Rumpler"

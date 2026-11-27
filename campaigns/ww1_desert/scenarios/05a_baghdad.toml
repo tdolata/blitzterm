@@ -16,25 +16,28 @@ next_on_minor = "06_mahiwa"
 
 # 36x19 Baghdad map: Tigris & Diyala rivers (r/B), palm groves (f), Ottoman forts, Baghdad (E C)
 map = [
-  "....ff..ff...........hhrrh..A..s....",
-  "...ffff.ff.............hr=..........",
-  "......ff...............=B.==..t.....",
-  "......A=...............=r..h==......",
-  "......====.......FF...=r.ffhh.==....",
-  ".....==...==...=====..=rffffh...=C..",
-  "...t=......rr=t.....==B..ff...t..C..",
-  "........rr.rrBrr.....r...........=..",
-  "......rrrrrr.Brrrr...............=..",
-  "...r..rr..r.....rr...............C..",
-  "rrrtrr............rrrr...........C..",
-  ".rr.....ff.......FF.rr...ff....==f..",
-  ".......ffff..........r..ffff..=..f..",
-  "........ff...........Bf..ff...t..f..",
-  ".....................fr.............",
-  "........hh...........f.r.hh....s....",
-  ".......hhhh.............Bhhh...s....",
-  "........hh..............rhh....s....",
-  "........................r......s....",
+  "....................................",
+  "....................................",
+  "........................h...........",
+  "..............h......hhhhhhh....rr..",
+  "............hhhhh...hhhhhhhhh...r...",
+  "...........hhhhhhh...hhhhhhh..rr....",
+  "..........hhhhhhhhh.....h....BCC....",
+  "...........hhhhhhh.........r=.......",
+  "............hhhhh.......rB==..=.....",
+  "..............h.......rB=...f.=.....",
+  "......A.............=B=...ffff=.....",
+  "..................===.r...ffff=.....",
+  ".............=====rr...r.ffff=ff....",
+  "..........===...rrr.....r.fff=f.....",
+  ".......====.rrrB===...F.r.===tf.....",
+  "....===...rrr......======B..f.......",
+  "...=t..rrr...s............r.........",
+  "......r...sssssss..........r........",
+  "....rr...sssssssss..........r.......",
+  "..........sssssss............r......",
+  ".............s................r.....",
+  "...............................r....",
 ]
 
 [[weather_events]]
@@ -44,8 +47,8 @@ message = "Marcowa burza piaskowa nad Tygrysem ustaje — droga na Bagdad staje 
 
 
 [[objectives]]
-col = 3
-row = 6
+col = 4
+row = 16
 name = "Baza Gen. Maude'a"
 owner = "empire"
 is_victory_hex = false
@@ -54,7 +57,7 @@ prestige_bonus = 40
 
 [[objectives]]
 col = 6
-row = 3
+row = 10
 name = "Lotnisko Tygrys"
 owner = "empire"
 is_victory_hex = false
@@ -62,8 +65,8 @@ is_deploy_hex = true
 prestige_bonus = 30
 
 [[objectives]]
-col = 33
-row = 5
+col = 22
+row = 14
 name = "Bagdad Północny (Cytadela)"
 owner = "ottoman"
 is_victory_hex = true
@@ -71,8 +74,8 @@ is_deploy_hex = true
 prestige_bonus = 115
 
 [[objectives]]
-col = 33
-row = 9
+col = 30
+row = 6
 name = "Bagdad Centralny"
 owner = "ottoman"
 is_victory_hex = true
@@ -80,8 +83,8 @@ is_deploy_hex = true
 prestige_bonus = 120
 
 [[objectives]]
-col = 30
-row = 13
+col = 29
+row = 14
 name = "Przeprawa Diyala"
 owner = "ottoman"
 is_victory_hex = true
@@ -101,7 +104,7 @@ is_core = true
 unit_type = "emp_anzac_inf"
 faction = "empire"
 col = 8
-row = 6
+row = 7
 name = "3. Dywizja Lahore"
 is_core = true
 
@@ -109,7 +112,7 @@ is_core = true
 unit_type = "emp_inf_1916"
 faction = "empire"
 col = 8
-row = 10
+row = 12
 name = "7. Dywizja Meerut"
 is_core = true
 
@@ -117,7 +120,7 @@ is_core = true
 unit_type = "emp_light_horse"
 faction = "empire"
 col = 10
-row = 6
+row = 7
 name = "Brygada Kawalerii"
 is_core = true
 
@@ -125,7 +128,7 @@ is_core = true
 unit_type = "emp_rolls_royce"
 faction = "empire"
 col = 10
-row = 10
+row = 12
 name = "Dywizjon Rolls-Royce"
 is_core = true
 
@@ -133,7 +136,7 @@ is_core = true
 unit_type = "emp_mark1"
 faction = "empire"
 col = 9
-row = 13
+row = 15
 name = "Oddział Czołgów Mark I"
 is_core = true
 
@@ -141,7 +144,7 @@ is_core = true
 unit_type = "emp_art_6in"
 faction = "empire"
 col = 6
-row = 6
+row = 7
 name = "Haubice 6-calowe"
 is_core = true
 
@@ -149,7 +152,7 @@ is_core = true
 unit_type = "emp_aa"
 faction = "empire"
 col = 6
-row = 10
+row = 12
 name = "Bateria Plot."
 is_core = true
 
@@ -157,16 +160,16 @@ is_core = true
 [[units]]
 unit_type = "emp_gunboat"
 faction = "empire"
-col = 10
-row = 8
+col = 12
+row = 14
 name = "HMS Tarantula"
 is_core = false
 
 [[units]]
 unit_type = "emp_gunboat"
 faction = "empire"
-col = 10
-row = 9
+col = 13
+row = 14
 name = "HMS Mantis"
 is_core = false
 
@@ -174,7 +177,7 @@ is_core = false
 unit_type = "emp_bristol_f2b"
 faction = "empire"
 col = 6
-row = 3
+row = 4
 name = "Eskadra Bristol Fighter"
 is_core = false
 
@@ -182,7 +185,7 @@ is_core = false
 unit_type = "emp_bomber"
 faction = "empire"
 col = 7
-row = 3
+row = 4
 name = "Bombowce DH.4"
 is_core = false
 
@@ -191,15 +194,15 @@ is_core = false
 unit_type = "osm_fort"
 faction = "ottoman"
 col = 17
-row = 4
+row = 5
 name = "Umocnienia Północne"
 entrenchment = 3
 
 [[units]]
 unit_type = "osm_fort"
 faction = "ottoman"
-col = 17
-row = 11
+col = 16
+row = 12
 name = "Okopy nad Tygrysem"
 entrenchment = 3
 
@@ -207,7 +210,7 @@ entrenchment = 3
 unit_type = "osm_asienkorps"
 faction = "ottoman"
 col = 33
-row = 5
+row = 6
 name = "Obrona Cytadeli (Bagdad)"
 entrenchment = 2
 
@@ -215,7 +218,7 @@ entrenchment = 2
 unit_type = "osm_inf_1916"
 faction = "ottoman"
 col = 33
-row = 9
+row = 10
 name = "6. Armia (Bagdad)"
 entrenchment = 2
 
@@ -223,7 +226,7 @@ entrenchment = 2
 unit_type = "osm_inf_1916"
 faction = "ottoman"
 col = 30
-row = 13
+row = 15
 name = "XVIII Korpus (Diyala)"
 entrenchment = 2
 
@@ -231,14 +234,14 @@ entrenchment = 2
 unit_type = "osm_art_150"
 faction = "ottoman"
 col = 30
-row = 6
+row = 7
 name = "Haubice 150mm"
 
 [[units]]
 unit_type = "osm_flak"
 faction = "ottoman"
 col = 30
-row = 3
+row = 4
 name = "Flak 88mm"
 
 [[units]]

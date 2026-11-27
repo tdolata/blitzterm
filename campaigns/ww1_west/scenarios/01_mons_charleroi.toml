@@ -16,24 +16,24 @@ next_on_minor = "02_marne"
 
 # 32x18 operational map: Mons-Condé Canal (r), Mons (C), Charleroi (C), Maubeuge (F), Sambre river
 map = [
-  "s...ff.fffffff...hhh..ff........",
-  "...fff..fffft=....h..fff...hh...",
-  "....f......==.==.....ff...hhhh..",
-  ".........==rB...==.........hh..r",
-  "........Brr.=rrr..=B........rrr.",
-  ".....rrr........rr.B.....rrr....",
-  "r..rrt......=C...=r.r..rrC......",
-  ".rr..........====....rr.........",
-  "...fff.......=...........f..ff..",
-  "..ffff.......=.............ffff.",
-  "...fff.......=..............ff..",
-  "...ffff......=hh................",
-  "...ffff......=hhh...............",
-  "...ffff......=hh................",
-  ".............=ff................",
-  "........f....f=ff...............",
-  "........ff....FF....ff..........",
-  "........ff..........ff..........",
+  "......................................",
+  "...............................h......",
+  "............................hhhhhhh...",
+  "...............==========..hhhhhhhhh..",
+  "..............==.........==.hhhhhhh...",
+  "..............Brr.........==...h....rr",
+  "rrrrr.....rrr==Crrr.........=...rrrr..",
+  "....rrrrrrr..=.....rr.....rrrB=rr.....",
+  "..........=======....rrrrr=======C....",
+  "......=====......=========t.......==..",
+  "...=t=.....f......h...................",
+  "........fffffffhhhhhhh......f.........",
+  ".......fffffffffhhhhhhh.fffffffff.....",
+  "......Affffffffffhhhhh.fffffffffff....",
+  ".......fffffffff..h...fffffffffffff...",
+  "........fffffff........fffffffffff....",
+  "...........f............fffffffff.....",
+  "............................f.........",
 ]
 
 [[weather_events]]
@@ -48,8 +48,8 @@ message = "Popołudniowe słońce wychodzi zza chmur nad Belgią."
 
 
 [[objectives]]
-col = 13
-row = 6
+col = 17
+row = 5
 name = "Mons"
 owner = "entente"
 is_victory_hex = true
@@ -57,7 +57,7 @@ is_deploy_hex = true
 prestige_bonus = 60
 
 [[objectives]]
-col = 25
+col = 30
 row = 6
 name = "Charleroi"
 owner = "central"
@@ -66,7 +66,7 @@ is_deploy_hex = true
 prestige_bonus = 75
 
 [[objectives]]
-col = 12
+col = 14
 row = 1
 name = "Soignies"
 owner = "central"
@@ -75,7 +75,7 @@ is_deploy_hex = true
 prestige_bonus = 75
 
 [[objectives]]
-col = 14
+col = 17
 row = 16
 name = "Twierdza Maubeuge"
 owner = "entente"
@@ -87,8 +87,8 @@ prestige_bonus = 40
 [[units]]
 unit_type = "ent_inf_1914"
 faction = "entente"
-col = 8
-row = 6
+col = 9
+row = 5
 name = "4. Pułk Royal Fusiliers"
 experience = 50
 entrenchment = 2
@@ -97,8 +97,8 @@ is_core = true
 [[units]]
 unit_type = "ent_inf_1914"
 faction = "entente"
-col = 13
-row = 6
+col = 17
+row = 5
 name = "3. Dywizja BEF (Mons)"
 experience = 50
 entrenchment = 2
@@ -107,8 +107,8 @@ is_core = true
 [[units]]
 unit_type = "ent_guards_1914"
 faction = "entente"
-col = 16
-row = 7
+col = 19
+row = 6
 name = "1. Brygada Gwardii"
 experience = 80
 entrenchment = 1
@@ -117,7 +117,7 @@ is_core = true
 [[units]]
 unit_type = "ent_inf_1914"
 faction = "entente"
-col = 19
+col = 23
 row = 6
 name = "5. Armia Francuska"
 experience = 40
@@ -127,7 +127,7 @@ is_core = true
 [[units]]
 unit_type = "ent_recon_1914"
 faction = "entente"
-col = 10
+col = 12
 row = 7
 name = "Zwiad Rowerowy BEF"
 is_core = true
@@ -135,7 +135,7 @@ is_core = true
 [[units]]
 unit_type = "ent_cav_1914"
 faction = "entente"
-col = 22
+col = 26
 row = 9
 name = "Kawaleria Allenby'ego"
 is_core = true
@@ -143,7 +143,7 @@ is_core = true
 [[units]]
 unit_type = "ent_art_75"
 faction = "entente"
-col = 12
+col = 14
 row = 8
 name = "Bateria Królewska 18-pdr"
 is_core = true
@@ -151,15 +151,15 @@ is_core = true
 [[units]]
 unit_type = "ent_art_75"
 faction = "entente"
-col = 18
-row = 8
+col = 21
+row = 7
 name = "Artyleria 75mm (5. Armia)"
 is_core = true
 
 [[units]]
 unit_type = "ent_inf_1914"
 faction = "entente"
-col = 14
+col = 17
 row = 16
 name = "Garnizon Maubeuge"
 is_core = false
@@ -168,8 +168,8 @@ entrenchment = 3
 [[units]]
 unit_type = "ent_inf_1914"
 faction = "entente"
-col = 15
-row = 6
+col = 18
+row = 5
 name = "5. Dywizja BEF (Kanał)"
 is_core = false
 entrenchment = 2
@@ -178,7 +178,7 @@ entrenchment = 2
 [[units]]
 unit_type = "ger_inf_1914"
 faction = "central"
-col = 8
+col = 10
 row = 3
 name = "III Korpus (von Kluck)"
 entrenchment = 1
@@ -186,7 +186,7 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_inf_1914"
 faction = "central"
-col = 13
+col = 16
 row = 3
 name = "IV Korpus Pruski"
 entrenchment = 1
@@ -194,7 +194,7 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_inf_1914"
 faction = "central"
-col = 19
+col = 23
 row = 3
 name = "IX Korpus (Sambre)"
 entrenchment = 1
@@ -202,7 +202,7 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_inf_1914"
 faction = "central"
-col = 25
+col = 30
 row = 6
 name = "2. Armia von Bülowa"
 entrenchment = 2
@@ -210,21 +210,21 @@ entrenchment = 2
 [[units]]
 unit_type = "ger_jaeger"
 faction = "central"
-col = 22
+col = 26
 row = 4
 name = "Jägerzy Hanowerscy"
 
 [[units]]
 unit_type = "ger_uhlan"
 faction = "central"
-col = 16
+col = 19
 row = 2
 name = "Ułani von Marwitza"
 
 [[units]]
 unit_type = "ger_art_77"
 faction = "central"
-col = 13
+col = 16
 row = 1
 name = "Bateria 77mm (Soignies)"
 entrenchment = 1
@@ -232,14 +232,14 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_art_77"
 faction = "central"
-col = 25
+col = 30
 row = 4
 name = "Artyleria 2. Armii"
 
 [[units]]
 unit_type = "ger_inf_1914"
 faction = "central"
-col = 12
+col = 14
 row = 1
 name = "Odwód Soignies"
 entrenchment = 2
@@ -248,7 +248,7 @@ entrenchment = 2
 turn = 4
 unit_type = "ent_inf_1914"
 faction = "entente"
-col = 14
+col = 17
 row = 15
 name = "2. Dywizja BEF (Odsiecz)"
 transport = "ent_truck"

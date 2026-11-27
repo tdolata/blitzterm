@@ -16,26 +16,30 @@ next_on_minor = "07_jutland"
 
 # 36x20 operational map: Meuse river (r), Verdun (C), Voie Sacrée (road south-west), Fort Douaumont (F), Fort Vaux (F), Fleury
 map = [
-  "hhhhhh...rr..hhs....ffff......Ahh...",
-  "hhhh.....r...hhh.....ffff......hh...",
-  "hh..ff....r..hhhh.....ff........h...",
-  "hh.ffff...r..hhhhh..................",
-  "hh..ff....r....hh....FF.....t.......",
-  "hh..ff.....r.........=.........hh...",
-  "h...A=.....r..ff.....=........hhhh..",
-  "....f.==..rs.ffff....=..hh.....hh...",
-  "....f.=.=.B=..ff...==t.hhhh.........",
-  "....f.===r=.====.==...==hh.=...FF...",
-  "....f..C=B......=....t..===.t==FF...",
-  ".......C.r..........................",
-  "........r......fff.............ff...",
-  ".......r......ffffhh..........ffff..",
-  "....f..r..r....fffhh...........ff...",
-  "...ftf....r......hhh.t...f..........",
-  "...fff....r.......hh.....ff.........",
-  "...fff....r..f.hh........ff...hh....",
-  "....t.....B...hhhh...hhhfff..hhhh...",
-  "..........r....hh....hhhffss..hh....",
+  "..............r...................",
+  "..............r...................",
+  "...............r..................",
+  "...........=...r..................",
+  "..........==...rr......h..........",
+  ".........h=.....r...hhhhhhh.......",
+  ".......hhh=h...rr..hhhhhhhhh......",
+  "......hhh=hhh..r..hhhhhhhFhhh.....",
+  ".....hhhhFhhhhrr...hhhhh===h......",
+  "......hhh=hhh.r.....hh===hh.......",
+  ".......hhh=h.rr...=====h.f........",
+  ".........h=..r.====..==fffff......",
+  "..........==.==.......===ffff.....",
+  "........f..=.=r......fff==fFff....",
+  "......fffff=CCr.......ffff=====...",
+  ".....fffffff=.r........fffff......",
+  "....ffffffff=.rr.........f........",
+  ".....fffffff=..r..................",
+  "......fffff.=..r..................",
+  "......A.f...=..r..................",
+  "...........=..rr..................",
+  "...........=..r...................",
+  "...........=..r...................",
+  "..............r...................",
 ]
 
 [[weather_events]]
@@ -51,7 +55,7 @@ message = "Czyste niebo nad Mozą — doskonała widoczność dla artylerii i bo
 
 [[objectives]]
 col = 7
-row = 10
+row = 12
 name = "Verdun (Cytadela)"
 owner = "entente"
 is_victory_hex = true
@@ -60,7 +64,7 @@ prestige_bonus = 60
 
 [[objectives]]
 col = 4
-row = 6
+row = 7
 name = "Lotnisko Bar-le-Duc"
 owner = "entente"
 is_victory_hex = false
@@ -68,8 +72,8 @@ is_deploy_hex = true
 prestige_bonus = 30
 
 [[objectives]]
-col = 21
-row = 4
+col = 20
+row = 5
 name = "Fort Douaumont"
 owner = "central"
 is_victory_hex = true
@@ -77,8 +81,8 @@ is_deploy_hex = true
 prestige_bonus = 100
 
 [[objectives]]
-col = 31
-row = 10
+col = 29
+row = 12
 name = "Fort Vaux"
 owner = "central"
 is_victory_hex = true
@@ -86,8 +90,8 @@ is_deploy_hex = true
 prestige_bonus = 100
 
 [[objectives]]
-col = 21
-row = 8
+col = 20
+row = 10
 name = "Fleury-devant-Douaumont"
 owner = "central"
 is_victory_hex = true
@@ -98,8 +102,8 @@ prestige_bonus = 85
 [[units]]
 unit_type = "ent_inf_1916"
 faction = "entente"
-col = 11
-row = 8
+col = 10
+row = 10
 name = "2. Armia Pétaina (Płn.)"
 entrenchment = 2
 is_core = true
@@ -107,8 +111,8 @@ is_core = true
 [[units]]
 unit_type = "ent_guards_1914"
 faction = "entente"
-col = 12
-row = 10
+col = 11
+row = 12
 name = "20. Korpus Żelazny"
 entrenchment = 2
 is_core = true
@@ -116,8 +120,8 @@ is_core = true
 [[units]]
 unit_type = "ent_inf_1916"
 faction = "entente"
-col = 12
-row = 12
+col = 11
+row = 15
 name = "Dywizja Obrony Verdun"
 entrenchment = 2
 is_core = true
@@ -126,7 +130,7 @@ is_core = true
 unit_type = "ent_inf_1916"
 faction = "entente"
 col = 7
-row = 10
+row = 12
 name = "Garnizon Cytadeli"
 entrenchment = 3
 is_core = true
@@ -134,8 +138,8 @@ is_core = true
 [[units]]
 unit_type = "ent_armored_car"
 faction = "entente"
-col = 11
-row = 15
+col = 10
+row = 18
 name = "Zwiad nad Mozą"
 is_core = true
 
@@ -143,7 +147,7 @@ is_core = true
 unit_type = "ent_art_75"
 faction = "entente"
 col = 8
-row = 9
+row = 11
 name = "Bateria 75mm (Verdun)"
 is_core = true
 
@@ -151,7 +155,7 @@ is_core = true
 unit_type = "ent_art_heavy"
 faction = "entente"
 col = 8
-row = 11
+row = 13
 name = "Haubice 155mm (Moza)"
 is_core = true
 
@@ -159,7 +163,7 @@ is_core = true
 unit_type = "ent_aa_1915"
 faction = "entente"
 col = 7
-row = 8
+row = 10
 name = "Obrona Plot. Verdun"
 is_core = true
 
@@ -168,7 +172,7 @@ is_core = true
 unit_type = "ent_fighter_1915"
 faction = "entente"
 col = 4
-row = 6
+row = 7
 name = "Eskadra Bocianów (Nieuport)"
 is_core = false
 
@@ -176,7 +180,7 @@ is_core = false
 unit_type = "ent_bomber_1916"
 faction = "entente"
 col = 5
-row = 6
+row = 7
 name = "Bombowce Breguet (Aux)"
 is_core = false
 
@@ -184,7 +188,7 @@ is_core = false
 unit_type = "ent_inf_1916"
 faction = "entente"
 col = 4
-row = 15
+row = 18
 name = "Kolumna Voie Sacrée"
 transport = "ent_truck"
 embarked = true
@@ -194,15 +198,15 @@ is_core = false
 unit_type = "ent_art_heavy"
 faction = "entente"
 col = 8
-row = 13
+row = 16
 name = "Artyleria Lewobrzeżna Mozy"
 is_core = false
 
 [[units]]
 unit_type = "ent_guards_1914"
 faction = "entente"
-col = 12
-row = 7
+col = 11
+row = 8
 name = "Brygada Strzelców (Douaumont)"
 is_core = false
 
@@ -210,79 +214,79 @@ is_core = false
 [[units]]
 unit_type = "ger_guards"
 faction = "central"
-col = 21
-row = 4
+col = 20
+row = 5
 name = "24. Pułk Brandenburski (Douaumont)"
 entrenchment = 3
 
 [[units]]
 unit_type = "ger_inf_1916"
 faction = "central"
-col = 21
-row = 8
+col = 20
+row = 10
 name = "III Korpus (Fleury)"
 entrenchment = 2
 
 [[units]]
 unit_type = "ger_inf_1916"
 faction = "central"
-col = 31
-row = 10
+col = 29
+row = 12
 name = "Korpus Oblężniczy (Fort Vaux)"
 entrenchment = 3
 
 [[units]]
 unit_type = "ger_inf_1916"
 faction = "central"
-col = 21
-row = 15
+col = 20
+row = 18
 name = "XV Korpus (Południe)"
 entrenchment = 2
 
 [[units]]
 unit_type = "ger_jaeger"
 faction = "central"
-col = 17
-row = 7
+col = 16
+row = 8
 name = "Jägerzy Lasu Caillette"
 entrenchment = 2
 
 [[units]]
 unit_type = "ger_fort"
 faction = "central"
-col = 22
-row = 4
+col = 21
+row = 5
 name = "Kazamaty Douaumont"
 entrenchment = 3
 
 [[units]]
 unit_type = "ger_dicke_bertha"
 faction = "central"
-col = 27
-row = 3
+col = 25
+row = 4
 name = "Gruba Berta 420mm"
 entrenchment = 1
 
 [[units]]
 unit_type = "ger_art_150"
 faction = "central"
-col = 27
-row = 11
+col = 25
+row = 13
 name = "Haubice 150mm (Vaux)"
 entrenchment = 1
 
 [[units]]
 unit_type = "ger_flak_88"
 faction = "central"
-col = 28
-row = 4
+col = 26
+row = 5
 name = "Flak 88mm"
 entrenchment = 1
 
 [[units]]
 unit_type = "ger_fokker_e3"
 faction = "central"
-col = 30
+col = 28
 row = 0
 name = "Eskadra Fokkerów (Verdun)"
 
@@ -291,7 +295,7 @@ turn = 5
 unit_type = "ent_inf_1916"
 faction = "entente"
 col = 4
-row = 18
+row = 22
 name = "Dywizja Odsieczy (Droga Święta)"
 transport = "ent_truck"
 embarked = true

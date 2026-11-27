@@ -16,25 +16,28 @@ next_on_minor = "04_ypres2"
 
 # 34x19 operational map: Yser canal, Ypres (C), Polygon Wood, Gheluvelt, Messines Ridge, Menin
 map = [
-  "~~~~~~~r..rsss........sssss.......",
-  "~~~~~..r...ss..ss.....ff..........",
-  "~~~~...r......ssss...ffff...t.....",
-  "~~~....B.......ssf....ff.........f",
-  "...t....B=......fff........hh....f",
-  "........r=.......fff.......hh....f",
-  ".....ss..r==.....ffff.........sfff",
-  "....ssss..r.C.....ff...=====t.ffff",
-  "..fffss...B.C=.......==.....=.sfff",
-  "fffff......r.h==...==h......=..s..",
-  "fffff....rr..hh=.==hhhh.....==....",
-  "ffffff....rr..hs=...hh..ff...=....",
-  "fffffff....r..sst......ffff...=...",
-  "ffffff....r....ss.......ff....=...",
-  "s........r.........hh.........=C..",
-  "s.......r.........hhhh......t..C.s",
-  "........r..........hh.............",
-  "........r.......t.................",
-  "........r.........................",
+  "..........r.......................",
+  "..........r.sssssss...............",
+  "..........rrssssssss..............",
+  "..........srsssssssss.............",
+  "...........rrsssssss..............",
+  "............rsssss=========t......",
+  ".....A......r...==.fffffff........",
+  "............r...=.ffffffhff.......",
+  "............r.==...fffhhhhh.......",
+  "............r==.....fhhhhhhh......",
+  "...........r=.=========hhhhh====..",
+  "...=========CC=.....hh==F====.....",
+  "...........r==.......hhhhhhh......",
+  "...........r..=......hhhhhhh......",
+  "...........rr..==.....hhhhh.......",
+  "............r....==.....h.........",
+  "............rr.sss==========t.....",
+  ".............rsssssssss...........",
+  ".............rrsssssssss..........",
+  "..............rssssssss...........",
+  "..............rrrsssss............",
+  "................r.................",
 ]
 
 [[weather_events]]
@@ -49,7 +52,7 @@ message = "Opady ustają — grunt powoli przesycha."
 
 
 [[objectives]]
-col = 12
+col = 11
 row = 7
 name = "Ypres"
 owner = "entente"
@@ -59,7 +62,7 @@ prestige_bonus = 60
 
 [[objectives]]
 col = 28
-row = 7
+row = 8
 name = "Gheluvelt (Menin Road)"
 owner = "central"
 is_victory_hex = true
@@ -68,7 +71,7 @@ prestige_bonus = 80
 
 [[objectives]]
 col = 16
-row = 12
+row = 14
 name = "Grzbiet Messines"
 owner = "central"
 is_victory_hex = true
@@ -77,7 +80,7 @@ prestige_bonus = 75
 
 [[objectives]]
 col = 31
-row = 15
+row = 18
 name = "Menin"
 owner = "central"
 is_victory_hex = true
@@ -88,7 +91,7 @@ prestige_bonus = 90
 [[units]]
 unit_type = "ent_inf_1914"
 faction = "entente"
-col = 12
+col = 11
 row = 7
 name = "1. Dywizja BEF (Ypres)"
 entrenchment = 2
@@ -98,7 +101,7 @@ is_core = true
 unit_type = "ent_guards_1914"
 faction = "entente"
 col = 15
-row = 7
+row = 8
 name = "2. Brygada Gwardii"
 entrenchment = 2
 is_core = true
@@ -107,7 +110,7 @@ is_core = true
 unit_type = "ent_inf_1914"
 faction = "entente"
 col = 14
-row = 9
+row = 10
 name = "7. Dywizja Piechoty"
 entrenchment = 1
 is_core = true
@@ -116,7 +119,7 @@ is_core = true
 unit_type = "ent_inf_1914"
 faction = "entente"
 col = 12
-row = 12
+row = 13
 name = "Korpus Francuski (Flandria)"
 entrenchment = 1
 is_core = true
@@ -125,7 +128,7 @@ is_core = true
 unit_type = "ent_recon_1914"
 faction = "entente"
 col = 16
-row = 5
+row = 6
 name = "Zwiad nad Yser"
 is_core = true
 
@@ -133,7 +136,7 @@ is_core = true
 unit_type = "ent_cav_1914"
 faction = "entente"
 col = 14
-row = 14
+row = 16
 name = "Kawaleria Spieszona"
 is_core = true
 
@@ -141,15 +144,15 @@ is_core = true
 unit_type = "ent_art_75"
 faction = "entente"
 col = 11
-row = 8
+row = 9
 name = "Artyleria Polowa Ypres"
 is_core = true
 
 [[units]]
 unit_type = "ent_art_75"
 faction = "entente"
-col = 11
-row = 10
+col = 10
+row = 11
 name = "Bateria 75mm (IX Korpus)"
 is_core = true
 
@@ -158,7 +161,7 @@ is_core = true
 unit_type = "ger_inf_1914"
 faction = "central"
 col = 21
-row = 4
+row = 5
 name = "XXIII Korpus Rezerwowy"
 entrenchment = 2
 
@@ -166,7 +169,7 @@ entrenchment = 2
 unit_type = "ger_inf_1914"
 faction = "central"
 col = 23
-row = 7
+row = 8
 name = "XXVI Korpus (Polygon Wood)"
 entrenchment = 2
 
@@ -174,7 +177,7 @@ entrenchment = 2
 unit_type = "ger_guards"
 faction = "central"
 col = 28
-row = 7
+row = 8
 name = "Dywizja Gwardii (Gheluvelt)"
 entrenchment = 2
 
@@ -182,7 +185,7 @@ entrenchment = 2
 unit_type = "ger_inf_1914"
 faction = "central"
 col = 16
-row = 12
+row = 14
 name = "Korpus Bawarski (Messines)"
 entrenchment = 2
 
@@ -190,7 +193,7 @@ entrenchment = 2
 unit_type = "ger_jaeger"
 faction = "central"
 col = 25
-row = 12
+row = 14
 name = "Jägerzy Flandryjscy"
 entrenchment = 1
 
@@ -198,7 +201,7 @@ entrenchment = 1
 unit_type = "ger_inf_1914"
 faction = "central"
 col = 31
-row = 15
+row = 18
 name = "Garnizon Menin"
 entrenchment = 2
 
@@ -206,7 +209,7 @@ entrenchment = 2
 unit_type = "ger_art_77"
 faction = "central"
 col = 29
-row = 6
+row = 7
 name = "Bateria 77mm (Gheluvelt)"
 entrenchment = 1
 
@@ -214,7 +217,7 @@ entrenchment = 1
 unit_type = "ger_art_77"
 faction = "central"
 col = 29
-row = 14
+row = 16
 name = "Bateria 77mm (Menin)"
 entrenchment = 1
 
@@ -222,7 +225,7 @@ entrenchment = 1
 unit_type = "ger_fort"
 faction = "central"
 col = 26
-row = 8
+row = 9
 name = "Umocnienia Menin Road"
 entrenchment = 3
 
@@ -231,7 +234,7 @@ turn = 5
 unit_type = "ent_inf_1914"
 faction = "entente"
 col = 4
-row = 4
+row = 5
 name = "Korpus Francuski gen. Focha"
 transport = "ent_truck"
 embarked = true

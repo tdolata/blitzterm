@@ -16,25 +16,28 @@ next_on_minor = "05a_champagne"
 
 # 34x19 operational map with Airfields (A) on both sides!
 map = [
-  "....ff.ssf.....rr........tss......",
-  "...ffffssf.....r...........s......",
-  "....ff.ss......r..ff.......==A....",
-  ".......ss.....r..ffff....==..f....",
-  "....A..sshh..B...fffff.=t....hh...",
-  "....=..ss...=r==...=f==.=..hhhh...",
-  "....t=..s..=B...===s=...=...hh....",
-  "......==.==.r.h....s....=..=.f....",
-  "........=C..rhhh..ff....===.=t....",
-  ".........C...rBhhffff...t.........",
-  ".............rhh..ff..............",
-  ".............hr.........ff.hh.....",
-  "....ff.......hhr..hh....ffhhhh....",
-  "h..ffff......hhr.hhhh...ff.hh.....",
-  "h...ff.......hh.B.hh....t.........",
-  "h............hh.r.................",
-  "hh...........hh.r.ss.........ff...",
-  "hh..............rssss.......ffff..",
-  "hhh............rhhss..............",
+  "...........r......................",
+  "...........r.....s................",
+  "...........r..sssssss.............",
+  "...........r.sssssssss............",
+  "..........r.sssssssssss...........",
+  ".....A....r..sssssssss...h........",
+  "..........r...sssssss..hhhhh......",
+  "..........r......s....hhh===F=....",
+  "..........rr.......===t==hhhh.....",
+  "...........r....===..hhhhhhhhh....",
+  "...........rr.===.....hhhhhhh.....",
+  "....========C=........hhhhhhh.....",
+  "............r.===....f.hhhhh......",
+  ".............r...===fffffh........",
+  ".............r...fff======........",
+  ".............r..ffffffffff===t....",
+  "............rr...fffffffff........",
+  "............r.....fffffff.........",
+  "............r........f............",
+  "............r.....................",
+  "...........r......................",
+  "...........r......................",
 ]
 
 [[weather_events]]
@@ -45,7 +48,7 @@ message = "Niebo nad Flandrią rozjaśnia się — doskonałe warunki dla lotnic
 
 [[objectives]]
 col = 9
-row = 8
+row = 9
 name = "Ypres (Sztab)"
 owner = "entente"
 is_victory_hex = true
@@ -54,7 +57,7 @@ prestige_bonus = 60
 
 [[objectives]]
 col = 4
-row = 4
+row = 5
 name = "Lotnisko Poperinghe"
 owner = "entente"
 is_victory_hex = false
@@ -63,7 +66,7 @@ prestige_bonus = 30
 
 [[objectives]]
 col = 24
-row = 4
+row = 5
 name = "Langemarck"
 owner = "central"
 is_victory_hex = true
@@ -72,7 +75,7 @@ prestige_bonus = 80
 
 [[objectives]]
 col = 24
-row = 9
+row = 10
 name = "St. Julien"
 owner = "central"
 is_victory_hex = true
@@ -81,7 +84,7 @@ prestige_bonus = 80
 
 [[objectives]]
 col = 29
-row = 8
+row = 9
 name = "Passchendaele"
 owner = "central"
 is_victory_hex = true
@@ -102,7 +105,7 @@ prestige_bonus = 40
 unit_type = "ent_inf_1914"
 faction = "entente"
 col = 11
-row = 6
+row = 7
 name = "1. Dywizja Kanadyjska"
 entrenchment = 2
 is_core = true
@@ -120,7 +123,7 @@ is_core = true
 unit_type = "ent_inf_1914"
 faction = "entente"
 col = 12
-row = 12
+row = 14
 name = "28. Dywizja BEF"
 entrenchment = 1
 is_core = true
@@ -129,7 +132,7 @@ is_core = true
 unit_type = "ent_inf_1914"
 faction = "entente"
 col = 9
-row = 8
+row = 9
 name = "Garnizon Ypres"
 entrenchment = 2
 is_core = true
@@ -137,7 +140,7 @@ is_core = true
 [[units]]
 unit_type = "ent_armored_car"
 faction = "entente"
-col = 10
+col = 9
 row = 5
 name = "Zwiad Pancerny Rolls-Royce"
 is_core = true
@@ -146,7 +149,7 @@ is_core = true
 unit_type = "ent_art_75"
 faction = "entente"
 col = 8
-row = 7
+row = 8
 name = "Artyleria Polowa Ypres"
 is_core = true
 
@@ -154,7 +157,7 @@ is_core = true
 unit_type = "ent_art_heavy"
 faction = "entente"
 col = 8
-row = 10
+row = 12
 name = "Haubice Ciężkie 6-cal."
 is_core = true
 
@@ -162,7 +165,7 @@ is_core = true
 unit_type = "ent_aa_1915"
 faction = "entente"
 col = 9
-row = 6
+row = 7
 name = "Bateria Plot. BEF"
 is_core = true
 
@@ -171,7 +174,7 @@ is_core = true
 unit_type = "ent_fighter_1915"
 faction = "entente"
 col = 4
-row = 4
+row = 5
 name = "Eskadra Nieuport 11"
 is_core = false
 
@@ -179,7 +182,7 @@ is_core = false
 unit_type = "ent_fighter_1915"
 faction = "entente"
 col = 5
-row = 4
+row = 5
 name = "2. Eskadra RFC (Osłona)"
 is_core = false
 
@@ -188,7 +191,7 @@ is_core = false
 unit_type = "ger_inf_1914"
 faction = "central"
 col = 19
-row = 4
+row = 5
 name = "XXVI Korpus (Langemarck)"
 entrenchment = 2
 
@@ -196,7 +199,7 @@ entrenchment = 2
 unit_type = "ger_inf_1914"
 faction = "central"
 col = 24
-row = 4
+row = 5
 name = "Odwód Langemarck"
 entrenchment = 2
 
@@ -204,7 +207,7 @@ entrenchment = 2
 unit_type = "ger_guards"
 faction = "central"
 col = 24
-row = 9
+row = 10
 name = "Dywizja Szturmowa (St. Julien)"
 entrenchment = 2
 
@@ -212,7 +215,7 @@ entrenchment = 2
 unit_type = "ger_inf_1914"
 faction = "central"
 col = 29
-row = 8
+row = 9
 name = "Garnizon Passchendaele"
 entrenchment = 2
 
@@ -220,7 +223,7 @@ entrenchment = 2
 unit_type = "ger_inf_1914"
 faction = "central"
 col = 24
-row = 14
+row = 16
 name = "XXVII Korpus (Grzbiet)"
 entrenchment = 2
 
@@ -228,7 +231,7 @@ entrenchment = 2
 unit_type = "ger_art_150"
 faction = "central"
 col = 27
-row = 5
+row = 6
 name = "Haubice 150mm"
 entrenchment = 1
 
@@ -236,7 +239,7 @@ entrenchment = 1
 unit_type = "ger_art_77"
 faction = "central"
 col = 27
-row = 10
+row = 12
 name = "Bateria 77mm"
 entrenchment = 1
 
@@ -244,7 +247,7 @@ entrenchment = 1
 unit_type = "ger_flak_88"
 faction = "central"
 col = 26
-row = 8
+row = 9
 name = "Flak 88mm (Passchendaele)"
 entrenchment = 1
 
@@ -252,7 +255,7 @@ entrenchment = 1
 unit_type = "ger_fort"
 faction = "central"
 col = 22
-row = 6
+row = 7
 name = "Bunkier Pilckem"
 entrenchment = 3
 
@@ -267,7 +270,7 @@ name = "Eskadra Fokker E.III"
 unit_type = "ger_zeppelin"
 faction = "central"
 col = 28
-row = 4
+row = 5
 name = "Sterowiec Zeppelin LZ-38"
 
 [[reinforcements]]
@@ -275,7 +278,7 @@ turn = 4
 unit_type = "ent_inf_1914"
 faction = "entente"
 col = 4
-row = 6
+row = 7
 name = "Brygada Strzelców Indyjskich"
 transport = "ent_truck"
 embarked = true

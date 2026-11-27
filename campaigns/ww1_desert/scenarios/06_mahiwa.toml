@@ -16,25 +16,26 @@ next_on_minor = "07_beersheba_gaza"
 
 # 34x19 East African savanna & bush map: thick bush (f), Lukuledi river (r/B), Nyangao, Mahiwa ridge (h)
 map = [
-  "ff..ff.......hff..sss...ff.hA.....",
-  "ff.ffff......ffff.sss..ffffhh.....",
-  "......ff......ff........ff.ht.....",
-  ".....=A===..................=.....",
-  "...==...ff==.....r....hh....=.....",
-  "...=...ffff.==....r..hhhh...=.....",
-  "...t....ff....==..B...hh....=.....",
-  "...............=.r.......fff=ff...",
-  "f........hh....=.r...ff...ff=ffs..",
-  "f.......hhhh....B=..ffff..f=tfff..",
-  "ff.......hhss...r.==.ff=.==.=.....",
-  "ff.....fff.ss..r....===.=...=..ff.",
-  "fff...ffff.ss..r.....hh.....=.ffff",
-  "fff...fffff...B...h.hhhh....t..ff.",
-  "fff...fffff...r...hhfhh...........",
-  "fff...fffff....r..hhfff...........",
-  "ffff.ffffff....B..hfffff....t.....",
-  "ffff.ffffff....r...fffff..........",
-  "fff....ffff..hhhr..fffff..........",
+  ".................r................",
+  ".................r................",
+  ".........f......rr.....f..........",
+  ".......fffff....r...fffffff.......",
+  "......Affffff...r..fff======t=....",
+  ".....fffffffff...rffff=ffffff.....",
+  "......fffffff....rrf===fffff.f....",
+  ".......fffff......r.=ffffffhfff...",
+  ".........f.....s..===..fhhhfffff..",
+  "...t===============B=======C=fff..",
+  "............ssssssrr...hhhff====f.",
+  "...........f.sssssr.....hhhfffff..",
+  "........fffffffs..r.....f.hfffff..",
+  ".......fffffffff.r...ffffffffff...",
+  "......fffffffffffr..ffffffffff....",
+  ".......fffffffff..rffffffffftf....",
+  "........fffffff...r.fffffffff.....",
+  "...........f.......r.fffffff......",
+  "...................rr...f.........",
+  "....................r.............",
 ]
 
 [[weather_events]]
@@ -50,7 +51,7 @@ message = "Ulewa słabnie, lecz parny busz wciąż ogranicza widoczność."
 
 [[objectives]]
 col = 3
-row = 6
+row = 9
 name = "Baza Kolumny Gen. Bevesa"
 owner = "empire"
 is_victory_hex = false
@@ -59,7 +60,7 @@ prestige_bonus = 40
 
 [[objectives]]
 col = 6
-row = 3
+row = 4
 name = "Lądowisko Sawanna"
 owner = "empire"
 is_victory_hex = false
@@ -68,7 +69,7 @@ prestige_bonus = 30
 
 [[objectives]]
 col = 28
-row = 2
+row = 4
 name = "Nyangao"
 owner = "ottoman"
 is_victory_hex = true
@@ -76,7 +77,7 @@ is_deploy_hex = true
 prestige_bonus = 95
 
 [[objectives]]
-col = 28
+col = 27
 row = 9
 name = "Grzbiet Mahiwy"
 owner = "ottoman"
@@ -86,7 +87,7 @@ prestige_bonus = 110
 
 [[objectives]]
 col = 28
-row = 13
+row = 15
 name = "Obóz Zaopatrzeniowy (Południe)"
 owner = "ottoman"
 is_victory_hex = true
@@ -106,7 +107,7 @@ is_core = true
 unit_type = "emp_inf_1916"
 faction = "empire"
 col = 8
-row = 10
+row = 11
 name = "Brygada Nigeryjska"
 is_core = true
 
@@ -114,7 +115,7 @@ is_core = true
 unit_type = "emp_inf_1916"
 faction = "empire"
 col = 8
-row = 14
+row = 15
 name = "25. Pułk Indyjski"
 is_core = true
 
@@ -138,7 +139,7 @@ is_core = true
 unit_type = "emp_rolls_royce"
 faction = "empire"
 col = 10
-row = 10
+row = 11
 name = "Samochód Pancerny Rolls-Royce"
 is_core = true
 
@@ -154,7 +155,7 @@ is_core = true
 unit_type = "emp_art_6in"
 faction = "empire"
 col = 6
-row = 10
+row = 11
 name = "Haubice 6-calowe"
 is_core = true
 
@@ -179,7 +180,7 @@ entrenchment = 2
 unit_type = "osm_schutztruppe"
 faction = "ottoman"
 col = 21
-row = 9
+row = 10
 name = "Zasadzka Askarisów"
 entrenchment = 2
 
@@ -195,7 +196,7 @@ entrenchment = 2
 unit_type = "osm_schutztruppe"
 faction = "ottoman"
 col = 28
-row = 9
+row = 10
 name = "Sztab Lettow-Vorbecka (Mahiwa)"
 experience = 100
 entrenchment = 3
@@ -204,7 +205,7 @@ entrenchment = 3
 unit_type = "osm_inf_1916"
 faction = "ottoman"
 col = 28
-row = 13
+row = 14
 name = "Straż Obozu"
 entrenchment = 2
 
@@ -228,7 +229,7 @@ entrenchment = 2
 unit_type = "osm_schutztruppe"
 faction = "ottoman"
 col = 24
-row = 12
+row = 13
 name = "Kompania Feldkompanie Nr. 9"
 experience = 100
 entrenchment = 2

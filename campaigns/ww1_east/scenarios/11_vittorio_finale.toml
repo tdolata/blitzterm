@@ -14,27 +14,27 @@ weather_changes = true
 
 # 38x21 Venetian Plain grand finale map: Brenta river (r/B), Vicenza (N), Padua (C), Mestre & Venice Lagoon (~ on far SE!)
 map = [
-  "....ff................rrhh.....A.ff...",
-  "...ffff...............rhh===.....ff...",
-  "...t..ff.............B===..h==C..ff...",
-  ".......=............r==....hh.Cffff...",
-  ".....=A.====.....hh.r=.....hff=ffff...",
-  "...==.......==..hhhhr=...FFhff=ffff...",
-  "...t..........t=.hh=Bf.....hh.t=fff...",
-  "................===..r.....hh..=.f....",
-  "s.......ff...........r...ffh....=C....",
-  ".......ffff..........fB.ffff.....C....",
-  "........ff.............r.ff....==.....",
-  "........ff.......FF.....r.....=...~~~~",
-  "...t...fff..hht.........B.....t...~~~~",
-  ".......fff.hhhhh........r.....=..~~~~~",
-  "......hhff.hhhhh........rFF...=..~~~~~",
-  "....shhhh...hhhh.......B......C..~~~~~",
-  "......hh.....hhhhf.....r.ff...C~~~~~~~",
-  ".............hhhffh...r..fffh.~~~~~~~~",
-  "..............hhffhh.r...ffhh~~~~~~~~~",
-  "..............hhffhh.r...ffh~~~~~~~~~~",
-  "...............hffhhr....ff~~~~~~~~~~~",
+  "..............r..........r........~~~~~~~~",
+  "..........m...r..........r.......~~~~~~~~~",
+  "......mmmmmmmmrr.........r.......~~~~~~~~~",
+  ".....mmmmmmmmmmr.........r......~~~~~~~~~~",
+  "......mhmmmmmmmrr.......r.......~~~~~~~~~~",
+  "..........m.....r.......r......~~~~~~~~~~~",
+  ".......A........r.......r......~~~~~~~~~~~",
+  "................r.......r......~~~~~~~~~~~",
+  "...............r........r......~~~~~.~~~~~",
+  "...............r.........r.....~~~.....~~~",
+  "....t==========t==========C======B==CC.~~~",
+  "..............r..........r......~~.....~~~",
+  ".............rr..........rr..s...~~~.~~~~~",
+  ".............r............rsssss~~~~~~~~~~",
+  ".............rr..........srsssss~~~~~~~~~~",
+  "..............r...........rssss~~~~~~~~~~~",
+  "..............r..........rr..s.~~~~~~~~~~~",
+  "...............r.........r.....~~~~~~~~~~~",
+  "...............r........rr....~~~~~~~~~~~~",
+  "................r.......r.....~~~~~~~~~~~~",
+  "................r.......r....~~~~~~~~~~~~~",
 ]
 
 [[weather_events]]
@@ -52,7 +52,7 @@ is_deploy_hex = true
 prestige_bonus = 50
 
 [[objectives]]
-col = 6
+col = 7
 row = 4
 name = "Lotnisko Główne"
 owner = "central"
@@ -61,8 +61,8 @@ is_deploy_hex = true
 prestige_bonus = 30
 
 [[objectives]]
-col = 30
-row = 2
+col = 32
+row = 1
 name = "Vicenza"
 owner = "east_allies"
 is_victory_hex = true
@@ -70,7 +70,7 @@ is_deploy_hex = true
 prestige_bonus = 120
 
 [[objectives]]
-col = 33
+col = 36
 row = 8
 name = "Padwa"
 owner = "east_allies"
@@ -79,8 +79,8 @@ is_deploy_hex = true
 prestige_bonus = 135
 
 [[objectives]]
-col = 30
-row = 15
+col = 31
+row = 13
 name = "Mestre (Brama Wenecji)"
 owner = "east_allies"
 is_victory_hex = true
@@ -92,14 +92,14 @@ prestige_bonus = 140
 unit_type = "cen_stosstruppen"
 faction = "central"
 col = 9
-row = 2
+row = 1
 name = "1. Dywizja Stoßtruppen"
 is_core = true
 
 [[units]]
 unit_type = "cen_stosstruppen"
 faction = "central"
-col = 9
+col = 10
 row = 6
 name = "2. Dywizja Stoßtruppen"
 is_core = true
@@ -107,7 +107,7 @@ is_core = true
 [[units]]
 unit_type = "cen_alpenkorps"
 faction = "central"
-col = 9
+col = 10
 row = 9
 name = "Alpenkorps (Weterani)"
 is_core = true
@@ -115,7 +115,7 @@ is_core = true
 [[units]]
 unit_type = "cen_a7v"
 faction = "central"
-col = 11
+col = 12
 row = 6
 name = "1. Batalion A7V"
 is_core = true
@@ -123,7 +123,7 @@ is_core = true
 [[units]]
 unit_type = "cen_a7v"
 faction = "central"
-col = 11
+col = 12
 row = 9
 name = "2. Batalion A7V"
 is_core = true
@@ -131,7 +131,7 @@ is_core = true
 [[units]]
 unit_type = "cen_armored_car"
 faction = "central"
-col = 11
+col = 12
 row = 12
 name = "Zwiad Pancerny Ehrhardt"
 is_core = true
@@ -139,7 +139,7 @@ is_core = true
 [[units]]
 unit_type = "cen_skoda_305"
 faction = "central"
-col = 7
+col = 8
 row = 7
 name = "Moździerze Škoda 305mm"
 is_core = true
@@ -155,7 +155,7 @@ is_core = true
 [[units]]
 unit_type = "cen_fokker_d7"
 faction = "central"
-col = 6
+col = 7
 row = 4
 name = "Skrzydło Fokker D.VII"
 is_core = false
@@ -163,7 +163,7 @@ is_core = false
 [[units]]
 unit_type = "cen_gotha"
 faction = "central"
-col = 7
+col = 8
 row = 5
 name = "Dywizjon Gotha G.V"
 is_core = false
@@ -171,7 +171,7 @@ is_core = false
 [[units]]
 unit_type = "cen_inf_1916"
 faction = "central"
-col = 8
+col = 9
 row = 15
 name = "Dywizja Zmotoryzowana"
 transport = "cen_truck"
@@ -182,7 +182,7 @@ is_core = false
 [[units]]
 unit_type = "rus_fort"
 faction = "east_allies"
-col = 17
+col = 19
 row = 11
 name = "Pozycja Przednia Brenty"
 entrenchment = 3
@@ -190,7 +190,7 @@ entrenchment = 3
 [[units]]
 unit_type = "rus_fort"
 faction = "east_allies"
-col = 25
+col = 28
 row = 5
 name = "Umocnienia Vicenzy"
 entrenchment = 3
@@ -198,7 +198,7 @@ entrenchment = 3
 [[units]]
 unit_type = "rus_fort"
 faction = "east_allies"
-col = 25
+col = 28
 row = 14
 name = "Forty Mestre"
 entrenchment = 3
@@ -206,15 +206,15 @@ entrenchment = 3
 [[units]]
 unit_type = "rus_guards"
 faction = "east_allies"
-col = 30
-row = 2
+col = 32
+row = 1
 name = "Korpus Brytyjsko-Francuski (Vicenza)"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_guards"
 faction = "east_allies"
-col = 33
+col = 36
 row = 8
 name = "Sztab Padwy (Arditi)"
 entrenchment = 3
@@ -222,56 +222,56 @@ entrenchment = 3
 [[units]]
 unit_type = "rus_inf_1916"
 faction = "east_allies"
-col = 30
-row = 15
+col = 31
+row = 13
 name = "Garnizon Mestre"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_armored_car"
 faction = "east_allies"
-col = 26
+col = 29
 row = 9
 name = "Odwód Pancerny"
 
 [[units]]
 unit_type = "rus_art_152"
 faction = "east_allies"
-col = 29
-row = 3
+col = 31
+row = 2
 name = "Haubice 149mm (Vicenza)"
 
 [[units]]
 unit_type = "rus_art_152"
 faction = "east_allies"
-col = 31
+col = 34
 row = 9
 name = "Artyleria Padwy"
 
 [[units]]
 unit_type = "rus_aa"
 faction = "east_allies"
-col = 30
-row = 6
+col = 31
+row = 4
 name = "Obrona Plot."
 
 [[units]]
 unit_type = "rus_fighter_1917"
 faction = "east_allies"
-col = 31
+col = 34
 row = 0
 name = "Eskadra Myśliwska Ententy"
 
 [[units]]
 unit_type = "rus_ilya_muromets"
 faction = "east_allies"
-col = 32
+col = 35
 row = 0
 name = "Bombowce Caproni"
 
 [[units]]
 unit_type = "rus_battleship"
 faction = "east_allies"
-col = 34
+col = 38
 row = 15
 name = "Pancernik Regia Marina (Laguna)"

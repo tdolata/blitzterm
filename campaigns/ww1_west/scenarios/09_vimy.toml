@@ -16,25 +16,28 @@ next_on_minor = "10a_passchendaele"
 
 # 34x19 operational map: Arras (SW), Vimy Ridge (central-north hills), Lens (NE), Monchy-le-Preux (SE)
 map = [
-  "..........ff..........h===A.......",
-  ".........ffff........=thhf===C....",
-  "....A=....ff.......==hhhhf..=C....",
-  "....====...===.====.hhhhhf...=....",
-  "....=...===hh.==FFhhhhhhhf...=....",
-  "...==.....hhhh...hhhhhhhhf...=....",
-  "...=.......hh...thhhhhhhhff..=....",
-  "...=................hhhhffff.=....",
-  "h..=......hh.hhhff....hhhff..=....",
-  "hh.=.....hhhhhhhff....hhh....=....",
-  "hh.C......hh.hhhtf....hhh....t....",
-  "h..C........hhhhh.................",
-  "f........ff.hhhhhhhs.....hh.......",
-  "f.......ffffhhhhhhhFF...hhhh......",
-  "f........ffhhhhhhhhhh....hh.......",
-  "f........hh.....thhhh.t......t....",
-  "f................hhh..............",
-  "f................hhh..............",
-  "f................hhh........hhhhh.",
+  "............h...................",
+  "...........hhh..................",
+  "..........hhhhh.................",
+  ".........f.hhhhh................",
+  ".......ffffhhhhhh.........f.....",
+  ".......fffffhhhhhh......fffff...",
+  "......Affffffhhhhhh....fff=Cff..",
+  ".......fffff..hhhhh...f===fffff.",
+  ".......fffff..hhhFhh===fffffff..",
+  ".........f.....hh===....fffff...",
+  "..............===hhhh.....f.....",
+  "............===.hhhhh...........",
+  "..........===....hhhhh..........",
+  "........===.......hhhhh.........",
+  "......===.........hhhhhh........",
+  "....=C====.........hh====Btrr...",
+  "....rrrrrr=B=B=======hhhh....rrr",
+  "rrrrr.........rrrrrrrhhh........",
+  "......................h.........",
+  "................................",
+  "................................",
+  "................................",
 ]
 
 [[weather_events]]
@@ -45,7 +48,7 @@ message = "Śnieżyca ustaje — nad Grzbietem Vimy rozpoczynają się walki my�
 
 [[objectives]]
 col = 3
-row = 10
+row = 12
 name = "Arras (Baza)"
 owner = "entente"
 is_victory_hex = false
@@ -62,8 +65,8 @@ is_deploy_hex = true
 prestige_bonus = 30
 
 [[objectives]]
-col = 16
-row = 4
+col = 15
+row = 5
 name = "Grzbiet Vimy (Wzgórze 145)"
 owner = "central"
 is_victory_hex = true
@@ -71,7 +74,7 @@ is_deploy_hex = false
 prestige_bonus = 95
 
 [[objectives]]
-col = 29
+col = 27
 row = 1
 name = "Lens"
 owner = "central"
@@ -80,8 +83,8 @@ is_deploy_hex = true
 prestige_bonus = 100
 
 [[objectives]]
-col = 29
-row = 10
+col = 27
+row = 12
 name = "Monchy-le-Preux"
 owner = "central"
 is_victory_hex = true
@@ -93,7 +96,7 @@ prestige_bonus = 95
 unit_type = "ent_storm_1917"
 faction = "entente"
 col = 8
-row = 6
+row = 7
 name = "1. Dywizja Kanadyjska"
 is_core = true
 
@@ -101,7 +104,7 @@ is_core = true
 unit_type = "ent_inf_1916"
 faction = "entente"
 col = 8
-row = 9
+row = 10
 name = "2. Dywizja Kanadyjska"
 is_core = true
 
@@ -109,15 +112,15 @@ is_core = true
 unit_type = "ent_inf_1916"
 faction = "entente"
 col = 8
-row = 12
+row = 14
 name = "3. Armia Allenby'ego"
 is_core = true
 
 [[units]]
 unit_type = "ent_mark4"
 faction = "entente"
-col = 9
-row = 10
+col = 8
+row = 12
 name = "Batalion Czołgów Mark IV"
 is_core = true
 
@@ -125,7 +128,7 @@ is_core = true
 unit_type = "ent_armored_car"
 faction = "entente"
 col = 7
-row = 4
+row = 5
 name = "Zwiad Pancerny"
 is_core = true
 
@@ -133,7 +136,7 @@ is_core = true
 unit_type = "ent_art_heavy"
 faction = "entente"
 col = 6
-row = 7
+row = 8
 name = "Haubice 6-cal. (Vimy)"
 is_core = true
 
@@ -141,7 +144,7 @@ is_core = true
 unit_type = "ent_art_siege"
 faction = "entente"
 col = 6
-row = 11
+row = 13
 name = "Moździerz 280mm"
 is_core = true
 
@@ -149,7 +152,7 @@ is_core = true
 unit_type = "ent_aa_1917"
 faction = "entente"
 col = 6
-row = 9
+row = 10
 name = "Bateria Plot. 1917"
 is_core = true
 
@@ -172,16 +175,16 @@ is_core = false
 [[units]]
 unit_type = "ent_storm_1917"
 faction = "entente"
-col = 9
-row = 7
+col = 8
+row = 8
 name = "3. Dywizja Kanadyjska (Aux)"
 is_core = false
 
 [[units]]
 unit_type = "ent_mark4"
 faction = "entente"
-col = 9
-row = 12
+col = 7
+row = 13
 name = "2. Batalion Mark IV (Arras)"
 is_core = false
 
@@ -189,39 +192,39 @@ is_core = false
 [[units]]
 unit_type = "ger_fort"
 faction = "central"
-col = 16
-row = 4
+col = 15
+row = 5
 name = "Umocnienia Vimy"
 entrenchment = 3
 
 [[units]]
 unit_type = "ger_inf_1916"
 faction = "central"
-col = 16
-row = 6
+col = 15
+row = 7
 name = "79. Dywizja Rezerwowa"
 entrenchment = 3
 
 [[units]]
 unit_type = "ger_inf_1916"
 faction = "central"
-col = 16
-row = 10
+col = 15
+row = 12
 name = "I Korpus Bawarski"
 entrenchment = 2
 
 [[units]]
 unit_type = "ger_fort"
 faction = "central"
-col = 19
-row = 13
+col = 18
+row = 15
 name = "Bunkier Monchy"
 entrenchment = 3
 
 [[units]]
 unit_type = "ger_guards"
 faction = "central"
-col = 29
+col = 27
 row = 1
 name = "Odwód Lens"
 entrenchment = 2
@@ -229,15 +232,15 @@ entrenchment = 2
 [[units]]
 unit_type = "ger_inf_1916"
 faction = "central"
-col = 29
-row = 10
+col = 27
+row = 12
 name = "Garnizon Monchy-le-Preux"
 entrenchment = 2
 
 [[units]]
 unit_type = "ger_art_150"
 faction = "central"
-col = 26
+col = 24
 row = 2
 name = "Haubice 150mm (Lens)"
 entrenchment = 1
@@ -245,23 +248,23 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_art_150"
 faction = "central"
-col = 26
-row = 11
+col = 24
+row = 13
 name = "Haubice 150mm (Monchy)"
 entrenchment = 1
 
 [[units]]
 unit_type = "ger_flak_88"
 faction = "central"
-col = 26
-row = 5
+col = 24
+row = 6
 name = "Flak 88mm"
 entrenchment = 1
 
 [[units]]
 unit_type = "ger_albatros_d3"
 faction = "central"
-col = 26
+col = 24
 row = 0
 name = "Jasta 11 (Richthofen)"
 experience = 100
@@ -269,6 +272,6 @@ experience = 100
 [[units]]
 unit_type = "ger_gotha"
 faction = "central"
-col = 27
+col = 25
 row = 0
 name = "Bombowiec Gotha G.V"

@@ -16,25 +16,26 @@ next_on_minor = "04_romani"
 
 # 34x19 Tigris River Mesopotamia map: Kut (W), winding Tigris river (r/B), date-palm groves (f), Ctesiphon arch/forts (E)
 map = [
-  "....ff...............fhh....A..hhh",
-  "...ffff..............hhhh......hhh",
-  "......ff..............hh....tf.hhh",
-  "...........................s=f.hh.",
-  ".....=Ass.........hFF..sssss=fhhh.",
-  "....=.==s........==h====....=.hhh.",
-  "...==...==....rr=.h.....==..=.....",
-  "...=......=rrBrrrrr.......===..rrr",
-  "r........rrrrB..rrrrr........rrrrr",
-  "r..B.r.r.rr........rrr......rrr...",
-  ".rrCrrr.r.....t.....FFrrrrrBC.....",
-  "...Cr.r.................rr..C.....",
-  "........ff..........ff............",
-  ".......ffff........ffff...........",
-  "........ff....t.....ff............",
-  "....sssss.........................",
-  ".......shh..........hh............",
-  ".......hhhh...t....hhhh...........",
-  "........hh...........hhh..........",
+  "......................................",
+  "......................................",
+  "...............h...............h......",
+  "............hhhhhhh..........hhhhh....",
+  "...........hhhhhhhhh........hhhhhhh...",
+  ".......A....hhhhhhh...rr...hhhhhhhhh..",
+  "...............h...rrrfrr...hhhhhhh...",
+  "..................r..fffr....hhhhh....",
+  ".................rr.ffffBB=======C=...",
+  "............=====B===tC==r............",
+  "....rr=======..rr.....f.rr......rrr...",
+  "..rBt=Br......rr........r.....rr...rrr",
+  "rr......rr..rrr.......rr.....rr.......",
+  "..........rr..........rrr...r..F......",
+  "...........s............rrrrrs........",
+  "........sssssss...........sssssss.....",
+  ".......sssssssss.........sssssssss....",
+  "........sssssss...........sssssss.....",
+  "...........s.................s........",
+  "......................................",
 ]
 
 [[weather_events]]
@@ -44,8 +45,8 @@ message = "Poranna mgła i pył nad zakolami Tygrysu rozpraszają się."
 
 
 [[objectives]]
-col = 3
-row = 10
+col = 4
+row = 11
 name = "Kut-al-Amara (Baza)"
 owner = "empire"
 is_victory_hex = false
@@ -53,8 +54,8 @@ is_deploy_hex = true
 prestige_bonus = 40
 
 [[objectives]]
-col = 6
-row = 4
+col = 7
+row = 5
 name = "Lotnisko Azizija"
 owner = "empire"
 is_victory_hex = false
@@ -62,8 +63,8 @@ is_deploy_hex = true
 prestige_bonus = 30
 
 [[objectives]]
-col = 19
-row = 4
+col = 22
+row = 9
 name = "Reduta Północna (Ktezyfon)"
 owner = "ottoman"
 is_victory_hex = true
@@ -71,8 +72,8 @@ is_deploy_hex = false
 prestige_bonus = 90
 
 [[objectives]]
-col = 28
-row = 2
+col = 33
+row = 8
 name = "Łuk Ktezyfonu"
 owner = "ottoman"
 is_victory_hex = true
@@ -80,8 +81,8 @@ is_deploy_hex = true
 prestige_bonus = 100
 
 [[objectives]]
-col = 28
-row = 10
+col = 31
+row = 13
 name = "Salman Pak (Tygrys)"
 owner = "ottoman"
 is_victory_hex = true
@@ -92,7 +93,7 @@ prestige_bonus = 100
 [[units]]
 unit_type = "emp_inf_1914"
 faction = "empire"
-col = 7
+col = 8
 row = 2
 name = "16. Brygada Indyjska"
 is_core = true
@@ -100,7 +101,7 @@ is_core = true
 [[units]]
 unit_type = "emp_anzac_inf"
 faction = "empire"
-col = 7
+col = 8
 row = 6
 name = "17. Brygada (Gurkhowie)"
 is_core = true
@@ -108,23 +109,23 @@ is_core = true
 [[units]]
 unit_type = "emp_inf_1914"
 faction = "empire"
-col = 7
-row = 10
+col = 8
+row = 11
 name = "18. Brygada (Tygrys)"
 is_core = true
 
 [[units]]
 unit_type = "emp_camel_raiders"
 faction = "empire"
-col = 7
-row = 14
+col = 8
+row = 15
 name = "Zwiad Mezopotamski"
 is_core = true
 
 [[units]]
 unit_type = "emp_light_horse"
 faction = "empire"
-col = 9
+col = 10
 row = 6
 name = "Kawaleria 6. Dywizji"
 is_core = true
@@ -132,15 +133,15 @@ is_core = true
 [[units]]
 unit_type = "emp_rolls_royce"
 faction = "empire"
-col = 9
-row = 10
+col = 10
+row = 11
 name = "Samochód Pancerny Rolls-Royce"
 is_core = true
 
 [[units]]
 unit_type = "emp_art_18pdr"
 faction = "empire"
-col = 5
+col = 6
 row = 6
 name = "Bateria 18-pdr"
 is_core = true
@@ -148,8 +149,8 @@ is_core = true
 [[units]]
 unit_type = "emp_art_6in"
 faction = "empire"
-col = 5
-row = 11
+col = 6
+row = 12
 name = "Haubice 6-calowe"
 is_core = true
 
@@ -157,23 +158,23 @@ is_core = true
 [[units]]
 unit_type = "emp_gunboat"
 faction = "empire"
-col = 9
-row = 8
+col = 7
+row = 11
 name = "HMS Firefly (Kanonierka)"
 is_core = false
 
 [[units]]
 unit_type = "emp_gunboat"
 faction = "empire"
-col = 9
-row = 9
+col = 8
+row = 12
 name = "HMS Comet (Kanonierka)"
 is_core = false
 
 [[units]]
 unit_type = "emp_fighter_1915"
 faction = "empire"
-col = 6
+col = 7
 row = 4
 name = "Eskadra Mezopotamska"
 is_core = false
@@ -182,7 +183,7 @@ is_core = false
 [[units]]
 unit_type = "osm_fort"
 faction = "ottoman"
-col = 19
+col = 21
 row = 4
 name = "Reduta Północna"
 entrenchment = 3
@@ -190,15 +191,15 @@ entrenchment = 3
 [[units]]
 unit_type = "osm_fort"
 faction = "ottoman"
-col = 20
-row = 10
+col = 22
+row = 11
 name = "Reduta nad Tygrysem"
 entrenchment = 3
 
 [[units]]
 unit_type = "osm_inf_1914"
 faction = "ottoman"
-col = 22
+col = 25
 row = 6
 name = "51. Dywizja Anatolijska"
 entrenchment = 2
@@ -206,7 +207,7 @@ entrenchment = 2
 [[units]]
 unit_type = "osm_inf_1914"
 faction = "ottoman"
-col = 28
+col = 31
 row = 2
 name = "Garnizon Ktezyfonu"
 entrenchment = 2
@@ -214,7 +215,7 @@ entrenchment = 2
 [[units]]
 unit_type = "osm_inf_1914"
 faction = "ottoman"
-col = 28
+col = 30
 row = 10
 name = "45. Dywizja (Salman Pak)"
 entrenchment = 2
@@ -222,27 +223,27 @@ entrenchment = 2
 [[units]]
 unit_type = "osm_cavalry"
 faction = "ottoman"
-col = 24
-row = 14
+col = 27
+row = 15
 name = "Kawaleria Osmańska"
 
 [[units]]
 unit_type = "osm_art_150"
 faction = "ottoman"
-col = 26
+col = 29
 row = 3
 name = "Haubice 150mm"
 
 [[units]]
 unit_type = "osm_art_75"
 faction = "ottoman"
-col = 26
+col = 28
 row = 11
 name = "Bateria Kruppa 75mm"
 
 [[units]]
 unit_type = "osm_fighter_1915"
 faction = "ottoman"
-col = 28
+col = 31
 row = 0
 name = "Eskadra Bagdad"

@@ -16,26 +16,26 @@ next_on_minor = "11_vittorio_finale"
 
 # 38x20 Piave river operational map: eastern staging (W), swollen Piave river (r/B), Montello hill (h), Nervesa, Treviso (C), San Donà (SE)
 map = [
-  "h...ff...hh......r..r..........A......",
-  "h..ffff..h.......r....................",
-  "h.....ff...======B.....hhsss...C......",
-  ".........==......r==..hhhhss...C......",
-  "......A==.........r=...hhsss.===fff...",
-  ".....==...........r===...FF==..=fff...",
-  "...t=..............B=.==.==.....==....",
-  "....s...f.........h.r...=.........=...",
-  "....s...ff.ss.....h.r...ff........C...",
-  ".......ffff...t...h..B.ffff....th.C...",
-  "........ff...........r..ff......h.=...",
-  ".....................r............=...",
-  "...t.................B..FF.......=t...",
-  "....................r..........==.....",
-  "......hh.h.m.......r.....hh.mm.=......",
-  ".....hhhh.........Bs.f..hhhh...C......",
-  "....f.hh..........rs.f...hh....C......",
-  "....f............r...f................",
-  ".................r.......m............",
-  ".................r.........s..........",
+  ".................m....r.................",
+  "............mmmmmmmmmmr.................",
+  "...........mmmmmmmmmmrmm.h..............",
+  "..........mmmmmmmmmmmrmmmhhhhh..........",
+  "...........mmmmmmmmmrrmmhhhhhhh.........",
+  ".......A....mmmmmmmmB=F===========......",
+  ".................m.==r...h..............",
+  "..................=..r..................",
+  "................===...r.................",
+  "...............==.....r......=====C.....",
+  "....=t=================t=====...........",
+  "........................r...............",
+  "........................r...............",
+  ".........................r..s.......~~~~",
+  ".........................rrsssss...~~~~~",
+  "........................ssrssssss.~~~~~~",
+  ".........................srrrsss.~~~~~~~",
+  "............................r...~~~~~~~~",
+  "............................rrr~~~~~~~~~",
+  "..............................~~~~~~~~~~",
 ]
 
 [[weather_events]]
@@ -62,7 +62,7 @@ is_deploy_hex = true
 prestige_bonus = 30
 
 [[objectives]]
-col = 31
+col = 33
 row = 2
 name = "Montello (Nervesa)"
 owner = "east_allies"
@@ -71,7 +71,7 @@ is_deploy_hex = true
 prestige_bonus = 110
 
 [[objectives]]
-col = 34
+col = 36
 row = 8
 name = "Treviso"
 owner = "east_allies"
@@ -80,7 +80,7 @@ is_deploy_hex = true
 prestige_bonus = 125
 
 [[objectives]]
-col = 31
+col = 33
 row = 15
 name = "San Donà di Piave"
 owner = "east_allies"
@@ -93,14 +93,14 @@ prestige_bonus = 110
 unit_type = "cen_stosstruppen"
 faction = "central"
 col = 11
-row = 2
+row = 1
 name = "Stoßtruppen (Montello)"
 is_core = true
 
 [[units]]
 unit_type = "cen_alpenkorps"
 faction = "central"
-col = 11
+col = 12
 row = 6
 name = "Alpenkorps (Piawa)"
 is_core = true
@@ -108,7 +108,7 @@ is_core = true
 [[units]]
 unit_type = "cen_inf_1916"
 faction = "central"
-col = 11
+col = 12
 row = 9
 name = "Armia Isonzo (Boroević)"
 is_core = true
@@ -116,7 +116,7 @@ is_core = true
 [[units]]
 unit_type = "cen_inf_1916"
 faction = "central"
-col = 11
+col = 12
 row = 12
 name = "IV Korpus (San Donà)"
 is_core = true
@@ -124,7 +124,7 @@ is_core = true
 [[units]]
 unit_type = "cen_a7v"
 faction = "central"
-col = 13
+col = 14
 row = 6
 name = "Abteilung A7V (Piawa)"
 is_core = true
@@ -132,7 +132,7 @@ is_core = true
 [[units]]
 unit_type = "cen_armored_car"
 faction = "central"
-col = 13
+col = 14
 row = 9
 name = "Zwiad Pancerny Ehrhardt"
 is_core = true
@@ -173,7 +173,7 @@ is_core = false
 [[units]]
 unit_type = "rus_fort"
 faction = "east_allies"
-col = 25
+col = 26
 row = 5
 name = "Bunkry Montello"
 entrenchment = 3
@@ -181,7 +181,7 @@ entrenchment = 3
 [[units]]
 unit_type = "rus_fort"
 faction = "east_allies"
-col = 24
+col = 25
 row = 12
 name = "Linia Piawy (Płd.)"
 entrenchment = 3
@@ -189,7 +189,7 @@ entrenchment = 3
 [[units]]
 unit_type = "rus_guards"
 faction = "east_allies"
-col = 31
+col = 33
 row = 2
 name = "8. Armia Włoska (Montello)"
 entrenchment = 2
@@ -197,7 +197,7 @@ entrenchment = 2
 [[units]]
 unit_type = "rus_inf_1916"
 faction = "east_allies"
-col = 24
+col = 25
 row = 9
 name = "Korpus Brytyjsko-Włoski"
 entrenchment = 2
@@ -205,7 +205,7 @@ entrenchment = 2
 [[units]]
 unit_type = "rus_guards"
 faction = "east_allies"
-col = 34
+col = 36
 row = 8
 name = "Garnizon Treviso (Arditi)"
 entrenchment = 2
@@ -213,7 +213,7 @@ entrenchment = 2
 [[units]]
 unit_type = "rus_inf_1916"
 faction = "east_allies"
-col = 31
+col = 33
 row = 15
 name = "3. Armia (San Donà)"
 entrenchment = 2
@@ -221,34 +221,34 @@ entrenchment = 2
 [[units]]
 unit_type = "rus_art_152"
 faction = "east_allies"
-col = 29
+col = 31
 row = 3
 name = "Haubice 149mm (Montello)"
 
 [[units]]
 unit_type = "rus_art_152"
 faction = "east_allies"
-col = 31
+col = 33
 row = 9
 name = "Artyleria Treviso"
 
 [[units]]
 unit_type = "rus_aa"
 faction = "east_allies"
-col = 30
+col = 32
 row = 6
 name = "Obrona Plot."
 
 [[units]]
 unit_type = "rus_fighter_1917"
 faction = "east_allies"
-col = 31
+col = 33
 row = 0
 name = "Eskadra Hanriot HD.1"
 
 [[units]]
 unit_type = "rus_ilya_muromets"
 faction = "east_allies"
-col = 32
+col = 34
 row = 0
 name = "Bombowce Caproni Ca.3"

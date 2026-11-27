@@ -16,25 +16,30 @@ next_on_minor = "03_ctesiphon_kut"
 
 # 34x19 Suez Canal map: Egypt (W), Suez Canal (r/B), Ismailia (C), Sinai Desert dunes (h), oases (f), Ottoman camps (E)
 map = [
-  "....ff....rr..........hh.hhhA.....",
-  "...ffff....r.........hhhh.hhh.....",
-  "......ff.==B..........hh..hht.....",
-  ".......==..=r...............=.....",
-  "h....=A....=r...hh..........=.....",
-  "h...=......=r..hhhh.........=.....",
-  "h...=.....rr=...hh....ff....=.....",
-  "h..C=......B==.......ffff..=t..s..",
-  "h..C......r...==......ff.==.=.....",
-  "h........r......==.....==...=.....",
-  "h........r......hh==.==.....=..hh.",
-  "h.........r....hhhh.=.......=.hhhh",
-  "..........B.....hh..........t..hh.",
-  "........rr............hh..........",
-  "......ffr.......ff...hhh..........",
-  ".....ffffr.....ffff...............",
-  "...t..ff..B.....ff................",
-  "..........r.......................",
-  ".......hhh.r......................",
+  "...........r................",
+  "....=......r................",
+  "....=......r......h.........",
+  "....f=......r...hhhhh.......",
+  "...fA=============t==h......",
+  "..fff=f.....r.hhhhhh===.....",
+  "..fff==...~~~..hhhhhhh===...",
+  ".fffff=f.~~~~~..hhhhhh......",
+  "..ffff=C.~~~~~....hhhhhhh...",
+  "..ffffC..~~~~~...hhhhhhhhh..",
+  "...fff=...~~~....hhhhhhhhh..",
+  "....f.=....r....hhhhhh====h.",
+  "......=....r....===t===hhhm.",
+  ".....f==========.hhhhhhhhhm.",
+  "...fff=f...r......hhhhhhhmmm",
+  "...fff=f..r........h.h..mmm.",
+  "..ffff=ff.r......hhhhh..mmm.",
+  "...fff=f..~~~~~.hhhhhhh.mmm.",
+  "...fff=f..~~~~~hhhhhhhht.m..",
+  ".....=...~~~~~~~hhhhhhh.....",
+  ".....=....~~~~~..hhhhh......",
+  ".....=....~~~~~....h........",
+  ".....=....r.................",
+  "..........r.................",
 ]
 
 [[weather_events]]
@@ -44,8 +49,8 @@ message = "Burza piaskowa (chamsin) nad Synajem opada — widoczność nad Kana�
 
 
 [[objectives]]
-col = 3
-row = 7
+col = 7
+row = 8
 name = "Ismailia (Kanał Sueski)"
 owner = "empire"
 is_victory_hex = true
@@ -53,7 +58,7 @@ is_deploy_hex = true
 prestige_bonus = 50
 
 [[objectives]]
-col = 6
+col = 4
 row = 4
 name = "Lotnisko Ismailia"
 owner = "empire"
@@ -62,8 +67,8 @@ is_deploy_hex = true
 prestige_bonus = 30
 
 [[objectives]]
-col = 28
-row = 2
+col = 18
+row = 4
 name = "Obóz El Kantara (Płn.)"
 owner = "ottoman"
 is_victory_hex = true
@@ -71,8 +76,8 @@ is_deploy_hex = true
 prestige_bonus = 90
 
 [[objectives]]
-col = 28
-row = 7
+col = 19
+row = 12
 name = "Oaza Bir Habeita"
 owner = "ottoman"
 is_victory_hex = true
@@ -80,8 +85,8 @@ is_deploy_hex = true
 prestige_bonus = 95
 
 [[objectives]]
-col = 28
-row = 12
+col = 23
+row = 18
 name = "Serapeum-Wschód"
 owner = "ottoman"
 is_victory_hex = true
@@ -92,8 +97,8 @@ prestige_bonus = 90
 [[units]]
 unit_type = "emp_inf_1914"
 faction = "empire"
-col = 8
-row = 2
+col = 7
+row = 3
 name = "10. Dywizja Indyjska (Kantara)"
 entrenchment = 2
 is_core = true
@@ -101,8 +106,8 @@ is_core = true
 [[units]]
 unit_type = "emp_anzac_inf"
 faction = "empire"
-col = 8
-row = 7
+col = 7
+row = 9
 name = "Brygada ANZAC (Ismailia)"
 entrenchment = 2
 is_core = true
@@ -110,8 +115,8 @@ is_core = true
 [[units]]
 unit_type = "emp_inf_1914"
 faction = "empire"
-col = 8
-row = 12
+col = 7
+row = 15
 name = "11. Dywizja (Serapeum)"
 entrenchment = 2
 is_core = true
@@ -119,40 +124,40 @@ is_core = true
 [[units]]
 unit_type = "emp_camel_raiders"
 faction = "empire"
-col = 8
-row = 16
+col = 7
+row = 20
 name = "Korpus Wielbłądzi"
 is_core = true
 
 [[units]]
 unit_type = "emp_light_horse"
 faction = "empire"
-col = 6
-row = 7
+col = 5
+row = 9
 name = "Light Horse (Odwód)"
 is_core = true
 
 [[units]]
 unit_type = "emp_rolls_royce"
 faction = "empire"
-col = 7
-row = 5
+col = 6
+row = 6
 name = "Rolls-Royce (Patrol Kanału)"
 is_core = true
 
 [[units]]
 unit_type = "emp_art_18pdr"
 faction = "empire"
-col = 6
-row = 9
+col = 5
+row = 12
 name = "Artyleria Polowa 18-pdr"
 is_core = true
 
 [[units]]
 unit_type = "emp_aa"
 faction = "empire"
-col = 6
-row = 6
+col = 5
+row = 8
 name = "Bateria Plot. (Kanał)"
 is_core = true
 
@@ -160,8 +165,8 @@ is_core = true
 [[units]]
 unit_type = "emp_cruiser"
 faction = "empire"
-col = 10
-row = 6
+col = 9
+row = 7
 name = "HMS Swiftsure (Kanał)"
 is_core = false
 
@@ -169,15 +174,15 @@ is_core = false
 unit_type = "emp_gunboat"
 faction = "empire"
 col = 10
-row = 11
+row = 15
 name = "Kanonierka Requin"
 is_core = false
 
 [[units]]
 unit_type = "emp_fighter_1915"
 faction = "empire"
-col = 6
-row = 4
+col = 5
+row = 5
 name = "Eskadra RFC (Egipt)"
 is_core = false
 
@@ -185,67 +190,67 @@ is_core = false
 [[units]]
 unit_type = "osm_inf_1914"
 faction = "ottoman"
-col = 15
-row = 7
+col = 13
+row = 10
 name = "25. Dywizja (Pontony)"
 entrenchment = 1
 
 [[units]]
 unit_type = "osm_inf_1914"
 faction = "ottoman"
-col = 15
-row = 12
+col = 12
+row = 15
 name = "10. Dywizja (Tussum)"
 entrenchment = 1
 
 [[units]]
 unit_type = "osm_inf_1914"
 faction = "ottoman"
-col = 28
-row = 2
+col = 23
+row = 3
 name = "Garnizon El Kantara"
 entrenchment = 2
 
 [[units]]
 unit_type = "osm_inf_1914"
 faction = "ottoman"
-col = 28
-row = 7
+col = 23
+row = 9
 name = "Sztab Bir Habeita"
 entrenchment = 2
 
 [[units]]
 unit_type = "osm_inf_1914"
 faction = "ottoman"
-col = 28
-row = 12
+col = 23
+row = 15
 name = "Odwód Serapeum"
 entrenchment = 2
 
 [[units]]
 unit_type = "osm_cavalry"
 faction = "ottoman"
-col = 22
-row = 4
+col = 18
+row = 5
 name = "Kawaleria Beduinów"
 
 [[units]]
 unit_type = "osm_art_150"
 faction = "ottoman"
-col = 24
-row = 8
+col = 20
+row = 10
 name = "Haubice 150mm"
 
 [[units]]
 unit_type = "osm_art_75"
 faction = "ottoman"
-col = 24
-row = 13
+col = 20
+row = 17
 name = "Bateria Kruppa 75mm"
 
 [[units]]
 unit_type = "osm_fighter_1915"
 faction = "ottoman"
-col = 28
+col = 23
 row = 0
 name = "Eskadra Pasza (Fokker)"

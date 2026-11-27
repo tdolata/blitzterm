@@ -16,26 +16,25 @@ next_on_minor = "13_hindenburg"
 
 # 38x20 operational map: Amiens (west), Somme river (north), Harbonnières, Chaulnes, Roye, Montdidier
 map = [
-  "rr.....rrrrrrrrr......rrrrrrrrrArrrrrr",
-  "hhrrrrB=...===..rrrrBr....hhh.........",
-  "....A...===.ff=====.=.....hh..........",
-  "....=..==..ffff.....=..s.hhhh.........",
-  "...C==t..f..ff......=..s..hh...=C.....",
-  "...C....f...........==.......==.C.....",
-  "........ff..FF......=.==.====...=.....",
-  "f.......ff..........===.=ff.==..=.....",
-  "ff.....f.f..........t...ffff..===.....",
-  "ff......f................ff.....=.....",
-  "......hh........................=.....",
-  ".....hhhh......FF........hh.....=.....",
-  "...tffhh................hhhh....C.....",
-  "....ff...................hh.....C.....",
-  "....fff...............................",
-  "....ffff.................FF...........",
-  "...ffff.....tf......t.................",
-  "...fff.....fff........................",
-  "............fff............hh.........",
-  "............fffffff...................",
+  "..........................................",
+  "..........................................",
+  "..........................................",
+  "......rrrrrrr...............rrrrrrrr......",
+  "rrrrrr......rrrrrrr...=B=B=B=======trrrrrr",
+  "..................rr=Br...................",
+  ".......A..........===.....................",
+  "................===......hhhhhhh..........",
+  ".............ff==fff....hhhhhhhhh.........",
+  "....C=============t=================C=....",
+  ".............fffffff....hhhhhhhhh.........",
+  "................f........hhhhhhh..........",
+  "..........................................",
+  "..........................................",
+  "......rrrrrrrrr...............rrrrrrrr....",
+  "rrrrrr........rrrrrr.....rrrrrr.......rrrr",
+  "....................rrrrr.................",
+  "..........................................",
+  "..........................................",
 ]
 
 [[weather_events]]
@@ -45,8 +44,8 @@ message = "Słońce przebija mgłę nad Pikardią — pełne wsparcie lotnicze n
 
 
 [[objectives]]
-col = 3
-row = 4
+col = 2
+row = 3
 name = "Amiens (Baza)"
 owner = "entente"
 is_victory_hex = false
@@ -63,7 +62,7 @@ is_deploy_hex = true
 prestige_bonus = 30
 
 [[objectives]]
-col = 20
+col = 22
 row = 8
 name = "Harbonnières"
 owner = "central"
@@ -72,7 +71,7 @@ is_deploy_hex = false
 prestige_bonus = 95
 
 [[objectives]]
-col = 32
+col = 35
 row = 4
 name = "Chaulnes"
 owner = "central"
@@ -81,8 +80,8 @@ is_deploy_hex = true
 prestige_bonus = 115
 
 [[objectives]]
-col = 32
-row = 12
+col = 35
+row = 11
 name = "Roye"
 owner = "central"
 is_victory_hex = true
@@ -93,7 +92,7 @@ prestige_bonus = 115
 [[units]]
 unit_type = "ent_storm_1917"
 faction = "entente"
-col = 8
+col = 9
 row = 4
 name = "Korpus Australijski (Monash)"
 is_core = true
@@ -101,7 +100,7 @@ is_core = true
 [[units]]
 unit_type = "ent_storm_1917"
 faction = "entente"
-col = 8
+col = 9
 row = 8
 name = "Korpus Kanadyjski (Currie)"
 is_core = true
@@ -109,15 +108,15 @@ is_core = true
 [[units]]
 unit_type = "ent_inf_1918"
 faction = "entente"
-col = 8
-row = 12
+col = 9
+row = 11
 name = "1. Armia Francuska"
 is_core = true
 
 [[units]]
 unit_type = "ent_mark5"
 faction = "entente"
-col = 9
+col = 10
 row = 5
 name = "4. Brygada Mark V"
 is_core = true
@@ -125,7 +124,7 @@ is_core = true
 [[units]]
 unit_type = "ent_whippet"
 faction = "entente"
-col = 9
+col = 10
 row = 9
 name = "3. Brygada Whippet"
 is_core = true
@@ -133,15 +132,15 @@ is_core = true
 [[units]]
 unit_type = "ent_ft17"
 faction = "entente"
-col = 9
-row = 13
+col = 10
+row = 12
 name = "Pułk Renault FT"
 is_core = true
 
 [[units]]
 unit_type = "ent_art_siege"
 faction = "entente"
-col = 6
+col = 7
 row = 6
 name = "Moździerze 280mm"
 is_core = true
@@ -149,7 +148,7 @@ is_core = true
 [[units]]
 unit_type = "ent_aa_1917"
 faction = "entente"
-col = 6
+col = 7
 row = 4
 name = "Bateria Plot. 1917"
 is_core = true
@@ -166,7 +165,7 @@ is_core = false
 [[units]]
 unit_type = "ent_bomber_1918"
 faction = "entente"
-col = 5
+col = 6
 row = 2
 name = "Dywizjon Handley Page"
 is_core = false
@@ -174,8 +173,8 @@ is_core = false
 [[units]]
 unit_type = "ent_inf_1918"
 faction = "entente"
-col = 6
-row = 16
+col = 7
+row = 15
 name = "Dywizja Zmotoryzowana"
 transport = "ent_truck"
 embarked = true
@@ -185,7 +184,7 @@ is_core = false
 [[units]]
 unit_type = "ger_fort"
 faction = "central"
-col = 12
+col = 13
 row = 6
 name = "Pozycja Przednia (Płn.)"
 entrenchment = 3
@@ -193,23 +192,23 @@ entrenchment = 3
 [[units]]
 unit_type = "ger_fort"
 faction = "central"
-col = 15
-row = 11
+col = 17
+row = 10
 name = "Pozycja Przednia (Płd.)"
 entrenchment = 3
 
 [[units]]
 unit_type = "ger_inf_1916"
 faction = "central"
-col = 15
-row = 4
+col = 16
+row = 3
 name = "41. Dywizja Piechoty"
 entrenchment = 2
 
 [[units]]
 unit_type = "ger_stosstruppen"
 faction = "central"
-col = 20
+col = 22
 row = 8
 name = "Odwód Harbonnières"
 entrenchment = 2
@@ -217,14 +216,14 @@ entrenchment = 2
 [[units]]
 unit_type = "ger_a7v"
 faction = "central"
-col = 25
+col = 28
 row = 8
 name = "Czołgi A7V (Odwód)"
 
 [[units]]
 unit_type = "ger_guards"
 faction = "central"
-col = 32
+col = 35
 row = 4
 name = "Garnizon Chaulnes"
 entrenchment = 2
@@ -232,15 +231,15 @@ entrenchment = 2
 [[units]]
 unit_type = "ger_stosstruppen"
 faction = "central"
-col = 32
-row = 12
+col = 35
+row = 11
 name = "Garnizon Roye"
 entrenchment = 2
 
 [[units]]
 unit_type = "ger_art_150"
 faction = "central"
-col = 29
+col = 32
 row = 5
 name = "Haubice 150mm (Chaulnes)"
 entrenchment = 1
@@ -248,15 +247,15 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_art_150"
 faction = "central"
-col = 29
-row = 13
+col = 32
+row = 12
 name = "Haubice 150mm (Roye)"
 entrenchment = 1
 
 [[units]]
 unit_type = "ger_flak_88"
 faction = "central"
-col = 30
+col = 33
 row = 8
 name = "Flak 88mm"
 entrenchment = 1
@@ -264,7 +263,7 @@ entrenchment = 1
 [[units]]
 unit_type = "ger_fokker_d7"
 faction = "central"
-col = 31
+col = 34
 row = 0
 name = "Eskadra Fokker D.VII"
 experience = 100
@@ -272,6 +271,6 @@ experience = 100
 [[units]]
 unit_type = "ger_gotha"
 faction = "central"
-col = 32
+col = 35
 row = 0
 name = "Bombowce Gotha G.V"

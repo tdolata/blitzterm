@@ -16,24 +16,28 @@ next_on_minor = "09_caporetto"
 
 # 36x20 Baltic Island Saaremaa (Ösel) operational map: Baltic Sea (W & S ~), Tagga Bay beachhead, Arensburg (C), Sworbe batteries, Moon causeway (E)
 map = [
-  "~~~~~~~~~~~~~....ff....A..~~~~~~~~~~",
-  "~~~~~~~~~~~~....ffff......~~~~~~~~~~",
-  "~~~~~~~~~~~..A...ff.......~~~~~~~~~~",
-  "~~~~~~~~~~.=t..............~~~~~~~~~",
-  "~~~~~~~~~..=....ffffff.....~~~~~~~~~",
-  "~~~~~~~~.===....ffffff....~~~~~~~~~~",
-  "~~~~~~~..t..t=..ffffff.....~~~~~~~~~",
-  "~~~~~~~.......==ffffff.....~~~~~~~~~",
-  "~~~~~~~.......hh==fff......~~~~~~~~~",
-  "~~~~~~~......hhhhf=fff.....~~~~~~~~~",
-  "~~~~~~~.......hh..=C==t=.....=C~~~~~",
-  "~~~~~~~.....t......Cff..=====.C~~~~~",
-  "~~~~~~~~ff...hh..==.ff...ff...~~~~~~",
-  "~~~~~~~~~f...hhFF=..ff..ffff..~~~~~~",
-  "~~~~~~~~~~...hht=...ff...ff...~~~~~~",
-  "~~~~~~~~~~~.........ff........~~~~~~",
-  "~~~~~~~~~~~~...FF...ff.......~~~~~~~",
-  "~~~~~~~~~~~~~.......ff.......~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~.~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~.......~~~~~~~~.~~~~",
+  "~~~~~~~~~~~~~~~~..f......~~~~.....~~",
+  "~~~~~~~~~~~~~~~~fffff.....~~.......~",
+  "~~~~~~~~~~...~t=ffffff.....~.......~",
+  "~~~~~~~~~~....ff===ffff====B==C....~",
+  "~~~~~~~~~......ffff====............~",
+  "~~~~~~~~~~......ff==Cffff..~.......~",
+  "~~~~~~~~~~......===fffffff.~~.....~~",
+  "~~~~~~~~~~~....==...fffff.~~~~~.~~~~",
+  "~~~~~~~~~~~~..=.......f..~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~=........~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~.~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~F~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
 ]
@@ -44,8 +48,8 @@ weather = "rain"
 message = "Jesienny sztorm na Bałtyku — deszcz utrudnia loty zwiadowcze!"
 
 [[objectives]]
-col = 9
-row = 6
+col = 14
+row = 9
 name = "Przyczółek Zatoki Tagga"
 owner = "central"
 is_victory_hex = false
@@ -53,8 +57,8 @@ is_deploy_hex = true
 prestige_bonus = 40
 
 [[objectives]]
-col = 13
-row = 2
+col = 20
+row = 12
 name = "Lotnisko Polowe Tagga"
 owner = "central"
 is_victory_hex = false
@@ -62,8 +66,8 @@ is_deploy_hex = true
 prestige_bonus = 30
 
 [[objectives]]
-col = 19
-row = 10
+col = 9
+row = 20
 name = "Arensburg (Kuressaare)"
 owner = "east_allies"
 is_victory_hex = true
@@ -80,8 +84,8 @@ is_deploy_hex = true
 prestige_bonus = 115
 
 [[objectives]]
-col = 15
-row = 14
+col = 14
+row = 16
 name = "Półwysep Sworbe (Baterie)"
 owner = "east_allies"
 is_victory_hex = true
@@ -92,24 +96,24 @@ prestige_bonus = 95
 [[units]]
 unit_type = "cen_inf_1916"
 faction = "central"
-col = 12
-row = 3
+col = 16
+row = 6
 name = "42. Dywizja Desantowa"
 is_core = true
 
 [[units]]
 unit_type = "cen_alpenkorps"
 faction = "central"
-col = 9
-row = 6
+col = 10
+row = 9
 name = "Brygada Rowerzystów"
 is_core = true
 
 [[units]]
 unit_type = "cen_guards_1914"
 faction = "central"
-col = 12
-row = 6
+col = 11
+row = 9
 name = "131. Pułk Szturmowy"
 is_core = true
 
@@ -117,15 +121,15 @@ is_core = true
 unit_type = "cen_beutepanzer"
 faction = "central"
 col = 11
-row = 8
+row = 10
 name = "Oddział Beutepanzer Mark IV"
 is_core = true
 
 [[units]]
 unit_type = "cen_armored_car"
 faction = "central"
-col = 11
-row = 5
+col = 12
+row = 9
 name = "Zwiad Pancerny"
 is_core = true
 
@@ -133,7 +137,7 @@ is_core = true
 unit_type = "cen_art_150"
 faction = "central"
 col = 10
-row = 7
+row = 10
 name = "Haubice 150mm"
 is_core = true
 
@@ -141,15 +145,15 @@ is_core = true
 unit_type = "cen_skoda_305"
 faction = "central"
 col = 10
-row = 9
+row = 11
 name = "Moździerz 305mm"
 is_core = true
 
 [[units]]
 unit_type = "cen_flak_88"
 faction = "central"
-col = 10
-row = 5
+col = 14
+row = 9
 name = "Flak 88mm"
 is_core = true
 
@@ -158,7 +162,7 @@ is_core = true
 unit_type = "cen_dreadnought"
 faction = "central"
 col = 4
-row = 12
+row = 15
 name = "SMS Bayern (Drednot)"
 is_core = false
 
@@ -166,7 +170,7 @@ is_core = false
 unit_type = "cen_battlecruiser"
 faction = "central"
 col = 4
-row = 9
+row = 11
 name = "SMS Moltke"
 is_core = false
 
@@ -174,7 +178,7 @@ is_core = false
 unit_type = "cen_torpedo_boat"
 faction = "central"
 col = 6
-row = 15
+row = 18
 name = "II Flotylla Torpedowców"
 is_core = false
 
@@ -198,7 +202,7 @@ is_core = false
 [[units]]
 unit_type = "rus_coastal_fort"
 faction = "east_allies"
-col = 15
+col = 14
 row = 16
 name = "Bateria 305mm (Zerel / Sworbe)"
 entrenchment = 3
@@ -207,7 +211,7 @@ entrenchment = 3
 unit_type = "rus_inf_1916"
 faction = "east_allies"
 col = 15
-row = 14
+row = 16
 name = "107. Dywizja (Sworbe)"
 entrenchment = 2
 
@@ -215,7 +219,7 @@ entrenchment = 2
 unit_type = "rus_inf_1916"
 faction = "east_allies"
 col = 19
-row = 10
+row = 12
 name = "Garnizon Arensburga"
 entrenchment = 2
 
@@ -223,7 +227,7 @@ entrenchment = 2
 unit_type = "rus_guards"
 faction = "east_allies"
 col = 30
-row = 10
+row = 12
 name = "Batalion Śmierci (Grobla Moon)"
 entrenchment = 3
 
@@ -231,28 +235,28 @@ entrenchment = 3
 unit_type = "rus_art_152"
 faction = "east_allies"
 col = 22
-row = 10
+row = 12
 name = "Haubice 152mm"
 
 [[units]]
 unit_type = "rus_aa"
 faction = "east_allies"
 col = 24
-row = 6
+row = 7
 name = "Obrona Plot. Ozylii"
 
 [[units]]
 unit_type = "rus_battleship"
 faction = "east_allies"
 col = 33
-row = 15
+row = 18
 name = "Pancernik Sława"
 
 [[units]]
 unit_type = "rus_destroyer"
 faction = "east_allies"
 col = 31
-row = 16
+row = 19
 name = "Niszczyciel Nowik"
 
 [[units]]

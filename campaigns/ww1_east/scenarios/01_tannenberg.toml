@@ -16,25 +16,28 @@ next_on_minor = "02_masurian_lakes"
 
 # 34x19 East Prussia operational map: lakes (~), pine forests (f), Allenstein/Olsztyn (C), Tannenberg, Neidenburg/Nidzica, Bischofsburg
 map = [
-  "....ff......~~.....ss.ff..sss...ff",
-  "...ffff....~~~~......ffff.sss.....",
-  "....ff......~~........ff...sC.....",
-  "f..........................s=.....",
-  "sf......hff.....~~.........s=.....",
-  "ff......ffff...~~~~...hh...s=.....",
-  "ff.t.....ff.....~~...hhhh...t.....",
-  "f...==..f............hh.....=.....",
-  "f.....==.f..................=...ff",
-  "f.....ff==..........ff......=...ff",
-  "ff...fffff==.......ffff.....=..fff",
-  "fff...ffff..t=...===ff......t.ffff",
-  "ffff..ffff....===...==ffff..=..fff",
-  "ffffffff~~........hhff==fff.=....f",
-  "..fff.f~~~~....s.hhhhfff==f.=.....",
-  "...fff.f~~f....ss.hhffffff==C....s",
-  "...fffffsff....ss...fffffff.C....s",
-  "...ffffsssff..sss...fffffff.......",
-  "...ffffsssff..sss...fffffff.......",
+  "......................................",
+  "......................................",
+  "...................~..................",
+  ".................~~~~~.......f........",
+  "............f...~~~~~~~...fffffff.....",
+  "......A..fffffff.~~~~~...fffffffff....",
+  "........fffffffff..~....fffffffffff...",
+  "........fffffffff........fffffffff....",
+  ".......fffffffffffh.......f=====C.....",
+  "........fffffffffh==t====~=..f........",
+  "........===========hhhh~~~~~..........",
+  "....C====fffff=fhhhhhh.~~~~~..........",
+  "............f..==.h....~~~~~..........",
+  "................===.fffff~f...........",
+  ".................s==fffffffff.........",
+  "..............ssssss=ffffffff.........",
+  ".............sssssss=======fff........",
+  "..............sssssssfffff=====t......",
+  ".................sfffffffffff.........",
+  "....................fffffff...........",
+  ".......................f..............",
+  "......................................",
 ]
 
 [[weather_events]]
@@ -50,7 +53,7 @@ message = "Burza przechodzi — słońce znów świeci nad polami Tannenbergu."
 
 [[objectives]]
 col = 3
-row = 6
+row = 7
 name = "Ostróda (Sztab 8. Armii)"
 owner = "central"
 is_victory_hex = false
@@ -58,7 +61,7 @@ is_deploy_hex = true
 prestige_bonus = 40
 
 [[objectives]]
-col = 28
+col = 31
 row = 2
 name = "Olsztyn (Allenstein)"
 owner = "east_allies"
@@ -67,8 +70,8 @@ is_deploy_hex = true
 prestige_bonus = 85
 
 [[objectives]]
-col = 12
-row = 11
+col = 13
+row = 13
 name = "Tannenberg (Stębark)"
 owner = "east_allies"
 is_victory_hex = true
@@ -76,8 +79,8 @@ is_deploy_hex = false
 prestige_bonus = 80
 
 [[objectives]]
-col = 28
-row = 15
+col = 31
+row = 18
 name = "Nidzica (Neidenburg)"
 owner = "east_allies"
 is_victory_hex = true
@@ -88,7 +91,7 @@ prestige_bonus = 95
 [[units]]
 unit_type = "cen_inf_1914"
 faction = "central"
-col = 6
+col = 7
 row = 2
 name = "XVII Korpus von Mackensena"
 transport = "cen_truck"
@@ -97,56 +100,56 @@ is_core = true
 [[units]]
 unit_type = "cen_inf_1914"
 faction = "central"
-col = 6
-row = 6
+col = 7
+row = 7
 name = "XX Korpus von Scholtza"
 is_core = true
 
 [[units]]
 unit_type = "cen_guards_1914"
 faction = "central"
-col = 6
-row = 11
+col = 7
+row = 13
 name = "I Korpus von François"
 is_core = true
 
 [[units]]
 unit_type = "cen_inf_1914"
 faction = "central"
-col = 6
-row = 15
+col = 7
+row = 18
 name = "I Korpus Rezerwowy"
 is_core = true
 
 [[units]]
 unit_type = "cen_jaeger"
 faction = "central"
-col = 8
-row = 8
+col = 9
+row = 9
 name = "Jägerzy Wschodniopruscy"
 is_core = true
 
 [[units]]
 unit_type = "cen_uhlan"
 faction = "central"
-col = 5
-row = 14
+col = 6
+row = 16
 name = "1. Dywizja Kawalerii"
 is_core = true
 
 [[units]]
 unit_type = "cen_art_77"
 faction = "central"
-col = 5
-row = 8
+col = 6
+row = 9
 name = "Artyleria Polowa 77mm"
 is_core = true
 
 [[units]]
 unit_type = "cen_art_77"
 faction = "central"
-col = 5
-row = 12
+col = 6
+row = 14
 name = "Bateria 77mm (Południe)"
 is_core = true
 
@@ -154,7 +157,7 @@ is_core = true
 unit_type = "cen_zeppelin"
 faction = "central"
 col = 3
-row = 6
+row = 7
 name = "Sterowiec Z-IV (Rozpoznanie)"
 is_core = false
 
@@ -162,23 +165,23 @@ is_core = false
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
-col = 12
-row = 11
+col = 13
+row = 13
 name = "XV Korpus (Tannenberg)"
 entrenchment = 1
 
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
-col = 18
-row = 8
+col = 20
+row = 9
 name = "XIII Korpus Samsonowa"
 entrenchment = 1
 
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
-col = 28
+col = 31
 row = 2
 name = "VI Korpus (Olsztyn)"
 entrenchment = 2
@@ -186,35 +189,35 @@ entrenchment = 2
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
-col = 28
-row = 15
+col = 31
+row = 18
 name = "I Korpus (Nidzica)"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_cossacks"
 faction = "east_allies"
-col = 22
-row = 6
+col = 25
+row = 7
 name = "Kozacy Dońscy"
 
 [[units]]
 unit_type = "rus_cossacks"
 faction = "east_allies"
-col = 22
-row = 13
+col = 25
+row = 15
 name = "4. Dywizja Kawalerii"
 
 [[units]]
 unit_type = "rus_art_76"
 faction = "east_allies"
-col = 20
-row = 9
+col = 22
+row = 10
 name = "Bateria Putiłówek 76mm"
 
 [[units]]
 unit_type = "rus_art_76"
 faction = "east_allies"
-col = 26
-row = 15
+col = 29
+row = 18
 name = "Artyleria Nidzicy"

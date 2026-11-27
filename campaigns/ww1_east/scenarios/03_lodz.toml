@@ -16,25 +16,26 @@ next_on_minor = "04_gorlice_tarnow"
 
 # 34x19 Central Poland operational map: Bzura river (r), Kutno (NW), Łowicz (NE), Brzeziny (E), Łódź (S-central)
 map = [
-  "...ht=hh.h..t.............ss......",
-  ".....h==hh........................",
-  ".......f==.......rr...............",
-  "......ffff==.....r....ff..........",
-  ".......ff..=B....r...ffff....C....",
-  "..........rr.....r....ff.....C....",
-  "...........r....rr...........=....",
-  "sssst......B.=..r............t....",
-  "sssss......r..=........ff.ff.=....",
-  "s......hh...r.==..ff...fffff.=....",
-  "......hhhh..r..=.ffff...fff..=....",
-  ".......hh....B.=..ff.===.f...=....",
-  ".............r.=...==...====.=....",
-  "..............r.=C=.........=t....",
-  "....t.........B..C................",
-  ".............r.....s..ff..........",
-  ".............r.......ffff.........",
-  "............r.........ff.....t....",
-  "............r.....................",
+  "....................................",
+  "....................................",
+  "....................................",
+  "..................rrrrr.............",
+  "rrrrrr......rrrrrrr====B=B=B==..rrrr",
+  "......rrrrrrr.....=.........rrrrr...",
+  ".................==.h...............",
+  "................=hhhhhhh............",
+  "...............==hhhhhhhh...........",
+  "...............=.hhhhhhh....===C=...",
+  "....=t============CC=========.......",
+  "..............f..........fffff......",
+  "...........fffffff......fffffff.....",
+  "..........fffffffff....fffffffff....",
+  ".........fffffffffff....fffffff.....",
+  ".......A..fffffffff......fffff......",
+  "...........fffffff.........f........",
+  "..............f.....................",
+  "....................................",
+  "....................................",
 ]
 
 [[weather_events]]
@@ -52,7 +53,7 @@ is_deploy_hex = true
 prestige_bonus = 40
 
 [[objectives]]
-col = 29
+col = 31
 row = 4
 name = "Łowicz"
 owner = "east_allies"
@@ -61,8 +62,8 @@ is_deploy_hex = true
 prestige_bonus = 90
 
 [[objectives]]
-col = 29
-row = 13
+col = 31
+row = 14
 name = "Brzeziny"
 owner = "east_allies"
 is_victory_hex = true
@@ -70,8 +71,8 @@ is_deploy_hex = false
 prestige_bonus = 85
 
 [[objectives]]
-col = 17
-row = 13
+col = 18
+row = 14
 name = "Łódź"
 owner = "east_allies"
 is_victory_hex = true
@@ -108,14 +109,14 @@ is_core = true
 unit_type = "cen_inf_1914"
 faction = "central"
 col = 7
-row = 11
+row = 12
 name = "XI Korpus"
 is_core = true
 
 [[units]]
 unit_type = "cen_jaeger"
 faction = "central"
-col = 10
+col = 11
 row = 4
 name = "Jägerzy (Bzura)"
 is_core = true
@@ -123,7 +124,7 @@ is_core = true
 [[units]]
 unit_type = "cen_uhlan"
 faction = "central"
-col = 14
+col = 15
 row = 0
 name = "Korpus Kawalerii Richthofena"
 is_core = true
@@ -132,7 +133,7 @@ is_core = true
 unit_type = "cen_art_77"
 faction = "central"
 col = 6
-row = 5
+row = 4
 name = "Bateria 77mm (Płn.)"
 is_core = true
 
@@ -140,7 +141,7 @@ is_core = true
 unit_type = "cen_art_77"
 faction = "central"
 col = 6
-row = 10
+row = 11
 name = "Bateria 77mm (Płd.)"
 is_core = true
 
@@ -148,7 +149,7 @@ is_core = true
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
-col = 29
+col = 31
 row = 4
 name = "1. Armia (Łowicz)"
 entrenchment = 2
@@ -156,23 +157,23 @@ entrenchment = 2
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
-col = 17
-row = 13
+col = 18
+row = 14
 name = "2. Armia (Łódź)"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_guards"
 faction = "east_allies"
-col = 29
-row = 13
+col = 31
+row = 14
 name = "Korpus Syberyjski (Brzeziny)"
 entrenchment = 2
 
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
-col = 20
+col = 21
 row = 7
 name = "IV Korpus"
 entrenchment = 1
@@ -180,28 +181,28 @@ entrenchment = 1
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
-col = 20
-row = 11
+col = 21
+row = 12
 name = "II Korpus"
 entrenchment = 1
 
 [[units]]
 unit_type = "rus_cossacks"
 faction = "east_allies"
-col = 25
+col = 27
 row = 8
 name = "Kozacy Nowikowa"
 
 [[units]]
 unit_type = "rus_art_76"
 faction = "east_allies"
-col = 19
-row = 14
+col = 20
+row = 15
 name = "Artyleria Łodzi"
 
 [[units]]
 unit_type = "rus_art_76"
 faction = "east_allies"
-col = 27
-row = 5
+col = 28
+row = 4
 name = "Bateria 76mm (Łowicz)"

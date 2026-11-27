@@ -14,26 +14,26 @@ weather_changes = true
 
 # 38x20 Jezreel Valley to Damascus grand finale map: Sharon coast (NW ~), Megiddo ridge (h), Jordan River (r/B), Deraa railway, Damascus (NE C)
 map = [
-  "~~~~~~............hhr..rff......A.....",
-  "~~~~~...............r....f......h.....",
-  "~~~~...=A......hh...B=...=======C.....",
-  "~~~..==.=.....hhhh..r=.==......hCh....",
-  "...t=...==.....hh....B=........h=ff...",
-  "..........==.......==r.........h=f....",
-  ".........FF.====.==...rh.....ff.=.....",
-  ".............=m==.....hr....ffff=.....",
-  ".............t=.......hB..t..ff.=.....",
-  ".............hh.......hhr.......=.....",
-  ".......hh....hh.FF....hhr....hh.=.....",
-  "......hhhh............hhB...hhhh=.....",
-  ".......hh.............hhr....hh.=.....",
-  "...t..................hrhhhh.ff.=.....",
-  "......................rhhhhhhFF.=.....",
-  "......ff.............B..........C.....",
-  ".....ffff.....h......r..........C.....",
-  "......ff.....hh.....r.................",
-  ".............hhh....r.................",
-  ".............hhh....r.............ss..",
+  "~~~.........................r...............",
+  "~~~...........m.............r...............",
+  "~~~~........mmmmm.........=B====.m..........",
+  "~~~~.......mmmmmmm....=====r...m=mmm........",
+  "~~~~....A...mmmmm.....=....~~~.mm===........",
+  "~~~~..........m.....==....~~~~~mmmmm=.......",
+  "~~~~............h..==.....~~~~~mmmmm.==f....",
+  "~~~~.......=======F.......~~~~~mmmmm.ff=ff..",
+  "~~~.....===.==hmhhh===.....~~~...m...ff==f..",
+  "~~~...t=.....m=mmmh...=.....r.......ff==CCf.",
+  "~~~.........mm==mmm....====.r...=======fff..",
+  "~~..........mmmm=mm.......t=====hhhhhfffff..",
+  "~~.........mmmmm==mm.......rr..hhhhhhh.f....",
+  "~~..........mmmmm=m........r..hhhhhhhhh.....",
+  "~~..........mmmmmm==.......r...hhhhhhh......",
+  "~~...........mmmmm.=================h.......",
+  "~~.............m..........rr......h.........",
+  "~~~.......................r.................",
+  "~~~.......................r.................",
+  "~~~~......................r.................",
 ]
 
 [[weather_events]]
@@ -48,8 +48,8 @@ message = "Niebo nad Damaszkiem znów jest bezchmurne!"
 
 
 [[objectives]]
-col = 3
-row = 4
+col = 6
+row = 9
 name = "Sztab Allenby'ego (Szaron)"
 owner = "empire"
 is_victory_hex = false
@@ -58,7 +58,7 @@ prestige_bonus = 50
 
 [[objectives]]
 col = 8
-row = 2
+row = 4
 name = "Lotnisko RAF Palestyna"
 owner = "empire"
 is_victory_hex = false
@@ -66,8 +66,8 @@ is_deploy_hex = true
 prestige_bonus = 30
 
 [[objectives]]
-col = 13
-row = 8
+col = 18
+row = 7
 name = "Przełęcz Megiddo"
 owner = "ottoman"
 is_victory_hex = true
@@ -75,8 +75,8 @@ is_deploy_hex = false
 prestige_bonus = 100
 
 [[objectives]]
-col = 32
-row = 15
+col = 26
+row = 11
 name = "Węzeł Kolejowy Deraa"
 owner = "ottoman"
 is_victory_hex = true
@@ -84,8 +84,8 @@ is_deploy_hex = true
 prestige_bonus = 120
 
 [[objectives]]
-col = 32
-row = 2
+col = 40
+row = 9
 name = "Damaszek"
 owner = "ottoman"
 is_victory_hex = true
@@ -96,7 +96,7 @@ prestige_bonus = 150
 [[units]]
 unit_type = "emp_anzac_inf"
 faction = "empire"
-col = 7
+col = 8
 row = 4
 name = "XXI Korpus Szturmowy"
 is_core = true
@@ -104,7 +104,7 @@ is_core = true
 [[units]]
 unit_type = "emp_inf_1916"
 faction = "empire"
-col = 7
+col = 8
 row = 8
 name = "XX Korpus (Megiddo)"
 is_core = true
@@ -112,7 +112,7 @@ is_core = true
 [[units]]
 unit_type = "emp_light_horse"
 faction = "empire"
-col = 9
+col = 10
 row = 4
 name = "Kawaleria ANZAC (Pościg)"
 is_core = true
@@ -120,7 +120,7 @@ is_core = true
 [[units]]
 unit_type = "emp_whippet"
 faction = "empire"
-col = 9
+col = 10
 row = 8
 name = "Brygada Czołgów Whippet"
 is_core = true
@@ -128,7 +128,7 @@ is_core = true
 [[units]]
 unit_type = "emp_rolls_royce"
 faction = "empire"
-col = 9
+col = 10
 row = 13
 name = "Dywizjon Rolls-Royce"
 is_core = true
@@ -136,7 +136,7 @@ is_core = true
 [[units]]
 unit_type = "emp_camel_raiders"
 faction = "empire"
-col = 11
+col = 13
 row = 16
 name = "Armia Arabska (Fajsal i Lawrence)"
 experience = 100
@@ -145,7 +145,7 @@ is_core = true
 [[units]]
 unit_type = "emp_art_6in"
 faction = "empire"
-col = 5
+col = 6
 row = 6
 name = "Haubice 6-calowe"
 is_core = true
@@ -153,7 +153,7 @@ is_core = true
 [[units]]
 unit_type = "emp_aa"
 faction = "empire"
-col = 5
+col = 6
 row = 4
 name = "Obrona Plot."
 is_core = true
@@ -162,7 +162,7 @@ is_core = true
 [[units]]
 unit_type = "emp_se5a"
 faction = "empire"
-col = 8
+col = 9
 row = 2
 name = "Skrzydło RAF S.E.5a"
 is_core = false
@@ -170,7 +170,7 @@ is_core = false
 [[units]]
 unit_type = "emp_bomber"
 faction = "empire"
-col = 9
+col = 10
 row = 2
 name = "Bombowce Handley Page"
 is_core = false
@@ -178,7 +178,7 @@ is_core = false
 [[units]]
 unit_type = "emp_inf_1916"
 faction = "empire"
-col = 6
+col = 7
 row = 13
 name = "Kolumna Zmotoryzowana Ford T"
 transport = "emp_ford_truck"
@@ -189,7 +189,7 @@ is_core = false
 [[units]]
 unit_type = "osm_fort"
 faction = "ottoman"
-col = 9
+col = 10
 row = 6
 name = "Linia Szaronu"
 entrenchment = 3
@@ -197,15 +197,15 @@ entrenchment = 3
 [[units]]
 unit_type = "osm_inf_1916"
 faction = "ottoman"
-col = 13
-row = 8
+col = 14
+row = 7
 name = "8. Armia (Megiddo)"
 entrenchment = 2
 
 [[units]]
 unit_type = "osm_fort"
 faction = "ottoman"
-col = 16
+col = 19
 row = 10
 name = "Reduta Nablus"
 entrenchment = 3
@@ -213,7 +213,7 @@ entrenchment = 3
 [[units]]
 unit_type = "osm_asienkorps"
 faction = "ottoman"
-col = 32
+col = 37
 row = 2
 name = "Sztab Damaszku (Asien-Korps)"
 entrenchment = 3
@@ -221,7 +221,7 @@ entrenchment = 3
 [[units]]
 unit_type = "osm_inf_1916"
 faction = "ottoman"
-col = 32
+col = 37
 row = 15
 name = "4. Armia (Deraa)"
 entrenchment = 2
@@ -229,41 +229,41 @@ entrenchment = 2
 [[units]]
 unit_type = "osm_cavalry"
 faction = "ottoman"
-col = 26
+col = 30
 row = 8
 name = "Kawaleria Osmańska"
 
 [[units]]
 unit_type = "osm_art_150"
 faction = "ottoman"
-col = 29
-row = 3
+col = 34
+row = 2
 name = "Haubice 150mm (Damaszek)"
 
 [[units]]
 unit_type = "osm_art_150"
 faction = "ottoman"
-col = 29
+col = 34
 row = 15
 name = "Artyleria Deraa"
 
 [[units]]
 unit_type = "osm_flak"
 faction = "ottoman"
-col = 30
-row = 5
+col = 34
+row = 4
 name = "Flak 88mm"
 
 [[units]]
 unit_type = "osm_fighter_1917"
 faction = "ottoman"
-col = 32
+col = 37
 row = 0
 name = "Eskadra Jildirim (Albatros)"
 
 [[units]]
 unit_type = "osm_bomber"
 faction = "ottoman"
-col = 33
+col = 38
 row = 0
 name = "Bombowce AEG"
