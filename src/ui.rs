@@ -497,7 +497,7 @@ fn draw_campaign_hq(frame: &mut Frame, app: &App) {
             let (icon, ut_name) = camp
                 .unit_types
                 .get(&cu.type_id)
-                .map(|u| (u.class.icon(), u.name.as_str()))
+                .map(|u| (u.class.icon_for(camp.meta.theme), u.name.as_str()))
                 .unwrap_or(('♟', cu.type_id.as_str()));
             let stars = (cu.experience / 100).clamp(0, 5);
             let prefix = if selected { "◆ " } else { "  " };
@@ -539,14 +539,14 @@ fn draw_campaign_hq(frame: &mut Frame, app: &App) {
             if let Some(cu) = prog.core_army.get(app.hq_unit_idx) {
                 if let Some(ut) = camp.unit_types.get(&cu.type_id) {
                     lines.push(Line::from(Span::styled(
-                        format!("{} {} ({})", ut.class.icon(), cu.name, ut.name),
+                        format!("{} {} ({})", ut.class.icon_for(camp.meta.theme), cu.name, ut.name),
                         Style::default()
                             .fg(Color::Cyan)
                             .add_modifier(Modifier::BOLD),
                     )));
                     lines.push(Line::from(format!(
                         "Klasa: {}  •  Siła: {}/10  •  Doświadczenie: {}",
-                        ut.class.label(),
+                        ut.class.label_for(camp.meta.theme),
                         cu.strength,
                         cu.experience
                     )));
@@ -619,7 +619,7 @@ fn draw_campaign_hq(frame: &mut Frame, app: &App) {
                             let icon = camp
                                 .unit_types
                                 .get(&tid)
-                                .map(|u| u.class.icon())
+                                .map(|u| u.class.icon_for(camp.meta.theme))
                                 .unwrap_or('▸');
                             lines.push(Line::from(format!("    ▸ {} {} ({}P)", icon, uname, cost)));
                         }
@@ -667,7 +667,7 @@ fn draw_campaign_hq(frame: &mut Frame, app: &App) {
                     let icon = camp
                         .unit_types
                         .get(tid)
-                        .map(|u| u.class.icon())
+                        .map(|u| u.class.icon_for(camp.meta.theme))
                         .unwrap_or('▸');
                     let style = if sel {
                         Style::default()
@@ -709,7 +709,7 @@ fn draw_campaign_hq(frame: &mut Frame, app: &App) {
                     let icon = camp
                         .unit_types
                         .get(tid)
-                        .map(|u| u.class.icon())
+                        .map(|u| u.class.icon_for(camp.meta.theme))
                         .unwrap_or('♟');
                     let style = if sel {
                         Style::default()
@@ -1062,7 +1062,7 @@ fn draw_playing(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer) {
         } else {
             parse_color(&g.campaign.meta.enemy_faction.color)
         };
-        Some((ut.class.icon(), u.name.clone(), ut.name.clone(), col))
+        Some((ut.class.icon_for(g.campaign.meta.theme), u.name.clone(), ut.name.clone(), col))
     }) {
         Line::from(vec![
             Span::styled(
@@ -1345,7 +1345,7 @@ fn draw_single_hex(
         put_str(buf, area, x + 1, y + 3, " ", Style::default().bg(bg));
         put_str(buf, area, x + 8, y + 3, " ", Style::default().bg(bg));
 
-        let icon = ut.class.icon();
+        let icon = ut.class.icon_for(game.campaign.meta.theme);
         let short3: String = ut.short.chars().take(3).collect();
         let line2 = format!("{} {:<3} ", icon, short3);
         let text_fg = if unit.side == Side::Player && !can_act {
@@ -1467,8 +1467,24 @@ fn draw_single_hex(
         );
     } else {
         // Rich terrain interior for empty hexes (8 cols wide)
+        let theme = game.campaign.meta.theme;
         let (mid_pat, bot_pat) = if !visible {
             ("   ··   ", "        ")
+        } else if theme == CampaignTheme::Space {
+            match terrain {
+                TerrainType::Clear => ("  ·   ✦ ", "    ·   "),
+                TerrainType::Forest => (" ○ ● ○  ", "  ● ○ ● "),
+                TerrainType::Hill => ("  ░▒▓▒  ", " ░▒░░▒  "),
+                TerrainType::Mountain => (" ╭▓▓▓▓╮ ", " ╰▓▓▓▓╯ "),
+                TerrainType::Town => (" ─┤◈├─  ", "  ─┴─   "),
+                TerrainType::City => (" ═┤◉├─═ ", "  ═╬═   "),
+                TerrainType::Fort => (" ╬═◈═╬  ", "  ╬══╬  "),
+                TerrainType::River => (" ※ · ※  ", "  · ※ · "),
+                TerrainType::Bridge => (" ╞═◈═╡  ", "  · ·   "),
+                TerrainType::Swamp => (" ◌░◌░◌  ", "  ░◌░◌  "),
+                TerrainType::Road => (" ──··── ", "        "),
+                TerrainType::Water => (" ·    · ", "   ·    "),
+            }
         } else {
             match terrain {
                 TerrainType::Clear => ("  ·   · ", "    ·   "),
@@ -1485,6 +1501,21 @@ fn draw_single_hex(
                 TerrainType::Water => (" ~~~~~~ ", "  ~~~~  "),
             }
         };
+        let fg_col = if theme == CampaignTheme::Space {
+            match terrain {
+                TerrainType::Clear | TerrainType::Water => Color::Rgb(140, 170, 220),
+                TerrainType::Forest => Color::Rgb(165, 158, 150),
+                TerrainType::Hill => Color::Rgb(175, 120, 235),
+                TerrainType::Mountain => Color::Rgb(150, 148, 158),
+                TerrainType::Town | TerrainType::City => Color::Rgb(120, 220, 255),
+                TerrainType::Fort => Color::Rgb(245, 145, 225),
+                TerrainType::River => Color::Rgb(245, 95, 105),
+                TerrainType::Bridge | TerrainType::Road => Color::Rgb(95, 225, 250),
+                TerrainType::Swamp => Color::Rgb(95, 215, 220),
+            }
+        } else {
+            terrain_fg(terrain)
+        };
         put_str(
             buf,
             area,
@@ -1492,7 +1523,7 @@ fn draw_single_hex(
             y + 2,
             mid_pat,
             Style::default()
-                .fg(terrain_fg(terrain))
+                .fg(fg_col)
                 .bg(bg)
                 .add_modifier(dim_mod),
         );
@@ -1503,7 +1534,7 @@ fn draw_single_hex(
             y + 3,
             bot_pat,
             Style::default()
-                .fg(terrain_fg(terrain))
+                .fg(fg_col)
                 .bg(bg)
                 .add_modifier(Modifier::DIM),
         );
@@ -1765,10 +1796,14 @@ fn draw_inspector(
             Span::styled("Ruch: ", Style::default().fg(Color::Gray)),
             Span::styled(
                 format!(
-                    "♟ {}  ⌖ {}  ♞ {}  ✹ {}{}",
+                    "{} {}  {} {}  {} {}  {} {}{}",
+                    UnitClass::Infantry.icon_for(theme),
                     fmt_cost(UnitClass::Infantry),
+                    UnitClass::Skirmisher.icon_for(theme),
                     fmt_cost(UnitClass::Skirmisher),
+                    UnitClass::Cavalry.icon_for(theme),
                     fmt_cost(UnitClass::Cavalry),
+                    UnitClass::Artillery.icon_for(theme),
                     fmt_cost(UnitClass::Artillery),
                     stop_note
                 ),
@@ -1836,8 +1871,9 @@ fn draw_inspector(
         let max_first = inner_w.saturating_sub(3).max(12);
         let max_second = inner_w.saturating_sub(2).max(12);
         let (name_line1, name_line2) = wrap_unit_name_two_lines(&u.name, max_first, max_second);
+        let theme = game.campaign.meta.theme;
         unit_lines.push(Line::from(Span::styled(
-            format!("{} {}", ut.class.icon(), name_line1),
+            format!("{} {}", ut.class.icon_for(theme), name_line1),
             Style::default().fg(side_color).add_modifier(Modifier::BOLD),
         )));
         if let Some(sub) = name_line2 {
@@ -1849,7 +1885,7 @@ fn draw_inspector(
 
         // Line 2: Class · Heavy/Light │ Core/Aux
         let mut meta_spans = vec![
-            Span::styled(ut.class.label(), Style::default().fg(Color::White)),
+            Span::styled(ut.class.label_for(theme), Style::default().fg(Color::White)),
             Span::styled(" · ", Style::default().fg(Color::DarkGray)),
             if ut.is_hard_target {
                 Span::styled(
@@ -2331,7 +2367,7 @@ fn draw_purchase_modal(frame: &mut Frame, app: &App) {
                 format!(
                     "{}{} {:<23} {:>4}P │ Ruch:{} Zas:{} At:{}/{} Obr:{} Wzr:{}",
                     prefix,
-                    ut.class.icon(),
+                    ut.class.icon_for(g.campaign.meta.theme),
                     ut.name,
                     ut.cost,
                     ut.movement,
@@ -2389,7 +2425,7 @@ fn draw_upgrade_modal(frame: &mut Frame, app: &App) {
                 format!(
                     "{}▸ {} {:<23} {:>4}P │ Ruch:{} At:{}/{} Obr:{}",
                     if selected { "◆ " } else { "  " },
-                    ut.class.icon(),
+                    ut.class.icon_for(g.campaign.meta.theme),
                     ut.name,
                     cost,
                     ut.movement,

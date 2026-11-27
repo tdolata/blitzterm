@@ -62,6 +62,22 @@ impl UnitClass {
         }
     }
 
+    pub fn label_for(self, theme: CampaignTheme) -> &'static str {
+        if theme == CampaignTheme::Space {
+            return match self {
+                UnitClass::Infantry => "Fregata",
+                UnitClass::EliteInfantry => "Niszczyciel",
+                UnitClass::Skirmisher => "Zwiad/Stealth",
+                UnitClass::Cavalry => "Ścigacz",
+                UnitClass::Armor => "Pancernik",
+                UnitClass::Artillery => "Krążownik",
+                UnitClass::Fortification => "Platforma",
+                UnitClass::Naval => "Flota",
+            };
+        }
+        self.label()
+    }
+
     /// Single-width UTF-8 tactical icon representing the unit class.
     pub fn icon(self) -> char {
         match self {
@@ -74,6 +90,22 @@ impl UnitClass {
             UnitClass::Fortification => '♜',
             UnitClass::Naval => '⚓',
         }
+    }
+
+    pub fn icon_for(self, theme: CampaignTheme) -> char {
+        if theme == CampaignTheme::Space {
+            return match self {
+                UnitClass::Infantry => '▷',
+                UnitClass::EliteInfantry => '◈',
+                UnitClass::Skirmisher => '⌖',
+                UnitClass::Cavalry => '»',
+                UnitClass::Armor => '▣',
+                UnitClass::Artillery => '✹',
+                UnitClass::Fortification => '╬',
+                UnitClass::Naval => '⚓',
+            };
+        }
+        self.icon()
     }
 
     pub fn is_foot(self) -> bool {
