@@ -1345,26 +1345,30 @@ fn draw_single_hex(
         if unit.side == Side::Player {
             let dot_color = if !unit.has_moved {
                 if ut.has_recon_move() {
-                    Color::Rgb(245, 95, 255)
+                    Some(Color::Rgb(245, 95, 255))
                 } else {
-                    Color::LightGreen
+                    Some(Color::LightGreen)
                 }
             } else if !unit.has_attacked && !game.attackable_targets(unit.id).is_empty() {
-                Color::LightRed
+                Some(Color::LightRed)
             } else {
-                Color::Rgb(30, 34, 42)
+                None
             };
-            put_str(
-                buf,
-                area,
-                x + 5,
-                y + 3,
-                "●",
-                Style::default()
-                    .fg(dot_color)
-                    .bg(counter_bot_bg)
-                    .add_modifier(Modifier::BOLD),
-            );
+            if let Some(col) = dot_color {
+                put_str(
+                    buf,
+                    area,
+                    x + 5,
+                    y + 3,
+                    "●",
+                    Style::default()
+                        .fg(col)
+                        .bg(counter_bot_bg)
+                        .add_modifier(Modifier::BOLD),
+                );
+            } else {
+                put_str(buf, area, x + 5, y + 3, " ", Style::default().bg(counter_bot_bg));
+            }
         } else {
             put_str(buf, area, x + 5, y + 3, " ", Style::default().bg(counter_bot_bg));
         }
@@ -2340,7 +2344,7 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from(Span::styled("IKONY NA MAPIE I W INSPEKTORZE:", sec)),
                 Line::from("  Klasy:      ♟ Piechota   ♛ Elita   ⌖ Lekkie/Zwiad   ♞ Kawaleria"),
                 Line::from("              ✹ Artyleria  ♜ Fortyfikacje   ▣ Pancerne   ⚓ Flota"),
-                Line::from("  Kropka ● :  zielona = ruch │ purpurowa = zwiad │ czerwona = atak │ czarna = koniec"),
+                Line::from("  Kropka ● :  zielona = ruch │ purpurowa = zwiad │ czerwona = atak │ brak = koniec"),
                 Line::from("  Gwiazda ★ : 1★ brąz  │  2★ srebro  │  3★ złoto  │  4★ cyjan  │  5★ purpura"),
                 Line::from("  Statystyki: 🧱 Okopanie  🥾 Ruch  🎯 Zasięg  👀 Wzrok  📦 Zaopatrzenie"),
                 Line::from("              ⚔  Atak (miękki/twardy)  🛡  Obrona (otwarta/bliska)  ⚡ Inicjatywa"),
