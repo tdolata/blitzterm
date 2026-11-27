@@ -6,8 +6,8 @@ briefing = "Pierwsza wielka bitwa lądowa Wojny Secesyjnej! Armia Północno-Wsc
 historical_note = "21 lipca 1861 roku pod Manassas (Bull Run) obie strony składały się z niedoświadczonych ochotników. To tu gen. Thomas Jackson zyskał przydomek 'Stonewall' (Kamienny Mur), a przybycie posiłków koleją przesądziło o wyniku starcia."
 max_turns = 18
 major_victory_turns = 13
-player_prestige = 240
-enemy_prestige = 200
+player_prestige = 250
+enemy_prestige = 120
 prestige_per_turn = 40
 weather = "clear"
 weather_changes = false
@@ -138,6 +138,16 @@ experience = 100
 is_core = true
 
 [[units]]
+unit_type = "us_rifle_inf"
+faction = "union"
+col = 13
+row = 4
+name = "Brygada Burnside'a (Kolumna Oskrzydl.)"
+strength = 10
+experience = 90
+is_core = true
+
+[[units]]
 unit_type = "us_volunteer_inf"
 faction = "union"
 col = 16
@@ -165,9 +175,9 @@ faction = "confederacy"
 col = 4
 row = 6
 name = "Brygada Bee i Bartowa (Matthews Hill)"
-strength = 10
-experience = 80
-entrenchment = 2
+strength = 9
+experience = 70
+entrenchment = 1
 
 [[units]]
 unit_type = "cs_stonewall_brigade"

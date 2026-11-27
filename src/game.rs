@@ -1739,7 +1739,7 @@ impl GameState {
                 u.movement_left = mov;
             }
         }
-        self.enemy_prestige += self.prestige_per_turn;
+        self.enemy_prestige += self.prestige_per_turn / 2;
     }
 
     pub fn end_enemy_turn(&mut self) {
@@ -2379,5 +2379,205 @@ mod tests {
                 .all(|&h| hr.terrain_at(h).move_cost(UnitClass::Naval).is_some()),
             "Naval unit must never reach land hexes"
         );
+    }
+
+    /// Tactical player bot for automated playtesting & scenario balance checks.
+    fn play_tactical_player_turn(game: &mut GameState) {
+        // Order: Artillery & Naval bombard first, then Skirmishers/Cavalry, then Infantry
+        let mut ids: Vec<u32> = game
+            .units
+            .iter()
+            .filter(|u| u.side == Side::Player && u.strength > 0)
+            .map(|u| u.id)
+            .collect();
+        ids.sort_by_key(|&id| {
+            let cls = game.unit_type(&game.unit_by_id(id).unwrap().type_id).class;
+            match cls {
+                UnitClass::Artillery | UnitClass::Naval => 0,
+                UnitClass::Skirmisher => 1,
+                UnitClass::Cavalry => 2,
+                _ => 3,
+            }
+        });
+
+        for uid in ids {
+            if game.outcome != ScenarioOutcome::Ongoing {
+                return;
+            }
+            let Some(u) = game.unit_by_id(uid).cloned() else {
+                continue;
+            };
+            if u.ammo <= 0 {
+                let _ = game.resupply_unit(uid);
+                continue;
+            }
+            if u.strength <= 5 && game.supply_level(uid) >= 50 {
+                if let Some(cost) = game.reinforce_cost(uid, true) {
+                    if game.player_prestige >= cost && game.reinforce_unit(uid, true).is_ok() {
+                        continue;
+                    }
+                } else if let Some(cost) = game.reinforce_cost(uid, false) {
+                    if game.player_prestige >= cost && game.reinforce_unit(uid, false).is_ok() {
+                        continue;
+                    }
+                }
+            }
+
+            let ut = game.unit_type(&u.type_id).clone();
+
+            // Helper: best attack target from current hex
+            let best_target = |g: &GameState, attacker_id: u32| -> Option<(u32, i32)> {
+                g.attackable_targets(attacker_id)
+                    .into_iter()
+                    .filter_map(|tid| {
+                        let p = g.preview_combat(attacker_id, tid)?;
+                        let def = g.unit_by_id(tid)?;
+                        let mut score = p.expected_defender_loss * 12 - p.expected_attacker_loss * 10;
+                        if p.expected_defender_loss >= def.strength {
+                            score += 25;
+                        }
+                        if p.defender_trapped {
+                            score += 18;
+                        }
+                        if !p.retaliates {
+                            score += 15;
+                        }
+                        Some((tid, score))
+                    })
+                    .max_by_key(|&(_, s)| s)
+            };
+
+            // Ranged units fire first if target in range
+            if ut.range >= 2 {
+                if let Some((tid, score)) = best_target(game, uid) {
+                    if score >= 0 {
+                        let _ = game.resolve_combat(uid, tid, false);
+                        continue;
+                    }
+                }
+            }
+
+            // Capture an enemy victory hex immediately if reachable
+            let reach = game.reachable_for_unit(uid);
+            if ut.can_capture {
+                if let Some(&cap) = reach.keys().find(|&&h| {
+                    game.objectives
+                        .get(&h)
+                        .map(|o| o.is_victory_hex && o.owner != Some(Side::Player))
+                        .unwrap_or(false)
+                }) {
+                    if game.move_unit(uid, cap).is_ok() {
+                        if let Some((tid, score)) = best_target(game, uid) {
+                            if score >= -4 {
+                                let _ = game.resolve_combat(uid, tid, false);
+                            }
+                        }
+                        continue;
+                    }
+                }
+            }
+
+            // Attack from current position if very favorable
+            if let Some((tid, score)) = best_target(game, uid) {
+                if score >= 8 {
+                    let _ = game.resolve_combat(uid, tid, false);
+                    continue;
+                }
+            }
+
+            // Otherwise advance toward nearest enemy victory hex (or enemy unit for naval/artillery)
+            if !reach.is_empty() {
+                let goal = game
+                    .objectives
+                    .values()
+                    .filter(|o| o.is_victory_hex && o.owner != Some(Side::Player))
+                    .map(|o| o.pos)
+                    .min_by_key(|&p| u.pos.distance(p))
+                    .or_else(|| {
+                        game.units
+                            .iter()
+                            .filter(|e| e.side == Side::Enemy && e.strength > 0)
+                            .map(|e| e.pos)
+                            .min_by_key(|&p| u.pos.distance(p))
+                    });
+
+                if let Some(goal_pos) = goal {
+                    let desired_dist = if ut.range >= 2 { ut.range } else { 1 };
+                    let best_hex = reach
+                        .keys()
+                        .copied()
+                        .min_by_key(|&h| {
+                            let d = h.distance(goal_pos);
+                            let dist_err = (d - desired_dist).abs();
+                            let terrain_pen = if game.terrain_at(h) == TerrainType::River && ut.class != UnitClass::Naval {
+                                3
+                            } else {
+                                0
+                            };
+                            (dist_err * 3 + d + terrain_pen, -game.terrain_at(h).defense_bonus())
+                        });
+                    if let Some(dest) = best_hex {
+                        let _ = game.move_unit(uid, dest);
+                        if let Some((tid, score)) = best_target(game, uid) {
+                            if score >= -2 {
+                                let _ = game.resolve_combat(uid, tid, false);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    #[ignore]
+    fn playtest_balance_report() {
+        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
+
+        // 1. Detailed turn-by-turn playtest of Fort Henry & Donelson (Naval + Weather + Land)
+        let cw = campaign_by_id("civil_war");
+        let mut g = GameState::new(cw, 1, None);
+        g.fow_enabled = false;
+        println!("\n=== SZCZEGÓŁOWY PLAYTEST: {} ===", g.scenario.name);
+        while g.outcome == ScenarioOutcome::Ongoing && g.turn <= g.max_turns + 1 {
+            let t = g.turn;
+            let w = g.weather.label();
+            play_tactical_player_turn(&mut g);
+            if g.outcome == ScenarioOutcome::Ongoing {
+                g.end_player_turn();
+                run_enemy_turn(&mut g);
+            }
+            let p_cnt = g.units.iter().filter(|u| u.side == Side::Player && u.strength > 0).count();
+            let e_cnt = g.units.iter().filter(|u| u.side == Side::Enemy && u.strength > 0).count();
+            let (own, tot) = g.victory_hex_counts();
+            println!(
+                "  Tura {:>2}/{:<2} | Pogoda: {:<10} | Cele: {}/{} | USA: {:>2} | CSA: {:>2} | Prestiż: {:>4} | Wynik: {:?}",
+                t, g.max_turns, w, own, tot, p_cnt, e_cnt, g.player_prestige, g.outcome
+            );
+        }
+
+        // 2. Balance sweep across ALL 19 scenarios
+        println!("\n=== RAPORT BALANSU WSZYSTKICH 19 SCENARIUSZY (BOT GRACZA vs AI) ===");
+        for camp in &campaigns {
+            println!("\nKampania: {}", camp.meta.name);
+            for (idx, sc) in camp.scenarios.iter().enumerate() {
+                let mut st = GameState::new(camp.clone(), idx, None);
+                st.fow_enabled = false;
+                while st.outcome == ScenarioOutcome::Ongoing && st.turn <= st.max_turns + 1 {
+                    play_tactical_player_turn(&mut st);
+                    if st.outcome == ScenarioOutcome::Ongoing {
+                        st.end_player_turn();
+                        run_enemy_turn(&mut st);
+                    }
+                }
+                let p_cnt = st.units.iter().filter(|u| u.side == Side::Player && u.strength > 0).count();
+                let e_cnt = st.units.iter().filter(|u| u.side == Side::Enemy && u.strength > 0).count();
+                let (own, tot) = st.victory_hex_counts();
+                println!(
+                    "  {:<28} | {:<12?} | Tura {:>2}/{:<2} (Maj<={:<2}) | Cele {}/{} | Gracz {:>2} vs AI {:>2} | P:{:>4}",
+                    sc.name, st.outcome, st.turn.min(st.max_turns), st.max_turns, st.major_victory_turns, own, tot, p_cnt, e_cnt, st.player_prestige
+                );
+            }
+        }
     }
 }
