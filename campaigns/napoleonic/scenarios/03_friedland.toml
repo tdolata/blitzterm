@@ -28,6 +28,17 @@ map = [
   "...f......rr........",
 ]
 
+[[weather_events]]
+turn = 6
+weather = "overcast"
+message = "Dym z setek dział i popołudniowe chmury przysłaniają zakole Łyny."
+
+[[weather_events]]
+turn = 9
+weather = "clear"
+message = "Wieczorne słońce rozświetla pole bitwy pod Frydlandem!"
+
+
 [[objectives]]
 col = 1
 row = 5

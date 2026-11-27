@@ -37,6 +37,17 @@ map = [
   "ss.......h....ffffff..............",
 ]
 
+[[weather_events]]
+turn = 6
+weather = "rain"
+message = "Wrześniowy deszcz nad Jeziorami Mazurskimi rozmiękcza polne drogi."
+
+[[weather_events]]
+turn = 11
+weather = "overcast"
+message = "Deszcz ustaje, nad jeziorami unosi się gęsta jesienna mgła."
+
+
 [[objectives]]
 col = 3
 row = 7

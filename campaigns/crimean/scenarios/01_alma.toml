@@ -9,7 +9,7 @@ major_victory_turns = 12
 player_prestige = 280
 enemy_prestige = 125
 prestige_per_turn = 40
-weather = "clear"
+weather = "overcast"
 weather_changes = false
 
 # Mapa 24x15 (Morze Czarne ~ na zachodzie, rzeka Alma z mostem w Burliuku, Wzgórze Telegraficzne i Wielka Reduta na południu)
@@ -18,10 +18,10 @@ map = [
   "~~~.....t..........t...+",
   "~~~.....+..........+...+",
   "~~~~....+....f.....+...+",
-  "~~~~..f.+...ff.....+...+",
-  "~~~~..f.+++++t++++++...+",
-  "~~~rrrrr=rrrr=rrrrrrrrrr",
-  "~~~...h.+....+.....h....",
+  "~~~~..f.+...ffrr...+...+",
+  "~~~~..f.+++++t++rrr+...+",
+  "~~~rrrrr.rrrr=.....rr...",
+  "~~~...h.+....+.....h.rrr",
   "~~~~.hh.+...hh....hh....",
   "~~~~hhFh+..hhh...hFh....",
   "~~~~..h.+...h....hh.....",
@@ -30,6 +30,12 @@ map = [
   "~~~~~.......+..+..+.....",
   "~~~~~.......+.....+.....",
 ]
+
+[[weather_events]]
+turn = 3
+weather = "clear"
+message = "Poranna mgła nad rzeką Almą opada — wzgórza krymskie widać jak na dłoni!"
+
 
 [[objectives]]
 col = 8

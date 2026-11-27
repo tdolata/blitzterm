@@ -16,8 +16,8 @@ next_on_minor = "13_hindenburg"
 
 # 38x20 operational map: Amiens (west), Somme river (north), Harbonnières, Chaulnes, Roye, Montdidier
 map = [
-  "rrrrrrBrrrrrrrrrrrrrBrrrrrrrrrrArrrrrr",
-  "hh...===...===..ff.==.....hhh.........",
+  "rr.....rrrrrrrrr......rrrrrrrrrArrrrrr",
+  "hhrrrrB=...===..rrrrBr....hhh.........",
   "....A...===.ff=====.=.....hh..........",
   "....=..==..ffff.....=..s.hhhh.........",
   "...C==t..f..ff......=..s..hh...=C.....",

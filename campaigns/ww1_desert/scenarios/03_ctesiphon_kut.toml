@@ -9,7 +9,7 @@ major_victory_turns = 16
 player_prestige = 430
 enemy_prestige = 190
 prestige_per_turn = 40
-weather = "clear"
+weather = "overcast"
 weather_changes = true
 next_on_major = "04_romani"
 next_on_minor = "04_romani"
@@ -22,12 +22,12 @@ map = [
   "...........................s=f.hh.",
   ".....=Ass.........hFF..sssss=fhhh.",
   "....=.==s........==h====....=.hhh.",
-  "...==...==.....==.h.....==..=.....",
-  "...=......=====...h.......===.....",
-  "rrrBrrrrrrrrrBrrrrrrrrrrrrrBrrrrrr",
-  "rrrBrrrrrrrrrBrrrrrrrrrrrrrBrrrrrr",
-  "...C..........t.....FF......C.....",
-  "...C........................C.....",
+  "...==...==....rr=.h.....==..=.....",
+  "...=......=rrBrrrrr.......===..rrr",
+  "r........rrrrB..rrrrr........rrrrr",
+  "r..B.r.r.rr........rrr......rrr...",
+  ".rrCrrr.r.....t.....FFrrrrrBC.....",
+  "...Cr.r.................rr..C.....",
   "........ff..........ff............",
   ".......ffff........ffff...........",
   "........ff....t.....ff............",
@@ -36,6 +36,12 @@ map = [
   ".......hhhh...t....hhhh...........",
   "........hh...........hhh..........",
 ]
+
+[[weather_events]]
+turn = 4
+weather = "clear"
+message = "Poranna mgła i pył nad zakolami Tygrysu rozpraszają się."
+
 
 [[objectives]]
 col = 3

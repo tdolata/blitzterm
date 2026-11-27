@@ -9,8 +9,8 @@ major_victory_turns = 16
 player_prestige = 290
 enemy_prestige = 250
 prestige_per_turn = 45
-weather = "clear"
-weather_changes = true
+weather = "rain"
+weather_changes = false
 
 # Mapa 28x15 (największa i najszersza mapa w kampanii — rozległa równina Marchfeld!)
 map = [
@@ -30,6 +30,17 @@ map = [
   "~~~~~~~~~~~~~=~~~~~~~~~~~~~~",
   "~~~~~~~~~~~~===~~~~~~~~~~~~~",
 ]
+
+[[weather_events]]
+turn = 3
+weather = "overcast"
+message = "Gwałtowna nocna burza nad Dunajem słabnie — chmury rozchodzą się nad Marchfeld."
+
+[[weather_events]]
+turn = 5
+weather = "clear"
+message = "Lipcowe słońce osusza równinę pod Wagram!"
+
 
 [[objectives]]
 col = 13

@@ -17,7 +17,7 @@ next_on_minor = "eupatoria_1855"
 # Mapa 22x14 (Rzeka Czernaja i ruiny Inkermanu na północnym wschodzie, zalesiony Płaskowyż Inkerman, Bateria Worków z Piaskiem i Home Ridge)
 map = [
   "~~...h.....h....rrrrrr",
-  "~~..hh....hh...r=rr...",
+  "~~..hh....hh...r.rr...",
   "~....+....h...r..+..t.",
   "....f+...ff..r...+....",
   "...ff+..fff.r...++....",

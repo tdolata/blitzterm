@@ -37,6 +37,17 @@ map = [
   "h...................................",
 ]
 
+[[weather_events]]
+turn = 7
+weather = "overcast"
+message = "Popołudniowa burza piaskowa nad wydmami Synaju ogranicza widoczność!"
+
+[[weather_events]]
+turn = 11
+weather = "clear"
+message = "Wiatr pustynny cichnie — czyste niebo nad Romani."
+
+
 [[objectives]]
 col = 3
 row = 2

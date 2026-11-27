@@ -9,7 +9,7 @@ major_victory_turns = 16
 player_prestige = 500
 enemy_prestige = 200
 prestige_per_turn = 45
-weather = "clear"
+weather = "overcast"
 weather_changes = true
 next_on_major = "07_beersheba_gaza"
 next_on_minor = "07_beersheba_gaza"
@@ -20,22 +20,33 @@ map = [
   "ff.ffff......ffff.sss..ffffhh.....",
   "......ff......ff........ff.ht.....",
   ".....=A===..................=.....",
-  "...==...ff==....rr....hh....=.....",
-  "...=...ffff.==..r....hhhh...=.....",
-  "...t....ff....==B.....hh....=.....",
-  "...............=r........fff=ff...",
-  "f........hh....=r....ff...ff=ffs..",
+  "...==...ff==.....r....hh....=.....",
+  "...=...ffff.==....r..hhhh...=.....",
+  "...t....ff....==..B...hh....=.....",
+  "...............=.r.......fff=ff...",
+  "f........hh....=.r...ff...ff=ffs..",
   "f.......hhhh....B=..ffff..f=tfff..",
   "ff.......hhss...r.==.ff=.==.=.....",
-  "ff.....fff.ss...r...===.=...=..ff.",
-  "fff...ffff.ss...r....hh.....=.ffff",
-  "fff...fffff.....B.h.hhhh....t..ff.",
-  "fff...fffff.....r.hhfhh...........",
-  "fff...fffff.....r.hhfff...........",
-  "ffff.ffffff.....B.hfffff....t.....",
-  "ffff.ffffff.....r..fffff..........",
+  "ff.....fff.ss..r....===.=...=..ff.",
+  "fff...ffff.ss..r.....hh.....=.ffff",
+  "fff...fffff...B...h.hhhh....t..ff.",
+  "fff...fffff...r...hhfhh...........",
+  "fff...fffff....r..hhfff...........",
+  "ffff.ffffff....B..hfffff....t.....",
+  "ffff.ffffff....r...fffff..........",
   "fff....ffff..hhhr..fffff..........",
 ]
+
+[[weather_events]]
+turn = 5
+weather = "rain"
+message = "Tropikalna ulewa zalewa dolinę rzeki Nakihu!"
+
+[[weather_events]]
+turn = 10
+weather = "overcast"
+message = "Ulewa słabnie, lecz parny busz wciąż ogranicza widoczność."
+
 
 [[objectives]]
 col = 3

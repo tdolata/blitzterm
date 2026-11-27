@@ -17,12 +17,12 @@ next_on_minor = "syracuse_212"
 # Mapa 22x14 (Rzeka Aufidus na północy, otwarta równina Apulii idealna dla podwójnego okrążenia!)
 map = [
   "rr~~~~~~~r~~~~~~~~~~~~",
-  "..rrrrr==rrrrrrrrrrrrr",
-  ".......+..............",
+  "..rrrrr==.rrrrrr......",
+  ".......+........rrrrrr",
   "...h...+....C.........",
   "..hCh..+..............",
   "...h...+..............",
-  "+++++++=++++++++++++++",
+  "+++++++.++++++++++++++",
   ".......+..............",
   ".......+........h.....",
   ".......+.......hCh....",
@@ -31,6 +31,17 @@ map = [
   ".......+....t.........",
   "......................",
 ]
+
+[[weather_events]]
+turn = 4
+weather = "overcast"
+message = "Gorący wiatr Volturnus podnosi tumany pyłu prosto w twarze legionów!"
+
+[[weather_events]]
+turn = 8
+weather = "clear"
+message = "Pył powoli opada nad równiną Kann."
+
 
 [[objectives]]
 col = 3

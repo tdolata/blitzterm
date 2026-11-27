@@ -37,6 +37,17 @@ map = [
   "....................r....f........",
 ]
 
+[[weather_events]]
+turn = 7
+weather = "rain"
+message = "Sierpniowa burza nad Bugiem zamienia rozlewiska w grzęzawisko!"
+
+[[weather_events]]
+turn = 11
+weather = "clear"
+message = "Burza mija — nad twierdzą Brześć znów jest pogodnie."
+
+
 [[objectives]]
 col = 3
 row = 9

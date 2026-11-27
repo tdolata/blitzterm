@@ -9,7 +9,7 @@ major_victory_turns = 15
 player_prestige = 390
 enemy_prestige = 180
 prestige_per_turn = 40
-weather = "clear"
+weather = "overcast"
 weather_changes = true
 next_on_major = "03_ctesiphon_kut"
 next_on_minor = "03_ctesiphon_kut"
@@ -36,6 +36,12 @@ map = [
   "..........r.......................",
   ".......hhh.r......................",
 ]
+
+[[weather_events]]
+turn = 5
+weather = "clear"
+message = "Burza piaskowa (chamsin) nad Synajem opada — widoczność nad Kanałem Sueskim wraca do normy!"
+
 
 [[objectives]]
 col = 3

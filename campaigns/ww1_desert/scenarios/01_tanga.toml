@@ -36,6 +36,17 @@ map = [
   "ffffff.................~~~~~~~~~",
 ]
 
+[[weather_events]]
+turn = 6
+weather = "rain"
+message = "Tropikalna ulewa nad wybrzeżem Tanganiki utrudnia natarcie w gęstym buszu!"
+
+[[weather_events]]
+turn = 10
+weather = "clear"
+message = "Deszcz ustaje — nad zatoką Tanga znów praży równikowe słońce."
+
+
 [[objectives]]
 col = 20
 row = 14

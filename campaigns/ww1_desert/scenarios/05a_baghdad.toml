@@ -9,7 +9,7 @@ major_victory_turns = 16
 player_prestige = 500
 enemy_prestige = 220
 prestige_per_turn = 45
-weather = "clear"
+weather = "overcast"
 weather_changes = true
 next_on_major = "06_mahiwa"
 next_on_minor = "06_mahiwa"
@@ -22,12 +22,12 @@ map = [
   "......A=...............=r..h==......",
   "......====.......FF...=r.ffhh.==....",
   ".....==...==...=====..=rffffh...=C..",
-  "...t=.......==t.....==B..ff...t..C..",
-  ".....................r...........=..",
-  "rrrrrrrrrrrrrBrrrrrrrr...........=..",
-  "rrrrrrrrrrrrrBrrrrrrBr...........C..",
-  "...t..............h.r............C..",
-  "........ff.......FF.r....ff....==f..",
+  "...t=......rr=t.....==B..ff...t..C..",
+  "........rr.rrBrr.....r...........=..",
+  "......rrrrrr.Brrrr...............=..",
+  "...r..rr..r.....rr...............C..",
+  "rrrtrr............rrrr...........C..",
+  ".rr.....ff.......FF.rr...ff....==f..",
   ".......ffff..........r..ffff..=..f..",
   "........ff...........Bf..ff...t..f..",
   ".....................fr.............",
@@ -36,6 +36,12 @@ map = [
   "........hh..............rhh....s....",
   "........................r......s....",
 ]
+
+[[weather_events]]
+turn = 5
+weather = "clear"
+message = "Marcowa burza piaskowa nad Tygrysem ustaje — droga na Bagdad staje otworem!"
+
 
 [[objectives]]
 col = 3

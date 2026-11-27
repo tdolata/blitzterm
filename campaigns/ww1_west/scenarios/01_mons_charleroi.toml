@@ -9,7 +9,7 @@ major_victory_turns = 15
 player_prestige = 360
 enemy_prestige = 140
 prestige_per_turn = 35
-weather = "clear"
+weather = "rain"
 weather_changes = true
 next_on_major = "02_marne"
 next_on_minor = "02_marne"
@@ -19,11 +19,11 @@ map = [
   "s...ff.fffffff...hhh..ff........",
   "...fff..fffft=....h..fff...hh...",
   "....f......==.==.....ff...hhhh..",
-  ".........==.=...==.........hh...",
-  "........Bhh.=.....=B............",
-  "rrrrrrrrBrrrBrrrrrrBrrrrrrrrrrrr",
-  ".....t......=C...==.==.==C......",
-  ".............====.....=.........",
+  ".........==rB...==.........hh..r",
+  "........Brr.=rrr..=B........rrr.",
+  ".....rrr........rr.B.....rrr....",
+  "r..rrt......=C...=r.r..rrC......",
+  ".rr..........====....rr.........",
   "...fff.......=...........f..ff..",
   "..ffff.......=.............ffff.",
   "...fff.......=..............ff..",
@@ -35,6 +35,17 @@ map = [
   "........ff....FF....ff..........",
   "........ff..........ff..........",
 ]
+
+[[weather_events]]
+turn = 4
+weather = "overcast"
+message = "Poranna ulewa nad kanałem Mons-Condé ustaje — niebo pozostaje zachmurzone."
+
+[[weather_events]]
+turn = 7
+weather = "clear"
+message = "Popołudniowe słońce wychodzi zza chmur nad Belgią."
+
 
 [[objectives]]
 col = 13

@@ -37,6 +37,17 @@ map = [
   "......mmmmmm................~~~~~~",
 ]
 
+[[weather_events]]
+turn = 6
+weather = "overcast"
+message = "Pustynna wichura niesie pył przez wąwóz Wadi Itm."
+
+[[weather_events]]
+turn = 10
+weather = "clear"
+message = "Pył opada — czyste niebo nad zatoką Akaba!"
+
+
 [[objectives]]
 col = 3
 row = 6

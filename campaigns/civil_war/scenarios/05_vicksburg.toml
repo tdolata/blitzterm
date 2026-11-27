@@ -9,7 +9,7 @@ major_victory_turns = 16
 player_prestige = 310
 enemy_prestige = 140
 prestige_per_turn = 45
-weather = "clear"
+weather = "overcast"
 weather_changes = false
 
 # Mapa 24x15 (Zakole Missisipi na zachodzie, skarpy i twierdza Vicksburg, rzeka Big Black, Champion Hill)
@@ -20,7 +20,7 @@ map = [
   "~~~~r...hC+++++++t++++++",
   "~~~~~r..hF.......+..r...",
   "~~~~r....h.......+..r...",
-  "~~~r.............+..=...",
+  "~~~r.............+......",
   "~~r..............+..r...",
   "~~r.....f........+..r...",
   "~~r....ff....h...+..r...",
@@ -30,6 +30,17 @@ map = [
   "~~~~r.....C++++++r......",
   "~~~~r............r......",
 ]
+
+[[weather_events]]
+turn = 4
+weather = "rain"
+message = "Parna majowa burza nad zakolem Missisipi spowalnia działa oblężnicze."
+
+[[weather_events]]
+turn = 7
+weather = "clear"
+message = "Słońce wraca nad szańce Vicksburga!"
+
 
 [[objectives]]
 col = 10

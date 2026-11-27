@@ -37,6 +37,17 @@ map = [
   "...ffffsssff..sss...fffffff.......",
 ]
 
+[[weather_events]]
+turn = 7
+weather = "rain"
+message = "Letnia burza nad lasami Prus Wschodnich spowalnia marsz kolumn!"
+
+[[weather_events]]
+turn = 10
+weather = "clear"
+message = "Burza przechodzi — słońce znów świeci nad polami Tannenbergu."
+
+
 [[objectives]]
 col = 3
 row = 6

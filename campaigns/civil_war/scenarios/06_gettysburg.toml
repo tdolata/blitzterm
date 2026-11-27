@@ -34,6 +34,17 @@ map = [
   ".........+....+.........",
 ]
 
+[[weather_events]]
+turn = 9
+weather = "overcast"
+message = "Nad wzgórzami Pensylwanii gromadzą się ciężkie lipcowe burzowe chmury."
+
+[[weather_events]]
+turn = 11
+weather = "rain"
+message = "Po decydujących szturmach nad Gettysburgiem przechodzi gwałtowna ulewa!"
+
+
 [[objectives]]
 col = 14
 row = 4

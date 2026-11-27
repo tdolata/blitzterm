@@ -18,7 +18,7 @@ map = [
   "hh....h..h..h....hhh..r.",
   "h.......+........h...r..",
   "........+............r..",
-  "+++++h++F++h++F++h++=r++",
+  "+++++h++F++h++F++h++.r++",
   "........+............r..",
   "....f...+............r..",
   "........+.......h....r..",
@@ -30,6 +30,12 @@ map = [
   "......~~~~~.......r.....",
   ".....~~~~~~~.....r......",
 ]
+
+[[weather_events]]
+turn = 7
+weather = "overcast"
+message = "Jesienne chmury znad Morza Czarnego zasnuwają dolinę Bałakławy."
+
 
 [[objectives]]
 col = 8

@@ -17,11 +17,11 @@ map = [
   "....f......r....f.....",
   "...........r...ff.....",
   "...........r..........",
-  "....h......=.....t....",
+  "....h............t....",
   "+++Ch++++++r+++++C++++",
   "....h......r..........",
   "...........r..........",
-  "...........=..........",
+  "......................",
   "....f......r.....h....",
   "...ff......r....hh....",
   "...fff.....r..........",
@@ -29,6 +29,17 @@ map = [
   "...........r..........",
   "...........r..........",
 ]
+
+[[weather_events]]
+turn = 5
+weather = "rain"
+message = "Lodowata zamieć przechodzi w przenikliwy deszcz ze śniegiem nad rzeką Trebią!"
+
+[[weather_events]]
+turn = 8
+weather = "snow"
+message = "Mróz znów ścina brzegi Trebii — nadciąga kolejna fala śnieżycy!"
+
 
 [[objectives]]
 col = 3

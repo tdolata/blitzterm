@@ -29,6 +29,17 @@ map = [
   "hhh....h......h....hhh",
 ]
 
+[[weather_events]]
+turn = 6
+weather = "overcast"
+message = "Tumany piasku spod kopyt słoni i jazdy przysłaniają słońce Tunezji."
+
+[[weather_events]]
+turn = 9
+weather = "clear"
+message = "Powietrze nad Zamą znów staje się przejrzyste."
+
+
 [[objectives]]
 col = 1
 row = 4

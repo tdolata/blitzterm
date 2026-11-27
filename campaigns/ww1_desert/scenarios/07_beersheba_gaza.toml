@@ -9,7 +9,7 @@ major_victory_turns = 16
 player_prestige = 540
 enemy_prestige = 230
 prestige_per_turn = 45
-weather = "clear"
+weather = "overcast"
 weather_changes = true
 next_on_major = "08_jerusalem"
 next_on_minor = "08_jerusalem"
@@ -36,6 +36,12 @@ map = [
   "f........................f..........",
   ".......................h............",
 ]
+
+[[weather_events]]
+turn = 4
+weather = "clear"
+message = "Poranna mgła i dym artyleryjski nad Gazą opadają — czyste niebo przed szarżą na Beerszebę!"
+
 
 [[objectives]]
 col = 3

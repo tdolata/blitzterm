@@ -9,8 +9,8 @@ major_victory_turns = 17
 player_prestige = 360
 enemy_prestige = 85
 prestige_per_turn = 50
-weather = "clear"
-weather_changes = true
+weather = "overcast"
+weather_changes = false
 next_on_major = "waterloo_1815"
 next_on_minor = "leipzig_1813"
 
@@ -32,6 +32,12 @@ map = [
   "+++ffff....f..ffff+++++",
   "+++++++++++t+++++++++++",
 ]
+
+[[weather_events]]
+turn = 3
+weather = "clear"
+message = "Poranna mgła opada — wschodzi słynne słońce nad szańcami Borodino!"
+
 
 [[objectives]]
 col = 5

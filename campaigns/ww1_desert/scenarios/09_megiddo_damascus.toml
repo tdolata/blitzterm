@@ -36,6 +36,17 @@ map = [
   ".............hhh....r.............ss..",
 ]
 
+[[weather_events]]
+turn = 10
+weather = "overcast"
+message = "Chmury znad gór Antylibanu chwilowo osłaniają odwrót kolumn osmańskich."
+
+[[weather_events]]
+turn = 14
+weather = "clear"
+message = "Niebo nad Damaszkiem znów jest bezchmurne!"
+
+
 [[objectives]]
 col = 3
 row = 4

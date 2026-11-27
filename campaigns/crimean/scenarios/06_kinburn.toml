@@ -30,6 +30,12 @@ map = [
   "~~~~~~~~~~~~~~~~~~~~~~~",
 ]
 
+[[weather_events]]
+turn = 5
+weather = "clear"
+message = "Wiatr znad limanu Dniepru rozwiewa dym i chmury nad twierdzą Kinburn."
+
+
 [[objectives]]
 col = 20
 row = 5

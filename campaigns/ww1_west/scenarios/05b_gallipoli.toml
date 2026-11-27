@@ -9,7 +9,7 @@ major_victory_turns = 14
 player_prestige = 360
 enemy_prestige = 250
 prestige_per_turn = 40
-weather = "clear"
+weather = "overcast"
 weather_changes = true
 next_on_major = "06_verdun"
 next_on_minor = "06_verdun"
@@ -37,6 +37,12 @@ map = [
   "~~~~~~~~~~~.........hhhhhh~~~~....",
   "~~~~~~~~~~~~~~~......hhhh~~~~~....",
 ]
+
+[[weather_events]]
+turn = 4
+weather = "clear"
+message = "Poranna mgła nad cieśniną Dardanele opada — okręty i lotnictwo mają pełną widoczność!"
+
 
 [[objectives]]
 col = 9

@@ -37,6 +37,17 @@ map = [
   "...............hh...r.hh....mmmmm...",
 ]
 
+[[weather_events]]
+turn = 8
+weather = "overcast"
+message = "Dym po huraganowym ogniu artylerii i chmury znad Karpat przysłaniają niebo."
+
+[[weather_events]]
+turn = 12
+weather = "clear"
+message = "Majowe słońce wraca nad przełęcze Beskidu Niskiego."
+
+
 [[objectives]]
 col = 3
 row = 6
