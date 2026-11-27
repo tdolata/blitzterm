@@ -1025,7 +1025,7 @@ fn draw_unit_counter(
     }
 }
 
-/// Draws a handcrafted 20x12 pixel-art unit subtype icon with crisp 1px dark outline and shading,
+/// Draws a handcrafted pixel-art unit subtype icon with crisp 1px dark outline and shading,
 /// nearest-neighbor scaled to fit cleanly inside the counter's top badge area.
 fn draw_unit_sprite(
     img: &mut RgbaImage,
@@ -1046,24 +1046,28 @@ fn draw_unit_sprite(
     // 'D' dark wood / leather   [124, 76, 36]
     // 'R' crimson accent        [238, 62, 68]
     // 'C' cyan water / glass    [95, 215, 245]
-    let sprite: [&str; 12] = match kind {
-        // Volunteers / Militia: single angled bayoneted musket + kepi cap (lighter than crossed rifles)
-        SpriteKind::MilitiaInfantry => [
-            "..............KKK...",
-            ".............KLLK...",
-            "............KMMK....",
-            "....KKKK...KMMK.....",
-            "...KMMMMK.KMMK......",
-            "..KMMMMMMKMMK.......",
-            "..KKKKKKKKWWK.......",
-            "........KWWWK.......",
-            ".......KWWWK........",
-            "......KDDDK.........",
-            ".....KDDDK..........",
-            ".....KKKK...........",
+    let sprite: &[&str] = match kind {
+        // Volunteers / Militia (28x16): clean single diagonal musket with gleaming bayonet
+        SpriteKind::MilitiaInfantry => &[
+            "......................KKK...",
+            ".....................KLLK...",
+            "....................KLLMK...",
+            "...................KMMK.....",
+            "..................KMMK......",
+            ".................KMMK.......",
+            "................KMMK........",
+            "...............KMMK.........",
+            "..............KGGK..........",
+            ".............KWWWK..........",
+            "...........KKWWWK...........",
+            ".........KKWWDDK............",
+            ".......KKWDDDDK.............",
+            "......KDDDDDDK..............",
+            ".....KDDDDKKK...............",
+            ".....KKKK...................",
         ],
         // Regular Line / Rifled Infantry: bold crossed bayoneted rifles
-        SpriteKind::LineInfantry => [
+        SpriteKind::LineInfantry => &[
             ".KK..............KK.",
             "KLLK............KLLK",
             ".KLMK..........KMLK.",
@@ -1078,7 +1082,7 @@ fn draw_unit_sprite(
             "...KKKK......KKKK...",
         ],
         // Elite / Guard Infantry: imperial golden crown with crimson jewels
-        SpriteKind::EliteGuard => [
+        SpriteKind::EliteGuard => &[
             ".........KK.........",
             "........KLLK........",
             "..KK....KGGK....KK..",
@@ -1093,7 +1097,7 @@ fn draw_unit_sprite(
             "....KKKKKKKKKKKK....",
         ],
         // Skirmisher / Sharpshooter / Recon: precision crosshair optic
-        SpriteKind::Skirmisher => [
+        SpriteKind::Skirmisher => &[
             "........KKKK........",
             "......KKLLLLKK......",
             ".....KLLKGGKLLK.....",
@@ -1108,7 +1112,7 @@ fn draw_unit_sprite(
             "........KKKK........",
         ],
         // Light Cavalry (Hussars / Cossacks / Scouts): agile white horse head with brown mane
-        SpriteKind::LightCavalry => [
+        SpriteKind::LightCavalry => &[
             "........KKKK........",
             ".......KLLKK........",
             "......KLLLLKK.......",
@@ -1123,7 +1127,7 @@ fn draw_unit_sprite(
             "......KKKKKKKKKK....",
         ],
         // Lancer / Repeating Cavalry (Lancers / Spencer): horse head + diagonal lance with crimson-white pennant
-        SpriteKind::LancerCavalry => [
+        SpriteKind::LancerCavalry => &[
             "......KKKK......KK..",
             ".....KLLKK.....KLLK.",
             "....KLLLLKK...KRRRK.",
@@ -1138,7 +1142,7 @@ fn draw_unit_sprite(
             "....KKKKKKKKKK......",
         ],
         // Heavy Cavalry (Cuirassiers / Heavy Dragoons): armored steel horse head with golden crest & dark barding
-        SpriteKind::HeavyCavalry => [
+        SpriteKind::HeavyCavalry => &[
             ".......KKKKKK.......",
             "......KGGGGGGK......",
             ".....KLLGGGGLLK.....",
@@ -1153,7 +1157,7 @@ fn draw_unit_sprite(
             ".....KKKKKKKKKKK....",
         ],
         // Field Artillery (Smoothbore 12-pdr / Napoleon): gleaming brass barrel + spoked wooden wheel
-        SpriteKind::FieldArtillery => [
+        SpriteKind::FieldArtillery => &[
             ".............KKKKKK.",
             "...........KKGGGGGGK",
             ".........KKGGLLLLGGK",
@@ -1168,7 +1172,7 @@ fn draw_unit_sprite(
             ".......KKKKKK.......",
         ],
         // Heavy Rifled / Siege Artillery (Parrott / Whitworth, range 3): long dark-steel barrel with brass band + cannonballs
-        SpriteKind::HeavyRifledArtillery => [
+        SpriteKind::HeavyRifledArtillery => &[
             "..............KKKKKK",
             "...........KKKSSSSSK",
             "........KKKSSSMMMGGK",
@@ -1183,7 +1187,7 @@ fn draw_unit_sprite(
             "......KKKKKK........",
         ],
         // Horse Artillery (fast movement 4): compact field gun + bright golden speed wings/chevrons on left
-        SpriteKind::HorseArtillery => [
+        SpriteKind::HorseArtillery => &[
             ".............KKKKKK.",
             ".KKKK......KKGGGGGGK",
             "KGGGGK...KKGGLLLLGGK",
@@ -1198,7 +1202,7 @@ fn draw_unit_sprite(
             "........KKKKKK......",
         ],
         // Wooden Gunboat (Timberclad / Cottonclad): tall smokestack, wooden brown hull & waves
-        SpriteKind::Gunboat => [
+        SpriteKind::Gunboat => &[
             "........KK..KK......",
             ".......KLLKKSSK.....",
             "........KK.KSSK.....",
@@ -1213,7 +1217,7 @@ fn draw_unit_sprite(
             "....................",
         ],
         // Casemate River Ironclad (USS Cairo / CSS Virginia): sloped armored grey casemate, twin stacks & ram bow
-        SpriteKind::RiverIronclad => [
+        SpriteKind::RiverIronclad => &[
             ".......KK..KK.......",
             "......KSSKKSSK......",
             "......KSSKKSSK......",
@@ -1228,7 +1232,7 @@ fn draw_unit_sprite(
             "....................",
         ],
         // Turreted Monitor (USS Monitor): iconic ultra-low flat deck + central round revolving turret & cannon
-        SpriteKind::Monitor => [
+        SpriteKind::Monitor => &[
             "....................",
             "......KKKKKKKK......",
             ".....KLLLLLLLLK.....",
@@ -1243,7 +1247,7 @@ fn draw_unit_sprite(
             "....................",
         ],
         // Stone Fort / Redoubt / Farmstead: battlemented tower with arched gate
-        SpriteKind::FortRedoubt => [
+        SpriteKind::FortRedoubt => &[
             "..KKK...KKKK...KKK..",
             "..KLLK..KLLK..KLLK..",
             "..KLLKKKKLLKKKKLLK..",
@@ -1258,7 +1262,7 @@ fn draw_unit_sprite(
             "..KKKKKKKKKKKKKKKK..",
         ],
         // Coastal / Siege Fort Battery (range 2): heavy bastion with protruding brass/steel siege cannon
-        SpriteKind::CoastalBattery => [
+        SpriteKind::CoastalBattery => &[
             "..........KKKKKKKK..",
             "..KKK...KKGGGGGGGGK.",
             "..KLLK..KGGLLLLGGGKK",
@@ -1273,7 +1277,7 @@ fn draw_unit_sprite(
             "....................",
         ],
         // Armored Tank (future WW1/WW2 campaigns)
-        SpriteKind::Tank => [
+        SpriteKind::Tank => &[
             "....................",
             "......KKKKKK........",
             ".....KLLLLLLKKKKKKKK",
@@ -1287,88 +1291,108 @@ fn draw_unit_sprite(
             "..KKKKKKKKKKKKKKKK..",
             "....................",
         ],
-        // Ancient Heavy Shield Infantry (Phalanx / Legion / African Veterans): crested shield + crossed spears
-        SpriteKind::ShieldInfantry => [
-            "..KK............KK..",
-            ".KLLK..KKKKKK..KLLK.",
-            "..KMK.KGGGGGGK.KMK..",
-            "...KKKGGLLLLGGKKK...",
-            "....KGGRRRRRRGGK....",
-            "....KGGRGGGGGRGK....",
-            "....KGGRRRRRRGGK....",
-            "....KGGLLLLLLGGK....",
-            ".....KGGGGGGGGK.....",
-            "......KGGGGGGK......",
-            ".......KKKKKK.......",
-            "....................",
+        // Ancient Heavy Shield Infantry (28x16): tall crested scutum shield + crossed spears with steel points
+        SpriteKind::ShieldInfantry => &[
+            "...KK..................KK...",
+            "..KLLK................KLLK..",
+            "..KLMK...KKKKKKKKKK...KMLK..",
+            "...KWWK.KGGGGGGGGGGK.KWWK...",
+            "....KWWKGGRRRRRRRRGGKWWK....",
+            ".....KWKGGRGLLLLGRGGKWK.....",
+            "......KKGGRLGGGGLRGGKK......",
+            ".......KGGRGGLLGGRGGK.......",
+            ".......KGGRGLLLLGRGGK.......",
+            ".......KGGRRRRRRRRGGK.......",
+            ".......KGGGRRRRRRGGGK.......",
+            "......KWWGGGGGGGGGGWWK......",
+            ".....KWWKGGGGGGGGGGKWWK.....",
+            "....KWWK..KKKKKKKK..KWWK....",
+            "....KKK..............KKK....",
+            "............................",
         ],
-        // Ancient Archers / Slingers (range 2 ranged infantry): recurve bow with drawn arrow
-        SpriteKind::ArcherSkirmisher => [
-            ".....KKKK...........",
-            "....KWWWWK..........",
-            "...KWWKKWWK...KK....",
-            "..KWWK..KMK..KLLK...",
-            "..KWK....KK.KLLLLK..",
-            "..KWKKKKKKKKMLLLLLK.",
-            "..KWK....KK.KLLLLK..",
-            "..KWWK..KMK..KLLK...",
-            "...KWWKKWWK...KK....",
-            "....KWWWWK..........",
-            ".....KKKK...........",
-            "....................",
+        // Ancient Archers / Slingers (28x16): classic ')' recurve bow with taut string on left & sharp triangular arrowhead
+        SpriteKind::ArcherSkirmisher => &[
+            "......KKKK..................",
+            ".....KGGGGKK................",
+            ".....KK..KWWKK..............",
+            "......L....KWWKK............",
+            "......L......KWWK...........",
+            ".....KL.......KWWK...KK.....",
+            "...KRRK........KWWK..KLLK...",
+            "..KRRRRKKKKKKKKKWWKKKKMLLLK.",
+            "..KRRRRKKKKKKKKKWWKKKKMLLLK.",
+            "...KRRK........KWWK..KLLK...",
+            ".....KL.......KWWK...KK.....",
+            "......L......KWWK...........",
+            "......L....KWWKK............",
+            ".....KK..KWWKK..............",
+            ".....KGGGGKK................",
+            "......KKKK..................",
         ],
-        // War Elephant (heavy armored shock beast with wooden howdah tower & white tusks)
-        SpriteKind::WarElephant => [
-            "......KKKKKK........",
-            ".....KWWGGWWK.......",
-            "....KWWWWWWWWK......",
-            "...KKKKKKKKKKKK.....",
-            "..KMMMMMMMMMMMMK....",
-            ".KMMKMMMMMMMMMMMK...",
-            ".KMMMLMMMMMMMMMMK...",
-            ".KMMMLLMMSSMMMMMK...",
-            ".KMMK.KMMKKKMMKMK...",
-            "..KK..KMMK.KMMK.K...",
-            "......KKKK.KKKK.....",
-            "....................",
+        // War Elephant (28x16): unmistakable elephant profile with long curved trunk, white tusks, big ear & howdah tower
+        SpriteKind::WarElephant => &[
+            "...........KK..KK..KK.......",
+            "..........KWWKKWWKKWWK......",
+            "..........KWWGGGGGGWWK......",
+            ".....KKKKKKWWWWWWWWWWKK.....",
+            "....KMMMMMMKKKKKKKKKKKKK....",
+            "...KMMKMMSSKGGGGGGGGGGMMK...",
+            "..KMMMMMSSSKGGRRRRRRGGMMMK..",
+            "..KMMMMKSSSKGGRGGGGGRGMMMK..",
+            ".KMMKKK.KKK.KGGGGGGGGKMMMK..",
+            ".KMMK.KLLK...KMMMMMMMMMMK.K.",
+            ".KMMKLLKK....KMMKKKKKMMK..K.",
+            ".KMMKK.......KMMK...KMMK....",
+            "..KMMK.......KMMK...KMMK....",
+            "...KMMK......KMMK...KMMK....",
+            "...KKKK......KKKK...KKKK....",
+            "............................",
         ],
-        // Ancient War Galley / Quinquereme (curved prow, ram, sail & banks of oars over waves)
-        SpriteKind::AncientGalley => [
-            "........KK..........",
-            ".......KLLKK........",
-            "......KLLLLLK.......",
-            "......KLLRRLLK......",
-            "......KLLLLLLK......",
-            "..KK...KWWWWK...KK..",
-            ".KWWKKKKWWWWKKKKWWK.",
-            "KGGGWWWWWWWWWWWWWWGK",
-            ".KKWKWKWKWKWKWKWKKK.",
-            "..K.K.K.K.K.K.K.K...",
-            ".CC..CCC..CCC..CCC..",
-            "....................",
+        // Ancient War Galley / Quinquereme (28x16): full square sail, bronze bow ram, wooden hull & bank of oars
+        SpriteKind::AncientGalley => &[
+            "...........KK...............",
+            ".........KKLLKK.............",
+            "........KLLLLLLKK...........",
+            ".......KLLLLLLLLLK..........",
+            ".......KLLRRRRRLLK..........",
+            ".......KLLLLLLLLLK..........",
+            "........KLLLLLLLK...........",
+            "..KK.....KKWWWWK.......KK...",
+            ".KWWK.....KWWWWK......KWWK..",
+            "KGGGKKKKKKWWWWWWKKKKKKWWWK..",
+            "KGGGGWWWWWWWWWWWWWWWWWWWWK..",
+            ".KKKKDDDDDDDDDDDDDDDDDDKK...",
+            "....K.K.K.K.K.K.K.K.K.K.....",
+            "...K.K.K.K.K.K.K.K.K.K......",
+            ".CCC..CCCC..CCCC..CCCC..CC..",
+            "............................",
         ],
-        // Ancient Catapult / Ballista (wooden siege frame with throwing arm & stone boulder)
-        SpriteKind::Catapult => [
-            ".....KKKK...........",
-            "....KLLLLK..........",
-            "....KMMMMK..........",
-            ".....KWWK...........",
-            "......KWWK..KKKK....",
-            ".......KWWKKWWWWK...",
-            "...KKKKKWWWKWWWK....",
-            "..KWWWWWWWWWWWWWK...",
-            ".KWWKKWWWWWWWWKKWK..",
-            ".KWKGGKWWWWWWKGGKWK.",
-            "..KKKK.KKKKKK.KKKK..",
-            "....................",
+        // Ancient Catapult / Onager (28x16): throwing arm with stone boulder, torsion frame & spoked wheels
+        SpriteKind::Catapult => &[
+            "....KKKK....................",
+            "...KLLLLK...................",
+            "...KMMMMK...................",
+            "....KKKK....................",
+            ".....KWWK....KKKK...........",
+            "......KWWK..KWWWWK..........",
+            ".......KWWKKWWKKWWK.........",
+            "........KWWWWK..KWWK........",
+            ".........KWWK....KWWKKK.....",
+            "....KKKKKKKKKKKKKKKKWWWK....",
+            "...KWWWWWWWWWWWWWWWWWWWWK...",
+            "..KWWKKWWWWWWWWWWWWWWKKWWK..",
+            "..KWKGGKWWWWWWWWWWWWKGGKWK..",
+            "..KWWKKWWWWWWWWWWWWWWKKWWK..",
+            "...KKKK.KKKKKKKKKKKK.KKKK...",
+            "............................",
         ],
     };
 
-    let src_w = 20i32;
-    let src_h = 12i32;
-    let scale_x = max_w.max(src_w) as f32 / src_w as f32;
-    let scale_y = max_h.max(src_h) as f32 / src_h as f32;
-    let scale = scale_x.min(scale_y).max(1.0);
+    let src_h = sprite.len() as i32;
+    let src_w = sprite[0].len() as i32;
+    let scale_x = max_w as f32 / src_w as f32;
+    let scale_y = max_h as f32 / src_h as f32;
+    let scale = scale_x.min(scale_y).max(0.5);
     let dst_w = ((src_w as f32) * scale).round() as i32;
     let dst_h = ((src_h as f32) * scale).round() as i32;
     let x0 = cx - dst_w / 2;
