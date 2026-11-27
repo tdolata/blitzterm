@@ -1029,6 +1029,36 @@ fn draw_playing(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer) {
                 .bg(Color::Rgb(255, 200, 90))
                 .add_modifier(Modifier::BOLD),
         ))
+    } else if let Some((icon, full_name, type_name, side_col)) = app.game.as_ref().and_then(|g| {
+        let h = app.cursor;
+        let vis = g.is_visible_to_player(h);
+        let u = g
+            .unit_at(h)
+            .filter(|u| u.side == Side::Player || vis)
+            .or_else(|| app.selected_unit_id.and_then(|id| g.unit_by_id(id)))?;
+        let ut = g.unit_type(&u.type_id);
+        let col = if u.side == Side::Player {
+            parse_color(&g.campaign.meta.player_faction.color)
+        } else {
+            parse_color(&g.campaign.meta.enemy_faction.color)
+        };
+        Some((ut.class.icon(), u.name.clone(), ut.name.clone(), col))
+    }) {
+        Line::from(vec![
+            Span::styled(
+                format!(" {} {} ", icon, full_name),
+                Style::default().fg(side_col).add_modifier(Modifier::BOLD),
+            ),
+            Span::styled(
+                format!("({})", type_name),
+                Style::default().fg(Color::Rgb(175, 190, 205)),
+            ),
+            Span::styled("  │  ", Style::default().fg(Color::DarkGray)),
+            Span::styled(
+                "[LPM/Enter] Akcja  [z] Cofnij  [n] Nast.  [r/e] Uzupeł.  [u] Ulepsz  [t] Tura  [?] Pomoc",
+                Style::default().fg(Color::Gray),
+            ),
+        ])
     } else {
         Line::from(Span::styled(
             " [LPM/Enter] Akcja  [z] Cofnij ruch  [n] Nast.  [r/e] Uzupeł.  [u] Ulepsz  [s] Amun.  [p] Werbunek  [t] Koniec tury  [F5/S] Zapisz  [?] Pomoc",
@@ -1588,6 +1618,44 @@ fn make_bar(cur: i32, max: i32, filled: char, empty: char) -> String {
     s
 }
 
+fn wrap_unit_name_two_lines(name: &str, max_first: usize, max_second: usize) -> (String, Option<String>) {
+    let chars: Vec<char> = name.chars().collect();
+    if chars.len() <= max_first {
+        return (name.to_string(), None);
+    }
+
+    let ellipsize = |s: &str, limit: usize| -> String {
+        let trimmed = s.trim();
+        let count = trimmed.chars().count();
+        if count <= limit {
+            trimmed.to_string()
+        } else {
+            let mut out: String = trimmed.chars().take(limit.saturating_sub(1)).collect();
+            out.push('…');
+            out
+        }
+    };
+
+    // Prefer splitting cleanly before a parenthetical suffix like " (Kleszcze Płn.)"
+    if let Some(paren_byte) = name.find(" (") {
+        let head = name[..paren_byte].trim();
+        let tail = name[paren_byte + 1..].trim();
+        if !head.is_empty() && head.chars().count() <= max_first {
+            return (head.to_string(), Some(ellipsize(tail, max_second)));
+        }
+    }
+
+    // Otherwise split on the last space within max_first
+    let split_idx = chars[..max_first]
+        .iter()
+        .rposition(|&c| c == ' ')
+        .filter(|&idx| idx >= max_first / 3)
+        .unwrap_or(max_first);
+    let first: String = chars[..split_idx].iter().collect();
+    let rest: String = chars[split_idx..].iter().collect();
+    (first.trim_end().to_string(), Some(ellipsize(&rest, max_second)))
+}
+
 fn draw_inspector(
     frame: &mut Frame,
     area: Rect,
@@ -1602,7 +1670,7 @@ fn draw_inspector(
         .constraints([
             Constraint::Length(minimap_rows),
             Constraint::Length(8),
-            Constraint::Length(11),
+            Constraint::Length(12),
             Constraint::Length(6),
             Constraint::Min(4),
         ])
@@ -1717,19 +1785,21 @@ fn draw_inspector(
             Color::LightRed
         };
 
-        // Line 1: Icon + unit name (always single line, cleanly ellipsized if too long)
-        let max_name = 30;
-        let display_name: String = if u.name.chars().count() > max_name {
-            let mut s: String = u.name.chars().take(max_name - 1).collect();
-            s.push('…');
-            s
-        } else {
-            u.name.clone()
-        };
+        // Line 1 (and optional Line 1b): Icon + unit name, cleanly wrapped to up to 2 lines
+        let inner_w = chunks[2].width.saturating_sub(2) as usize;
+        let max_first = inner_w.saturating_sub(3).max(12);
+        let max_second = inner_w.saturating_sub(2).max(12);
+        let (name_line1, name_line2) = wrap_unit_name_two_lines(&u.name, max_first, max_second);
         unit_lines.push(Line::from(Span::styled(
-            format!("{} {}", ut.class.icon(), display_name),
+            format!("{} {}", ut.class.icon(), name_line1),
             Style::default().fg(side_color).add_modifier(Modifier::BOLD),
         )));
+        if let Some(sub) = name_line2 {
+            unit_lines.push(Line::from(Span::styled(
+                format!("  {}", sub),
+                Style::default().fg(side_color),
+            )));
+        }
 
         // Line 2: Class · Heavy/Light │ Core/Aux
         let mut meta_spans = vec![
