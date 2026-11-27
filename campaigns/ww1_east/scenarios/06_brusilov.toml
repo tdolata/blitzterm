@@ -1,0 +1,250 @@
+id = "06_brusilov"
+name = "Ofensywa Brusiłowa (Łuck i Kowel)"
+date = "4 VI 1916"
+location = "Wołyń — Kowel, Rzeka Styr i Łuck"
+briefing = "Czerwiec 1916! Gen. Aleksiej Brusiłow przeprowadza najgroźniejszą ofensywę rosyjską całej wojny, rozbijając c.k. 4. Armię pod Łuckiem! Musisz utrzymać kluczowy węzeł kolejowy Kowel, powstrzymać rosyjskie kolumny pancerne i bombowce Ilja Muromiec, a następnie wyprowadzić kontratak przez rzekę Styr i odbić Łuck oraz Równe!"
+historical_note = "Ofensywa Brusiłowa (czerwiec–wrzesień 1916) była szczytowym osiągnięciem rosyjskiej sztuki operacyjnej — dopiero przerzut niemieckich odwodów pod Kowel zatrzymał rosyjski marsz."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 490
+enemy_prestige = 240
+prestige_per_turn = 45
+weather = "clear"
+weather_changes = true
+next_on_major = "07_romania"
+next_on_minor = "07_romania"
+
+# 36x20 Volhynia operational map: Kowel (W), Stochód & Styr rivers (r/B), Łuck (central-E), Równe (SE), Pripyat swamps (N)
+map = [
+  "....ss........ssss....rr.....A......",
+  "...ssss......ssssss...r.............",
+  "====ss========ssss====B======t======",
+  "....A.................r......=......",
+  "....ff................r..ff..=......",
+  "...ffff...............r.ffff.=......",
+  "===C==ff======t=======B==ff==t======",
+  "...C..........=.......r......=......",
+  "...=..........=..hh...r......=..C...",
+  "...=....ff....=.hhhh..r......===C===",
+  "...=...ffff===t==hh===B======t..=...",
+  "...=....ff....=.......r......=..=...",
+  "===t==========t=======r..ff..=..=...",
+  "..............=.......r.ffff.=..=...",
+  ".....hh.......=.......r..ff..=..=...",
+  "....hhhh======t=======B======t==C===",
+  ".....hh.......=.......r.........C...",
+  "..............=========.............",
+  "....................................",
+  "....................................",
+]
+
+[[weather_events]]
+turn = 9
+weather = "rain"
+message = "Letnia burza nad Wołyniem — błoto spowalnia natarcie!"
+
+[[objectives]]
+col = 3
+row = 6
+name = "Kowel (Węzeł Kolejowy)"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 60
+
+[[objectives]]
+col = 4
+row = 3
+name = "Lotnisko Kowel"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 32
+row = 8
+name = "Łuck (Rzeka Styr)"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 105
+
+[[objectives]]
+col = 32
+row = 15
+name = "Równe"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 110
+
+# Player Core slots
+[[units]]
+unit_type = "cen_inf_1916"
+faction = "central"
+col = 7
+row = 6
+name = "Grupa Armii von Linsingena"
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "cen_guards_1914"
+faction = "central"
+col = 7
+row = 10
+name = "Korpus Gwardii (Kowel)"
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "cen_inf_1916"
+faction = "central"
+col = 7
+row = 12
+name = "c.k. 4. Armia (Odbudowana)"
+entrenchment = 1
+is_core = true
+
+[[units]]
+unit_type = "cen_alpenkorps"
+faction = "central"
+col = 8
+row = 15
+name = "Korpus Południowy"
+is_core = true
+
+[[units]]
+unit_type = "cen_armored_car"
+faction = "central"
+col = 9
+row = 6
+name = "Zwiad Pancerny Ehrhardt"
+is_core = true
+
+[[units]]
+unit_type = "cen_art_150"
+faction = "central"
+col = 5
+row = 7
+name = "Haubice 150mm"
+is_core = true
+
+[[units]]
+unit_type = "cen_skoda_305"
+faction = "central"
+col = 5
+row = 11
+name = "Moździerz Škoda 305mm"
+is_core = true
+
+[[units]]
+unit_type = "cen_flak_77"
+faction = "central"
+col = 5
+row = 5
+name = "Flak 77mm"
+is_core = true
+
+[[units]]
+unit_type = "cen_fokker_e3"
+faction = "central"
+col = 4
+row = 3
+name = "Eskadra Fokker E.III"
+is_core = false
+
+[[units]]
+unit_type = "cen_inf_1916"
+faction = "central"
+col = 4
+row = 12
+name = "Odwód Niemiecki (Ciężarówki)"
+transport = "cen_truck"
+embarked = true
+is_core = false
+
+# Enemy (Russian Southwestern Front — Gen. Brusilov)
+[[units]]
+unit_type = "rus_guards"
+faction = "east_allies"
+col = 14
+row = 6
+name = "8. Armia Kaledina (Szpica)"
+entrenchment = 1
+
+[[units]]
+unit_type = "rus_inf_1916"
+faction = "east_allies"
+col = 14
+row = 10
+name = "XXXIX Korpus Brusiłowa"
+entrenchment = 1
+
+[[units]]
+unit_type = "rus_armored_car"
+faction = "east_allies"
+col = 16
+row = 8
+name = "Oddział Austin-Putiłow"
+
+[[units]]
+unit_type = "rus_inf_1916"
+faction = "east_allies"
+col = 14
+row = 15
+name = "11. Armia (Południe)"
+entrenchment = 1
+
+[[units]]
+unit_type = "rus_inf_1916"
+faction = "east_allies"
+col = 32
+row = 8
+name = "Garnizon Łucka"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_guards"
+faction = "east_allies"
+col = 32
+row = 15
+name = "Odwód Równe"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_art_152"
+faction = "east_allies"
+col = 28
+row = 9
+name = "Haubice 152mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "rus_art_76"
+faction = "east_allies"
+col = 28
+row = 15
+name = "Bateria 76mm"
+
+[[units]]
+unit_type = "rus_aa"
+faction = "east_allies"
+col = 29
+row = 7
+name = "Bateria Plot."
+
+[[units]]
+unit_type = "rus_fighter_1915"
+faction = "east_allies"
+col = 29
+row = 0
+name = "Eskadra Brusiłowa"
+
+[[units]]
+unit_type = "rus_ilya_muromets"
+faction = "east_allies"
+col = 30
+row = 0
+name = "Ilja Muromiec"

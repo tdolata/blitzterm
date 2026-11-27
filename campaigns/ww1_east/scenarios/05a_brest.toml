@@ -1,0 +1,242 @@
+id = "05a_brest"
+name = "Twierdza Brześć Litewski (Wielki Odwrót)"
+date = "15 VIII 1915"
+location = "Rzeka Bug i Twierdza Brześć Litewski"
+briefing = "Sierpień 1915. Po przełamaniu pod Gorlicami rosyjski front cofa się za linię Bugu. Przed Tobą potężna, ceglano-betonowa Twierdza Brześć Litewski! Sforsuj rzekę Bug, rozbij forty zewnętrzne ciężkimi moździerzami Škoda 305mm i opanuj Cytadelę Brzeską oraz Kobryń!"
+historical_note = "W sierpniu 1915 r. Armia Bugu i c.k. 4. Armia zdobyły Twierdzę Brześć Litewski, zamykając wielką letnią kampanię 1915 r. na ziemiach polskich."
+max_turns = 21
+major_victory_turns = 16
+player_prestige = 460
+enemy_prestige = 220
+prestige_per_turn = 45
+weather = "clear"
+weather_changes = true
+next_on_major = "06_brusilov"
+next_on_minor = "06_brusilov"
+
+# 34x19 Bug River & Brest Fortress map: Terespol (W), Bug river (r/B), Brest Citadel (F/C), Pripyat marshes (SE), Kobryn (E)
+map = [
+  "....ff.............rr.......A.....",
+  "...ffff............r..............",
+  "===t==ff======t====B===FF===t=====",
+  "...=..........=....r........=.....",
+  "...=..A.......=....r...ff...=.....",
+  "...=..........=....r..ffff..=.....",
+  "===t==========t====B===ff===t=====",
+  "...=..........=....r........=.....",
+  "...=....ff....=....r..FF.C..=.....",
+  "===t===ffff===t====B==FF=C==C=====",
+  "...=....ff....=....r........C.....",
+  "...=..........=....r...ss...=.....",
+  "===t==========t====B==ssss==t=====",
+  "...=..........=....r...ss...=.....",
+  "...=....ss....=....r........=.....",
+  "...=...ssss...=....r...FF...=.....",
+  "===t====ss====t====B========t=====",
+  "...................r..............",
+  "...................r..............",
+]
+
+[[objectives]]
+col = 3
+row = 9
+name = "Biała Podlaska (Baza)"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 4
+name = "Lotnisko Siedlce"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 25
+row = 9
+name = "Cytadela Brzeska"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 110
+
+[[objectives]]
+col = 28
+row = 2
+name = "Fort Północny (Żabinka)"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+[[objectives]]
+col = 28
+row = 9
+name = "Kobryń"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+# Player Core slots
+[[units]]
+unit_type = "cen_guards_1914"
+faction = "central"
+col = 8
+row = 6
+name = "Armia Bugu (Płn.)"
+is_core = true
+
+[[units]]
+unit_type = "cen_inf_1914"
+faction = "central"
+col = 8
+row = 9
+name = "XXIV Korpus Rezerwowy"
+is_core = true
+
+[[units]]
+unit_type = "cen_inf_1914"
+faction = "central"
+col = 8
+row = 12
+name = "c.k. Korpus (Terespol)"
+is_core = true
+
+[[units]]
+unit_type = "cen_alpenkorps"
+faction = "central"
+col = 8
+row = 16
+name = "Strzelcy Polowi"
+is_core = true
+
+[[units]]
+unit_type = "cen_uhlan"
+faction = "central"
+col = 10
+row = 2
+name = "Kawaleria Oskrzydlająca"
+is_core = true
+
+[[units]]
+unit_type = "cen_art_150"
+faction = "central"
+col = 6
+row = 8
+name = "Haubice 150mm"
+is_core = true
+
+[[units]]
+unit_type = "cen_skoda_305"
+faction = "central"
+col = 6
+row = 10
+name = "Moździerz Škoda 305mm"
+is_core = true
+
+[[units]]
+unit_type = "cen_flak_77"
+faction = "central"
+col = 6
+row = 6
+name = "Flak 77mm"
+is_core = true
+
+[[units]]
+unit_type = "cen_fokker_e3"
+faction = "central"
+col = 6
+row = 4
+name = "Eskadra Fokker E.III"
+is_core = false
+
+[[units]]
+unit_type = "cen_guards_1914"
+faction = "central"
+col = 10
+row = 9
+name = "Brygada Szturmowa (Bug)"
+is_core = false
+
+[[units]]
+unit_type = "cen_art_150"
+faction = "central"
+col = 7
+row = 9
+name = "Bateria Oblężnicza 150mm"
+is_core = false
+
+# Enemy (Russian Brest Fortress Garrison)
+[[units]]
+unit_type = "rus_fort"
+faction = "east_allies"
+col = 23
+row = 2
+name = "Fort Zewnętrzny Płn."
+entrenchment = 3
+
+[[units]]
+unit_type = "rus_fort"
+faction = "east_allies"
+col = 22
+row = 8
+name = "Fort Cytadeli"
+entrenchment = 3
+
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 25
+row = 9
+name = "Garnizon Brześcia"
+entrenchment = 3
+
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 28
+row = 2
+name = "Odwód Żabinka"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_guards"
+faction = "east_allies"
+col = 28
+row = 9
+name = "3. Armia (Kobryń)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_cossacks"
+faction = "east_allies"
+col = 24
+row = 14
+name = "Kozacy Polesia"
+
+[[units]]
+unit_type = "rus_art_152"
+faction = "east_allies"
+col = 26
+row = 8
+name = "Artyleria Forteczna 152mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "rus_aa"
+faction = "east_allies"
+col = 27
+row = 4
+name = "Obrona Plot. Brześcia"
+
+[[units]]
+unit_type = "rus_fighter_1915"
+faction = "east_allies"
+col = 28
+row = 0
+name = "Eskadra Carska"

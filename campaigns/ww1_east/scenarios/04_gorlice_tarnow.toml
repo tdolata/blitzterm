@@ -1,0 +1,242 @@
+id = "04_gorlice_tarnow"
+name = "Bitwa pod Gorlicami i Tarnowem"
+date = "2 V 1915"
+location = "Galicja — Gorlice, Tarnów i Wisłoka"
+briefing = "Maj 1915 — punkt zwrotny na Froncie Wschodnim! Po raz pierwszy na Wschodzie na masową skalę użyte zostają ciężkie moździerze Škoda 305mm, haubice 150mm i myśliwce Fokker E.III! Przełam rosyjską 3. Armię gen. Radko-Dmitriewa pod Gorlicami i Tarnowem oraz sforsuj rzekę Wisłokę na Jasło! Wielkie Zwycięstwo otwiera ofensywę na Serbię (Belgrad)!"
+historical_note = "2 maja 1915 r. po 4-godzinnym huraganowym ogniu 700 dział 11. Armia von Mackensena i c.k. 4. Armia przełamały front pod Gorlicami, rozpoczynając Wielki Odwrót armii rosyjskiej."
+max_turns = 21
+major_victory_turns = 15
+player_prestige = 440
+enemy_prestige = 210
+prestige_per_turn = 45
+weather = "clear"
+weather_changes = true
+next_on_major = "05b_serbia"
+next_on_minor = "05a_brest"
+
+# 36x19 Galicia operational map: Dunajec/Biała, Tarnów (N), Gorlice (central), Wisłoka river (r/B), Jasło (E), Carpathian foothills (S)
+map = [
+  "....ff................rr....A.......",
+  "...ffff...............r.............",
+  "===t==ff======C=======B======t======",
+  "...=..........C.......r......=......",
+  "...=..A.......=..hh...r......=..hh..",
+  "...=..........=.hhhh..r......=.hhhh.",
+  "===t==========t==hh===B======t==hh==",
+  "...=..........=.......r......=......",
+  "...=....FF....=..ff...r......=......",
+  "...=..........=.ffff..r......=..C...",
+  "===t==========t==ff===B======t==C===",
+  "...=..........=.......r......=......",
+  "...=....hh....=..FF...r......=..hh..",
+  "...=...hhhh...=.......r......=.hhhh.",
+  "===t====hh====t=======B======t==hh==",
+  ".....mmmmm............r.............",
+  "....mmmmmmm....hh.....r.....mmmmm...",
+  ".....mmmmm....hhhh....r....mmmmmmm..",
+  "...............hh.....r.....mmmmm...",
+]
+
+[[objectives]]
+col = 3
+row = 6
+name = "Nowy Sącz (Baza Mackensena)"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 4
+name = "Lotnisko Tarnów-Zach."
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 14
+row = 2
+name = "Tarnów"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 90
+
+[[objectives]]
+col = 14
+row = 10
+name = "Gorlice"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+[[objectives]]
+col = 32
+row = 10
+name = "Jasło (Wisłoka)"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 110
+
+# Player Core slots
+[[units]]
+unit_type = "cen_guards_1914"
+faction = "central"
+col = 7
+row = 6
+name = "Korpus Gwardii (Gorlice)"
+is_core = true
+
+[[units]]
+unit_type = "cen_inf_1914"
+faction = "central"
+col = 7
+row = 2
+name = "c.k. 4. Armia (Tarnów)"
+is_core = true
+
+[[units]]
+unit_type = "cen_inf_1914"
+faction = "central"
+col = 7
+row = 10
+name = "XXXXI Korpus Rezerwowy"
+is_core = true
+
+[[units]]
+unit_type = "cen_alpenkorps"
+faction = "central"
+col = 7
+row = 14
+name = "Strzelcy Karpatcy"
+is_core = true
+
+[[units]]
+unit_type = "cen_uhlan"
+faction = "central"
+col = 9
+row = 11
+name = "Huzarzy Austro-Węgierscy"
+is_core = true
+
+[[units]]
+unit_type = "cen_art_150"
+faction = "central"
+col = 5
+row = 7
+name = "Haubice 150mm"
+is_core = true
+
+[[units]]
+unit_type = "cen_skoda_305"
+faction = "central"
+col = 5
+row = 10
+name = "Moździerz Škoda 305mm"
+is_core = true
+
+[[units]]
+unit_type = "cen_flak_77"
+faction = "central"
+col = 5
+row = 5
+name = "Flak 77mm"
+is_core = true
+
+# Auxiliary Air & Siege Support
+[[units]]
+unit_type = "cen_fokker_e3"
+faction = "central"
+col = 6
+row = 4
+name = "Eskadra Fokker E.III"
+is_core = false
+
+[[units]]
+unit_type = "cen_zeppelin"
+faction = "central"
+col = 7
+row = 4
+name = "Sterowiec LZ-39 (Galicja)"
+is_core = false
+
+# Enemy (Russian 3rd Army — Radko-Dmitriev)
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 14
+row = 2
+name = "IX Korpus (Tarnów)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_fort"
+faction = "east_allies"
+col = 14
+row = 10
+name = "Umocnienia Gorlic"
+entrenchment = 3
+
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 16
+row = 6
+name = "X Korpus (Pustki)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 16
+row = 14
+name = "XXIV Korpus"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_guards"
+faction = "east_allies"
+col = 32
+row = 10
+name = "Odwód (Jasło)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_cossacks"
+faction = "east_allies"
+col = 26
+row = 6
+name = "Kozacy Kaukascy"
+
+[[units]]
+unit_type = "rus_art_152"
+faction = "east_allies"
+col = 29
+row = 10
+name = "Haubice 152mm (Jasło)"
+entrenchment = 1
+
+[[units]]
+unit_type = "rus_art_76"
+faction = "east_allies"
+col = 16
+row = 3
+name = "Bateria 76mm (Tarnów)"
+
+[[units]]
+unit_type = "rus_fighter_1915"
+faction = "east_allies"
+col = 28
+row = 0
+name = "Eskadra Carska"
+
+[[units]]
+unit_type = "rus_ilya_muromets"
+faction = "east_allies"
+col = 29
+row = 0
+name = "Bombowiec Ilja Muromiec"

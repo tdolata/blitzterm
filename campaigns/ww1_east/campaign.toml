@@ -1,0 +1,31 @@
+id = "ww1_east"
+name = "I Wojna Światowa: Front Wschodni i Południowy"
+era = "Wielka Wojna (1914–1918)"
+years = "1914–1918"
+description = "Wielka kampania manewrowa Państw Centralnych na Wschodzie i Południu: od okrążenia pod Tannenbergiem i Jezior Mazurskich (1914), przez Gorlice–Tarnów, Belgrad i Brusiłowa (1915–1916), morsko-lądową Operację Albion na Bałtyku i przełamanie w Alpach pod Caporetto (1917), aż po Piawę i wielki finał (1918)!"
+scenarios = [
+  "01_tannenberg.toml",
+  "02_masurian_lakes.toml",
+  "03_lodz.toml",
+  "04_gorlice_tarnow.toml",
+  "05a_brest.toml",
+  "05b_serbia.toml",
+  "06_brusilov.toml",
+  "07_romania.toml",
+  "08_albion.toml",
+  "09_caporetto.toml",
+  "10_piave.toml",
+  "11_vittorio_finale.toml",
+]
+
+[player_faction]
+id = "central"
+name = "Państwa Centralne (Niemcy / Austro-Węgry)"
+short = "CEN"
+color = "blue"
+
+[enemy_faction]
+id = "east_allies"
+name = "Koalicja Wschodnia i Południowa"
+short = "KOA"
+color = "red"

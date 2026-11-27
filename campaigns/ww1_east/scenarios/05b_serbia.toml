@@ -1,0 +1,241 @@
+id = "05b_serbia"
+name = "Ofensywa na Belgrad i Morawę (Serbia)"
+date = "6 X 1915"
+location = "Dunaj, Sawa, Belgrad i Dolina Morawy, Serbia"
+briefing = "Październik 1915! Grupa Armii von Mackensena uderza przez Dunaj i Sawę na Belgrad, wspierana przez austro-węgierską flotyllę monitorów dunajskich (⚓) oraz potężne moździerze oblężnicze 305mm! Sforsuj rzeki, zdobądź Cytadelę Belgradu i przełam serbskie pozycje górskie w Dolinie Morawy!"
+historical_note = "6 października 1915 r. po niszczycielskim ostrzale z moździerzy 305mm i monitorów dunajskich (SMS Temes, Bodrog) wojska Państw Centralnych sforsowały Dunaj i zdobyły Belgrad."
+max_turns = 21
+major_victory_turns = 16
+player_prestige = 460
+enemy_prestige = 210
+prestige_per_turn = 45
+weather = "overcast"
+weather_changes = true
+next_on_major = "06_brusilov"
+next_on_minor = "06_brusilov"
+
+# 34x19 Danube/Sava & Belgrade operational map: Zemun (N), Danube/Sava river (r/B), Belgrade Citadel (C/F), Avala hills, Morava valley
+map = [
+  "....ff..........A.................",
+  "...ffff...........................",
+  "===t==ff========t===========t=====",
+  "...=............=...........=.....",
+  "rrrrrrrrrrrrrrrBrrrrrrrrrrrBrrrrrr",
+  "rrrrrrrrrrrrrrrBrrrrrrrrrrrBrrrrrr",
+  "....hh.......C==t===FF======t=====",
+  "...hhhh......C..=...........=.....",
+  "....hh.......=..=....hh.....=..ff.",
+  "===t=========t==t===hhhh====t.ffff",
+  "...=............=....hh.....=..ff.",
+  "...=....ff......=...........=.....",
+  "...=...ffff.....=....mm.....=.....",
+  "...=....ff......=...mmmm....=.....",
+  "===t============t====mm=====t=====",
+  "...=............=...........=.....",
+  "...=....hh......=....hh.....=..C..",
+  "...=...hhhh=====t===hhhh====t==C..",
+  "........hh...........hh...........",
+]
+
+[[weather_events]]
+turn = 8
+weather = "rain"
+message = "Jesienna ulewa nad Doliną Morawy utrudnia marsz artylerii."
+
+[[objectives]]
+col = 3
+row = 2
+name = "Zemun (Baza Dunaju)"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 16
+row = 0
+name = "Lotnisko Banat"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 13
+row = 6
+name = "Belgrad (Kalemegdan)"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+[[objectives]]
+col = 16
+row = 14
+name = "Kragujevac"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 31
+row = 16
+name = "Nisz (Dolina Morawy)"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 110
+
+# Player Core slots
+[[units]]
+unit_type = "cen_guards_1914"
+faction = "central"
+col = 12
+row = 2
+name = "c.k. 3. Armia (Belgrad)"
+is_core = true
+
+[[units]]
+unit_type = "cen_inf_1914"
+faction = "central"
+col = 16
+row = 2
+name = "11. Armia von Gallwitza"
+is_core = true
+
+[[units]]
+unit_type = "cen_alpenkorps"
+faction = "central"
+col = 20
+row = 2
+name = "Alpenkorps (Góry)"
+is_core = true
+
+[[units]]
+unit_type = "cen_inf_1914"
+faction = "central"
+col = 26
+row = 2
+name = "IV Korpus Rezerwowy"
+is_core = true
+
+[[units]]
+unit_type = "cen_uhlan"
+faction = "central"
+col = 28
+row = 2
+name = "Huzarzy (Morawa)"
+is_core = true
+
+[[units]]
+unit_type = "cen_art_150"
+faction = "central"
+col = 14
+row = 3
+name = "Haubice 150mm"
+is_core = true
+
+[[units]]
+unit_type = "cen_skoda_305"
+faction = "central"
+col = 18
+row = 3
+name = "Moździerz Škoda 305mm"
+is_core = true
+
+[[units]]
+unit_type = "cen_flak_77"
+faction = "central"
+col = 15
+row = 1
+name = "Flak 77mm"
+is_core = true
+
+# Auxiliary Danube River Monitors & Air!
+[[units]]
+unit_type = "cen_torpedo_boat"
+faction = "central"
+col = 11
+row = 4
+name = "Monitor SMS Temes"
+is_core = false
+
+[[units]]
+unit_type = "cen_torpedo_boat"
+faction = "central"
+col = 22
+row = 4
+name = "Monitor SMS Bodrog"
+is_core = false
+
+[[units]]
+unit_type = "cen_fokker_e3"
+faction = "central"
+col = 16
+row = 0
+name = "Eskadra Fokker E.III"
+is_core = false
+
+# Enemy (Royal Serbian Army — Marshal Putnik)
+[[units]]
+unit_type = "rus_guards"
+faction = "east_allies"
+col = 13
+row = 6
+name = "Obrońcy Belgradu (Mjr Gavrilović)"
+entrenchment = 3
+
+[[units]]
+unit_type = "rus_fort"
+faction = "east_allies"
+col = 20
+row = 6
+name = "Twierdza Smederevo"
+entrenchment = 3
+
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 16
+row = 9
+name = "1. Armia Serbska (Avala)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 28
+row = 9
+name = "3. Armia Serbska"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 16
+row = 14
+name = "Garnizon Kragujevac"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 31
+row = 16
+name = "Garnizon Nisz"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_art_76"
+faction = "east_allies"
+col = 14
+row = 7
+name = "Artyleria Belgradu"
+
+[[units]]
+unit_type = "rus_art_152"
+faction = "east_allies"
+col = 29
+row = 16
+name = "Haubice Morawy"

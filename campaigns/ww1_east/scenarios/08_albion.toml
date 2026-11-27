@@ -1,0 +1,263 @@
+id = "08_albion"
+name = "Operacja Albion (Wyspy Moonsundzkie)"
+date = "12 X 1917"
+location = "Morze Bałtyckie — Zatoka Tagga i Wyspa Ozylia (Saaremaa)"
+briefing = "Październik 1917! Największa i najbardziej udana operacja morsko-lądowa I Wojny Światowej! Kaiserliche Marine (pancerniki SMS Bayern i SMS Moltke ⚓) wspiera desant 42. Dywizji i rowerzystów na rosyjską Wyspę Ozylia (Saaremaa). Zniszcz rosyjskie baterie 305mm na Półwyspie Sworbe, pokonaj pancernik Sława i zdobądź Arensburg oraz groblę na wyspę Moon!"
+historical_note = "12–20 października 1917 r. niemiecka flota i wojska lądowe opanowały Wyspy Moonsundzkie, zmuszając rosyjską Flotę Bałtycką do odwrotu po starciu pancernika Sława z SMS König."
+max_turns = 21
+major_victory_turns = 15
+player_prestige = 530
+enemy_prestige = 240
+prestige_per_turn = 45
+weather = "overcast"
+weather_changes = true
+next_on_major = "09_caporetto"
+next_on_minor = "09_caporetto"
+
+# 36x20 Baltic Island Saaremaa (Ösel) operational map: Baltic Sea (W & S ~), Tagga Bay beachhead, Arensburg (C), Sworbe batteries, Moon causeway (E)
+map = [
+  "~~~~~~~~~~~~~....ff....A..~~~~~~~~~~",
+  "~~~~~~~~~~~~....ffff......~~~~~~~~~~",
+  "~~~~~~~~~~~..A...ff.......~~~~~~~~~~",
+  "~~~~~~~~~~..t=========t====~~~~~~~~~",
+  "~~~~~~~~~...=....ff...=....~~~~~~~~~",
+  "~~~~~~~~....=...ffff..=...~~~~~~~~~~",
+  "~~~~~~~..t==t====ff===t===t~~~~~~~~~",
+  "~~~~~~~..=............=...=~~~~~~~~~",
+  "~~~~~~~..=....hh......=...=~~~~~~~~~",
+  "~~~~~~~..=...hhhh.....=...=~~~~~~~~~",
+  "~~~~~~~..=....hh...C==t===t===C~~~~~",
+  "~~~~~~~..===t======C..=.......C~~~~~",
+  "~~~~~~~~....=......=..=..ff...~~~~~~",
+  "~~~~~~~~~...=..FF..=..=.ffff..~~~~~~",
+  "~~~~~~~~~~..===t===t===..ff...~~~~~~",
+  "~~~~~~~~~~~....=..............~~~~~~",
+  "~~~~~~~~~~~~...FF............~~~~~~~",
+  "~~~~~~~~~~~~~................~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+]
+
+[[weather_events]]
+turn = 8
+weather = "rain"
+message = "Jesienny sztorm na Bałtyku — deszcz utrudnia loty zwiadowcze!"
+
+[[objectives]]
+col = 9
+row = 6
+name = "Przyczółek Zatoki Tagga"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 13
+row = 2
+name = "Lotnisko Polowe Tagga"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 19
+row = 10
+name = "Arensburg (Kuressaare)"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 105
+
+[[objectives]]
+col = 30
+row = 10
+name = "Grobla na Wyspę Moon"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 115
+
+[[objectives]]
+col = 15
+row = 14
+name = "Półwysep Sworbe (Baterie)"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+# Player Core slots
+[[units]]
+unit_type = "cen_inf_1916"
+faction = "central"
+col = 12
+row = 3
+name = "42. Dywizja Desantowa"
+is_core = true
+
+[[units]]
+unit_type = "cen_alpenkorps"
+faction = "central"
+col = 9
+row = 6
+name = "Brygada Rowerzystów"
+is_core = true
+
+[[units]]
+unit_type = "cen_guards_1914"
+faction = "central"
+col = 12
+row = 6
+name = "131. Pułk Szturmowy"
+is_core = true
+
+[[units]]
+unit_type = "cen_beutepanzer"
+faction = "central"
+col = 11
+row = 8
+name = "Oddział Beutepanzer Mark IV"
+is_core = true
+
+[[units]]
+unit_type = "cen_armored_car"
+faction = "central"
+col = 11
+row = 5
+name = "Zwiad Pancerny"
+is_core = true
+
+[[units]]
+unit_type = "cen_art_150"
+faction = "central"
+col = 10
+row = 7
+name = "Haubice 150mm"
+is_core = true
+
+[[units]]
+unit_type = "cen_skoda_305"
+faction = "central"
+col = 10
+row = 9
+name = "Moździerz 305mm"
+is_core = true
+
+[[units]]
+unit_type = "cen_flak_88"
+faction = "central"
+col = 10
+row = 5
+name = "Flak 88mm"
+is_core = true
+
+# Auxiliary Kaiserliche Marine Baltic Squadron + Air!
+[[units]]
+unit_type = "cen_dreadnought"
+faction = "central"
+col = 4
+row = 12
+name = "SMS Bayern (Drednot)"
+is_core = false
+
+[[units]]
+unit_type = "cen_battlecruiser"
+faction = "central"
+col = 4
+row = 9
+name = "SMS Moltke"
+is_core = false
+
+[[units]]
+unit_type = "cen_torpedo_boat"
+faction = "central"
+col = 6
+row = 15
+name = "II Flotylla Torpedowców"
+is_core = false
+
+[[units]]
+unit_type = "cen_albatros_d3"
+faction = "central"
+col = 13
+row = 2
+name = "Eskadra Albatros D.III"
+is_core = false
+
+[[units]]
+unit_type = "cen_gotha"
+faction = "central"
+col = 14
+row = 2
+name = "Bombowce Gotha G.V"
+is_core = false
+
+# Enemy (Russian Moonsund Garrison & Baltic Fleet)
+[[units]]
+unit_type = "rus_coastal_fort"
+faction = "east_allies"
+col = 15
+row = 16
+name = "Bateria 305mm (Zerel / Sworbe)"
+entrenchment = 3
+
+[[units]]
+unit_type = "rus_inf_1916"
+faction = "east_allies"
+col = 15
+row = 14
+name = "107. Dywizja (Sworbe)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_inf_1916"
+faction = "east_allies"
+col = 19
+row = 10
+name = "Garnizon Arensburga"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_guards"
+faction = "east_allies"
+col = 30
+row = 10
+name = "Batalion Śmierci (Grobla Moon)"
+entrenchment = 3
+
+[[units]]
+unit_type = "rus_art_152"
+faction = "east_allies"
+col = 22
+row = 10
+name = "Haubice 152mm"
+
+[[units]]
+unit_type = "rus_aa"
+faction = "east_allies"
+col = 24
+row = 6
+name = "Obrona Plot. Ozylii"
+
+[[units]]
+unit_type = "rus_battleship"
+faction = "east_allies"
+col = 33
+row = 15
+name = "Pancernik Sława"
+
+[[units]]
+unit_type = "rus_destroyer"
+faction = "east_allies"
+col = 31
+row = 16
+name = "Niszczyciel Nowik"
+
+[[units]]
+unit_type = "rus_fighter_1917"
+faction = "east_allies"
+col = 23
+row = 0
+name = "Eskadra Bałtycka"

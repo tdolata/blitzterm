@@ -1,0 +1,220 @@
+id = "02_masurian_lakes"
+name = "I Bitwa nad Jeziorami Mazurskimi"
+date = "9 IX 1914"
+location = "Kraina Wielkich Jezior Mazurskich — Giżycko i Ełk"
+briefing = "Wrzesień 1914! Po rozbiciu 2. Armii pod Tannenbergiem 8. Armia zwraca się na północny wschód przeciw 1. Armii gen. Rennenkampfa. Przedzieraj się przez przesmyki między Wielkimi Jeziorami Mazurskimi, obejdź linię obrony pod Ełkiem i wyprzyj wroga za granicę Prus Wschodnich!"
+historical_note = "9–14 września 1914 r. błyskawiczny manewr przez przesmyk w rejonie Giżycka (Twierdza Boyen) zmusił rosyjską 1. Armię do odwrotu z Prus Wschodnich."
+max_turns = 20
+major_victory_turns = 15
+player_prestige = 380
+enemy_prestige = 170
+prestige_per_turn = 40
+weather = "overcast"
+weather_changes = true
+next_on_major = "03_lodz"
+next_on_minor = "03_lodz"
+
+# 34x19 Masurian Lakes operational map: huge lakes (~), swamps (s), Lötzen/Giżycko, Insterburg, Lyck/Ełk
+map = [
+  "....ff........~~~~.....ff...C=====",
+  "...ffff......~~~~~~...ffff..C.....",
+  "===t==ff======~~~~=====ff===t=====",
+  "...=..........~~~~..........=.....",
+  "...=....ss....~~~~..........=.....",
+  "...=...ssss...~~~~....hh....=.....",
+  "...=....ss...~~~~~~..hhhh...=.....",
+  "===t=========F~~~~====hh====t=====",
+  "...=.........~~~~~~.........=.....",
+  "...=....ff....~~~~..........=.....",
+  "...=...ffff...~~~~....ff....=.....",
+  "...=....ff....~~~~...ffff...=.....",
+  "===t==========~~~~====ff====t=====",
+  "...=..........~~~~..........=.....",
+  "...=....ss.....~~.....hh....=.....",
+  "...=...ssss..........hhhh===C=====",
+  "===t====ss============hh====C.....",
+  "..................................",
+  "..................................",
+]
+
+[[objectives]]
+col = 3
+row = 7
+name = "Kętrzyn (Baza 8. Armii)"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 13
+row = 7
+name = "Twierdza Boyen (Giżycko)"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 28
+row = 0
+name = "Wystruć (Insterburg)"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 90
+
+[[objectives]]
+col = 28
+row = 7
+name = "Gołdap"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 85
+
+[[objectives]]
+col = 28
+row = 15
+name = "Ełk (Lyck)"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 95
+
+# Player Core slots
+[[units]]
+unit_type = "cen_inf_1914"
+faction = "central"
+col = 7
+row = 2
+name = "XI Korpus (Północ)"
+is_core = true
+
+[[units]]
+unit_type = "cen_guards_1914"
+faction = "central"
+col = 11
+row = 7
+name = "Korpus Gwardii (Giżycko)"
+is_core = true
+
+[[units]]
+unit_type = "cen_inf_1914"
+faction = "central"
+col = 8
+row = 12
+name = "XX Korpus"
+is_core = true
+
+[[units]]
+unit_type = "cen_inf_1914"
+faction = "central"
+col = 8
+row = 16
+name = "I Korpus (Południe)"
+is_core = true
+
+[[units]]
+unit_type = "cen_jaeger"
+faction = "central"
+col = 12
+row = 15
+name = "Jägerzy Mazurscy"
+is_core = true
+
+[[units]]
+unit_type = "cen_uhlan"
+faction = "central"
+col = 15
+row = 16
+name = "Kawaleria Oskrzydlająca"
+is_core = true
+
+[[units]]
+unit_type = "cen_art_77"
+faction = "central"
+col = 9
+row = 7
+name = "Bateria 77mm (Boyen)"
+is_core = true
+
+[[units]]
+unit_type = "cen_art_77"
+faction = "central"
+col = 9
+row = 15
+name = "Artyleria Południowa"
+is_core = true
+
+[[units]]
+unit_type = "cen_inf_1914"
+faction = "central"
+col = 6
+row = 2
+name = "Odwód Północny (Ciężarówki)"
+transport = "cen_truck"
+embarked = true
+is_core = false
+
+# Enemy (Russian 1st Army — Gen. Rennenkampf)
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 21
+row = 2
+name = "III Korpus (Północ)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 28
+row = 0
+name = "Garnizon Wystruci"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 23
+row = 7
+name = "IV Korpus (Przesmyk)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_guards"
+faction = "east_allies"
+col = 28
+row = 7
+name = "Odwód Gołdap"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 28
+row = 15
+name = "II Korpus (Ełk)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_cossacks"
+faction = "east_allies"
+col = 22
+row = 14
+name = "Kozacy nad Ełkiem"
+
+[[units]]
+unit_type = "rus_art_76"
+faction = "east_allies"
+col = 26
+row = 1
+name = "Bateria 76mm (Wystruć)"
+
+[[units]]
+unit_type = "rus_art_76"
+faction = "east_allies"
+col = 26
+row = 14
+name = "Bateria 76mm (Ełk)"

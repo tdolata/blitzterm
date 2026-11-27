@@ -1,0 +1,277 @@
+id = "11_vittorio_finale"
+name = "Marsz na Wenecję (Finał Południa)"
+date = "24 X 1918"
+location = "Nizina Wenecka — Padwa, Mestre i Laguna Wenecka, Włochy"
+briefing = "Październik 1918 — Wielki Finał Frontu Południowego (scenariusz What-If)! Po zwycięskim sforsowaniu Piawy droga ku Lagunie Weneckiej i Nizinie Padańskiej stoi otworem. Rzuć do boju całą zahartowaną Armię Rdzeniową: Stoßtruppen, czołgi A7V, moździerze Škoda 305mm oraz eskadry Fokker D.VII i Gotha, aby zdobyć Vicenzę, Padwę i Mestre nad samą Wenecją!"
+historical_note = "Scenariusz alternatywny (What-If) zwieńczający kampanię Państw Centralnych po pomyślnym przełamaniu linii Piawy w 1918 r."
+max_turns = 24
+major_victory_turns = 18
+player_prestige = 650
+enemy_prestige = 300
+prestige_per_turn = 55
+weather = "overcast"
+weather_changes = true
+
+# 38x21 Venetian Plain grand finale map: Brenta river (r/B), Vicenza (N), Padua (C), Mestre & Venice Lagoon (~ on far SE!)
+map = [
+  "....ff................rr.......A......",
+  "...ffff...............r...............",
+  "===t==ff======t=======B=======C=======",
+  "...=..........=.......r.......C.......",
+  "...=..A.......=..hh...r.......=.......",
+  "...=..........=.hhhh..r..FF...=.......",
+  "===t==========t==hh===B=======t=======",
+  "...=..........=.......r.......=.......",
+  "...=....ff....=.......r..ff...=..C....",
+  "...=...ffff===t=======B=ffff==t==C====",
+  "...=....ff....=.......r..ff...=..=....",
+  "...=..........=..FF...r.......=..=~~~~",
+  "===t==========t=======B=======t==t~~~~",
+  "..............=.......r.......=..~~~~~",
+  "......hh......=.......r..FF...=..~~~~~",
+  ".....hhhh=====t=======B=======C..~~~~~",
+  "......hh..............r.......C~~~~~~~",
+  "......................r.......~~~~~~~~",
+  "......................r......~~~~~~~~~",
+  "......................r.....~~~~~~~~~~",
+  "......................r....~~~~~~~~~~~",
+]
+
+[[weather_events]]
+turn = 4
+weather = "clear"
+message = "Słońce nad Niziną Wenecką — pełne wsparcie lotnicze nad polem finałowej bitwy!"
+
+[[objectives]]
+col = 3
+row = 6
+name = "Sztab Treviso (Baza)"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 50
+
+[[objectives]]
+col = 6
+row = 4
+name = "Lotnisko Główne"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 30
+row = 2
+name = "Vicenza"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 120
+
+[[objectives]]
+col = 33
+row = 8
+name = "Padwa"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 135
+
+[[objectives]]
+col = 30
+row = 15
+name = "Mestre (Brama Wenecji)"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+# Player Core slots
+[[units]]
+unit_type = "cen_stosstruppen"
+faction = "central"
+col = 9
+row = 2
+name = "1. Dywizja Stoßtruppen"
+is_core = true
+
+[[units]]
+unit_type = "cen_stosstruppen"
+faction = "central"
+col = 9
+row = 6
+name = "2. Dywizja Stoßtruppen"
+is_core = true
+
+[[units]]
+unit_type = "cen_alpenkorps"
+faction = "central"
+col = 9
+row = 9
+name = "Alpenkorps (Weterani)"
+is_core = true
+
+[[units]]
+unit_type = "cen_a7v"
+faction = "central"
+col = 11
+row = 6
+name = "1. Batalion A7V"
+is_core = true
+
+[[units]]
+unit_type = "cen_a7v"
+faction = "central"
+col = 11
+row = 9
+name = "2. Batalion A7V"
+is_core = true
+
+[[units]]
+unit_type = "cen_armored_car"
+faction = "central"
+col = 11
+row = 12
+name = "Zwiad Pancerny Ehrhardt"
+is_core = true
+
+[[units]]
+unit_type = "cen_skoda_305"
+faction = "central"
+col = 7
+row = 7
+name = "Moździerze Škoda 305mm"
+is_core = true
+
+[[units]]
+unit_type = "cen_flak_88"
+faction = "central"
+col = 7
+row = 4
+name = "Bateria Flak 88mm"
+is_core = true
+
+[[units]]
+unit_type = "cen_fokker_d7"
+faction = "central"
+col = 6
+row = 4
+name = "Skrzydło Fokker D.VII"
+is_core = false
+
+[[units]]
+unit_type = "cen_gotha"
+faction = "central"
+col = 7
+row = 5
+name = "Dywizjon Gotha G.V"
+is_core = false
+
+[[units]]
+unit_type = "cen_inf_1916"
+faction = "central"
+col = 8
+row = 15
+name = "Dywizja Zmotoryzowana"
+transport = "cen_truck"
+embarked = true
+is_core = false
+
+# Enemy (Allied & Italian Final Defense of Venice & Padua)
+[[units]]
+unit_type = "rus_fort"
+faction = "east_allies"
+col = 17
+row = 11
+name = "Pozycja Przednia Brenty"
+entrenchment = 3
+
+[[units]]
+unit_type = "rus_fort"
+faction = "east_allies"
+col = 25
+row = 5
+name = "Umocnienia Vicenzy"
+entrenchment = 3
+
+[[units]]
+unit_type = "rus_fort"
+faction = "east_allies"
+col = 25
+row = 14
+name = "Forty Mestre"
+entrenchment = 3
+
+[[units]]
+unit_type = "rus_guards"
+faction = "east_allies"
+col = 30
+row = 2
+name = "Korpus Brytyjsko-Francuski (Vicenza)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_guards"
+faction = "east_allies"
+col = 33
+row = 8
+name = "Sztab Padwy (Arditi)"
+entrenchment = 3
+
+[[units]]
+unit_type = "rus_inf_1916"
+faction = "east_allies"
+col = 30
+row = 15
+name = "Garnizon Mestre"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_armored_car"
+faction = "east_allies"
+col = 26
+row = 9
+name = "Odwód Pancerny"
+
+[[units]]
+unit_type = "rus_art_152"
+faction = "east_allies"
+col = 29
+row = 3
+name = "Haubice 149mm (Vicenza)"
+
+[[units]]
+unit_type = "rus_art_152"
+faction = "east_allies"
+col = 31
+row = 9
+name = "Artyleria Padwy"
+
+[[units]]
+unit_type = "rus_aa"
+faction = "east_allies"
+col = 30
+row = 6
+name = "Obrona Plot."
+
+[[units]]
+unit_type = "rus_fighter_1917"
+faction = "east_allies"
+col = 31
+row = 0
+name = "Eskadra Myśliwska Ententy"
+
+[[units]]
+unit_type = "rus_ilya_muromets"
+faction = "east_allies"
+col = 32
+row = 0
+name = "Bombowce Caproni"
+
+[[units]]
+unit_type = "rus_battleship"
+faction = "east_allies"
+col = 34
+row = 15
+name = "Pancernik Regia Marina (Laguna)"

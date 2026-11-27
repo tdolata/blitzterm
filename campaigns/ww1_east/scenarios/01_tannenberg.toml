@@ -1,0 +1,209 @@
+id = "01_tannenberg"
+name = "Bitwa pod Tannenbergiem"
+date = "26 VIII 1914"
+location = "Prusy Wschodnie — Olsztyn, Nidzica i Biskupiec"
+briefing = "Sierpień 1914! Rosyjska 2. Armia gen. Samsonowa wtargnęła do Prus Wschodnich, odrywając się od 1. Armii Rennenkampfa. Hindenburg i Ludendorff przerzucają niemiecką 8. Armię koleją, by zamknąć podwójne okrążenie! Oskrzydl przeciwnika przez Biskupiec i Nidzicę, zdobądź Olsztyn i zniszcz 2. Armię!"
+historical_note = "26–30 sierpnia 1914 r. niemiecka 8. Armia przeprowadziła jedno z najsłynniejszych okrążeń XX wieku, rozbijając rosyjską 2. Armię Samsonowa między lasami i jeziorami Mazur."
+max_turns = 20
+major_victory_turns = 15
+player_prestige = 360
+enemy_prestige = 160
+prestige_per_turn = 40
+weather = "clear"
+weather_changes = true
+next_on_major = "02_masurian_lakes"
+next_on_minor = "02_masurian_lakes"
+
+# 34x19 East Prussia operational map: lakes (~), pine forests (f), Allenstein/Olsztyn (C), Tannenberg, Neidenburg/Nidzica, Bischofsburg
+map = [
+  "....ff......~~........ff..........",
+  "...ffff....~~~~......ffff...t=====",
+  "====ff======~~========ff====C.....",
+  "....=.......................=.....",
+  "....=....ff.....~~..........=.....",
+  "....=...ffff...~~~~...hh....=.....",
+  "===t=====ff=====~~===hhhh===t=====",
+  "...=.................hh.....=.....",
+  "...=........t===============t.....",
+  "...=..ff....=.......ff......=.....",
+  "...=.ffff...=......ffff.....=..ff.",
+  "...=..ff====t=======ff======t.ffff",
+  "...=........=...............=..ff.",
+  "...=....~~..=.....hh........=.....",
+  "...=...~~~~.=....hhhh.......=.....",
+  "===t====~~==t=====hh========C=====",
+  "............=...............C.....",
+  "............=================.....",
+  "..................................",
+]
+
+[[objectives]]
+col = 3
+row = 6
+name = "Ostróda (Sztab 8. Armii)"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 28
+row = 2
+name = "Olsztyn (Allenstein)"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 85
+
+[[objectives]]
+col = 12
+row = 11
+name = "Tannenberg (Stębark)"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 80
+
+[[objectives]]
+col = 28
+row = 15
+name = "Nidzica (Neidenburg)"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 95
+
+# Player Core Army (German 8th Army)
+[[units]]
+unit_type = "cen_inf_1914"
+faction = "central"
+col = 6
+row = 2
+name = "XVII Korpus von Mackensena"
+transport = "cen_truck"
+is_core = true
+
+[[units]]
+unit_type = "cen_inf_1914"
+faction = "central"
+col = 6
+row = 6
+name = "XX Korpus von Scholtza"
+is_core = true
+
+[[units]]
+unit_type = "cen_guards_1914"
+faction = "central"
+col = 6
+row = 11
+name = "I Korpus von François"
+is_core = true
+
+[[units]]
+unit_type = "cen_inf_1914"
+faction = "central"
+col = 6
+row = 15
+name = "I Korpus Rezerwowy"
+is_core = true
+
+[[units]]
+unit_type = "cen_jaeger"
+faction = "central"
+col = 8
+row = 8
+name = "Jägerzy Wschodniopruscy"
+is_core = true
+
+[[units]]
+unit_type = "cen_uhlan"
+faction = "central"
+col = 5
+row = 14
+name = "1. Dywizja Kawalerii"
+is_core = true
+
+[[units]]
+unit_type = "cen_art_77"
+faction = "central"
+col = 5
+row = 8
+name = "Artyleria Polowa 77mm"
+is_core = true
+
+[[units]]
+unit_type = "cen_art_77"
+faction = "central"
+col = 5
+row = 12
+name = "Bateria 77mm (Południe)"
+is_core = true
+
+[[units]]
+unit_type = "cen_zeppelin"
+faction = "central"
+col = 3
+row = 6
+name = "Sterowiec Z-IV (Rozpoznanie)"
+is_core = false
+
+# Enemy (Russian 2nd Army — Gen. Samsonov)
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 12
+row = 11
+name = "XV Korpus (Tannenberg)"
+entrenchment = 1
+
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 18
+row = 8
+name = "XIII Korpus Samsonowa"
+entrenchment = 1
+
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 28
+row = 2
+name = "VI Korpus (Olsztyn)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 28
+row = 15
+name = "I Korpus (Nidzica)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_cossacks"
+faction = "east_allies"
+col = 22
+row = 6
+name = "Kozacy Dońscy"
+
+[[units]]
+unit_type = "rus_cossacks"
+faction = "east_allies"
+col = 22
+row = 13
+name = "4. Dywizja Kawalerii"
+
+[[units]]
+unit_type = "rus_art_76"
+faction = "east_allies"
+col = 20
+row = 9
+name = "Bateria Putiłówek 76mm"
+
+[[units]]
+unit_type = "rus_art_76"
+faction = "east_allies"
+col = 26
+row = 15
+name = "Artyleria Nidzicy"

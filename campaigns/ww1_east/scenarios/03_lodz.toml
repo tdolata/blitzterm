@@ -1,0 +1,207 @@
+id = "03_lodz"
+name = "Bitwa pod Łodzią (Operacja Łódzka)"
+date = "11 XI 1914"
+location = "Polska Centralna — Łódź, Łowicz i Brzeziny"
+briefing = "Listopad 1914 — największa bitwa manewrowa I Wojny Światowej! Rosyjski „walec parowy” rusza ku Śląskowi. Niemiecka 9. Armia von Mackensena uderza z północy w lukę pod Włocławkiem i Kutnem, by okrążyć armię rosyjską pod Łodzią! W listopadowym śniegu zdobądź Łowicz, Brzeziny i Łódź!"
+historical_note = "Podczas Bitwy pod Łodzią (listopad–grudzień 1914) XXV Korpus Rezerwowy gen. Scheffera sam znalazł się w rosyjskim kotle pod Brzezinami, lecz przebił się z okrążenia z tysiącami jeńców."
+max_turns = 21
+major_victory_turns = 16
+player_prestige = 400
+enemy_prestige = 190
+prestige_per_turn = 40
+weather = "snow"
+weather_changes = true
+next_on_major = "04_gorlice_tarnow"
+next_on_minor = "04_gorlice_tarnow"
+
+# 34x19 Central Poland operational map: Bzura river (r), Kutno (NW), Łowicz (NE), Brzeziny (E), Łódź (S-central)
+map = [
+  "....t=======t=====================",
+  "....=.......=.....................",
+  "....=..ff...=....rr...............",
+  "....=.ffff..=....r....ff..........",
+  "....=..ff===B====r===ffff====C====",
+  "....=.......r....r....ff.....C....",
+  "....=.......r...rr...........=....",
+  "....t=======B===r============t====",
+  "....=.......r................=....",
+  "....=..hh...r.....ff.........=....",
+  "....=.hhhh..r....ffff........=....",
+  "....=..hh===B=====ff=========t====",
+  "....=.......r................=....",
+  "....=.......r....C===========t====",
+  "....t=======B====C...........=....",
+  "............r....=....ff.....=....",
+  "............r....=...ffff....=....",
+  "............r====t====ff=====t====",
+  "............r.....................",
+]
+
+[[weather_events]]
+turn = 7
+weather = "overcast"
+message = "Listopadowe śnieżyce pod Łodzią ustają — łatwiejszy marsz po drogach!"
+
+[[objectives]]
+col = 4
+row = 0
+name = "Kutno (Baza 9. Armii)"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 29
+row = 4
+name = "Łowicz"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 90
+
+[[objectives]]
+col = 29
+row = 13
+name = "Brzeziny"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 85
+
+[[objectives]]
+col = 17
+row = 13
+name = "Łódź"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 105
+
+# Player Core slots
+[[units]]
+unit_type = "cen_inf_1914"
+faction = "central"
+col = 8
+row = 0
+name = "XXV Korpus Scheffera"
+transport = "cen_truck"
+is_core = true
+
+[[units]]
+unit_type = "cen_guards_1914"
+faction = "central"
+col = 8
+row = 4
+name = "XVII Korpus Mackensena"
+is_core = true
+
+[[units]]
+unit_type = "cen_inf_1914"
+faction = "central"
+col = 7
+row = 7
+name = "XX Korpus"
+is_core = true
+
+[[units]]
+unit_type = "cen_inf_1914"
+faction = "central"
+col = 7
+row = 11
+name = "XI Korpus"
+is_core = true
+
+[[units]]
+unit_type = "cen_jaeger"
+faction = "central"
+col = 10
+row = 4
+name = "Jägerzy (Bzura)"
+is_core = true
+
+[[units]]
+unit_type = "cen_uhlan"
+faction = "central"
+col = 14
+row = 0
+name = "Korpus Kawalerii Richthofena"
+is_core = true
+
+[[units]]
+unit_type = "cen_art_77"
+faction = "central"
+col = 6
+row = 5
+name = "Bateria 77mm (Płn.)"
+is_core = true
+
+[[units]]
+unit_type = "cen_art_77"
+faction = "central"
+col = 6
+row = 10
+name = "Bateria 77mm (Płd.)"
+is_core = true
+
+# Enemy (Russian 2nd & 5th Armies)
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 29
+row = 4
+name = "1. Armia (Łowicz)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 17
+row = 13
+name = "2. Armia (Łódź)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_guards"
+faction = "east_allies"
+col = 29
+row = 13
+name = "Korpus Syberyjski (Brzeziny)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 20
+row = 7
+name = "IV Korpus"
+entrenchment = 1
+
+[[units]]
+unit_type = "rus_inf_1914"
+faction = "east_allies"
+col = 20
+row = 11
+name = "II Korpus"
+entrenchment = 1
+
+[[units]]
+unit_type = "rus_cossacks"
+faction = "east_allies"
+col = 25
+row = 8
+name = "Kozacy Nowikowa"
+
+[[units]]
+unit_type = "rus_art_76"
+faction = "east_allies"
+col = 19
+row = 14
+name = "Artyleria Łodzi"
+
+[[units]]
+unit_type = "rus_art_76"
+faction = "east_allies"
+col = 27
+row = 5
+name = "Bateria 76mm (Łowicz)"

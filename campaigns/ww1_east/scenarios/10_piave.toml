@@ -1,0 +1,254 @@
+id = "10_piave"
+name = "Bitwa nad Rzeką Piawą"
+date = "15 VI 1918"
+location = "Rzeka Piawa — Montello, Treviso i Grappa, Włochy"
+briefing = "Czerwiec 1918! Ostatnia wielka ofensywa c.k. armii i wojsk niemieckich we Włoszech! Sforsuj wezbraną rzekę Piawę pod ogniem włoskiej artylerii i myśliwców Hanriot/SPAD, wykorzystaj nowe Stoßtruppen, czołgi A7V i Fokkery D.VII, aby zdobyć wzgórze Montello, Conegliano i Treviso!"
+historical_note = "Bitwa nad Piawą (15–23 czerwca 1918) była desperacką próbą wyeliminowania Włoch z wojny — wezbrane wody rzeki znosiły mosty pontonowe pod ogniem lotnictwa."
+max_turns = 23
+major_victory_turns = 17
+player_prestige = 580
+enemy_prestige = 280
+prestige_per_turn = 50
+weather = "rain"
+weather_changes = true
+next_on_major = "11_vittorio_finale"
+next_on_minor = "11_vittorio_finale"
+
+# 38x20 Piave river operational map: eastern staging (W), swollen Piave river (r/B), Montello hill (h), Nervesa, Treviso (C), San Donà (SE)
+map = [
+  "....ff.............rr..........A......",
+  "...ffff............r..................",
+  "===t==ff======t====B===hh======C======",
+  "...=..........=....r..hhhh.....C......",
+  "...=..A.......=....r...hh......=......",
+  "...=..........=....r.....FF....=......",
+  "===t==========t====B===========t======",
+  "...=..........=....r...........=......",
+  "...=....ff....=....r....ff.....=..C...",
+  "...=...ffff===t====B===ffff====t==C===",
+  "...=....ff....=....r....ff.....=..=...",
+  "...=..........=....r...........=..=...",
+  "===t==========t====B====FF=====t==t===",
+  "..............=....r...........=......",
+  "......hh......=....r.....hh....=......",
+  ".....hhhh=====t====B====hhhh===C======",
+  "......hh...........r.....hh....C......",
+  "...................r..................",
+  "...................r..................",
+  "...................r..................",
+]
+
+[[weather_events]]
+turn = 5
+weather = "clear"
+message = "Ulewa nad Piawą ustaje — lotnictwo myśliwskie i bombowe wchodzi do pełnej walki!"
+
+[[objectives]]
+col = 3
+row = 6
+name = "Conegliano (Baza)"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 4
+name = "Lotnisko Piave"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 31
+row = 2
+name = "Montello (Nervesa)"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 110
+
+[[objectives]]
+col = 34
+row = 8
+name = "Treviso"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 125
+
+[[objectives]]
+col = 31
+row = 15
+name = "San Donà di Piave"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 110
+
+# Player Core slots
+[[units]]
+unit_type = "cen_stosstruppen"
+faction = "central"
+col = 11
+row = 2
+name = "Stoßtruppen (Montello)"
+is_core = true
+
+[[units]]
+unit_type = "cen_alpenkorps"
+faction = "central"
+col = 11
+row = 6
+name = "Alpenkorps (Piawa)"
+is_core = true
+
+[[units]]
+unit_type = "cen_inf_1916"
+faction = "central"
+col = 11
+row = 9
+name = "Armia Isonzo (Boroević)"
+is_core = true
+
+[[units]]
+unit_type = "cen_inf_1916"
+faction = "central"
+col = 11
+row = 12
+name = "IV Korpus (San Donà)"
+is_core = true
+
+[[units]]
+unit_type = "cen_a7v"
+faction = "central"
+col = 13
+row = 6
+name = "Abteilung A7V (Piawa)"
+is_core = true
+
+[[units]]
+unit_type = "cen_armored_car"
+faction = "central"
+col = 13
+row = 9
+name = "Zwiad Pancerny Ehrhardt"
+is_core = true
+
+[[units]]
+unit_type = "cen_art_150"
+faction = "central"
+col = 9
+row = 7
+name = "Haubice 150mm"
+is_core = true
+
+[[units]]
+unit_type = "cen_skoda_305"
+faction = "central"
+col = 9
+row = 10
+name = "Moździerze Škoda 305mm"
+is_core = true
+
+[[units]]
+unit_type = "cen_fokker_d7"
+faction = "central"
+col = 6
+row = 4
+name = "Eskadra Fokker D.VII"
+is_core = false
+
+[[units]]
+unit_type = "cen_gotha"
+faction = "central"
+col = 7
+row = 4
+name = "Dywizjon Gotha G.V"
+is_core = false
+
+# Enemy (Italian Army — Gen. Diaz + Allied Corps)
+[[units]]
+unit_type = "rus_fort"
+faction = "east_allies"
+col = 25
+row = 5
+name = "Bunkry Montello"
+entrenchment = 3
+
+[[units]]
+unit_type = "rus_fort"
+faction = "east_allies"
+col = 24
+row = 12
+name = "Linia Piawy (Płd.)"
+entrenchment = 3
+
+[[units]]
+unit_type = "rus_guards"
+faction = "east_allies"
+col = 31
+row = 2
+name = "8. Armia Włoska (Montello)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_inf_1916"
+faction = "east_allies"
+col = 24
+row = 9
+name = "Korpus Brytyjsko-Włoski"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_guards"
+faction = "east_allies"
+col = 34
+row = 8
+name = "Garnizon Treviso (Arditi)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_inf_1916"
+faction = "east_allies"
+col = 31
+row = 15
+name = "3. Armia (San Donà)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_art_152"
+faction = "east_allies"
+col = 29
+row = 3
+name = "Haubice 149mm (Montello)"
+
+[[units]]
+unit_type = "rus_art_152"
+faction = "east_allies"
+col = 31
+row = 9
+name = "Artyleria Treviso"
+
+[[units]]
+unit_type = "rus_aa"
+faction = "east_allies"
+col = 30
+row = 6
+name = "Obrona Plot."
+
+[[units]]
+unit_type = "rus_fighter_1917"
+faction = "east_allies"
+col = 31
+row = 0
+name = "Eskadra Hanriot HD.1"
+
+[[units]]
+unit_type = "rus_ilya_muromets"
+faction = "east_allies"
+col = 32
+row = 0
+name = "Bombowce Caproni Ca.3"

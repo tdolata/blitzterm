@@ -1,0 +1,276 @@
+id = "09_caporetto"
+name = "Bitwa pod Caporetto (XII Bitwa nad Isonzo)"
+date = "24 X 1917"
+location = "Alpy Julijskie — Tolmin, Caporetto i Udine, Włochy"
+briefing = "Październik 1917! Po 11 krwawych bitwach nad Isonzo niemiecko-austriacka 14. Armia von Belowa (z elitarnym Alpenkorpsem i oddziałami młodego por. Erwina Rommla) uderza w górskiej ulewie i mgle! Przełam włoskie pozycje na grzbiecie Matajur, sforsuj Isonzo pod Caporetto i wbij się na nizinę aż po Udine!"
+historical_note = "24 października 1917 r. pod Caporetto nowatorska taktyka infiltracji w dolinach i na grzbietach górskich (Alpenkorps) załamała włoski front na głębokość 100 km aż po rzekę Piawę."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 550
+enemy_prestige = 250
+prestige_per_turn = 45
+weather = "rain"
+weather_changes = true
+next_on_major = "10_piave"
+next_on_minor = "10_piave"
+
+# 36x20 Alpine Isonzo operational map: Julian Alps (m/h), Isonzo river (r/B), Tolmin (E-start -> actually Player west->east for consistency: Tolmin W, Caporetto central, Cividale, Udine E!)
+map = [
+  "mmmmm........rr.......mmmmm...A.....",
+  "mmmmmm.......r.......mmmmmmm........",
+  ".mmmm..t=====B=======t.mmmm...C=====",
+  "..mm...=.....r.......=........C.....",
+  "....A..=..hh.r..FF...=..hh....=.....",
+  ".......=.hhhhB======t=.hhhh...=.....",
+  "===t===t==hh.r......=...hh....=.....",
+  "...=.........r..mm..=.........=.....",
+  "...=...hh....r.mmmm.=...ff....=.....",
+  "...=..hhhh===B==mm==t==ffff===t=====",
+  "===t===hh....r......=...ff....=.....",
+  "...=.........r..FF..=.........=..C..",
+  "...=....mm...r......=....hh...===C==",
+  "...=...mmmm..r......=...hhhh..=.....",
+  "===t====mm===B======t====hh===t=====",
+  ".............r......=...............",
+  ".....mm......r......=.....mm........",
+  "....mmmm=====B======t====mmmm=======",
+  ".....mm......r............mm........",
+  ".............r......................",
+]
+
+[[weather_events]]
+turn = 6
+weather = "snow"
+message = "W wysokich Alpach Julijskich zaczyna padać śnieg!"
+
+[[weather_events]]
+turn = 11
+weather = "overcast"
+message = "Po zejściu w dolinę Friuli pogoda poprawia się — droga na Udine otwarta!"
+
+[[objectives]]
+col = 3
+row = 6
+name = "Tolmin (Baza 14. Armii)"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 4
+row = 4
+name = "Lotnisko Alpejskie"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 20
+row = 5
+name = "Caporetto (Kobarid)"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 30
+row = 2
+name = "Cividale del Friuli"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 105
+
+[[objectives]]
+col = 33
+row = 11
+name = "Udine (Kwatera Włoska)"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 120
+
+# Player Core slots
+[[units]]
+unit_type = "cen_alpenkorps"
+faction = "central"
+col = 7
+row = 2
+name = "Alpenkorps (Oddział Rommla)"
+is_core = true
+
+[[units]]
+unit_type = "cen_inf_1916"
+faction = "central"
+col = 7
+row = 6
+name = "12. Dywizja Śląska"
+is_core = true
+
+[[units]]
+unit_type = "cen_guards_1914"
+faction = "central"
+col = 7
+row = 10
+name = "c.k. Korpus Kraussa"
+is_core = true
+
+[[units]]
+unit_type = "cen_inf_1916"
+faction = "central"
+col = 7
+row = 14
+name = "200. Dywizja Jägerów"
+is_core = true
+
+[[units]]
+unit_type = "cen_beutepanzer"
+faction = "central"
+col = 9
+row = 6
+name = "Oddział Pancerny (Dolina)"
+is_core = true
+
+[[units]]
+unit_type = "cen_armored_car"
+faction = "central"
+col = 9
+row = 9
+name = "Zwiad Pancerny"
+is_core = true
+
+[[units]]
+unit_type = "cen_art_150"
+faction = "central"
+col = 5
+row = 7
+name = "Haubice 150mm"
+is_core = true
+
+[[units]]
+unit_type = "cen_skoda_305"
+faction = "central"
+col = 5
+row = 10
+name = "Moździerz Škoda 305mm"
+transport = "cen_halftrack"
+is_core = true
+
+[[units]]
+unit_type = "cen_albatros_d3"
+faction = "central"
+col = 4
+row = 4
+name = "Eskadra Albatros D.III"
+is_core = false
+
+[[units]]
+unit_type = "cen_gotha"
+faction = "central"
+col = 5
+row = 4
+name = "Bombowce Gotha G.V"
+is_core = false
+
+[[units]]
+unit_type = "cen_alpenkorps"
+faction = "central"
+col = 8
+row = 5
+name = "Batalion Górski Wirtembergii"
+is_core = false
+
+[[units]]
+unit_type = "cen_inf_1916"
+faction = "central"
+col = 8
+row = 11
+name = "50. Dywizja c.k. (Isonzo)"
+is_core = false
+
+# Enemy (Italian 2nd Army — Gen. Capello / Cadorna)
+[[units]]
+unit_type = "rus_fort"
+faction = "east_allies"
+col = 16
+row = 4
+name = "Reduta Matajur"
+entrenchment = 3
+
+[[units]]
+unit_type = "rus_fort"
+faction = "east_allies"
+col = 16
+row = 11
+name = "Umocnienia Kolovrat"
+entrenchment = 3
+
+[[units]]
+unit_type = "rus_guards"
+faction = "east_allies"
+col = 20
+row = 5
+name = "Brygada Alpini (Caporetto)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_inf_1916"
+faction = "east_allies"
+col = 20
+row = 9
+name = "IV Korpus Włoski"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_inf_1916"
+faction = "east_allies"
+col = 30
+row = 2
+name = "Garnizon Cividale"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_guards"
+faction = "east_allies"
+col = 33
+row = 11
+name = "Odwód Udine (Arditi)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_art_152"
+faction = "east_allies"
+col = 27
+row = 4
+name = "Artyleria Górska 149mm"
+
+[[units]]
+unit_type = "rus_art_152"
+faction = "east_allies"
+col = 30
+row = 12
+name = "Haubice Udine"
+
+[[units]]
+unit_type = "rus_aa"
+faction = "east_allies"
+col = 29
+row = 6
+name = "Obrona Plot."
+
+[[units]]
+unit_type = "rus_fighter_1917"
+faction = "east_allies"
+col = 30
+row = 0
+name = "Eskadra Baracci (SPAD)"
+
+[[units]]
+unit_type = "rus_ilya_muromets"
+faction = "east_allies"
+col = 31
+row = 0
+name = "Bombowce Caproni Ca.3"

@@ -1,0 +1,233 @@
+id = "07_romania"
+name = "Kampania Rumuńska (Karpaty i Bukareszt)"
+date = "15 XI 1916"
+location = "Przełęcze Karpackie, Ploeszti i Bukareszt, Rumunia"
+briefing = "Listopad 1916! Rumunia przystąpiła do wojny po stronie Ententy. Niemiecka 9. Armia Falkenhayna wraz z Alpenkorpsem sforsowała Przełęcze Karpackie i schodzi na Nizinę Wołoską! Wykorzystaj transport ciężarowy i szybkie uderzenie na pola naftowe Ploeszti oraz stolicę Bukareszt, zanim nadejdą posiłki rosyjskie!"
+historical_note = "W grudniu 1916 r. błyskawiczna kampania manewrowa Falkenhayna i Mackensena doprowadziła do zajęcia pól naftowych w Ploeszti i wkroczenia do Bukaresztu."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 510
+enemy_prestige = 230
+prestige_per_turn = 45
+weather = "snow"
+weather_changes = true
+next_on_major = "08_albion"
+next_on_minor = "08_albion"
+
+# 36x20 Carpathians & Wallachia operational map: Carpathian mountains (NW), passes, Ploiești (NE), Argeș river (r/B), Bucharest (SE)
+map = [
+  "mmmmm.t=======t================A====",
+  "mmmmmm=.......=.....................",
+  ".mmmm.=..hh...=.....ff........C=====",
+  "..mm..=.hhhh..=....ffff.......C.....",
+  "....A.=..hh===t=====ff========t=====",
+  "......=.......=...............=.....",
+  "===t==t=======t======rr=======t=====",
+  "...=..........=......r........=.....",
+  "...=....hh....=......r...hh...=.....",
+  "...=...hhhh...=......r..hhhh..=.....",
+  "===t====hh====t======B===hh===t=====",
+  "...=..........=......r........=.....",
+  "...=....ff....=......r...ff...=..C..",
+  "...=...ffff===t======B==ffff==t==C==",
+  "...=....ff....=......r...ff...=..=..",
+  "===t==========t======r========t==t==",
+  ".....................r..............",
+  ".....................B==============",
+  ".....................r..............",
+  ".....................r..............",
+]
+
+[[weather_events]]
+turn = 6
+weather = "overcast"
+message = "Po zejściu z Karpat na Nizinę Wołoską śnieżyca ustaje!"
+
+[[objectives]]
+col = 3
+row = 6
+name = "Przełęcz Czerwonej Wieży"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 4
+row = 4
+name = "Lotnisko Sybin"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 30
+row = 2
+name = "Pola Naftowe Ploeszti"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 115
+
+[[objectives]]
+col = 33
+row = 12
+name = "Bukareszt"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 120
+
+[[objectives]]
+col = 14
+row = 10
+name = "Pitești"
+owner = "east_allies"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 85
+
+# Player Core slots
+[[units]]
+unit_type = "cen_alpenkorps"
+faction = "central"
+col = 6
+row = 0
+name = "Alpenkorps (Przełęcze)"
+is_core = true
+
+[[units]]
+unit_type = "cen_inf_1916"
+faction = "central"
+col = 6
+row = 6
+name = "9. Armia Falkenhayna"
+transport = "cen_truck"
+is_core = true
+
+[[units]]
+unit_type = "cen_guards_1914"
+faction = "central"
+col = 6
+row = 10
+name = "Korpus Szturmowy (Wołoszczyzna)"
+is_core = true
+
+[[units]]
+unit_type = "cen_inf_1916"
+faction = "central"
+col = 6
+row = 13
+name = "Grupa Kraffta"
+is_core = true
+
+[[units]]
+unit_type = "cen_armored_car"
+faction = "central"
+col = 8
+row = 6
+name = "Zwiad Pancerny Ehrhardt"
+is_core = true
+
+[[units]]
+unit_type = "cen_uhlan"
+faction = "central"
+col = 8
+row = 13
+name = "Korpus Kawalerii Schmettow"
+is_core = true
+
+[[units]]
+unit_type = "cen_art_150"
+faction = "central"
+col = 5
+row = 8
+name = "Haubice 150mm"
+is_core = true
+
+[[units]]
+unit_type = "cen_skoda_305"
+faction = "central"
+col = 5
+row = 11
+name = "Moździerz Škoda 305mm"
+transport = "cen_halftrack"
+is_core = true
+
+[[units]]
+unit_type = "cen_fokker_e3"
+faction = "central"
+col = 4
+row = 4
+name = "Eskadra Fokkerów"
+is_core = false
+
+# Enemy (Romanian & Russian Forces)
+[[units]]
+unit_type = "rus_inf_1916"
+faction = "east_allies"
+col = 14
+row = 10
+name = "1. Armia Rumuńska (Pitești)"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_inf_1916"
+faction = "east_allies"
+col = 14
+row = 4
+name = "2. Armia Rumuńska"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_guards"
+faction = "east_allies"
+col = 30
+row = 2
+name = "Obrona Ploeszti"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_inf_1916"
+faction = "east_allies"
+col = 33
+row = 12
+name = "Garnizon Bukaresztu"
+entrenchment = 2
+
+[[units]]
+unit_type = "rus_fort"
+faction = "east_allies"
+col = 30
+row = 13
+name = "Forty Bukaresztu"
+entrenchment = 3
+
+[[units]]
+unit_type = "rus_cossacks"
+faction = "east_allies"
+col = 25
+row = 8
+name = "Korpus Rosyjski (Odsiecz)"
+
+[[units]]
+unit_type = "rus_art_152"
+faction = "east_allies"
+col = 31
+row = 11
+name = "Haubice 152mm (Bukareszt)"
+
+[[units]]
+unit_type = "rus_art_76"
+faction = "east_allies"
+col = 28
+row = 3
+name = "Bateria 76mm (Ploeszti)"
+
+[[units]]
+unit_type = "rus_fighter_1915"
+faction = "east_allies"
+col = 31
+row = 0
+name = "Eskadra Rumuńska"
