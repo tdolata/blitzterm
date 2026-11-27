@@ -138,6 +138,16 @@ experience = 100
 is_core = true
 
 [[units]]
+unit_type = "us_napoleon_art"
+faction = "union"
+col = 14
+row = 5
+name = "Bateria Artylerii (Kolumna Oskrzydl.)"
+strength = 10
+experience = 90
+is_core = false
+
+[[units]]
 unit_type = "us_rifle_inf"
 faction = "union"
 col = 13
@@ -240,7 +250,7 @@ experience = 100
 message = "ALARM! Pociąg z doliny Shenandoah dowiózł pod Manassas posiłki gen. Kirby Smitha!"
 
 [[reinforcements]]
-turn = 6
+turn = 8
 unit_type = "cs_rebel_inf"
 faction = "confederacy"
 col = 13
