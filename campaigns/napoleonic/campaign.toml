@@ -2,13 +2,15 @@ id = "napoleonic"
 name = "Wojny Napoleońskie"
 era = "Epoka Napoleońska"
 years = "1805–1815"
-description = "Poprowadź Wielką Armię Cesarstwa Francuskiego przez sześć przełomowych bitew epoki napoleońskiej — od triumfu pod Austerlitz, przez Jenę, Frydland, Wagram i Borodino, aż po decydujące starcie pod Waterloo. Twoja armia rdzeniowa przechodzi z bitwy do bitwy!"
+description = "Poprowadź Wielką Armię Cesarstwa Francuskiego przez rozgałęzioną kampanię przełomowych bitew epoki napoleońskiej (6–8 bitew: Austerlitz, Jena, opcjonalna zimowa Iława Pruska, Frydland, Wagram, Borodino, opcjonalna Bitwa Narodów pod Lipskiem oraz finałowe Waterloo). Wielkie Zwycięstwa otwierają krótszą ścieżkę!"
 scenarios = [
   "01_austerlitz.toml",
   "02_jena.toml",
+  "02b_eylau.toml",
   "03_friedland.toml",
   "04_wagram.toml",
   "05_borodino.toml",
+  "05b_leipzig.toml",
   "06_waterloo.toml",
 ]
 

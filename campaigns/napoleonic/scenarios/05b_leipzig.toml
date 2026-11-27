@@ -1,0 +1,305 @@
+id = "leipzig_1813"
+name = "Bitwa Narodów pod Lipskiem"
+date = "16–18 października 1813"
+location = "Saksonia (Lipsk / Wachau / Probstheida / Möckern)"
+briefing = "Jesienna ulewa w Saksonii! Niepełne rozstrzygnięcie pod Borodino zmusiło Wielką Armię do wielkiej bitwy pod Lipskiem przeciw połączonym siłom Rosji, Prus, Austrii i Szwecji. Deszcz ogranicza widoczność i spowalnia ciężką artylerię poza traktami. Opanuj kluczowe pozycje wokół Lipska — Möckern na północy, Wachau i Liebertwolkwitz na południu oraz centralną twierdzę Probstheida — i odeprzyj kontratak Armii Północnej (tura 5), zanim Koalicja zamknie pierścień okrążenia!"
+historical_note = "Bitwa Narodów pod Lipskiem (16–19 października 1813) była największą bitwą w historii Europy przed I wojną światową — starło się w niej ponad pół miliona żołnierzy."
+max_turns = 20
+major_victory_turns = 15
+player_prestige = 290
+enemy_prestige = 270
+prestige_per_turn = 45
+weather = "rain"
+weather_changes = true
+next_on_major = "waterloo_1815"
+next_on_minor = "waterloo_1815"
+
+# Mapa 25x14 (Elstera na zachodzie, Lipsk i pierścień wsi: Möckern, Paunsdorf, Probstheida, Wachau)
+map = [
+  "...r...f.......f.........",
+  "...r..t+........f..h.....",
+  "...r...+............hh...",
+  "..r....+.....f..t+.......",
+  "..r....+.........+.......",
+  "++=+++C+++++++++++h++++++",
+  "..r...+....h.....+.......",
+  "..r...+...hh..C..+...f...",
+  "...r..+....h..+..+..ff...",
+  "...r..+.......+..+C......",
+  "...r..++++++t+++++.......",
+  "....r........+....h......",
+  "....r...f....+...hh......",
+  "....r..ff....+...........",
+]
+
+[[objectives]]
+col = 6
+row = 5
+name = "Lipsk (Kwatera Główna)"
+owner = "france"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 50
+
+[[objectives]]
+col = 6
+row = 1
+name = "Möckern"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 80
+
+[[objectives]]
+col = 16
+row = 3
+name = "Paunsdorf"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 80
+
+[[objectives]]
+col = 14
+row = 7
+name = "Probstheida (Klucz Centrum)"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 110
+
+[[objectives]]
+col = 12
+row = 10
+name = "Wachau"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 75
+
+[[objectives]]
+col = 18
+row = 9
+name = "Liebertwolkwitz"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+# === WIELKA ARMIA POD LIPSKIEM ===
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 7
+row = 5
+name = "XI Korpus Macdonalda"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 8
+row = 7
+name = "II Korpus Victora"
+strength = 10
+experience = 120
+is_core = true
+
+[[units]]
+unit_type = "fr_voltigeur"
+faction = "france"
+col = 7
+row = 3
+name = "VI Korpus Marmonta (Woltyż.)"
+strength = 10
+experience = 120
+is_core = true
+
+[[units]]
+unit_type = "fr_old_guard"
+faction = "france"
+col = 6
+row = 6
+name = "Stara Gwardia (Odwód)"
+strength = 10
+experience = 250
+is_core = true
+
+[[units]]
+unit_type = "fr_cuirassier"
+faction = "france"
+col = 9
+row = 6
+name = "I Korpus Kawalerii Latour-Maubourga"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "fr_lancer"
+faction = "france"
+col = 8
+row = 9
+name = "Lansjerzy V Korpusu Jazdy"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "fr_field_art"
+faction = "france"
+col = 5
+row = 5
+name = "Wielka Bateria Drouota"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "fr_horse_art"
+faction = "france"
+col = 7
+row = 8
+name = "Artyleria Konna Gwardii"
+strength = 10
+experience = 100
+is_core = false
+
+# === ARMIE KOALICJI (SCHWARZENBERG, BLÜCHER, BENNIGSEN) ===
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 6
+row = 1
+name = "Pruski Korpus Yorcka"
+strength = 10
+experience = 150
+entrenchment = 2
+
+[[units]]
+unit_type = "co_jaeger"
+faction = "coalition"
+col = 9
+row = 2
+name = "Strzelcy Armii Śląskiej"
+strength = 10
+experience = 120
+entrenchment = 1
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 16
+row = 3
+name = "Korpus Rosyjski Langerona"
+strength = 10
+experience = 120
+entrenchment = 2
+
+[[units]]
+unit_type = "co_grenadier"
+faction = "coalition"
+col = 14
+row = 7
+name = "Gwardia Rosyjsko-Pruska"
+strength = 10
+experience = 200
+entrenchment = 2
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 12
+row = 10
+name = "Korpus Kleista (Wachau)"
+strength = 10
+experience = 120
+entrenchment = 2
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 18
+row = 9
+name = "Korpus Austriacki Klenaua"
+strength = 10
+experience = 120
+entrenchment = 2
+
+[[units]]
+unit_type = "co_heavy_cav"
+faction = "coalition"
+col = 16
+row = 6
+name = "Kirasjerzy Nostitza"
+strength = 10
+experience = 150
+
+[[units]]
+unit_type = "co_cossack"
+faction = "coalition"
+col = 15
+row = 10
+name = "Kozacy Gwardii"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "co_artillery"
+faction = "coalition"
+col = 15
+row = 7
+name = "Bateria Główna Schwarzenberga"
+strength = 10
+experience = 120
+entrenchment = 2
+
+[[units]]
+unit_type = "co_artillery"
+faction = "coalition"
+col = 19
+row = 9
+name = "Artyleria Austriacka"
+strength = 10
+experience = 100
+entrenchment = 2
+
+# === HISTORYCZNE POSIŁKI TUROWE ===
+
+[[reinforcements]]
+turn = 4
+unit_type = "fr_lancer"
+faction = "france"
+col = 7
+row = 10
+name = "VIII Korpus Polski ks. Poniatowskiego"
+strength = 10
+experience = 200
+is_core = false
+message = "POSIŁKI: VIII Korpus Polski marszałka Poniatowskiego uderza wzdłuż Pleisse na Wachau!"
+
+[[reinforcements]]
+turn = 5
+unit_type = "co_grenadier"
+faction = "coalition"
+col = 20
+row = 3
+name = "Armia Północna Bernadotte'a"
+strength = 10
+experience = 150
+message = "ALARM: Armia Północna Bernadotte'a wchodzi do bitwy na wschodnim skrzydle pod Paunsdorf!"
+
+[[reinforcements]]
+turn = 5
+unit_type = "co_heavy_cav"
+faction = "coalition"
+col = 21
+row = 5
+name = "Jazda Armii Polskiej Bennigsena"
+strength = 9
+experience = 120
+message = "ALARM: Rezerwowa jazda Koalicji zagraża wschodnim rogatkom Lipska!"

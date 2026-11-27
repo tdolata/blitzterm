@@ -1,0 +1,297 @@
+id = "eylau_1807"
+name = "Bitwa pod Iławą Pruską"
+date = "8 lutego 1807"
+location = "Prusy Wschodnie (Preußisch Eylau / Serpallen / Kutschitten)"
+briefing = "Zimowa zamieć śnieżna w Prusach Wschodnich! Ponieważ pod Jeną nie zdołałeś błyskawicznie rozstrzygnąć kampanii, rosyjska armia Bennigsena zdążyła zająć pozycje zaśnieżonych wzgórz przed Pruską Iławą. Śnieg spowalnia marsz poza traktami i ogranicza widoczność — wykorzystaj szarżę kawalerii Murata w centrum, wesprzyj ją III Korpusem Davouta (tura 3) na południowym skrzydle przez Serpallen i Klein Sausgarten, i zdobądź Kutschitten zanim pruski korpus L'Estocqa (tura 5) zdoła uratować Rosjan!"
+historical_note = "7–8 lutego 1807 roku w gęstej zamieci śnieżnej rozegrała się jedna z najbardziej zaciekłych bitew epoki. Słynna szarża 10 tys. kawalerzystów Murata uratowała centrum Napoleona, a marsz Davouta przechylił szalę."
+max_turns = 18
+major_victory_turns = 13
+player_prestige = 260
+enemy_prestige = 225
+prestige_per_turn = 40
+weather = "snow"
+weather_changes = true
+next_on_major = "friedland_1807"
+next_on_minor = "friedland_1807"
+
+# Mapa 22x14 (zaśnieżone wzgórza, zamarznięte stawy i wsie pod Pruską Iławą)
+map = [
+  "....ff......f...ff....",
+  "...f....h..t+....f....",
+  "........hh..+.....h...",
+  "..f....s....+....hh...",
+  ".......ss..h+h...h....",
+  "+++C+++++++h+hh++C++++",
+  "...+...h....+....+....",
+  "...+..hh....+.t..+....",
+  "...+...s....+....+....",
+  "...+...ss...+..f.+....",
+  "...+........+.t..+....",
+  "...++++++t+++++++.....",
+  "....f....+....ff......",
+  ".........+............",
+]
+
+[[objectives]]
+col = 3
+row = 5
+name = "Pruska Iława (Kwatera Napoleona)"
+owner = "france"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 11
+row = 1
+name = "Rothenen"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 70
+
+[[objectives]]
+col = 9
+row = 11
+name = "Serpallen"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 70
+
+[[objectives]]
+col = 14
+row = 10
+name = "Klein Sausgarten"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 80
+
+[[objectives]]
+col = 14
+row = 7
+name = "Auklappen"
+owner = "coalition"
+is_victory_hex = false
+is_deploy_hex = false
+prestige_bonus = 50
+
+[[objectives]]
+col = 17
+row = 5
+name = "Kutschitten (Sztab Bennigsena)"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 120
+
+# === WIELKA ARMIA (FRANCJA) ===
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 4
+row = 5
+name = "IV Korpus Soulta (1. Dyw.)"
+strength = 10
+experience = 100
+is_core = true
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 5
+row = 7
+name = "VII Korpus Augereau"
+strength = 10
+experience = 100
+is_core = true
+
+[[units]]
+unit_type = "fr_voltigeur"
+faction = "france"
+col = 5
+row = 3
+name = "Woltyżerowie IV Korpusu"
+strength = 10
+experience = 100
+is_core = true
+
+[[units]]
+unit_type = "fr_cuirassier"
+faction = "france"
+col = 6
+row = 5
+name = "Kirasjerzy Hautpoula (Murat)"
+strength = 10
+experience = 150
+is_core = true
+
+[[units]]
+unit_type = "fr_hussar"
+faction = "france"
+col = 4
+row = 8
+name = "Dragoni Grouchy'ego"
+strength = 10
+experience = 100
+is_core = true
+
+[[units]]
+unit_type = "fr_field_art"
+faction = "france"
+col = 2
+row = 5
+name = "Bateria Cmentarna 12-funt."
+strength = 10
+experience = 100
+is_core = true
+
+[[units]]
+unit_type = "fr_old_guard"
+faction = "france"
+col = 3
+row = 6
+name = "Grenadierzy Starej Gwardii"
+strength = 10
+experience = 200
+is_core = false
+
+# === ARMIA ROSYJSKA BENNIGSENA ===
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 11
+row = 1
+name = "Dywizja Tuczkowa"
+strength = 10
+experience = 100
+entrenchment = 2
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 12
+row = 5
+name = "Centrum Sackena"
+strength = 10
+experience = 100
+entrenchment = 2
+
+[[units]]
+unit_type = "co_grenadier"
+faction = "coalition"
+col = 17
+row = 5
+name = "Gwardia Cesarska Bennigsena"
+strength = 10
+experience = 150
+entrenchment = 2
+
+[[units]]
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 9
+row = 11
+name = "Straż Przednia Baggewuta"
+strength = 9
+experience = 80
+entrenchment = 2
+
+[[units]]
+unit_type = "co_jaeger"
+faction = "coalition"
+col = 14
+row = 10
+name = "Jegrzy Ostermanna-Tołstoja"
+strength = 10
+experience = 100
+entrenchment = 2
+
+[[units]]
+unit_type = "co_heavy_cav"
+faction = "coalition"
+col = 14
+row = 4
+name = "Kirasjerzy Golicyna"
+strength = 10
+experience = 120
+
+[[units]]
+unit_type = "co_cossack"
+faction = "coalition"
+col = 14
+row = 7
+name = "Kozacy Płatowa"
+strength = 9
+experience = 100
+
+[[units]]
+unit_type = "co_artillery"
+faction = "coalition"
+col = 13
+row = 5
+name = "Wielka Bateria Rosyjska"
+strength = 10
+experience = 100
+entrenchment = 2
+
+[[units]]
+unit_type = "co_artillery"
+faction = "coalition"
+col = 16
+row = 6
+name = "Bateria Rezerwowa"
+strength = 9
+experience = 80
+entrenchment = 1
+
+# === HISTORYCZNE POSIŁKI TUROWE ===
+
+[[reinforcements]]
+turn = 3
+unit_type = "fr_line_inf"
+faction = "france"
+col = 4
+row = 11
+name = "III Korpus Davouta (Dyw. Frianta)"
+strength = 10
+experience = 150
+is_core = false
+message = "POSIŁKI: III Korpus Marszałka Davouta dociera z południa na Serpallen!"
+
+[[reinforcements]]
+turn = 3
+unit_type = "fr_horse_art"
+faction = "france"
+col = 5
+row = 11
+name = "Artyleria Konna Davouta"
+strength = 10
+experience = 100
+is_core = false
+message = "POSIŁKI: Artyleria konna III Korpusu wspiera natarcie na południowe skrzydło!"
+
+[[reinforcements]]
+turn = 5
+unit_type = "co_line_inf"
+faction = "coalition"
+col = 20
+row = 5
+name = "Korpus Pruski L'Estocqa"
+strength = 10
+experience = 120
+message = "ALARM: Pruski korpus gen. L'Estocqa przebija się przez zamieć na pomoc Rosjanom!"
+
+[[reinforcements]]
+turn = 5
+unit_type = "co_heavy_cav"
+faction = "coalition"
+col = 19
+row = 4
+name = "Dragoni Pruscy L'Estocqa"
+strength = 9
+experience = 100
+message = "ALARM: Pruska jazda uderza na skrzydło w rejonie Kutschitten!"

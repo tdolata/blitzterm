@@ -9,6 +9,8 @@ major_victory_turns = 16
 player_prestige = 290
 enemy_prestige = 250
 prestige_per_turn = 45
+weather = "clear"
+weather_changes = true
 
 # Mapa 28x15 (największa i najszersza mapa w kampanii — rozległa równina Marchfeld!)
 map = [

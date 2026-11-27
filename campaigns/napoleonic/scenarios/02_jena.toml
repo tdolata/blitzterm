@@ -9,6 +9,10 @@ major_victory_turns = 14
 player_prestige = 250
 enemy_prestige = 215
 prestige_per_turn = 40
+weather = "overcast"
+weather_changes = true
+next_on_major = "friedland_1807"
+next_on_minor = "eylau_1807"
 
 # Mapa 24x14 (rozległy płaskowyż od rzeki Sali po trakt weimarski)
 map = [

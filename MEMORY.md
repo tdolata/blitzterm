@@ -70,13 +70,15 @@
 ---
 
 ## 5. Stan kampanii historycznych (Roadmap)
-- [x] **Wojny Napoleońskie (1805–1815)** (`campaigns/napoleonic/`) — 6 historycznie odwzorowanych bitew o zróżnicowanych rozmiarach i proporcjach map + historyczny OOB i posiłki turowe:
-  1. Bitwa pod Austerlitz (1805) — **22×17** (rozciągnięty front N–S: Santon, Goldbach, Sokolnice, Telnitz, Wzgórza Prackie, stawy Satschan, posiłki Davouta w t. 3)
-  2. Bitwa pod Jeną (1806) — **24×14** (szeroki płaskowyż: Sala, Jena, Landgrafenberg, Closewitz, Vierzehnheiligen, Isserstedt, Kapellendorf, posiłki Neya t. 3 i Rüchela t. 5)
-  3. Bitwa pod Frydlandem (1807) — **20×12** (ciasna pułapka w zakolu Łyny: Potok Młyński, Heinrichsdorf, Postehnen, Las Sortlack, posiłki Victora w t. 4)
-  4. Bitwa pod Wagram (1809) — **28×15** (największa mapa: Dunaj/Lobau, Marchfeld, Aderklaa, Russbach, Baumersdorf, Markgrafneusiedl, Deutsch-Wagram, posiłki Klenaua w t. 4)
-  5. Bitwa pod Borodino (1812) — **23×15** (głęboki front: Kołocza, Borodino, Szewardino, Wielka Reduta Rajewskiego, Flecze Bagrationa, Utica, Gorki, rajd Płatowa w t. 5)
-  6. Bitwa pod Waterloo (1815) — **21×13** (zwarte pole bitwy: Las Soignes, Mont-Saint-Jean, Hougoumont, La Haye Sainte, Papelotte, La Belle Alliance, Plancenoit, Prusacy Bülowa/Zietena w t. 6 i 8)
+- [x] **Wojny Napoleońskie (1805–1815)** (`campaigns/napoleonic/`) — **8 historycznie odwzorowanych bitew** (rozgałęziona kampania 6–8 bitew + historyczna pogoda startowa + posiłki turowe):
+  1. Bitwa pod Austerlitz (1805) — **22×17**, pogoda: `overcast` (poranna mgła nad Wzgórzami Prackimi, posiłki Davouta w t. 3)
+  2. Bitwa pod Jeną (1806) — **24×14**, pogoda: `overcast` (posiłki Neya t. 3, Rüchela t. 5; **rozgałęzienie:** Wielkie Zwycięstwo → Frydland, Zwykłe → Iława Pruska!)
+  2b. Bitwa pod Iławą Pruską (1807) — **22×14**, pogoda: `snow` (zimowa zamieć, szarża Murata, posiłki Davouta t. 3 i L'Estocqa t. 5 → Frydland)
+  3. Bitwa pod Frydlandem (1807) — **20×12**, pogoda: `clear` (zakole Łyny, posiłki Victora w t. 4)
+  4. Bitwa pod Wagram (1809) — **28×15**, pogoda: `clear` (równina Marchfeld, posiłki Klenaua w t. 4)
+  5. Bitwa pod Borodino (1812) — **23×15**, pogoda: `clear` (rajd Płatowa w t. 5; **rozgałęzienie:** Wielkie Zwycięstwo → Waterloo, Zwykłe → Lipsk!)
+  5b. Bitwa Narodów pod Lipskiem (1813) — **25×14**, pogoda: `rain` (jesienne deszcze, Lipsk/Probstheida/Wachau/Möckern, posiłki Poniatowskiego t. 4 i Bernadotte'a t. 5 → Waterloo)
+  6. Bitwa pod Waterloo (1815) — **21×13**, pogoda: `mud` (rozmokłe pola po nocnej ulewie, Prusacy Bülowa/Zietena w t. 6 i 8)
 - [ ] **Wojna Krymska (1853–1856)** (`campaigns/crimean/`) — planowana
 - [ ] **Wojna Secesyjna (1861–1865)** (`campaigns/civil_war/`) — planowana
 - [ ] **I Wojna Światowa (1914–1918)** (`campaigns/ww1/`) — planowana

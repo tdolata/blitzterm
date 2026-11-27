@@ -9,6 +9,8 @@ major_victory_turns = 12
 player_prestige = 240
 enemy_prestige = 215
 prestige_per_turn = 40
+weather = "clear"
+weather_changes = true
 
 # Mapa 20x12 (kompaktowa, ciasna pułapka w zakolu rzeki Łyny!)
 map = [

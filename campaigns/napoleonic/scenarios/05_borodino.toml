@@ -9,6 +9,10 @@ major_victory_turns = 15
 player_prestige = 280
 enemy_prestige = 260
 prestige_per_turn = 45
+weather = "clear"
+weather_changes = true
+next_on_major = "waterloo_1815"
+next_on_minor = "leipzig_1813"
 
 # Mapa 23x15 (głęboki front od Borodino i rzeki Kołoczy po gęste lasy Uticy)
 map = [

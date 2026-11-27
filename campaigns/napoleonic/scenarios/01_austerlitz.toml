@@ -9,6 +9,8 @@ major_victory_turns = 15
 player_prestige = 250
 enemy_prestige = 210
 prestige_per_turn = 40
+weather = "overcast"
+weather_changes = true
 
 # Mapa 22x17 (historycznie rozciągnięta północ-południe ~12 km!)
 map = [
