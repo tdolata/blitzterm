@@ -224,6 +224,9 @@ pub struct UnitType {
     /// True for carrier-capable aircraft (can refuel/rearm/repair at carriers as well as land airfields).
     #[serde(default)]
     pub carrier_capable: bool,
+    /// Optional earliest historical year this unit type becomes available for purchase/upgrade.
+    #[serde(default)]
+    pub available_from_year: Option<i32>,
     #[serde(default)]
     pub upgrades_to: Vec<String>,
     #[serde(default)]
@@ -260,6 +263,14 @@ impl UnitType {
     /// True for towed weapons (Artillery / AntiAir) that cannot fire on the same turn after moving on transport.
     pub fn is_towed_gun(&self) -> bool {
         matches!(self.class, UnitClass::Artillery | UnitClass::AntiAir)
+    }
+
+    /// True if this unit type is available in the given scenario year (always true if unconstrained).
+    pub fn is_available_in_year(&self, year: Option<i32>) -> bool {
+        match (self.available_from_year, year) {
+            (Some(req), Some(cur)) => cur >= req,
+            _ => true,
+        }
     }
 
     pub fn effective_air_defense(&self) -> i32 {
@@ -842,11 +853,29 @@ pub struct ScenarioDef {
     pub next_on_major: Option<String>,
     #[serde(default)]
     pub next_on_minor: Option<String>,
+    /// If false (e.g. a pure naval battle like Jutland), the player's land Core Army rests safely off-map
+    /// and is preserved intact into the next scenario while the player commands scenario auxiliary forces.
+    #[serde(default = "default_true")]
+    pub deploy_core_army: bool,
     pub map: Vec<String>,
     pub objectives: Vec<ObjectiveDef>,
     pub units: Vec<UnitPlacement>,
     #[serde(default)]
     pub reinforcements: Vec<ReinforcementDef>,
+}
+
+impl ScenarioDef {
+    /// Extracts the 4-digit calendar year from `self.date` (e.g. "23 VIII 1914" -> Some(1914)).
+    pub fn year(&self) -> Option<i32> {
+        for tok in self.date.split(|c: char| !c.is_ascii_digit()) {
+            if tok.len() == 4 {
+                if let Ok(y) = tok.parse::<i32>() {
+                    return Some(y);
+                }
+            }
+        }
+        None
+    }
 }
 
 fn default_turn_prestige() -> i32 {

@@ -1,0 +1,288 @@
+id = "10b_cambrai"
+name = "Bitwa pod Cambrai"
+date = "20 XI 1917"
+location = "Kanał St-Quentin i Cambrai, Francja"
+briefing = "Listopad 1917! Historyczny przełom w sztuce wojennej: pierwszy masowy atak pancerny bez wielodniowego ostrzału artyleryjskiego! Pod osłoną porannej mgły 3 Brygady Czołgów Mark IV z faszynami ruszają na Linię Hindenburga pod Cambrai. Przełam okopy, zdobądź Bourlon Wood i opanuj Cambrai!"
+historical_note = "20 listopada 1917 r. pod Cambrai 476 brytyjskich czołgów Mark IV przełamało potężną Linię Hindenburga na głębokość 8 km w jeden dzień — w Londynie po raz pierwszy od 1914 r. zabrzmiały dzwony zwycięstwa."
+max_turns = 23
+major_victory_turns = 17
+player_prestige = 540
+enemy_prestige = 220
+prestige_per_turn = 45
+weather = "overcast"
+weather_changes = true
+next_on_major = "11_kaiserschlacht"
+next_on_minor = "11_kaiserschlacht"
+
+# 36x20 operational map: Havrincourt (west), Hindenburg Line forts, St-Quentin Canal (r/B), Bourlon Wood, Cambrai (C)
+map = [
+  "....ff................rr....A.......",
+  "...ffff...............r.............",
+  "....ff........FF......r...t=========",
+  "....A.................r...=.........",
+  "..............hh......B===t====C====",
+  "====t========hhhh=====r........C....",
+  "....=.........hh......r...ff...=....",
+  "....=....FF...........r..ffff..=....",
+  "....=.................B===ff===t====",
+  "....=........t========r........=....",
+  "....=........=........r........=....",
+  "===t=========t===FF===r...hh...=....",
+  ".............=........r..hhhh..=....",
+  ".....ff......=........B===hh===t====",
+  "....ffff.....=........r........=....",
+  ".....ff......=....FF..r........=....",
+  "=============t========B========t====",
+  "......................r.............",
+  "......................r.............",
+  "......................r.............",
+]
+
+[[weather_events]]
+turn = 6
+weather = "clear"
+message = "Poranna mgła pod Cambrai opada — idealna pogoda dla czołgów i lotnictwa!"
+
+
+[[objectives]]
+col = 4
+row = 5
+name = "Havrincourt (Baza)"
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 4
+row = 3
+name = "Lotnisko Bapaume"
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 13
+row = 9
+name = "Flesquières"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+[[objectives]]
+col = 26
+row = 8
+name = "Bourlon Wood"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+[[objectives]]
+col = 31
+row = 4
+name = "Cambrai"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 120
+
+# Player Core slots
+[[units]]
+unit_type = "ent_storm_1917"
+faction = "entente"
+col = 7
+row = 5
+name = "62. Dywizja Szturmowa"
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1916"
+faction = "entente"
+col = 7
+row = 8
+name = "51. Dywizja Góralska"
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1916"
+faction = "entente"
+col = 7
+row = 11
+name = "6. Dywizja Piechoty"
+is_core = true
+
+[[units]]
+unit_type = "ent_mark4"
+faction = "entente"
+col = 9
+row = 6
+name = "1. Brygada Czołgów Mark IV"
+is_core = true
+
+[[units]]
+unit_type = "ent_armored_car"
+faction = "entente"
+col = 8
+row = 13
+name = "Zwiad Pancerny"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_heavy"
+faction = "entente"
+col = 5
+row = 7
+name = "Haubice 6-cal."
+is_core = true
+
+[[units]]
+unit_type = "ent_art_siege"
+faction = "entente"
+col = 5
+row = 10
+name = "Moździerz 280mm"
+is_core = true
+
+[[units]]
+unit_type = "ent_aa_1917"
+faction = "entente"
+col = 5
+row = 5
+name = "Bateria Plot. 1917"
+is_core = true
+
+# Massed Auxiliary Mark IV Tank Corps!
+[[units]]
+unit_type = "ent_mark4"
+faction = "entente"
+col = 9
+row = 9
+name = "2. Brygada Czołgów Mark IV (Aux)"
+is_core = false
+
+[[units]]
+unit_type = "ent_mark4"
+faction = "entente"
+col = 9
+row = 11
+name = "3. Brygada Czołgów Mark IV (Aux)"
+is_core = false
+
+[[units]]
+unit_type = "ent_fighter_1917"
+faction = "entente"
+col = 4
+row = 3
+name = "Eskadra Sopwith Camel"
+is_core = false
+
+[[units]]
+unit_type = "ent_bomber_1916"
+faction = "entente"
+col = 5
+row = 3
+name = "Bombowce DH.4"
+is_core = false
+
+[[units]]
+unit_type = "ent_storm_1917"
+faction = "entente"
+col = 8
+row = 6
+name = "Dywizja Gwardii (Bourlon)"
+is_core = false
+
+# Enemy (German 2nd Army — Hindenburg Line)
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 14
+row = 2
+name = "Linia Hindenburga (Płn.)"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 10
+row = 7
+name = "Okopy Havrincourt"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_inf_1916"
+faction = "central"
+col = 13
+row = 9
+name = "54. Dywizja (Flesquières)"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 17
+row = 11
+name = "Bunkier Marcoing"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_guards"
+faction = "central"
+col = 26
+row = 8
+name = "Dywizja Gwardii (Bourlon)"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_inf_1916"
+faction = "central"
+col = 31
+row = 4
+name = "Garnizon Cambrai"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_inf_1916"
+faction = "central"
+col = 31
+row = 13
+name = "Odwód Południowy"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_art_150"
+faction = "central"
+col = 29
+row = 5
+name = "Haubice 150mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_flak_88"
+faction = "central"
+col = 28
+row = 3
+name = "Flak 88mm (Cambrai)"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_albatros_d3"
+faction = "central"
+col = 28
+row = 0
+name = "Jasta (Cambrai)"
+
+[[reinforcements]]
+turn = 6
+unit_type = "ger_inf_1916"
+faction = "central"
+col = 32
+row = 2
+name = "Kontruderzenie von der Marwitza"
+transport = "ger_truck"
+embarked = true
+is_core = false
+message = "ALARM! Niemieckie odwody nadjeżdżają ciężarówkami na kontratak pod Cambrai!"

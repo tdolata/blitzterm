@@ -1,0 +1,279 @@
+id = "10a_passchendaele"
+name = "Bitwa pod Passchendaele (III Ypres)"
+date = "31 VII 1917"
+location = "Flandria — Grzbiet Passchendaele, Belgia"
+briefing = "Lipiec–listopad 1917. Najbardziej błotnista bitwa I Wojny Światowej! W ulewnym deszczu Flandrii musisz sforsować grzęzawiska, betonowe bunkry (pillboxes) i grzbiet Broodseinde, aby zdobyć ruiny Passchendaele. Użyj ciągników gąsienicowych, ciężkich moździerzy i bombowców!"
+historical_note = "III Bitwa pod Ypres (Passchendaele, 1917) zamieniła Flandrię w morze błota po zniszczeniu systemu drenarskiego przez wielodniowy ostrzał artyleryjski."
+max_turns = 24
+major_victory_turns = 18
+player_prestige = 540
+enemy_prestige = 220
+prestige_per_turn = 45
+weather = "rain"
+weather_changes = true
+next_on_major = "11_kaiserschlacht"
+next_on_minor = "11_kaiserschlacht"
+
+# 34x20 operational map: Ypres (west), Flanders swamps/mud, Polygon Wood, Broodseinde, Passchendaele
+map = [
+  "....ff........ss..........A.......",
+  "...ffff......ssss.....t===========",
+  "....ff........ss......=...........",
+  "....A.................=....hh.....",
+  ".............ss..FF===t===hhhh====",
+  "............ssss.=....=....hh.....",
+  "===C========t====t....=....C......",
+  "...C........=....=....=....C======",
+  "...=..ss....=....=.FF.=....=......",
+  "...=.ssss...=..ff=....=....=......",
+  "...=..ss====t=ffff====t====t======",
+  "...=........=..ff.....=....=......",
+  "...=........=.........=....=..hh..",
+  "...=...ss...=....FF...=....=.hhhh.",
+  "...=..ssss..=....hh...=....=..hh..",
+  "===t===ss===t===hhhh==t====t======",
+  "............=....hh...=...........",
+  "............===========...........",
+  "..................................",
+  "..................................",
+]
+
+[[weather_events]]
+turn = 5
+weather = "mud"
+message = "Ulewy zamieniają Flandrię w bezdenne błoto — pojazdy i artyleria grzęzną poza drogami!"
+
+[[weather_events]]
+turn = 13
+weather = "overcast"
+message = "Deszcze chwilowo ustają — ostatni szturm na grzbiet Passchendaele!"
+
+
+[[objectives]]
+col = 3
+row = 6
+name = "Ypres (Baza)"
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 4
+row = 3
+name = "Lotnisko Flandria"
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 22
+row = 10
+name = "Broodseinde"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 27
+row = 6
+name = "Passchendaele"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 115
+
+[[objectives]]
+col = 27
+row = 15
+name = "Gheluvelt (Południe)"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 95
+
+# Player Core slots
+[[units]]
+unit_type = "ent_storm_1917"
+faction = "entente"
+col = 8
+row = 6
+name = "Korpus Kanadyjski (Passchendaele)"
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1916"
+faction = "entente"
+col = 8
+row = 10
+name = "2. Armia gen. Plumera"
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1916"
+faction = "entente"
+col = 8
+row = 14
+name = "Korpus ANZAC"
+is_core = true
+
+[[units]]
+unit_type = "ent_mark4"
+faction = "entente"
+col = 10
+row = 6
+name = "Batalion Mark IV"
+is_core = true
+
+[[units]]
+unit_type = "ent_armored_car"
+faction = "entente"
+col = 7
+row = 5
+name = "Zwiad Pancerny"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_heavy"
+faction = "entente"
+col = 6
+row = 7
+name = "Haubice 155mm"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_siege"
+faction = "entente"
+col = 6
+row = 11
+name = "Moździerz 280mm"
+is_core = true
+
+[[units]]
+unit_type = "ent_aa_1917"
+faction = "entente"
+col = 6
+row = 9
+name = "Bateria Plot. 1917"
+is_core = true
+
+[[units]]
+unit_type = "ent_fighter_1917"
+faction = "entente"
+col = 4
+row = 3
+name = "Eskadra Sopwith Camel"
+is_core = false
+
+[[units]]
+unit_type = "ent_bomber_1916"
+faction = "entente"
+col = 5
+row = 3
+name = "Bombowce Breguet 14"
+is_core = false
+
+[[units]]
+unit_type = "ent_storm_1917"
+faction = "entente"
+col = 10
+row = 10
+name = "4. Dywizja Kanadyjska (Aux)"
+is_core = false
+
+[[units]]
+unit_type = "ent_mark4"
+faction = "entente"
+col = 10
+row = 13
+name = "2. Batalion Mark IV (Flandria)"
+is_core = false
+
+# Enemy (German 4th Army pillbox defense)
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 17
+row = 4
+name = "Bunkry Langemarck"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 19
+row = 8
+name = "Bunkry Polygon Wood"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 17
+row = 13
+name = "Bunkry Menin"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_inf_1916"
+faction = "central"
+col = 22
+row = 10
+name = "4. Armia (Broodseinde)"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_guards"
+faction = "central"
+col = 27
+row = 6
+name = "Garnizon Passchendaele"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_inf_1916"
+faction = "central"
+col = 27
+row = 15
+name = "Odwód Gheluvelt"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_art_150"
+faction = "central"
+col = 25
+row = 4
+name = "Haubice 150mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_art_150"
+faction = "central"
+col = 25
+row = 13
+name = "Bateria Ciężka"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_flak_88"
+faction = "central"
+col = 26
+row = 2
+name = "Flak 88mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_albatros_d3"
+faction = "central"
+col = 26
+row = 0
+name = "Eskadra Albatros D.III"
+
+[[units]]
+unit_type = "ger_gotha"
+faction = "central"
+col = 27
+row = 0
+name = "Bombowiec Gotha G.V"

@@ -1,0 +1,274 @@
+id = "09_vimy"
+name = "Grzbiet Vimy i Arras"
+date = "9 IV 1917"
+location = "Grzbiet Vimy i Arras, Francja"
+briefing = "Kwiecień 1917 — „Krwawy Kwiecień” nad Arras! W śnieżnej zadymce Korpus Kanadyjski szturmuje potężnie ufortyfikowany Grzbiet Vimy, podczas gdy na niebie toczą się zacięte walki z nowymi niemieckimi Albatrosami D.III. Zdobądź Vimy, Monchy-le-Preux i Lens! Wielkie Zwycięstwo otwiera wielki atak pancerny pod Cambrai!"
+historical_note = "9–12 kwietnia 1917 r. wszystkie 4 dywizje Korpusu Kanadyjskiego zdobyły Grzbiet Vimy dzięki perfekcyjnej koordynacji wału ogniowego artylerii, map okopów i wsparcia lotniczego."
+max_turns = 23
+major_victory_turns = 17
+player_prestige = 520
+enemy_prestige = 210
+prestige_per_turn = 45
+weather = "snow"
+weather_changes = true
+next_on_major = "10b_cambrai"
+next_on_minor = "10a_passchendaele"
+
+# 34x19 operational map: Arras (SW), Vimy Ridge (central-north hills), Lens (NE), Monchy-le-Preux (SE)
+map = [
+  "..........ff..............A.......",
+  ".........ffff.........t======C====",
+  "....A.....ff..........=......C....",
+  "......................=......=....",
+  "...........hh...FF====t......=....",
+  "..........hhhh..=.....=......=....",
+  "====t======hh===t.....=..ff..=....",
+  "....=...........=.....=.ffff.=....",
+  "....=.....hh....=.....=..ff..=....",
+  "....=....hhhh...=.....=......=....",
+  "===C======hh====t=====t======t====",
+  "...C............=.....=......=....",
+  "...=.....ff.....=.....=..hh..=....",
+  "...=....ffff....=..FF.=.hhhh.=....",
+  "...=.....ff.....=.....=..hh..=....",
+  "===t============t=====t======t====",
+  "..................................",
+  "..................................",
+  "..................................",
+]
+
+[[weather_events]]
+turn = 5
+weather = "overcast"
+message = "Śnieżyca ustaje — nad Grzbietem Vimy rozpoczynają się walki myśliwców!"
+
+
+[[objectives]]
+col = 3
+row = 10
+name = "Arras (Baza)"
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 4
+row = 2
+name = "Lotnisko St-Pol"
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 16
+row = 4
+name = "Grzbiet Vimy (Wzgórze 145)"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 29
+row = 1
+name = "Lens"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+[[objectives]]
+col = 29
+row = 10
+name = "Monchy-le-Preux"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 95
+
+# Player Core slots
+[[units]]
+unit_type = "ent_storm_1917"
+faction = "entente"
+col = 8
+row = 6
+name = "1. Dywizja Kanadyjska"
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1916"
+faction = "entente"
+col = 8
+row = 9
+name = "2. Dywizja Kanadyjska"
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1916"
+faction = "entente"
+col = 8
+row = 12
+name = "3. Armia Allenby'ego"
+is_core = true
+
+[[units]]
+unit_type = "ent_mark4"
+faction = "entente"
+col = 9
+row = 10
+name = "Batalion Czołgów Mark IV"
+is_core = true
+
+[[units]]
+unit_type = "ent_armored_car"
+faction = "entente"
+col = 7
+row = 4
+name = "Zwiad Pancerny"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_heavy"
+faction = "entente"
+col = 6
+row = 7
+name = "Haubice 6-cal. (Vimy)"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_siege"
+faction = "entente"
+col = 6
+row = 11
+name = "Moździerz 280mm"
+is_core = true
+
+[[units]]
+unit_type = "ent_aa_1917"
+faction = "entente"
+col = 6
+row = 9
+name = "Bateria Plot. 1917"
+is_core = true
+
+[[units]]
+unit_type = "ent_fighter_1917"
+faction = "entente"
+col = 4
+row = 2
+name = "Eskadra Sopwith / SPAD"
+is_core = false
+
+[[units]]
+unit_type = "ent_bomber_1916"
+faction = "entente"
+col = 5
+row = 2
+name = "Bombowce Breguet 14"
+is_core = false
+
+[[units]]
+unit_type = "ent_storm_1917"
+faction = "entente"
+col = 9
+row = 7
+name = "3. Dywizja Kanadyjska (Aux)"
+is_core = false
+
+[[units]]
+unit_type = "ent_mark4"
+faction = "entente"
+col = 9
+row = 12
+name = "2. Batalion Mark IV (Arras)"
+is_core = false
+
+# Enemy (German 6th Army + Jasta 11 Red Baron!)
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 16
+row = 4
+name = "Umocnienia Vimy"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_inf_1916"
+faction = "central"
+col = 16
+row = 6
+name = "79. Dywizja Rezerwowa"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_inf_1916"
+faction = "central"
+col = 16
+row = 10
+name = "I Korpus Bawarski"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 19
+row = 13
+name = "Bunkier Monchy"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_guards"
+faction = "central"
+col = 29
+row = 1
+name = "Odwód Lens"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_inf_1916"
+faction = "central"
+col = 29
+row = 10
+name = "Garnizon Monchy-le-Preux"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_art_150"
+faction = "central"
+col = 26
+row = 2
+name = "Haubice 150mm (Lens)"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_art_150"
+faction = "central"
+col = 26
+row = 11
+name = "Haubice 150mm (Monchy)"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_flak_88"
+faction = "central"
+col = 26
+row = 5
+name = "Flak 88mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_albatros_d3"
+faction = "central"
+col = 26
+row = 0
+name = "Jasta 11 (Richthofen)"
+experience = 100
+
+[[units]]
+unit_type = "ger_gotha"
+faction = "central"
+col = 27
+row = 0
+name = "Bombowiec Gotha G.V"

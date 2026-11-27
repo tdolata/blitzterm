@@ -28,6 +28,8 @@ Turowa gra strategiczna w terminalu inspirowana klasycznym *Panzer General*, nap
    - *Bród na Isenie* → *Helmowy Jar* → opcjonalny *Szturm na Isengard* → *Obrona Osgiliath* → *Desant na Pelargir (`⚓`)* lub *Obrona Dale i Ereboru* → *Bitwa na Polach Pelennoru* → *Bitwa pod Czarną Bramą (Morannon)*.
 6. **Ekspansja — Wojna o Układ Słoneczny (2350–2354)** — `campaigns/solar_expanse/` (5–7 bitew kosmicznych hard sci-fi w stylu *The Expanse*, `theme = "space"`, 2 rozgałęzienia):
    - *Pas Asteroid (Ceres)* → *Stacja Thoth* → *Ganimedes* lub *Blokada Erosa* → *Stocznie Io* → opcjonalny *Rajd na Callisto* → *Bitwa o Bramę Pierścienia (Stacja Medina)*.
+7. **I Wojna Światowa: Front Zachodni (1914–1918)** — `campaigns/ww1_west/` (**15 dużych bitew na mapach 32–38 × 18–21**, 2 rozgałęzienia, historyczne odblokowywanie technologii `1914→1918`, lotnictwo, czołgi Mark I–V / Renault FT / Whippet / A7V, transport organiczny, operacja morsko-lądowa *Gallipoli* oraz specjalna bitwa morska *Jutlandia*):
+   - *Mons i Charleroi (1914)* → *Cud nad Marną* → *I Ypres* → *II Ypres (1915)* → *Szampania/Loos* lub *Gallipoli (`⚓`)* → *Verdun (1916)* → *Bitwa Jutlandzka (`⚓`)* → *Somma (debiut Mark I)* → *Grzbiet Vimy (1917)* → *Passchendaele* lub *Cambrai* → *Kaiserschlacht (1918)* → *Amiens* → *Linia Hindenburga i Moza-Argonny*.
 
 ## Uruchomienie
 
@@ -69,7 +71,7 @@ Dostępne flagi CLI: `--gfx` / `--pixel`, `--gfx=sixel|kitty|iterm2|halfblocks`,
 # Standardowe testy jednostkowe i walidacja wszystkich kampanii i scenariuszy
 cargo test -j8
 
-# Automatyczny playtest i raport balansu wszystkich 49 scenariuszy osobno
+# Automatyczny playtest i raport balansu wszystkich 64 scenariuszy osobno
 cargo test -j8 playtest_balance_report -- --ignored --nocapture
 
 # Symulacja całych kampanii z rozwojem Armii Rdzeniowej (HQ: uzupełnienia, ulepszenia, Overstrength, rozgałęzienia)

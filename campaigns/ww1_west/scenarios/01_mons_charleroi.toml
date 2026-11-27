@@ -1,0 +1,246 @@
+id = "01_mons_charleroi"
+name = "Bitwa pod Mons i Charleroi"
+date = "23 VIII 1914"
+location = "Kanał Mons–Condé i Sambre, Belgia"
+briefing = "Sierpień 1914. Prawe skrzydło armii niemieckiej (1. Armia von Klucka) runęło przez Belgię na Kanał Mons–Condé i Sambre. Brytyjski Korpus Ekspedycyjny (BEF) oraz francuska 5. Armia muszą powstrzymać pierwsze uderzenie i utrzymać lub odbić kluczowe przeprawy na linii Mons–Charleroi–Maubeuge!"
+historical_note = "23 sierpnia 1914 r. brytyjska piechota zawodowa BEF pod Mons otworzyła tak szybki i celny ogień karabinowy („Mad Minute”), że Niemcy sądzili, iż natrafili na dywizję karabinów maszynowych."
+max_turns = 20
+major_victory_turns = 15
+player_prestige = 360
+enemy_prestige = 140
+prestige_per_turn = 35
+weather = "clear"
+weather_changes = true
+next_on_major = "02_marne"
+next_on_minor = "02_marne"
+
+# 32x18 operational map: Mons-Condé Canal (r), Mons (C), Charleroi (C), Maubeuge (F), Sambre river
+map = [
+  "....ff......====......ff........",
+  "...fff.....=t...=....fff...hh...",
+  "....f.....=......=...ff...hhhh..",
+  ".........=........=........hh...",
+  "========B==========B============",
+  "rrrrrrrrBrrrrrrrrrrBrrrrrrrrrrrr",
+  ".....t..=....C.....=.....C......",
+  "........=....=.....=.....=......",
+  "...ff...=....=.....=.....=..ff..",
+  "..ffff..======.....=======.ffff.",
+  "...ff......=..........=.....ff..",
+  "...........=..hh......=.........",
+  "....t......=.hhhh.....=....t....",
+  "....=......=..hh......=....=....",
+  "....========..ff......======....",
+  "........=....ffff....=..........",
+  "........=.....FF.....=..........",
+  "........==============..........",
+]
+
+[[objectives]]
+col = 13
+row = 6
+name = "Mons"
+owner = "entente"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 60
+
+[[objectives]]
+col = 25
+row = 6
+name = "Charleroi"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 75
+
+[[objectives]]
+col = 12
+row = 1
+name = "Soignies"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 75
+
+[[objectives]]
+col = 14
+row = 16
+name = "Twierdza Maubeuge"
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+# Player Core Army (1914 BEF + French 5th Army)
+[[units]]
+unit_type = "ent_inf_1914"
+faction = "entente"
+col = 8
+row = 6
+name = "4. Pułk Royal Fusiliers"
+experience = 50
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1914"
+faction = "entente"
+col = 13
+row = 6
+name = "3. Dywizja BEF (Mons)"
+experience = 50
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "ent_guards_1914"
+faction = "entente"
+col = 16
+row = 7
+name = "1. Brygada Gwardii"
+experience = 80
+entrenchment = 1
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1914"
+faction = "entente"
+col = 19
+row = 6
+name = "5. Armia Francuska"
+experience = 40
+entrenchment = 1
+is_core = true
+
+[[units]]
+unit_type = "ent_recon_1914"
+faction = "entente"
+col = 10
+row = 7
+name = "Zwiad Rowerowy BEF"
+is_core = true
+
+[[units]]
+unit_type = "ent_cav_1914"
+faction = "entente"
+col = 22
+row = 9
+name = "Kawaleria Allenby'ego"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_75"
+faction = "entente"
+col = 12
+row = 8
+name = "Bateria Królewska 18-pdr"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_75"
+faction = "entente"
+col = 18
+row = 8
+name = "Artyleria 75mm (5. Armia)"
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1914"
+faction = "entente"
+col = 14
+row = 16
+name = "Garnizon Maubeuge"
+is_core = false
+entrenchment = 3
+
+[[units]]
+unit_type = "ent_inf_1914"
+faction = "entente"
+col = 15
+row = 6
+name = "5. Dywizja BEF (Kanał)"
+is_core = false
+entrenchment = 2
+
+# Enemy (German 1st & 2nd Army vanguard)
+[[units]]
+unit_type = "ger_inf_1914"
+faction = "central"
+col = 8
+row = 3
+name = "III Korpus (von Kluck)"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_inf_1914"
+faction = "central"
+col = 13
+row = 3
+name = "IV Korpus Pruski"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_inf_1914"
+faction = "central"
+col = 19
+row = 3
+name = "IX Korpus (Sambre)"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_inf_1914"
+faction = "central"
+col = 25
+row = 6
+name = "2. Armia von Bülowa"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_jaeger"
+faction = "central"
+col = 22
+row = 4
+name = "Jägerzy Hanowerscy"
+
+[[units]]
+unit_type = "ger_uhlan"
+faction = "central"
+col = 16
+row = 2
+name = "Ułani von Marwitza"
+
+[[units]]
+unit_type = "ger_art_77"
+faction = "central"
+col = 13
+row = 1
+name = "Bateria 77mm (Soignies)"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_art_77"
+faction = "central"
+col = 25
+row = 4
+name = "Artyleria 2. Armii"
+
+[[units]]
+unit_type = "ger_inf_1914"
+faction = "central"
+col = 12
+row = 1
+name = "Odwód Soignies"
+entrenchment = 2
+
+[[reinforcements]]
+turn = 4
+unit_type = "ent_inf_1914"
+faction = "entente"
+col = 14
+row = 15
+name = "2. Dywizja BEF (Odsiecz)"
+transport = "ent_truck"
+embarked = true
+is_core = false
+message = "Odsiecz 2. Dywizji BEF nadciąga z Maubeuge na ciężarówkach!"

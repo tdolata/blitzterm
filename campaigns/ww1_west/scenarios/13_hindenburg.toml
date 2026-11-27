@@ -1,0 +1,307 @@
+id = "13_hindenburg"
+name = "Linia Hindenburga i Moza-Argonny"
+date = "29 IX 1918"
+location = "Kanał St-Quentin i Las Argoński, Francja"
+briefing = "Jesień 1918 — Wielki Finał I Wojny Światowej! Przed Tobą ostatni, najpotężniejszy bastion Cesarstwa Niemieckiego: Linia Hindenburga oparta o Kanał St-Quentin, betonowe twierdze, działa 420mm, czołgi A7V oraz elitarne eskadry Fokker D.VII! Rzuć do boju całą zahartowaną Armię Rdzeniową i zdobądź St-Quentin, Le Catelet, Montfaucon oraz Sedan, by zakończyć Wielką Wojnę!"
+historical_note = "29 września 1918 r. przełamanie Linii Hindenburga nad Kanałem St-Quentin oraz ofensywa Moza-Argonny złamały niemiecki opór i doprowadziły do zawieszenia broni 11 listopada 1918 r."
+max_turns = 26
+major_victory_turns = 20
+player_prestige = 700
+enemy_prestige = 290
+prestige_per_turn = 55
+weather = "rain"
+weather_changes = true
+
+# 38x21 grand finale map: Allied staging (west), St-Quentin Canal (r/B), Hindenburg forts (FF), Argonne Forest, St-Quentin, Le Catelet, Sedan
+map = [
+  "....ff................rr.......A......",
+  "...ffff...............r...............",
+  "....ff......t=========B=========C=====",
+  "....A.......=....FF...r.........C.....",
+  "............=.........r...hh....=.....",
+  "===C========t=========r..hhhh...=.....",
+  "...C........=.........r...hh....=.....",
+  "...=........=....FF...B=========t=====",
+  "...=..ff....=.........r.........=.....",
+  "...=.ffff===t=========r...FF....=..C..",
+  "...=..ff....=.........r.........t==C..",
+  "...=........=....FF...B=========t=====",
+  "...=........=.........r.........=.....",
+  "===t========t=========r...ff....=.....",
+  "............=.........r..ffff...=.....",
+  ".....hh.....=....FF...r...ff....=.....",
+  "....hhhh====t=========B=========C=====",
+  ".....hh...............r.........C.....",
+  "......................r...............",
+  "......................r...............",
+  "......................r...............",
+]
+
+[[weather_events]]
+turn = 4
+weather = "overcast"
+message = "Jesienny deszcz ustaje — wojska pancerne i lotnictwo włączają się do przełamania!"
+
+[[weather_events]]
+turn = 9
+weather = "clear"
+message = "Czyste niebo nad Linią Hindenburga — czas na ostateczne uderzenie!"
+
+
+[[objectives]]
+col = 3
+row = 5
+name = "Kwatera Marsz. Focha"
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 50
+
+[[objectives]]
+col = 4
+row = 3
+name = "Lotnisko Główne Ententy"
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 32
+row = 2
+name = "Le Catelet"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 120
+
+[[objectives]]
+col = 35
+row = 9
+name = "St-Quentin"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+[[objectives]]
+col = 32
+row = 16
+name = "Sedan (Moza-Argonny)"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+# Player Core slots
+[[units]]
+unit_type = "ent_storm_1917"
+faction = "entente"
+col = 7
+row = 5
+name = "4. Armia Rawlinsona"
+is_core = true
+
+[[units]]
+unit_type = "ent_storm_1917"
+faction = "entente"
+col = 7
+row = 9
+name = "Korpus Australijsko-Amerykański"
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1918"
+faction = "entente"
+col = 7
+row = 13
+name = "1. Armia Francuska"
+is_core = true
+
+[[units]]
+unit_type = "ent_mark5"
+faction = "entente"
+col = 9
+row = 5
+name = "Batalion Mark V (Kanał)"
+is_core = true
+
+[[units]]
+unit_type = "ent_whippet"
+faction = "entente"
+col = 9
+row = 9
+name = "Brygada Whippet"
+is_core = true
+
+[[units]]
+unit_type = "ent_ft17"
+faction = "entente"
+col = 9
+row = 13
+name = "Brygada Renault FT"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_siege"
+faction = "entente"
+col = 5
+row = 7
+name = "Moździerze 280mm"
+is_core = true
+
+[[units]]
+unit_type = "ent_aa_1917"
+faction = "entente"
+col = 5
+row = 4
+name = "Obrona Plot. 1917"
+is_core = true
+
+# Auxiliary Combined Arms Finale Forces
+[[units]]
+unit_type = "ent_fighter_1918"
+faction = "entente"
+col = 4
+row = 3
+name = "Skrzydło RAF S.E.5a"
+is_core = false
+
+[[units]]
+unit_type = "ent_bomber_1918"
+faction = "entente"
+col = 5
+row = 3
+name = "Dywizjon Handley Page"
+is_core = false
+
+[[units]]
+unit_type = "ent_inf_1918"
+faction = "entente"
+col = 6
+row = 16
+name = "1. Armia USA (Pershing)"
+transport = "ent_truck"
+embarked = true
+is_core = false
+
+# Enemy (German Hindenburg Line — Final Stand)
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 17
+row = 3
+name = "Linia Zygfryda (Płn.)"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 17
+row = 7
+name = "Linia Zygfryda (Centrum)"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 17
+row = 11
+name = "Umocnienia Bellenglise"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 17
+row = 15
+name = "Bunkry Lasu Argońskiego"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_stosstruppen"
+faction = "central"
+col = 26
+row = 9
+name = "Odwód Szturmowy"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_a7v"
+faction = "central"
+col = 28
+row = 7
+name = "Ciężkie Czołgi A7V"
+
+[[units]]
+unit_type = "ger_guards"
+faction = "central"
+col = 32
+row = 2
+name = "Pruska Gwardia (Le Catelet)"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_stosstruppen"
+faction = "central"
+col = 35
+row = 9
+name = "Sztab St-Quentin"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_inf_1916"
+faction = "central"
+col = 32
+row = 16
+name = "Armia Moza-Argonny (Sedan)"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_dicke_bertha"
+faction = "central"
+col = 30
+row = 10
+name = "Gruba Berta 420mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_art_150"
+faction = "central"
+col = 29
+row = 3
+name = "Haubice 150mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_flak_88"
+faction = "central"
+col = 30
+row = 5
+name = "Flak 88mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_fokker_d7"
+faction = "central"
+col = 31
+row = 0
+name = "Eskadra Fokker D.VII"
+experience = 120
+
+[[units]]
+unit_type = "ger_gotha"
+faction = "central"
+col = 32
+row = 0
+name = "Bombowce Gotha G.V"
+
+[[reinforcements]]
+turn = 6
+unit_type = "ent_mark5"
+faction = "entente"
+col = 5
+row = 11
+name = "301. Batalion Czołgów (USA/UK)"
+is_core = false
+message = "Posiłki pancerne 301. Batalionu Mark V wchodzą do przełamania Linii Hindenburga!"

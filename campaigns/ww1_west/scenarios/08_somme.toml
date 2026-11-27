@@ -1,0 +1,273 @@
+id = "08_somme"
+name = "Bitwa nad Sommą (Flers-Courcelette)"
+date = "15 IX 1916"
+location = "Dolina Sommy — Flers, Thiepval i Bapaume, Francja"
+briefing = "Wrzesień 1916! Po miesiącach krwawych walk nad Sommą na pole bitwy wjeżdża tajna broń Ententy: pierwsze w historii czołgi ciężkie Mark I! Twoja Armia Rdzeniowa wraca do walki — użyj czołgów, ciężkich moździerzy i bombowców Breguet 14, by zdobyć Thiepval, Flers i Bapaume!"
+historical_note = "15 września 1916 r. pod Flers-Courcelette po raz pierwszy w dziejach wojen użyto czołgów (brytyjskie Mark I). Zaskoczona niemiecka piechota porzuciła okopy przed nieznanymi „stalowymi potworami”."
+max_turns = 24
+major_victory_turns = 18
+player_prestige = 510
+enemy_prestige = 200
+prestige_per_turn = 45
+weather = "overcast"
+weather_changes = true
+next_on_major = "09_vimy"
+next_on_minor = "09_vimy"
+
+# 36x20 operational map: Albert (west), Somme river (south), Thiepval ridge, Flers, Delville Wood, Bapaume
+map = [
+  "....ff.............hh........A......",
+  "...ffff...........hhhh..............",
+  "....ff.....t=======hh========C======",
+  "...........=.................C......",
+  "....A......=....FF....ff.....=......",
+  "...........=....hh...ffff....=......",
+  "===C=======t===hhhh===ff=====t======",
+  "...C.......=....hh...........=......",
+  "...=.......=..........FF.....=..hh..",
+  "...=..ff...=....t============t.hhhh.",
+  "...=.ffff..=....=............=..hh..",
+  "...=..ff...=====t=====FF=====t======",
+  "...=............=............=......",
+  "...=....hh......=.....ff.....=......",
+  "...=...hhhh.....=....ffff....=......",
+  "===t====hh======t=====ff=====t======",
+  "................=............=......",
+  "rrrrrrrrrrrrrrrBrrrrrrrrrrrrBrrrrrrr",
+  "...............=............=.......",
+  "...............==============.......",
+]
+
+[[weather_events]]
+turn = 8
+weather = "mud"
+message = "Jesienne deszcze zamieniają leje nad Sommą w morze błota!"
+
+[[weather_events]]
+turn = 14
+weather = "overcast"
+message = "Grunt nad Sommą lekko przesycha — ruszaj na Bapaume!"
+
+
+[[objectives]]
+col = 3
+row = 6
+name = "Albert (Baza BEF)"
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 4
+row = 4
+name = "Lotnisko Amiens-Płn."
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 16
+row = 4
+name = "Grzbiet Thiepval"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+[[objectives]]
+col = 29
+row = 9
+name = "Flers-Courcelette"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 95
+
+[[objectives]]
+col = 29
+row = 2
+name = "Bapaume"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 110
+
+# Player Core slots
+[[units]]
+unit_type = "ent_inf_1916"
+faction = "entente"
+col = 8
+row = 6
+name = "41. Dywizja (Flers)"
+is_core = true
+
+[[units]]
+unit_type = "ent_guards_1914"
+faction = "entente"
+col = 8
+row = 9
+name = "Dywizja Gwardii"
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1916"
+faction = "entente"
+col = 8
+row = 12
+name = "Dywizja Nowozelandzka"
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1916"
+faction = "entente"
+col = 10
+row = 15
+name = "6. Armia Francuska (Somma)"
+is_core = true
+
+[[units]]
+unit_type = "ent_armored_car"
+faction = "entente"
+col = 9
+row = 5
+name = "Zwiad Pancerny"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_75"
+faction = "entente"
+col = 6
+row = 7
+name = "Bateria Polowa"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_siege"
+faction = "entente"
+col = 6
+row = 10
+name = "Moździerz 280mm"
+is_core = true
+
+[[units]]
+unit_type = "ent_aa_1915"
+faction = "entente"
+col = 6
+row = 5
+name = "Bateria Plot."
+is_core = true
+
+# Historic Debut of Mark I Tanks (Aux) + Air support!
+[[units]]
+unit_type = "ent_mark1"
+faction = "entente"
+col = 10
+row = 6
+name = "Kompania Czołgów Mark I (D-1)"
+is_core = false
+
+[[units]]
+unit_type = "ent_mark1"
+faction = "entente"
+col = 10
+row = 9
+name = "Kompania Czołgów Mark I (C-2)"
+is_core = false
+
+[[units]]
+unit_type = "ent_fighter_1915"
+faction = "entente"
+col = 4
+row = 4
+name = "Eskadra RFC (Somma)"
+is_core = false
+
+[[units]]
+unit_type = "ent_bomber_1916"
+faction = "entente"
+col = 5
+row = 4
+name = "Bombowce Breguet 14"
+is_core = false
+
+# Enemy (German 1st & 2nd Armies)
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 16
+row = 4
+name = "Twierdza Thiepval"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_inf_1916"
+faction = "central"
+col = 17
+row = 6
+name = "26. Dywizja Rezerwowa"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 22
+row = 8
+name = "Linia Switch (Delville)"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_inf_1916"
+faction = "central"
+col = 22
+row = 11
+name = "IV Korpus (Południe)"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_guards"
+faction = "central"
+col = 29
+row = 9
+name = "Dywizja Bawarska (Flers)"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_inf_1916"
+faction = "central"
+col = 29
+row = 2
+name = "Garnizon Bapaume"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_art_150"
+faction = "central"
+col = 26
+row = 3
+name = "Haubice 150mm (Bapaume)"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_art_150"
+faction = "central"
+col = 26
+row = 10
+name = "Haubice 150mm (Flers)"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_flak_88"
+faction = "central"
+col = 27
+row = 5
+name = "Flak 88mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_fokker_e3"
+faction = "central"
+col = 29
+row = 0
+name = "Jasta 2 (Boelcke)"

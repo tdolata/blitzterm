@@ -1,0 +1,34 @@
+id = "ww1_west"
+name = "I Wojna Światowa: Front Zachodni"
+era = "Wielka Wojna (1914–1918)"
+years = "1914–1918"
+description = "Wielka kampania Ententy od wojny manewrowej nad Marną (1914), przez piekło Verdun, Gallipoli, Bitwę Jutlandzką i debiut czołgów nad Sommą (1916), aż po Cambrai, Kaiserschlacht, Amiens i przełamanie Linii Hindenburga (1918). Historyczny rozwój technologii rok po roku!"
+scenarios = [
+  "01_mons_charleroi.toml",
+  "02_marne.toml",
+  "03_ypres1.toml",
+  "04_ypres2.toml",
+  "05a_champagne.toml",
+  "05b_gallipoli.toml",
+  "06_verdun.toml",
+  "07_jutland.toml",
+  "08_somme.toml",
+  "09_vimy.toml",
+  "10a_passchendaele.toml",
+  "10b_cambrai.toml",
+  "11_kaiserschlacht.toml",
+  "12_amiens.toml",
+  "13_hindenburg.toml",
+]
+
+[player_faction]
+id = "entente"
+name = "Ententa (Francja / Wlk. Brytania)"
+short = "ENT"
+color = "blue"
+
+[enemy_faction]
+id = "central"
+name = "Cesarstwo Niemieckie"
+short = "GER"
+color = "red"

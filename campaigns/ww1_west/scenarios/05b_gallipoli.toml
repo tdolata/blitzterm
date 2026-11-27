@@ -1,0 +1,270 @@
+id = "05b_gallipoli"
+name = "Desant na Gallipoli (Dardanele)"
+date = "25 IV 1915"
+location = "Półwysep Gallipoli i Cieśnina Dardanele"
+briefing = "Kwiecień 1915! Ekspedycja śródziemnomorska Ententy uderza na Półwysep Gallipoli, by otworzyć Cieśninę Dardanele. Współdziałaj flotą Royal Navy (drednoty i krążowniki liniowe ⚓), aby uciszyć baterie nadbrzeżne, i poprowadź natarcie ANZAC oraz dywizji brytyjsko-francuskich przez grzbiet Sari Bair na Krithię i Kilid Bahr!"
+historical_note = "25 kwietnia 1915 r. żołnierze ANZAC i 29. Dywizji wylądowali na plażach Gallipoli pod osłoną pancerników HMS Queen Elizabeth, Agamemnon i francuskiego Bouvet."
+max_turns = 19
+major_victory_turns = 14
+player_prestige = 360
+enemy_prestige = 250
+prestige_per_turn = 40
+weather = "clear"
+weather_changes = true
+next_on_major = "06_verdun"
+next_on_minor = "06_verdun"
+
+# 34x20 operational map: Aegean Sea (west ~), Gallipoli peninsula (hills/cliffs/towns), Dardanelles Strait (east ~)
+map = [
+  "~~~~~~~~~~~~~....hh..ff..~~~~~....",
+  "~~~~~~~~~~~~....hhhh.ff..~~~~~....",
+  "~~~~~~~~~~~..A...hh..=...~~~~~....",
+  "~~~~~~~~~~.......===t=....~~~~....",
+  "~~~~~~~~~....hh..=........~~~~....",
+  "~~~~~~~~....hhhh.=...FF...~~~~....",
+  "~~~~~~~..t===hh==t========~~~~....",
+  "~~~~~~~..=.......=........~~~~....",
+  "~~~~~~~..=..hh...=..hh....~~~~....",
+  "~~~~~~~..=.hhhh..=.hhhh...~~~~....",
+  "~~~~~~~..=..hh...=..hh....~~~~....",
+  "~~~~~~~..===t====t========~~~~....",
+  "~~~~~~~.....=....=........~~~~....",
+  "~~~~~~~.ff..=....=..FF....~~~~....",
+  "~~~~~~~ffff.=....=..C.....~~~~....",
+  "~~~~~~~.ff..=====t==C.....~~~~....",
+  "~~~~~~~~.........=........~~~~....",
+  "~~~~~~~~~..t=====t........~~~~....",
+  "~~~~~~~~~~~...............~~~~....",
+  "~~~~~~~~~~~~~~~..........~~~~~....",
+]
+
+[[objectives]]
+col = 9
+row = 6
+name = "Plaża ANZAC (Baza)"
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 11
+row = 17
+name = "Przylądek Helles"
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 17
+row = 6
+name = "Chunuk Bair (Sari Bair)"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 85
+
+[[objectives]]
+col = 17
+row = 11
+name = "Krithia (Achi Baba)"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 85
+
+[[objectives]]
+col = 20
+row = 14
+name = "Twierdza Kilid Bahr"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+# Player Core slots
+[[units]]
+unit_type = "ent_guards_1914"
+faction = "entente"
+col = 9
+row = 6
+name = "Korpus ANZAC"
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1914"
+faction = "entente"
+col = 9
+row = 8
+name = "29. Dywizja Brytyjska"
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1914"
+faction = "entente"
+col = 9
+row = 10
+name = "Korpus Francuski (Helles)"
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1914"
+faction = "entente"
+col = 11
+row = 17
+name = "Dywizja Królewskiej Marynarki"
+is_core = true
+
+[[units]]
+unit_type = "ent_recon_1914"
+faction = "entente"
+col = 11
+row = 7
+name = "Zwiad ANZAC"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_75"
+faction = "entente"
+col = 9
+row = 12
+name = "Artyleria Desantowa"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_heavy"
+faction = "entente"
+col = 11
+row = 15
+name = "Haubice Helles"
+is_core = true
+
+[[units]]
+unit_type = "ent_aa_1915"
+faction = "entente"
+col = 10
+row = 11
+name = "Bateria Plot. (Helles)"
+is_core = true
+
+# Auxiliary Royal Navy Support Squadron!
+[[units]]
+unit_type = "ent_dreadnought"
+faction = "entente"
+col = 5
+row = 8
+name = "HMS Queen Elizabeth"
+is_core = false
+
+[[units]]
+unit_type = "ent_battlecruiser"
+faction = "entente"
+col = 5
+row = 13
+name = "HMS Inflexible"
+is_core = false
+
+[[units]]
+unit_type = "ent_destroyer"
+faction = "entente"
+col = 6
+row = 5
+name = "HMS Beagle (Niszczyciel)"
+is_core = false
+
+[[units]]
+unit_type = "ent_seaplane_tender"
+faction = "entente"
+col = 3
+row = 10
+name = "HMS Ark Royal (Tender)"
+is_core = false
+
+[[units]]
+unit_type = "ent_seaplane"
+faction = "entente"
+col = 3
+row = 10
+name = "Wodnosamoloty Short 184"
+is_core = false
+
+# Enemy (Ottoman/German 5th Army — Liman von Sanders & Mustafa Kemal)
+[[units]]
+unit_type = "ger_guards"
+faction = "central"
+col = 17
+row = 6
+name = "19. Dywizja (Mustafa Kemal)"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_inf_1914"
+faction = "central"
+col = 17
+row = 11
+name = "9. Dywizja (Achi Baba)"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_inf_1914"
+faction = "central"
+col = 20
+row = 14
+name = "Garnizon Kilid Bahr"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_inf_1914"
+faction = "central"
+col = 17
+row = 3
+name = "Odwód Suvla"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_jaeger"
+faction = "central"
+col = 15
+row = 9
+name = "Strzelcy Górscy"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 21
+row = 5
+name = "Umocnienia Sari Bair"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_coastal_fort"
+faction = "central"
+col = 20
+row = 13
+name = "Bateria Cieśniny Dardanele"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_art_150"
+faction = "central"
+col = 22
+row = 9
+name = "Haubice 150mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_art_77"
+faction = "central"
+col = 22
+row = 15
+name = "Bateria Kruppa 77mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_fokker_e3"
+faction = "central"
+col = 13
+row = 2
+name = "Eskadra Dardanele"

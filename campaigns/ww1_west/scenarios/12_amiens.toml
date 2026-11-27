@@ -1,0 +1,277 @@
+id = "12_amiens"
+name = "Bitwa pod Amiens"
+date = "8 VIII 1918"
+location = "Równina Santerre — Amiens do Roye i Chaulnes, Francja"
+briefing = "8 sierpnia 1918 — „Czarny dzień armii niemieckiej”! Ententa przechodzi do wielkiej kontrofensywy połączonych rodzajów broni: czołgi ciężkie Mark V, szybkie Whippety, lekkie Renault FT, szturmowcy kanadyjsko-australijscy oraz potężne lotnictwo RAF/Aéronautique Militaire! Przebij front pod Harbonnières i zajmij Chaulnes, Roye oraz Montdidier!"
+historical_note = "8 sierpnia 1918 r. pod Amiens ponad 500 czołgów i 2000 samolotów Ententy rozbiło niemiecką 2. Armię na głębokość 12 km pierwszego dnia. Gen. Ludendorff nazwał ten dzień „czarnym dniem armii niemieckiej”."
+max_turns = 24
+major_victory_turns = 18
+player_prestige = 620
+enemy_prestige = 260
+prestige_per_turn = 50
+weather = "overcast"
+weather_changes = true
+next_on_major = "13_hindenburg"
+next_on_minor = "13_hindenburg"
+
+# 38x20 operational map: Amiens (west), Somme river (north), Harbonnières, Chaulnes, Roye, Montdidier
+map = [
+  "rrrrrrBrrrrrrrrrrrrrBrrrrrrrrrrArrrrrr",
+  "......=.............=.................",
+  "....A.=.....ff......=.....hh..........",
+  "......=....ffff.....=....hhhh.........",
+  "===C==t=====ff======t=====hh====C=====",
+  "...C..=.............=...........C.....",
+  "...=..=.....FF......=...........=.....",
+  "...=..=.............=....ff.....=.....",
+  "...=..======t=======t===ffff====t=====",
+  "...=........=.......=....ff.....=.....",
+  "...=..hh....=.......=...........=.....",
+  "...=.hhhh...=..FF...=....hh.....=.....",
+  "===t==hh====t=======t===hhhh====C=====",
+  "............=.......=....hh.....C.....",
+  ".....ff.....=.......=...........=.....",
+  "....ffff....=.......=....FF.....=.....",
+  "=====ff=====t=======t===========t=====",
+  "............=.......=.................",
+  "............=========.................",
+  "......................................",
+]
+
+[[weather_events]]
+turn = 4
+weather = "clear"
+message = "Słońce przebija mgłę nad Pikardią — pełne wsparcie lotnicze nad polem bitwy!"
+
+
+[[objectives]]
+col = 3
+row = 4
+name = "Amiens (Baza)"
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 4
+row = 2
+name = "Lotnisko RAF (Amiens)"
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 20
+row = 8
+name = "Harbonnières"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 95
+
+[[objectives]]
+col = 32
+row = 4
+name = "Chaulnes"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 115
+
+[[objectives]]
+col = 32
+row = 12
+name = "Roye"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 115
+
+# Player Core slots
+[[units]]
+unit_type = "ent_storm_1917"
+faction = "entente"
+col = 8
+row = 4
+name = "Korpus Australijski (Monash)"
+is_core = true
+
+[[units]]
+unit_type = "ent_storm_1917"
+faction = "entente"
+col = 8
+row = 8
+name = "Korpus Kanadyjski (Currie)"
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1918"
+faction = "entente"
+col = 8
+row = 12
+name = "1. Armia Francuska"
+is_core = true
+
+[[units]]
+unit_type = "ent_mark5"
+faction = "entente"
+col = 9
+row = 5
+name = "4. Brygada Mark V"
+is_core = true
+
+[[units]]
+unit_type = "ent_whippet"
+faction = "entente"
+col = 9
+row = 9
+name = "3. Brygada Whippet"
+is_core = true
+
+[[units]]
+unit_type = "ent_ft17"
+faction = "entente"
+col = 9
+row = 13
+name = "Pułk Renault FT"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_siege"
+faction = "entente"
+col = 6
+row = 6
+name = "Moździerze 280mm"
+is_core = true
+
+[[units]]
+unit_type = "ent_aa_1917"
+faction = "entente"
+col = 6
+row = 4
+name = "Bateria Plot. 1917"
+is_core = true
+
+# Auxiliary Combined Arms Support
+[[units]]
+unit_type = "ent_fighter_1918"
+faction = "entente"
+col = 4
+row = 2
+name = "Skrzydło RAF S.E.5a"
+is_core = false
+
+[[units]]
+unit_type = "ent_bomber_1918"
+faction = "entente"
+col = 5
+row = 2
+name = "Dywizjon Handley Page"
+is_core = false
+
+[[units]]
+unit_type = "ent_inf_1918"
+faction = "entente"
+col = 6
+row = 16
+name = "Dywizja Zmotoryzowana"
+transport = "ent_truck"
+embarked = true
+is_core = false
+
+# Enemy (German 2nd & 18th Armies)
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 12
+row = 6
+name = "Pozycja Przednia (Płn.)"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 15
+row = 11
+name = "Pozycja Przednia (Płd.)"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_inf_1916"
+faction = "central"
+col = 15
+row = 4
+name = "41. Dywizja Piechoty"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_stosstruppen"
+faction = "central"
+col = 20
+row = 8
+name = "Odwód Harbonnières"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_a7v"
+faction = "central"
+col = 25
+row = 8
+name = "Czołgi A7V (Odwód)"
+
+[[units]]
+unit_type = "ger_guards"
+faction = "central"
+col = 32
+row = 4
+name = "Garnizon Chaulnes"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_stosstruppen"
+faction = "central"
+col = 32
+row = 12
+name = "Garnizon Roye"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_art_150"
+faction = "central"
+col = 29
+row = 5
+name = "Haubice 150mm (Chaulnes)"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_art_150"
+faction = "central"
+col = 29
+row = 13
+name = "Haubice 150mm (Roye)"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_flak_88"
+faction = "central"
+col = 30
+row = 8
+name = "Flak 88mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_fokker_d7"
+faction = "central"
+col = 31
+row = 0
+name = "Eskadra Fokker D.VII"
+experience = 100
+
+[[units]]
+unit_type = "ger_gotha"
+faction = "central"
+col = 32
+row = 0
+name = "Bombowce Gotha G.V"

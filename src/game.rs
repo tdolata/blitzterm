@@ -148,6 +148,8 @@ pub struct SavedBattleState {
     pub deployment_phase: bool,
     #[serde(default)]
     pub deployment_hexes: Vec<Hex>,
+    #[serde(default)]
+    pub preserved_core: Vec<CoreUnit>,
 }
 
 pub struct GameState {
@@ -159,6 +161,7 @@ pub struct GameState {
     pub terrain: Vec<Vec<TerrainType>>,
     pub objectives: HashMap<Hex, Objective>,
     pub units: Vec<Unit>,
+    pub preserved_core: Vec<CoreUnit>,
     pub next_unit_id: u32,
     pub turn: u32,
     pub max_turns: u32,
@@ -236,7 +239,12 @@ impl GameState {
         let mut units = Vec::new();
         let mut next_unit_id = 1;
 
-        let use_core = core_army.map(|c| !c.is_empty()).unwrap_or(false);
+        let use_core = scenario.deploy_core_army && core_army.map(|c| !c.is_empty()).unwrap_or(false);
+        let preserved_core = if !scenario.deploy_core_army {
+            core_army.map(|c| c.to_vec()).unwrap_or_default()
+        } else {
+            Vec::new()
+        };
         let mut player_slots: Vec<Hex> = Vec::new();
 
         for u in &scenario.units {
@@ -289,8 +297,8 @@ impl GameState {
         }
 
         // Deploy carried-over Core Army units onto player slots (and nearby free hexes if core is larger)
-        if let Some(core) = core_army {
-            if !core.is_empty() {
+        if use_core {
+            if let Some(core) = core_army {
                 let mut occupied: HashSet<Hex> = units.iter().map(|u| u.pos).collect();
                 let anchor = player_slots
                     .first()
@@ -422,6 +430,7 @@ impl GameState {
             terrain,
             objectives,
             units,
+            preserved_core,
             next_unit_id,
             turn: 1,
             max_turns,
@@ -832,12 +841,13 @@ impl GameState {
         base.max(tr)
     }
 
-    /// Available organic transport types for `side`.
+    /// Available organic transport types for `side` (filtered by scenario year).
     pub fn available_transports(&self, side: Side) -> Vec<&UnitType> {
         let faction_id = match side {
             Side::Player => &self.campaign.meta.player_faction.id,
             Side::Enemy => &self.campaign.meta.enemy_faction.id,
         };
+        let year = self.scenario.year();
         self.campaign
             .unit_list
             .iter()
@@ -845,6 +855,7 @@ impl GameState {
                 ut.is_transport()
                     && ut.cost > 0
                     && (ut.faction == *faction_id || ut.faction == "any")
+                    && ut.is_available_in_year(year)
             })
             .collect()
     }
@@ -2005,16 +2016,22 @@ impl GameState {
             .collect()
     }
 
-    /// Returns purchasable unit types for `side`.
+    /// Returns purchasable unit types for `side` (filtered by scenario year).
     pub fn purchasable_units(&self, side: Side) -> Vec<&UnitType> {
         let faction_id = match side {
             Side::Player => &self.campaign.meta.player_faction.id,
             Side::Enemy => &self.campaign.meta.enemy_faction.id,
         };
+        let year = self.scenario.year();
         self.campaign
             .unit_list
             .iter()
-            .filter(|ut| (ut.faction == *faction_id || ut.faction == "any") && ut.cost > 0 && !ut.is_transport())
+            .filter(|ut| {
+                (ut.faction == *faction_id || ut.faction == "any")
+                    && ut.cost > 0
+                    && !ut.is_transport()
+                    && ut.is_available_in_year(year)
+            })
             .collect()
     }
 
@@ -2124,7 +2141,12 @@ impl GameState {
     }
 
     /// Extracts surviving player CORE units to carry over into the Campaign HQ / next battle.
+    /// In special auxiliary-only battles (`deploy_core_army == false`, e.g. pure naval battles),
+    /// returns the resting land Core Army preserved intact.
     pub fn extract_core_army(&self) -> Vec<CoreUnit> {
+        if !self.scenario.deploy_core_army {
+            return self.preserved_core.clone();
+        }
         self.units
             .iter()
             .filter(|u| u.side == Side::Player && u.is_core && u.strength > 0)
@@ -2216,11 +2238,15 @@ impl GameState {
             return Vec::new();
         };
         let from = self.unit_type(&u.type_id);
+        let year = self.scenario.year();
         let mut opts: Vec<(String, i32)> = from
             .upgrades_to
             .iter()
             .filter_map(|tid| {
                 let to = self.campaign.unit_types.get(tid)?;
+                if !to.is_available_in_year(year) {
+                    return None;
+                }
                 Some((tid.clone(), upgrade_cost(from, to)))
             })
             .collect();
@@ -2339,6 +2365,7 @@ impl GameState {
             next_weather: self.next_weather,
             deployment_phase: self.deployment_phase,
             deployment_hexes,
+            preserved_core: self.preserved_core.clone(),
         }
     }
 
@@ -2382,6 +2409,7 @@ impl GameState {
             terrain,
             objectives,
             units: saved.units,
+            preserved_core: saved.preserved_core,
             next_unit_id: saved.next_unit_id,
             turn: saved.turn,
             max_turns,
@@ -2750,7 +2778,7 @@ mod tests {
                     );
                 }
 
-                let mut occupied = HashSet::new();
+                let mut occupied: HashSet<(Hex, bool)> = HashSet::new();
                 for u in &state.units {
                     assert!(
                         state.in_bounds(u.pos),
@@ -2772,9 +2800,10 @@ mod tests {
                         sc.id
                     );
                     assert!(
-                        occupied.insert(u.pos),
-                        "overlapping unit at {:?} in {}",
+                        occupied.insert((u.pos, ut.is_air())),
+                        "overlapping unit at {:?} (air={}) in {}",
                         u.pos,
+                        ut.is_air(),
                         sc.id
                     );
                 }
@@ -3564,6 +3593,7 @@ mod tests {
             aura_bonus: 0,
             is_carrier,
             carrier_capable,
+            available_from_year: None,
             sprite: Some(sprite),
             upgrades_to: Vec::new(),
             description: String::new(),
@@ -3598,6 +3628,7 @@ mod tests {
             weather_events: Vec::new(),
             next_on_major: None,
             next_on_minor: None,
+            deploy_core_army: true,
             map: vec![
                 "A.......".to_string(),
                 "........".to_string(),
@@ -3783,6 +3814,7 @@ mod tests {
             aura_bonus: 0,
             is_carrier: false,
             carrier_capable: false,
+            available_from_year: None,
             sprite: Some(sprite),
             upgrades_to: Vec::new(),
             description: String::new(),
@@ -3817,6 +3849,7 @@ mod tests {
             weather_events: Vec::new(),
             next_on_major: None,
             next_on_minor: None,
+            deploy_core_army: true,
             map: vec![
                 "==========".to_string(),
                 "==========".to_string(),

@@ -1,0 +1,270 @@
+id = "05a_champagne"
+name = "Ofensywa w Szampanii i pod Loos"
+date = "25 IX 1915"
+location = "Szampania, Francja"
+briefing = "Jesień 1915. Generał Joffre rozpoczyna wielką ofensywę w Szampanii, by przełamać dwie niemieckie linie okopów i zmusić przeciwnika do odwrotu z Francji. Wykorzystaj ciężkie haubice 155mm, lotnictwo myśliwskie oraz obronę plot., aby sforsować wzgórza Tahure i Somme-Py!"
+historical_note = "Druga Bitwa w Szampanii (wrzesień–październik 1915) była pierwszą wielką próbą przełamania głębokiej, wieloliniowej obrony okopowej za pomocą zmasowanego przygotowania artyleryjskiego."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 450
+enemy_prestige = 180
+prestige_per_turn = 40
+weather = "rain"
+weather_changes = true
+next_on_major = "06_verdun"
+next_on_minor = "06_verdun"
+
+# 34x19 operational map: Suippes, Tahure hills, Butte de Mesnil, Somme-Py
+map = [
+  "........ff..............hh..A.....",
+  ".......ffff............hhhh.......",
+  "========ff==============hh===C====",
+  ".........=...................=....",
+  "....A....=....hh.....FF......=....",
+  ".........=...hhhh....ff......=....",
+  ".........=....hh....ffff.....=....",
+  "....t====t===========ff======t====",
+  "....=....=...................=....",
+  "....=....=....FF.....hh......=....",
+  "....=....=..........hhhh.....=....",
+  "====t====t===========hh======t====",
+  ".........=...................=....",
+  "....ff...=....ff.....FF......=....",
+  "...ffff..=...ffff............=....",
+  "....ff...=....ff.............=....",
+  "=========t===================t====",
+  "..................................",
+  "..................................",
+]
+
+[[weather_events]]
+turn = 5
+weather = "overcast"
+message = "Jesienna ulewa słabnie — widoczność nad Szampanią poprawia się."
+
+
+[[objectives]]
+col = 4
+row = 7
+name = "Suippes (Baza)"
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 4
+row = 4
+name = "Lotnisko Châlons"
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 29
+row = 7
+name = "Tahure"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 85
+
+[[objectives]]
+col = 29
+row = 11
+name = "Butte de Mesnil"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 85
+
+[[objectives]]
+col = 29
+row = 2
+name = "Somme-Py"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+# Player Core slots
+[[units]]
+unit_type = "ent_inf_1914"
+faction = "entente"
+col = 9
+row = 7
+name = "4. Armia (I Korpus)"
+is_core = true
+
+[[units]]
+unit_type = "ent_guards_1914"
+faction = "entente"
+col = 9
+row = 9
+name = "Dywizja Kolonialna"
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1914"
+faction = "entente"
+col = 9
+row = 11
+name = "2. Armia (Pétain)"
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1914"
+faction = "entente"
+col = 9
+row = 14
+name = "Korpus Rezerwowy"
+is_core = true
+
+[[units]]
+unit_type = "ent_armored_car"
+faction = "entente"
+col = 7
+row = 6
+name = "Zwiad Pancerny"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_75"
+faction = "entente"
+col = 7
+row = 8
+name = "Bateria 75mm"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_heavy"
+faction = "entente"
+col = 7
+row = 11
+name = "Haubice Ciężkie 155mm"
+is_core = true
+
+[[units]]
+unit_type = "ent_aa_1915"
+faction = "entente"
+col = 6
+row = 7
+name = "Bateria Plot. 75mm"
+is_core = true
+
+[[units]]
+unit_type = "ent_fighter_1915"
+faction = "entente"
+col = 4
+row = 4
+name = "Eskadra Nieuport 11"
+is_core = false
+
+# Enemy (German 3rd Army — 2 entrenched lines)
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 14
+row = 9
+name = "I Linia Okopów"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_inf_1914"
+faction = "central"
+col = 16
+row = 7
+name = "VIII Korpus Rezerwowy"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_inf_1914"
+faction = "central"
+col = 16
+row = 11
+name = "XII Korpus Saksoński"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 21
+row = 4
+name = "Bunkier Tahure-Płn."
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 21
+row = 13
+name = "Bunkier Mesnil"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_guards"
+faction = "central"
+col = 29
+row = 7
+name = "Gwardia (Tahure)"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_inf_1914"
+faction = "central"
+col = 29
+row = 11
+name = "Garnizon Mesnil"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_inf_1914"
+faction = "central"
+col = 29
+row = 2
+name = "Odwód Somme-Py"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_art_150"
+faction = "central"
+col = 26
+row = 6
+name = "Haubice 150mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_art_77"
+faction = "central"
+col = 26
+row = 11
+name = "Bateria 77mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_flak_88"
+faction = "central"
+col = 27
+row = 3
+name = "Flak 88mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_fokker_e3"
+faction = "central"
+col = 28
+row = 0
+name = "Eskadra Fokker E.III"
+
+[[reinforcements]]
+turn = 5
+unit_type = "ent_guards_1914"
+faction = "entente"
+col = 4
+row = 11
+name = "Legia Cudzoziemska (Odsiecz)"
+transport = "ent_truck"
+embarked = true
+is_core = false
+message = "Pułk Marszowy Legii Cudzoziemskiej wchodzi do przełamania w Szampanii!"

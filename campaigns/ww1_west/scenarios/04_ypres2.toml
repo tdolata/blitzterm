@@ -1,0 +1,275 @@
+id = "04_ypres2"
+name = "II Bitwa pod Ypres"
+date = "22 IV 1915"
+location = "Łuk Ypres — Langemarck i St. Julien, Belgia"
+briefing = "Kwiecień 1915! Nad Flandrią debiutują pierwsze uzbrojone myśliwce i działa przeciwlotnicze — pamiętaj o klawiszu [a] (warstwa Powietrze)! Niemcy uderzają na północny odcinek łuku Ypres. Powstrzymaj natarcie i odbij St. Julien, Langemarck oraz Passchendaele! Wielkie Zwycięstwo otwiera ekspedycję morsko-lądową na Gallipoli!"
+historical_note = "22 kwietnia 1915 r. pod Ypres 1. Dywizja Kanadyjska utrzymała wyłom pod St. Julien. W 1915 r. nad frontem rozgorzały też pierwsze zorganizowane walki powietrzne."
+max_turns = 18
+major_victory_turns = 13
+player_prestige = 340
+enemy_prestige = 250
+prestige_per_turn = 40
+weather = "overcast"
+weather_changes = true
+next_on_major = "05b_gallipoli"
+next_on_minor = "05a_champagne"
+
+# 34x19 operational map with Airfields (A) on both sides!
+map = [
+  "....ff........rr.........t========",
+  "...ffff.......r.........=.........",
+  "....ff........r...ff....=....A....",
+  "..............r..ffff...=.........",
+  "....A.........B===ff====t====hh...",
+  "..............r.........=..hhhh...",
+  "====t=========B=========t...hh....",
+  "....=.........r.........=.........",
+  "....=....C====r...ff....=....t====",
+  "....=====C....B==ffff===t====.....",
+  ".........=....r...ff....=.........",
+  ".........=....r.........=..hh.....",
+  "....ff...=....r...hh....=.hhhh....",
+  "...ffff..=....r..hhhh...=..hh.....",
+  "....ff...=====B===hh====t=========",
+  "..............r.........=.........",
+  "..............r...ss....=....ff...",
+  "..............r..ssss...=...ffff..",
+  "..............r...ss....=.........",
+]
+
+[[weather_events]]
+turn = 5
+weather = "clear"
+message = "Niebo nad Flandrią rozjaśnia się — doskonałe warunki dla lotnictwa!"
+
+
+[[objectives]]
+col = 9
+row = 8
+name = "Ypres (Sztab)"
+owner = "entente"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 60
+
+[[objectives]]
+col = 4
+row = 4
+name = "Lotnisko Poperinghe"
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 24
+row = 4
+name = "Langemarck"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 80
+
+[[objectives]]
+col = 24
+row = 9
+name = "St. Julien"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 80
+
+[[objectives]]
+col = 29
+row = 8
+name = "Passchendaele"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 95
+
+[[objectives]]
+col = 29
+row = 2
+name = "Lotnisko Roulers"
+owner = "central"
+is_victory_hex = false
+is_deploy_hex = false
+prestige_bonus = 40
+
+# Player Core slots
+[[units]]
+unit_type = "ent_inf_1914"
+faction = "entente"
+col = 11
+row = 6
+name = "1. Dywizja Kanadyjska"
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "ent_guards_1914"
+faction = "entente"
+col = 12
+row = 9
+name = "Brygada Gwardii"
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1914"
+faction = "entente"
+col = 12
+row = 12
+name = "28. Dywizja BEF"
+entrenchment = 1
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1914"
+faction = "entente"
+col = 9
+row = 8
+name = "Garnizon Ypres"
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "ent_armored_car"
+faction = "entente"
+col = 10
+row = 5
+name = "Zwiad Pancerny Rolls-Royce"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_75"
+faction = "entente"
+col = 8
+row = 7
+name = "Artyleria Polowa Ypres"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_heavy"
+faction = "entente"
+col = 8
+row = 10
+name = "Haubice Ciężkie 6-cal."
+is_core = true
+
+[[units]]
+unit_type = "ent_aa_1915"
+faction = "entente"
+col = 9
+row = 6
+name = "Bateria Plot. BEF"
+is_core = true
+
+# Debut of Entente 1915 Fighter (Aux) over Poperinghe Airfield!
+[[units]]
+unit_type = "ent_fighter_1915"
+faction = "entente"
+col = 4
+row = 4
+name = "Eskadra Nieuport 11"
+is_core = false
+
+# Enemy (German 4th Army + Fokker E.III + Zeppelin!)
+[[units]]
+unit_type = "ger_inf_1914"
+faction = "central"
+col = 19
+row = 4
+name = "XXVI Korpus (Langemarck)"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_inf_1914"
+faction = "central"
+col = 24
+row = 4
+name = "Odwód Langemarck"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_guards"
+faction = "central"
+col = 24
+row = 9
+name = "Dywizja Szturmowa (St. Julien)"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_inf_1914"
+faction = "central"
+col = 29
+row = 8
+name = "Garnizon Passchendaele"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_inf_1914"
+faction = "central"
+col = 24
+row = 14
+name = "XXVII Korpus (Grzbiet)"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_art_150"
+faction = "central"
+col = 27
+row = 5
+name = "Haubice 150mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_art_77"
+faction = "central"
+col = 27
+row = 10
+name = "Bateria 77mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_flak_88"
+faction = "central"
+col = 26
+row = 8
+name = "Flak 88mm (Passchendaele)"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 22
+row = 6
+name = "Bunkier Pilckem"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_fokker_e3"
+faction = "central"
+col = 29
+row = 2
+name = "Eskadra Fokker E.III"
+
+[[units]]
+unit_type = "ger_zeppelin"
+faction = "central"
+col = 28
+row = 4
+name = "Sterowiec Zeppelin LZ-38"
+
+[[reinforcements]]
+turn = 4
+unit_type = "ent_inf_1914"
+faction = "entente"
+col = 4
+row = 6
+name = "Brygada Strzelców Indyjskich"
+transport = "ent_truck"
+embarked = true
+is_core = false
+message = "Korpus Indyjski przybywa na ciężarówkach z Poperinghe, by wesprzeć kontratak!"

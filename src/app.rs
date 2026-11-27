@@ -1030,10 +1030,14 @@ impl App {
         let Some(from) = camp.unit_types.get(&cu.type_id) else {
             return Vec::new();
         };
+        let next_year = camp.scenarios.get(prog.scenario_idx).and_then(|s| s.year());
         from.upgrades_to
             .iter()
             .filter_map(|tid| {
                 let to = camp.unit_types.get(tid)?;
+                if !to.is_available_in_year(next_year) {
+                    return None;
+                }
                 Some((to.id.clone(), to.name.clone(), upgrade_cost(from, to)))
             })
             .collect()
@@ -1043,10 +1047,20 @@ impl App {
         let Some(camp) = self.current_campaign() else {
             return Vec::new();
         };
+        let next_year = self
+            .progress
+            .as_ref()
+            .and_then(|p| camp.scenarios.get(p.scenario_idx))
+            .and_then(|s| s.year());
         let fid = &camp.meta.player_faction.id;
         camp.unit_list
             .iter()
-            .filter(|ut| (ut.faction == *fid || ut.faction == "any") && ut.cost > 0 && !ut.is_transport())
+            .filter(|ut| {
+                (ut.faction == *fid || ut.faction == "any")
+                    && ut.cost > 0
+                    && !ut.is_transport()
+                    && ut.is_available_in_year(next_year)
+            })
             .map(|ut| (ut.id.clone(), ut.name.clone(), ut.cost))
             .collect()
     }
@@ -1064,6 +1078,7 @@ impl App {
         if !base_ut.can_have_transport() {
             return Vec::new();
         }
+        let next_year = camp.scenarios.get(prog.scenario_idx).and_then(|s| s.year());
         let fid = &camp.meta.player_faction.id;
         let old_tr_cost = cu
             .transport_id
@@ -1078,6 +1093,7 @@ impl App {
                     && ut.cost > 0
                     && (ut.faction == *fid || ut.faction == "any")
                     && cu.transport_id.as_deref() != Some(ut.id.as_str())
+                    && ut.is_available_in_year(next_year)
             })
             .map(|tr| {
                 let cost = if old_tr_cost > 0 {

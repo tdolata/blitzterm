@@ -2885,6 +2885,10 @@ fn draw_help_modal(frame: &mut Frame, page: usize) {
                 ]),
                 Line::from("    lub Zwykłe Zwycięstwo (+80 💰), które może kierować kampanię na różne kolejne bitwy."),
                 Line::from("  • Posiłki turowe: nowe oddziały mogą wchodzić w trakcie bitwy (patrz 📜 Dziennik)."),
+                Line::from("  • Rozwój technologii: w długich kampaniach nowoczesny sprzęt (np. czołgi, lotnictwo)"),
+                Line::from("    odblokowuje się historycznie wraz z kolejnymi latami wojny."),
+                Line::from("  • Misje specjalne (np. wielkie bitwy morskie): Twoja lądowa Armia Rdzeniowa odpoczywa"),
+                Line::from("    bezpiecznie i wraca w pełnym składzie w kolejnej bitwie (z całym zdobytym prestiżem!)."),
                 Line::from("  • Zapis/Odczyt: [F5]/[Shift+S] zapisuje bitwę lub Sztab; [F9]/[Shift+L] wczytuje."),
             ]);
         }

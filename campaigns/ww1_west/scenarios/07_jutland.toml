@@ -1,0 +1,219 @@
+id = "07_jutland"
+name = "Bitwa Jutlandzka (Skagerrak)"
+date = "31 V 1916"
+location = "Morze Północne — Półwysep Jutlandzki"
+briefing = "31 maja 1916! Największa bitwa pancerników-drednotów w historii świata! Twoja lądowa Armia Rdzeniowa odpoczywa bezpiecznie we Francji, a Ty obejmujesz dowództwo nad brytyjską Grand Fleet adm. Jellicoe i krążownikami liniowymi Beatty'ego (wraz z tendrem wodnosamolotów HMS Engadine!). Zniszcz niemiecką Hochseeflotte adm. Scheera!"
+historical_note = "Pod Jutlandią starło się 250 okrętów Royal Navy i Kaiserliche Marine. Z tendra HMS Engadine wystartował wodnosamolot Short 184 — pierwsze użycie lotnictwa pokładowego w bitwie morskiej!"
+max_turns = 16
+major_victory_turns = 11
+player_prestige = 350
+enemy_prestige = 200
+prestige_per_turn = 30
+weather = "overcast"
+weather_changes = true
+deploy_core_army = false
+next_on_major = "08_somme"
+next_on_minor = "08_somme"
+
+# 36x20 open North Sea map with Jutland coast on far right
+map = [
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..hh",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...h",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~....",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~....",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~....",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~....",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~....",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~...",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..",
+]
+
+[[weather_events]]
+turn = 7
+weather = "rain"
+message = "Nad Morzem Północnym zapada gęsty szkwał — słabsza widoczność i trudniejsze warunki dla lotnictwa!"
+
+[[weather_events]]
+turn = 11
+weather = "overcast"
+message = "Szkwał mija — okręty liniowe ponownie nawiązują kontakt wzrokowy!"
+
+
+# No victory hexes: victory is achieved by destroying the enemy High Seas Fleet!
+[[objectives]]
+col = 1
+row = 10
+name = "Sektor Grand Fleet"
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 0
+
+# Royal Navy Grand Fleet & Battlecruiser Fleet (Aux — Core Army rests safely!)
+[[units]]
+unit_type = "ent_dreadnought"
+faction = "entente"
+col = 5
+row = 6
+name = "HMS Iron Duke (Jellicoe)"
+experience = 100
+is_core = false
+
+[[units]]
+unit_type = "ent_dreadnought"
+faction = "entente"
+col = 5
+row = 9
+name = "HMS Queen Elizabeth"
+experience = 80
+is_core = false
+
+[[units]]
+unit_type = "ent_dreadnought"
+faction = "entente"
+col = 5
+row = 12
+name = "HMS Warspite"
+experience = 80
+is_core = false
+
+[[units]]
+unit_type = "ent_dreadnought"
+faction = "entente"
+col = 6
+row = 15
+name = "HMS Barham"
+experience = 60
+is_core = false
+
+[[units]]
+unit_type = "ent_battlecruiser"
+faction = "entente"
+col = 11
+row = 8
+name = "HMS Lion (Beatty)"
+experience = 90
+is_core = false
+
+[[units]]
+unit_type = "ent_battlecruiser"
+faction = "entente"
+col = 11
+row = 12
+name = "HMS Tiger"
+experience = 70
+is_core = false
+
+[[units]]
+unit_type = "ent_battlecruiser"
+faction = "entente"
+col = 11
+row = 10
+name = "HMS Princess Royal"
+experience = 80
+is_core = false
+
+[[units]]
+unit_type = "ent_destroyer"
+faction = "entente"
+col = 14
+row = 6
+name = "13. Flotylla Niszczycieli"
+is_core = false
+
+[[units]]
+unit_type = "ent_destroyer"
+faction = "entente"
+col = 14
+row = 14
+name = "4. Flotylla Niszczycieli"
+is_core = false
+
+[[units]]
+unit_type = "ent_seaplane_tender"
+faction = "entente"
+col = 8
+row = 10
+name = "HMS Engadine (Tender Lotniczy)"
+is_core = false
+
+[[units]]
+unit_type = "ent_seaplane"
+faction = "entente"
+col = 8
+row = 10
+name = "Wodnosamolot Short 184"
+is_core = false
+
+# German High Seas Fleet (Adm. Scheer & Vice-Adm. Hipper)
+[[units]]
+unit_type = "ger_battlecruiser"
+faction = "central"
+col = 22
+row = 7
+name = "SMS Lützow (Hipper)"
+experience = 80
+
+[[units]]
+unit_type = "ger_battlecruiser"
+faction = "central"
+col = 22
+row = 12
+name = "SMS Derfflinger"
+experience = 80
+
+[[units]]
+unit_type = "ger_dreadnought"
+faction = "central"
+col = 27
+row = 6
+name = "SMS Friedrich der Große (Scheer)"
+experience = 80
+
+[[units]]
+unit_type = "ger_dreadnought"
+faction = "central"
+col = 27
+row = 10
+name = "SMS König"
+experience = 70
+
+[[units]]
+unit_type = "ger_dreadnought"
+faction = "central"
+col = 27
+row = 14
+name = "SMS Grosser Kurfürst"
+experience = 60
+
+[[units]]
+unit_type = "ger_torpedo_boat"
+faction = "central"
+col = 20
+row = 5
+name = "IX Flotylla Torpedowców"
+
+[[units]]
+unit_type = "ger_torpedo_boat"
+faction = "central"
+col = 20
+row = 15
+name = "II Flotylla Torpedowców"
+
+[[units]]
+unit_type = "ger_zeppelin"
+faction = "central"
+col = 29
+row = 9
+name = "Sterowiec Marynarki L-11"

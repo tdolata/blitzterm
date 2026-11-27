@@ -1,0 +1,239 @@
+id = "03_ypres1"
+name = "I Bitwa pod Ypres"
+date = "29 X 1914"
+location = "Flandria — Ypres i Menin Road, Belgia"
+briefing = "Październik 1914. „Wyścig do Morza” dotarł do Flandrii. Cesarstwo Niemieckie rzuca nowe korpusy rezerwowe na Ypres, chcąc przebić się do portów nad kanałem La Manche. W deszczu i błocie musisz utrzymać Ypres, zdobyć kluczowy grzbiet Gheluvelt i oczyścić przedpole aż po Menin!"
+historical_note = "I Bitwa pod Ypres (październik–listopad 1914) zamknęła wojnę manewrową na Zachodzie i zapoczątkowała 4 lata wojny okopowej od Morza Północnego po Szwajcarię."
+max_turns = 18
+major_victory_turns = 13
+player_prestige = 310
+enemy_prestige = 230
+prestige_per_turn = 35
+weather = "rain"
+weather_changes = true
+next_on_major = "04_ypres2"
+next_on_minor = "04_ypres2"
+
+# 34x19 operational map: Yser canal, Ypres (C), Polygon Wood, Gheluvelt, Messines Ridge, Menin
+map = [
+  "~~~~~~~..rr.......................",
+  "~~~~~....r.....ss.....ff..........",
+  "~~~~.....r....ssss...ffff...t=====",
+  "~~~......B.....ss.....ff....=.....",
+  "===t=====B==================t=====",
+  ".........r........ff........=.....",
+  ".....ss..r.......ffff.......=..ff.",
+  "....ssss.r..C=====ff========t.ffff",
+  ".....ss..B==C..=............=..ff.",
+  ".........r..=..=....hh......=.....",
+  ".........r..=..=...hhhh.....=.....",
+  "....ff...r..=..=....hh..ff..=.....",
+  "...ffff..r..====t======ffff.=.....",
+  "....ff...r......=.......ff..=.....",
+  ".........r......=..hh.......=..C..",
+  "........rr......=.hhhh======t==C..",
+  "........r.......=..hh.............",
+  "........r=======t=================",
+  "........r.........................",
+]
+
+[[weather_events]]
+turn = 6
+weather = "mud"
+message = "Ulewne deszcze zamieniły pola Flandrii w grząskie błoto!"
+
+[[weather_events]]
+turn = 12
+weather = "overcast"
+message = "Opady ustają — grunt powoli przesycha."
+
+
+[[objectives]]
+col = 12
+row = 7
+name = "Ypres"
+owner = "entente"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 60
+
+[[objectives]]
+col = 28
+row = 7
+name = "Gheluvelt (Menin Road)"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 80
+
+[[objectives]]
+col = 16
+row = 12
+name = "Grzbiet Messines"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 75
+
+[[objectives]]
+col = 31
+row = 15
+name = "Menin"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 90
+
+# Player Core slots
+[[units]]
+unit_type = "ent_inf_1914"
+faction = "entente"
+col = 12
+row = 7
+name = "1. Dywizja BEF (Ypres)"
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "ent_guards_1914"
+faction = "entente"
+col = 15
+row = 7
+name = "2. Brygada Gwardii"
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1914"
+faction = "entente"
+col = 14
+row = 9
+name = "7. Dywizja Piechoty"
+entrenchment = 1
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1914"
+faction = "entente"
+col = 12
+row = 12
+name = "Korpus Francuski (Flandria)"
+entrenchment = 1
+is_core = true
+
+[[units]]
+unit_type = "ent_recon_1914"
+faction = "entente"
+col = 16
+row = 5
+name = "Zwiad nad Yser"
+is_core = true
+
+[[units]]
+unit_type = "ent_cav_1914"
+faction = "entente"
+col = 14
+row = 14
+name = "Kawaleria Spieszona"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_75"
+faction = "entente"
+col = 11
+row = 8
+name = "Artyleria Polowa Ypres"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_75"
+faction = "entente"
+col = 11
+row = 10
+name = "Bateria 75mm (IX Korpus)"
+is_core = true
+
+# Enemy (German 4th & 6th Armies)
+[[units]]
+unit_type = "ger_inf_1914"
+faction = "central"
+col = 21
+row = 4
+name = "XXIII Korpus Rezerwowy"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_inf_1914"
+faction = "central"
+col = 23
+row = 7
+name = "XXVI Korpus (Polygon Wood)"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_guards"
+faction = "central"
+col = 28
+row = 7
+name = "Dywizja Gwardii (Gheluvelt)"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_inf_1914"
+faction = "central"
+col = 16
+row = 12
+name = "Korpus Bawarski (Messines)"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_jaeger"
+faction = "central"
+col = 25
+row = 12
+name = "Jägerzy Flandryjscy"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_inf_1914"
+faction = "central"
+col = 31
+row = 15
+name = "Garnizon Menin"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_art_77"
+faction = "central"
+col = 29
+row = 6
+name = "Bateria 77mm (Gheluvelt)"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_art_77"
+faction = "central"
+col = 29
+row = 14
+name = "Bateria 77mm (Menin)"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 26
+row = 8
+name = "Umocnienia Menin Road"
+entrenchment = 3
+
+[[reinforcements]]
+turn = 5
+unit_type = "ent_inf_1914"
+faction = "entente"
+col = 4
+row = 4
+name = "Korpus Francuski gen. Focha"
+transport = "ent_truck"
+embarked = true
+is_core = false
+message = "Posiłki francuskie gen. Focha przybywają na północne skrzydło pod Ypres!"

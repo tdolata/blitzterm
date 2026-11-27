@@ -1,0 +1,299 @@
+id = "06_verdun"
+name = "Piekło Verdun"
+date = "21 II 1916"
+location = "Twierdza Verdun i Moza, Francja"
+briefing = "Luty 1916! Niemcy rozpoczynają operację „Gericht” pod Verdun, chcąc „wykrwawić Francję do białego”. W zimowej zamieci pod ogniem ciężkich moździerzy 420mm utrzymaj Verdun, wykorzystaj ciężarówki na Drodze Świętej (Voie Sacrée) i odbij kluczowe forty Douaumont oraz Vaux!"
+historical_note = "Bitwa pod Verdun (luty–grudzień 1916) była najdłuższym starciem I WŚ. Po „Drodze Świętej” (Voie Sacrée) przejeżdżała ciężarówka z zaopatrzeniem i wojskiem średnio co 14 sekund."
+max_turns = 24
+major_victory_turns = 18
+player_prestige = 490
+enemy_prestige = 200
+prestige_per_turn = 45
+weather = "snow"
+weather_changes = true
+next_on_major = "07_jutland"
+next_on_minor = "07_jutland"
+
+# 36x20 operational map: Meuse river (r), Verdun (C), Voie Sacrée (road south-west), Fort Douaumont (F), Fort Vaux (F), Fleury
+map = [
+  ".........rr...........ff......A.....",
+  ".........r...........ffff...........",
+  "....ff...r.....hh.....ff....t=======",
+  "...ffff..r....hhhh..........=.......",
+  "....ff...r.....hh....FF=====t.......",
+  ".........r...........=......=..hh...",
+  "....A....r....ff.....=......=.hhhh..",
+  ".........r...ffff....=..hh..=..hh...",
+  "=========B====ff=====t.hhhh.=.......",
+  ".........r...........=..hh..=..FF...",
+  ".......C=B===========t======t==FF...",
+  ".......C.r...........=......=.......",
+  ".......=.r.....ff....=......=..ff...",
+  ".......=.r....ffff...=......=.ffff..",
+  ".......=.rr....ff....=......=..ff...",
+  "....t====.r==========t======t=======",
+  "....=.....r.........................",
+  "....=.....r....hh.............hh....",
+  "====t=====B===hhhh===========hhhh===",
+  "..........r....hh.............hh....",
+]
+
+[[weather_events]]
+turn = 6
+weather = "overcast"
+message = "Zimowa zamieć pod Verdun ustaje — lotnictwo wchodzi do walki o panowanie w powietrzu!"
+
+[[weather_events]]
+turn = 12
+weather = "clear"
+message = "Czyste niebo nad Mozą — doskonała widoczność dla artylerii i bombowców!"
+
+
+[[objectives]]
+col = 7
+row = 10
+name = "Verdun (Cytadela)"
+owner = "entente"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 60
+
+[[objectives]]
+col = 4
+row = 6
+name = "Lotnisko Bar-le-Duc"
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 21
+row = 4
+name = "Fort Douaumont"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+[[objectives]]
+col = 31
+row = 10
+name = "Fort Vaux"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+[[objectives]]
+col = 21
+row = 8
+name = "Fleury-devant-Douaumont"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 85
+
+# Player Core slots
+[[units]]
+unit_type = "ent_inf_1916"
+faction = "entente"
+col = 11
+row = 8
+name = "2. Armia Pétaina (Płn.)"
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "ent_guards_1914"
+faction = "entente"
+col = 12
+row = 10
+name = "20. Korpus Żelazny"
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1916"
+faction = "entente"
+col = 12
+row = 12
+name = "Dywizja Obrony Verdun"
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1916"
+faction = "entente"
+col = 7
+row = 10
+name = "Garnizon Cytadeli"
+entrenchment = 3
+is_core = true
+
+[[units]]
+unit_type = "ent_armored_car"
+faction = "entente"
+col = 11
+row = 15
+name = "Zwiad nad Mozą"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_75"
+faction = "entente"
+col = 8
+row = 9
+name = "Bateria 75mm (Verdun)"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_heavy"
+faction = "entente"
+col = 8
+row = 11
+name = "Haubice 155mm (Moza)"
+is_core = true
+
+[[units]]
+unit_type = "ent_aa_1915"
+faction = "entente"
+col = 7
+row = 8
+name = "Obrona Plot. Verdun"
+is_core = true
+
+# Auxiliary Air & Voie Sacrée Trucks
+[[units]]
+unit_type = "ent_fighter_1915"
+faction = "entente"
+col = 4
+row = 6
+name = "Eskadra Bocianów (Nieuport)"
+is_core = false
+
+[[units]]
+unit_type = "ent_bomber_1916"
+faction = "entente"
+col = 5
+row = 6
+name = "Bombowce Breguet (Aux)"
+is_core = false
+
+[[units]]
+unit_type = "ent_inf_1916"
+faction = "entente"
+col = 4
+row = 15
+name = "Kolumna Voie Sacrée"
+transport = "ent_truck"
+embarked = true
+is_core = false
+
+[[units]]
+unit_type = "ent_art_heavy"
+faction = "entente"
+col = 8
+row = 13
+name = "Artyleria Lewobrzeżna Mozy"
+is_core = false
+
+[[units]]
+unit_type = "ent_guards_1914"
+faction = "entente"
+col = 12
+row = 7
+name = "Brygada Strzelców (Douaumont)"
+is_core = false
+
+# Enemy (German 5th Army — Crown Prince Wilhelm)
+[[units]]
+unit_type = "ger_guards"
+faction = "central"
+col = 21
+row = 4
+name = "24. Pułk Brandenburski (Douaumont)"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_inf_1916"
+faction = "central"
+col = 21
+row = 8
+name = "III Korpus (Fleury)"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_inf_1916"
+faction = "central"
+col = 31
+row = 10
+name = "Korpus Oblężniczy (Fort Vaux)"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_inf_1916"
+faction = "central"
+col = 21
+row = 15
+name = "XV Korpus (Południe)"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_jaeger"
+faction = "central"
+col = 17
+row = 7
+name = "Jägerzy Lasu Caillette"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_fort"
+faction = "central"
+col = 22
+row = 4
+name = "Kazamaty Douaumont"
+entrenchment = 3
+
+[[units]]
+unit_type = "ger_dicke_bertha"
+faction = "central"
+col = 27
+row = 3
+name = "Gruba Berta 420mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_art_150"
+faction = "central"
+col = 27
+row = 11
+name = "Haubice 150mm (Vaux)"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_flak_88"
+faction = "central"
+col = 28
+row = 4
+name = "Flak 88mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_fokker_e3"
+faction = "central"
+col = 30
+row = 0
+name = "Eskadra Fokkerów (Verdun)"
+
+[[reinforcements]]
+turn = 5
+unit_type = "ent_inf_1916"
+faction = "entente"
+col = 4
+row = 18
+name = "Dywizja Odsieczy (Droga Święta)"
+transport = "ent_truck"
+embarked = true
+is_core = false
+message = "Kolejna dywizja francuska nadjeżdża ciężarówkami po Drodze Świętej (Voie Sacrée)!"

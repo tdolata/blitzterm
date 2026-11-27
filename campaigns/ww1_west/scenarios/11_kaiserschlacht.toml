@@ -1,0 +1,271 @@
+id = "11_kaiserschlacht"
+name = "Wiosenna Ofensywa (Kaiserschlacht)"
+date = "21 III 1918"
+location = "Pikardia — Villers-Bretonneux i Amiens, Francja"
+briefing = "Marzec–kwiecień 1918! Po wyjściu Rosji z wojny Ludendorff rzuca na Zachód wszystko co ma: elitarne Stoßtruppen, nowe myśliwce Fokker D.VII i niemieckie czołgi ciężkie A7V! Powstrzymaj „Operację Michael” przed bramami Amiens, wygraj pierwszy w historii pojedynek czołgów pod Villers-Bretonneux i odbij Albert oraz Péronne!"
+historical_note = "24 kwietnia 1918 r. pod Villers-Bretonneux doszło do pierwszej w historii bitwy czołgów: brytyjskie Mark IV starły się z niemieckimi ciężkimi czołgami A7V."
+max_turns = 20
+major_victory_turns = 15
+player_prestige = 520
+enemy_prestige = 360
+prestige_per_turn = 50
+weather = "overcast"
+weather_changes = true
+next_on_major = "12_amiens"
+next_on_minor = "12_amiens"
+
+# 36x20 operational map: Amiens (west), Villers-Bretonneux, Somme river, Albert, Péronne
+map = [
+  "....ff.............rr........A......",
+  "...ffff............r................",
+  "....ff......t======B=========C======",
+  "....A.......=......r.........C......",
+  "............=..hh..r.........=......",
+  "===C========t=hhhh=r...ff....=......",
+  "...C........=..hh..r..ffff...=......",
+  "...=........=......B===ff====t======",
+  "...=..ff....=......r.........=......",
+  "...=.ffff===t======r...hh....=..C...",
+  "...=..ff....=......r..hhhh===t==C...",
+  "...=........=......B===hh====t======",
+  "...=........=......r.........=......",
+  "===t========t======r...ff....=......",
+  "............=......r..ffff...=......",
+  ".....hh.....=......r...ff....=......",
+  "....hhhh====t======B=========t======",
+  ".....hh............r................",
+  "...................r................",
+  "...................r................",
+]
+
+[[weather_events]]
+turn = 5
+weather = "clear"
+message = "Gęsta marcowa mgła opada — myśliwce SE5a i bombowce Handley Page wchodzą do boju!"
+
+
+[[objectives]]
+col = 3
+row = 5
+name = "Amiens (Kluczowy Węzeł)"
+owner = "entente"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 70
+
+[[objectives]]
+col = 4
+row = 3
+name = "Lotnisko Amiens"
+owner = "entente"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 12
+row = 9
+name = "Villers-Bretonneux"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 29
+row = 2
+name = "Albert"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 105
+
+[[objectives]]
+col = 32
+row = 9
+name = "Péronne"
+owner = "central"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 115
+
+# Player Core slots
+[[units]]
+unit_type = "ent_storm_1917"
+faction = "entente"
+col = 7
+row = 5
+name = "Korpus Australijski (Villers)"
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1918"
+faction = "entente"
+col = 7
+row = 9
+name = "18. Dywizja Szturmowa"
+entrenchment = 2
+is_core = true
+
+[[units]]
+unit_type = "ent_inf_1918"
+faction = "entente"
+col = 7
+row = 13
+name = "1. Armia Francuska (Debeney)"
+entrenchment = 1
+is_core = true
+
+[[units]]
+unit_type = "ent_mark5"
+faction = "entente"
+col = 8
+row = 7
+name = "1. Batalion Mark V"
+is_core = true
+
+[[units]]
+unit_type = "ent_ft17"
+faction = "entente"
+col = 8
+row = 11
+name = "Kompania Renault FT"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_heavy"
+faction = "entente"
+col = 5
+row = 6
+name = "Haubice 155mm"
+is_core = true
+
+[[units]]
+unit_type = "ent_art_siege"
+faction = "entente"
+col = 5
+row = 10
+name = "Moździerz 280mm"
+is_core = true
+
+[[units]]
+unit_type = "ent_aa_1917"
+faction = "entente"
+col = 5
+row = 4
+name = "Bateria Plot. 1917"
+is_core = true
+
+[[units]]
+unit_type = "ent_fighter_1918"
+faction = "entente"
+col = 4
+row = 3
+name = "Eskadra RAF S.E.5a"
+is_core = false
+
+[[units]]
+unit_type = "ent_bomber_1918"
+faction = "entente"
+col = 5
+row = 3
+name = "Bombowce Handley Page"
+is_core = false
+
+# Enemy (German Operation Michael — Stoßtruppen + A7V + Fokker D.VII!)
+[[units]]
+unit_type = "ger_stosstruppen"
+faction = "central"
+col = 12
+row = 9
+name = "Stoßtruppen (Villers-Bretonneux)"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_a7v"
+faction = "central"
+col = 14
+row = 9
+name = "Abteilung 1 (Czołgi A7V)"
+
+[[units]]
+unit_type = "ger_stosstruppen"
+faction = "central"
+col = 15
+row = 5
+name = "18. Armia von Hutiera"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_inf_1916"
+faction = "central"
+col = 15
+row = 13
+name = "2. Armia von der Marwitza"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_guards"
+faction = "central"
+col = 29
+row = 2
+name = "Dywizja Gwardii (Albert)"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_inf_1916"
+faction = "central"
+col = 32
+row = 9
+name = "Garnizon Péronne"
+entrenchment = 2
+
+[[units]]
+unit_type = "ger_art_150"
+faction = "central"
+col = 26
+row = 3
+name = "Haubice 150mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_art_150"
+faction = "central"
+col = 29
+row = 10
+name = "Artyleria Péronne"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_flak_88"
+faction = "central"
+col = 28
+row = 7
+name = "Flak 88mm"
+entrenchment = 1
+
+[[units]]
+unit_type = "ger_fokker_d7"
+faction = "central"
+col = 29
+row = 0
+name = "Jagdgeschwader 1 (Fokker D.VII)"
+experience = 100
+
+[[units]]
+unit_type = "ger_gotha"
+faction = "central"
+col = 30
+row = 0
+name = "Bombowce Gotha G.V"
+
+[[reinforcements]]
+turn = 4
+unit_type = "ent_whippet"
+faction = "entente"
+col = 4
+row = 6
+name = "3. Batalion Whippet (Kontratak)"
+is_core = false
+message = "Szybkie czołgi Mk A Whippet wchodzą do kontrataku pod Villers-Bretonneux!"
