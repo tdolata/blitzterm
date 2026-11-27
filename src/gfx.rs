@@ -1144,6 +1144,21 @@ fn draw_class_sprite(
             "..KSSSKSSSSSSKSSSK..",
             "..KKKKKKKKKKKKKKKK..",
         ],
+        // Warship / ironclad / gunboat profile with funnel, turret & cannon (naval)
+        UnitClass::Naval => [
+            ".......KK..KK.......",
+            "......KSSKKSSK......",
+            "......KSSKKSSK......",
+            "....KKKLLLLLLKKK....",
+            "...KLLMMMMMMMMLLKK..",
+            "..KMMMGGGGGGGGMMMK..",
+            ".KKKKKKKKKKKKKKKKKK.",
+            "KLLLLMMMMMMMMMMLLLLK",
+            ".KMMMMMMMMMMMMMMMMK.",
+            "..KSSSSSSSSSSSSSSK..",
+            "...KKKKKKKKKKKKKK...",
+            "....................",
+        ],
     };
 
     let src_w = 20i32;
@@ -1253,9 +1268,10 @@ mod tests {
             UnitClass::Artillery,
             UnitClass::Armor,
             UnitClass::Fortification,
+            UnitClass::Naval,
         ];
-        // Render crisp preview sheet of all 7 unit classes on blue & red counters
-        let mut sheet = RgbaImage::from_pixel(620, 180, Rgba([46, 72, 42, 255]));
+        // Render crisp preview sheet of all 8 unit classes on blue & red counters
+        let mut sheet = RgbaImage::from_pixel(700, 180, Rgba([46, 72, 42, 255]));
         for (i, &cls) in classes.iter().enumerate() {
             let cx = 48 + i as i32 * 86;
             // Blue counter (1.3x scale)

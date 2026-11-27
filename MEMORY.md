@@ -97,7 +97,7 @@
 - [x] **Pogoda (*Weather*):** Słonecznie / Pochmurno / Deszcz / Błoto / Śnieg z prognozą (`→` na pasku HUD), dynamicznymi zmianami i historycznym harmonogramem między turami (`[[weather_events]]` w scenariuszach TOML — np. Słońce Austerlitz w t. 4, zamieć pod Iławą w t. 3, ulewa i błoto pod Lipskiem, przesychanie pól pod Waterloo w t. 6).
 - [x] **Rozgałęziona kampania (*Branching*):** opcjonalne pola `next_on_major` i `next_on_minor` w `ScenarioDef` pozwalające kierować kampanię na różne kolejne bitwy zależnie od Wielkiego vs Zwykłego Zwycięstwa.
 
-### Epokowe (Wojna Krymska / I WŚ / II WŚ)
-- [ ] **Okręty wojenne i ostrzał z morza** (m.in. pod Sewastopol w Wojnie Krymskiej).
+### Epokowe (Wojna Krymska / Wojna Secesyjna / I WŚ / II WŚ)
+- [x] **Okręty wojenne i ostrzał z morza (`UnitClass::Naval`, ikona `⚓`):** pływają po wodzie (`Water`, koszt 1) i rzekach/mostach (`River`/`Bridge`, koszt 2, nie zatrzymują się na rzece), nie mogą wchodzić na ląd; ostrzeliwują brzeg z dystansu 2–3 heksów (redukcja okopania `-1 🧱` i przygwożdżenie `+2`), wspierają obronę brzegu ogniem zaporowym, wodują się w portach (na polu wodnym lub sąsiadującym z przyjaznym punktem mobilizacji). Posiadają dedykowany sprajt pixel-art 20×12 oraz opis w Pomocy (`?`).
 - [ ] **Lotnictwo i obrona przeciwlotnicza** (druga warstwa powietrzna nad mapą — od I WŚ).
 - [ ] **Paliwo i transport organiczny** (dla jednostek zmechanizowanych).

@@ -746,7 +746,7 @@ impl GameState {
                 t.move_cost(class).map(|c| c + weather.extra_move_cost(t, class))
             },
             |h| {
-                self.terrain_at(h) == TerrainType::River
+                (class != UnitClass::Naval && self.terrain_at(h) == TerrainType::River)
                     || h.neighbors().iter().any(|n| enemy_positions.contains(n))
             },
             |h| !friendly_positions.contains(&h),
@@ -1000,7 +1000,11 @@ impl GameState {
                     && u.id != def.id
                     && u.strength > 0
                     && u.ammo > 0
-                    && self.unit_type(&u.type_id).class == UnitClass::Artillery
+                    && matches!(
+                        self.unit_type(&u.type_id).class,
+                        UnitClass::Artillery | UnitClass::Naval
+                    )
+                    && self.unit_type(&u.type_id).range >= 2
                     && u.pos.distance(def.pos) == 1
             })
             .max_by_key(|u| {
@@ -1218,7 +1222,7 @@ impl GameState {
                 d.ammo = (d.ammo - 1).max(0);
                 d.experience = (d.experience + att_loss * 12).min(500);
             }
-            if att_class == UnitClass::Artillery {
+            if matches!(att_class, UnitClass::Artillery | UnitClass::Naval) {
                 d.entrenchment = (d.entrenchment - 1).max(0);
                 d.suppressed = (d.suppressed + 2).min(4);
             } else if def_loss > 0 {
@@ -1456,6 +1460,28 @@ impl GameState {
             .ok_or("Nieznany typ jednostki.")?
             .clone();
 
+        // Naval units launch directly on water/river deploy hexes or on an adjacent free water/river hex (port)
+        let actual_hex = if ut.class == UnitClass::Naval {
+            if self.terrain_at(deploy_hex).move_cost(UnitClass::Naval).is_some() {
+                deploy_hex
+            } else {
+                deploy_hex
+                    .neighbors()
+                    .into_iter()
+                    .find(|&nb| {
+                        self.in_bounds(nb)
+                            && self.unit_at(nb).is_none()
+                            && self.terrain_at(nb).move_cost(UnitClass::Naval).is_some()
+                    })
+                    .ok_or("Okręty można wodować wyłącznie w porcie (przy polu wody lub rzeki).")?
+            }
+        } else {
+            if self.terrain_at(deploy_hex).move_cost(ut.class).is_none() {
+                return Err("To pole mobilizacji jest nieprzejezdne dla tego typu jednostki.".to_string());
+            }
+            deploy_hex
+        };
+
         let prestige = match side {
             Side::Player => &mut self.player_prestige,
             Side::Enemy => &mut self.enemy_prestige,
@@ -1479,7 +1505,7 @@ impl GameState {
             type_id: ut.id.clone(),
             side,
             name: name.clone(),
-            pos: deploy_hex,
+            pos: actual_hex,
             strength: 10,
             ammo: ut.ammo,
             experience: 0,
@@ -2306,5 +2332,13 @@ mod tests {
         assert_eq!(w_game.next_weather, Weather::Clear);
         w_game.end_enemy_turn(); // turn 4 -> Sun of Austerlitz!
         assert_eq!(w_game.weather, Weather::Clear);
+
+        // 8. Naval movement rules (Water=1, River/Bridge=2, Land=impassable)
+        assert_eq!(TerrainType::Water.move_cost(UnitClass::Naval), Some(1));
+        assert_eq!(TerrainType::River.move_cost(UnitClass::Naval), Some(2));
+        assert_eq!(TerrainType::Bridge.move_cost(UnitClass::Naval), Some(2));
+        assert_eq!(TerrainType::Clear.move_cost(UnitClass::Naval), None);
+        assert_eq!(TerrainType::Forest.move_cost(UnitClass::Naval), None);
+        assert_eq!(TerrainType::Fort.move_cost(UnitClass::Naval), None);
     }
 }

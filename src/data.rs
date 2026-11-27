@@ -35,6 +35,7 @@ pub enum UnitClass {
     Armor,
     Artillery,
     Fortification,
+    Naval,
 }
 
 impl UnitClass {
@@ -47,6 +48,7 @@ impl UnitClass {
             UnitClass::Armor => "Pancerne",
             UnitClass::Artillery => "Artyleria",
             UnitClass::Fortification => "Fortyfikacja",
+            UnitClass::Naval => "Flota",
         }
     }
 
@@ -60,6 +62,7 @@ impl UnitClass {
             UnitClass::Armor => '▣',
             UnitClass::Artillery => '✹',
             UnitClass::Fortification => '♜',
+            UnitClass::Naval => '⚓',
         }
     }
 
@@ -182,6 +185,13 @@ impl TerrainType {
     pub fn move_cost(self, class: UnitClass) -> Option<i32> {
         if class == UnitClass::Fortification {
             return None;
+        }
+        if class == UnitClass::Naval {
+            return match self {
+                TerrainType::Water => Some(1),
+                TerrainType::River | TerrainType::Bridge => Some(2),
+                _ => None,
+            };
         }
         match self {
             TerrainType::Water => None,
@@ -328,7 +338,7 @@ impl Weather {
         match self {
             Weather::Clear | Weather::Overcast => 0,
             Weather::Rain => {
-                if matches!(class, UnitClass::Artillery | UnitClass::Armor) {
+                if matches!(class, UnitClass::Artillery | UnitClass::Armor | UnitClass::Naval) {
                     1
                 } else {
                     0
