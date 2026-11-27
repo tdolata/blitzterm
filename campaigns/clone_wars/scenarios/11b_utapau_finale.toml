@@ -6,9 +6,9 @@ briefing = "WIELKI FINAŁ WOJEN KLONÓW! Generał Grievous ukrył Radę Separaty
 historical_note = "Pokonanie generała Grievousa przez Obi-Wana Kenobiego i 212. Batalion na Utapau zakończyło działania zbrojne Wojen Klonów."
 max_turns = 24
 major_victory_turns = 18
-player_prestige = 620
-enemy_prestige = 260
-prestige_per_turn = 55
+player_prestige = 480
+enemy_prestige = 340
+prestige_per_turn = 40
 weather = "clear"
 weather_changes = false
 theme = "desert"
@@ -267,3 +267,11 @@ col = 29
 row = 6
 name = "Gwardia Super Droidów B2"
 entrenchment = 2
+
+[[units]]
+unit_type = "cis_mtt_heavy"
+faction = "cis"
+col = 29
+row = 12
+name = "2. Ciężki Kroczący Pająk"
+experience = 50

@@ -6,9 +6,9 @@ briefing = "501. Legion i Twoja Armia Rdzeniowa lądują na spowitej wieczną ci
 historical_note = "Kampania na Umbarze była jedną z najcięższych operacji 501. Legionu w całych Wojnach Klonów."
 max_turns = 22
 major_victory_turns = 16
-player_prestige = 540
-enemy_prestige = 210
-prestige_per_turn = 45
+player_prestige = 440
+enemy_prestige = 280
+prestige_per_turn = 35
 weather = "overcast"
 weather_changes = false
 theme = "land"
@@ -219,3 +219,18 @@ faction = "cis"
 col = 28
 row = 0
 name = "Myśliwce Umbaran / Tri-Fighter"
+
+[[units]]
+unit_type = "cis_aat"
+faction = "cis"
+col = 25
+row = 13
+name = "2. Dywizjon Hovertank Umbaran"
+
+[[units]]
+unit_type = "cis_commando_droid"
+faction = "cis"
+col = 28
+row = 8
+name = "Elitarna Milicja Cienia"
+entrenchment = 2

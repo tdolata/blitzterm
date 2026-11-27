@@ -6,9 +6,9 @@ briefing = "Separatyści przypuścili wielki desant na ojczystą planetę Wookie
 historical_note = "Bitwa o Kashyyyk (19 BBY) rozgrywała się pod koniec Wojen Klonów w cieniu gigantycznych drzew wroshyr."
 max_turns = 22
 major_victory_turns = 16
-player_prestige = 560
-enemy_prestige = 220
-prestige_per_turn = 45
+player_prestige = 440
+enemy_prestige = 290
+prestige_per_turn = 35
 weather = "clear"
 weather_changes = false
 theme = "land"
@@ -219,3 +219,18 @@ faction = "cis"
 col = 27
 row = 0
 name = "Rój Tri-Fighterów"
+
+[[units]]
+unit_type = "cis_aat"
+faction = "cis"
+col = 24
+row = 13
+name = "2. Dywizjon AAT Plaży"
+
+[[units]]
+unit_type = "cis_b2_droid"
+faction = "cis"
+col = 27
+row = 8
+name = "Super Droidy B2 (Szturm)"
+entrenchment = 2

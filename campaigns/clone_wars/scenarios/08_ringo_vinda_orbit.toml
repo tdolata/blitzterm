@@ -6,9 +6,9 @@ briefing = "Flota Republiki ściera się z pancernikami Lucrehulk admirała Tren
 historical_note = "Starcie o Ringo Vindę otworzyło końcowy etap Zewnętrznych Oblężeń w 19 BBY."
 max_turns = 20
 major_victory_turns = 14
-player_prestige = 500
-enemy_prestige = 180
-prestige_per_turn = 45
+player_prestige = 440
+enemy_prestige = 260
+prestige_per_turn = 35
 weather = "clear"
 weather_changes = false
 theme = "space"
@@ -220,3 +220,18 @@ faction = "cis"
 col = 27
 row = 10
 name = "Bombowce Hyena"
+
+[[units]]
+unit_type = "cis_providence"
+faction = "cis"
+col = 22
+row = 10
+name = "Niszczyciel Providence Trencha"
+strength = 9
+
+[[units]]
+unit_type = "cis_trifighter"
+faction = "cis"
+col = 26
+row = 6
+name = "2. Rój Tri-Fighterów"

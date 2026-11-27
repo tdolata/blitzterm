@@ -6,9 +6,9 @@ briefing = "ALARM NA CORUSCANT! Flota Separatystów generała Grievousa wtargnę
 historical_note = "Bitwa nad Coruscant (19 BBY) była największym starciem kosmicznym Wojen Klonów — starły się w niej tysiące okrętów liniowych i myśliwców."
 max_turns = 22
 major_victory_turns = 16
-player_prestige = 560
-enemy_prestige = 240
-prestige_per_turn = 50
+player_prestige = 460
+enemy_prestige = 300
+prestige_per_turn = 40
 weather = "clear"
 weather_changes = false
 theme = "space"
@@ -246,3 +246,11 @@ faction = "cis"
 col = 30
 row = 9
 name = "Bombowce Hyena"
+
+[[units]]
+unit_type = "cis_providence"
+faction = "cis"
+col = 28
+row = 6
+name = "Niszczyciel Providence Gwardii"
+strength = 9
