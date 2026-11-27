@@ -143,6 +143,7 @@ row = 14
 name = "V Korpus Polski (Ks. J. Poniatowski)"
 strength = 10
 experience = 200
+is_core = false
 
 [[units]]
 unit_type = "fr_lancer"
@@ -152,6 +153,7 @@ row = 14
 name = "Ułani Księstwa Warszawskiego"
 strength = 10
 experience = 180
+is_core = false
 
 [[units]]
 unit_type = "fr_old_guard"
