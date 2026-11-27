@@ -7,7 +7,7 @@ historical_note = "Bitwa Narodów pod Lipskiem (16–19 października 1813) był
 max_turns = 20
 major_victory_turns = 15
 player_prestige = 300
-enemy_prestige = 160
+enemy_prestige = 130
 prestige_per_turn = 45
 weather = "overcast"
 weather_changes = false
@@ -171,6 +171,26 @@ experience = 150
 is_core = true
 
 [[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 11
+row = 4
+name = "III Korpus Marszałka Neya (Sektor Płn.)"
+strength = 10
+experience = 150
+is_core = false
+
+[[units]]
+unit_type = "fr_line_inf"
+faction = "france"
+col = 10
+row = 9
+name = "IX Korpus Augereau (Wsparcie Wachau)"
+strength = 10
+experience = 130
+is_core = false
+
+[[units]]
 unit_type = "fr_horse_art"
 faction = "france"
 col = 7
@@ -219,8 +239,8 @@ col = 16
 row = 8
 name = "Gwardia Rosyjsko-Pruska"
 strength = 10
-experience = 200
-entrenchment = 1
+experience = 180
+entrenchment = 0
 
 [[units]]
 unit_type = "co_line_inf"
@@ -230,7 +250,7 @@ row = 11
 name = "Korpus Kleista (natarcie na Wachau)"
 strength = 10
 experience = 120
-entrenchment = 1
+entrenchment = 0
 
 [[units]]
 unit_type = "co_line_inf"
