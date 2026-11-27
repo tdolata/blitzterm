@@ -1,8 +1,8 @@
 id = "eylau_1807"
 name = "Bitwa pod Iławą Pruską"
 date = "8 lutego 1807"
-location = "Prusy Wschodnie (Preußisch Eylau / Serpallen / Kutschitten)"
-briefing = "Zimowa zamieć śnieżna w Prusach Wschodnich! Ponieważ pod Jeną nie zdołałeś błyskawicznie rozstrzygnąć kampanii, rosyjska armia Bennigsena zdążyła zająć pozycje zaśnieżonych wzgórz przed Pruską Iławą. Śnieg spowalnia marsz poza traktami i ogranicza widoczność — wykorzystaj szarżę kawalerii Murata w centrum, wesprzyj ją III Korpusem Davouta (tura 3) na południowym skrzydle przez Serpallen i Klein Sausgarten, i zdobądź Kutschitten zanim pruski korpus L'Estocqa (tura 5) zdoła uratować Rosjan!"
+location = "Prusy Wschodnie (Preußisch Eylau / Serpallen / Schloditten / Kutschitten)"
+briefing = "Zimowa zamieć śnieżna w Prusach Wschodnich! Ponieważ pod Jeną nie zdołałeś błyskawicznie rozstrzygnąć kampanii, rosyjska armia Bennigsena zajęła zaśnieżone wzgórza przed Pruską Iławą. Śnieg spowalnia marsz poza traktami i ogranicza widoczność — wykorzystaj szarżę kawalerii Murata w centrum, wesprzyj ją III Korpusem Davouta (tura 3) na południowym skrzydle przez Serpallen, Klein Sausgarten i Kutschitten oraz VI Korpusem Neya z północnego zachodu (tura 6), i zdobądź Schloditten zanim pruski korpus L'Estocqa (tura 5) zdoła uratować Rosjan!"
 historical_note = "7–8 lutego 1807 roku w gęstej zamieci śnieżnej rozegrała się jedna z najbardziej zaciekłych bitew epoki. Słynna szarża 10 tys. kawalerzystów Murata uratowała centrum Napoleona, a marsz Davouta przechylił szalę."
 max_turns = 18
 major_victory_turns = 13
@@ -80,11 +80,20 @@ prestige_bonus = 50
 [[objectives]]
 col = 17
 row = 5
-name = "Kutschitten (Sztab Bennigsena)"
+name = "Schloditten (Sztab Bennigsena)"
 owner = "coalition"
 is_victory_hex = true
 is_deploy_hex = true
 prestige_bonus = 120
+
+[[objectives]]
+col = 17
+row = 10
+name = "Kutschitten"
+owner = "coalition"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 85
 
 # === WIELKA ARMIA (FRANCJA) ===
 
@@ -185,9 +194,9 @@ unit_type = "co_grenadier"
 faction = "coalition"
 col = 17
 row = 5
-name = "Gwardia Cesarska Bennigsena"
+name = "Rezerwa Grenadierów Kamieńskiego"
 strength = 10
-experience = 150
+experience = 140
 entrenchment = 2
 
 [[units]]
@@ -278,20 +287,32 @@ message = "POSIŁKI: Artyleria konna III Korpusu wspiera natarcie na południowe
 turn = 5
 unit_type = "co_line_inf"
 faction = "coalition"
-col = 20
-row = 5
+col = 18
+row = 1
 name = "Korpus Pruski L'Estocqa"
 strength = 10
 experience = 120
-message = "ALARM: Pruski korpus gen. L'Estocqa przebija się przez zamieć na pomoc Rosjanom!"
+message = "ALARM: Pruski korpus gen. L'Estocqa po obejściu frontu z północy przebija się przez zamieć ku Schloditten i Kutschitten!"
 
 [[reinforcements]]
 turn = 5
 unit_type = "co_heavy_cav"
 faction = "coalition"
 col = 19
-row = 4
+row = 2
 name = "Dragoni Pruscy L'Estocqa"
 strength = 9
 experience = 100
-message = "ALARM: Pruska jazda uderza na skrzydło w rejonie Kutschitten!"
+message = "ALARM: Pruska jazda osłania marsz korpusu L'Estocqa z północy!"
+
+[[reinforcements]]
+turn = 6
+unit_type = "fr_line_inf"
+faction = "france"
+col = 1
+row = 2
+name = "VI Korpus Marszałka Neya"
+strength = 10
+experience = 150
+is_core = false
+message = "POSIŁKI: VI Korpus Marszałka Neya dociera pod wieczór przez Althof na północne skrzydło!"

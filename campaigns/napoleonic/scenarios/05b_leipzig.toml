@@ -2,7 +2,7 @@ id = "leipzig_1813"
 name = "Bitwa Narodów pod Lipskiem"
 date = "16–18 października 1813"
 location = "Saksonia (Lipsk / Wachau / Probstheida / Möckern)"
-briefing = "Jesienna ulewa w Saksonii! Niepełne rozstrzygnięcie pod Borodino zmusiło Wielką Armię do wielkiej bitwy pod Lipskiem przeciw połączonym siłom Rosji, Prus, Austrii i Szwecji. Deszcz ogranicza widoczność i spowalnia ciężką artylerię poza traktami. Opanuj kluczowe pozycje wokół Lipska — Möckern na północy, Wachau i Liebertwolkwitz na południu oraz centralną twierdzę Probstheida — i odeprzyj kontratak Armii Północnej (tura 5), zanim Koalicja zamknie pierścień okrążenia!"
+briefing = "Jesienna ulewa w Saksonii! Niepełne rozstrzygnięcie pod Borodino zmusiło Wielką Armię do wielkiej bitwy pod Lipskiem przeciw połączonym siłom Rosji, Prus, Austrii i Szwecji. Deszcz ogranicza widoczność i spowalnia ciężką artylerię poza traktami. Utrzymaj kluczowe pozycje obronne w Probstheidzie i Wachau (z VIII Korpusem Polskim ks. Poniatowskiego na południowym skrzydle nad Pleisse), złam napór Koalicji pod Möckern, Paunsdorf i Liebertwolkwitz oraz odeprzyj wejście Armii Północnej Bernadotte'a (tura 5)!"
 historical_note = "Bitwa Narodów pod Lipskiem (16–19 października 1813) była największą bitwą w historii Europy przed I wojną światową — starło się w niej ponad pół miliona żołnierzy."
 max_turns = 20
 major_victory_turns = 15
@@ -63,16 +63,16 @@ prestige_bonus = 80
 col = 14
 row = 7
 name = "Probstheida (Klucz Centrum)"
-owner = "coalition"
+owner = "france"
 is_victory_hex = true
-is_deploy_hex = true
+is_deploy_hex = false
 prestige_bonus = 110
 
 [[objectives]]
 col = 12
 row = 10
 name = "Wachau"
-owner = "coalition"
+owner = "france"
 is_victory_hex = true
 is_deploy_hex = false
 prestige_bonus = 75
@@ -101,11 +101,12 @@ is_core = true
 [[units]]
 unit_type = "fr_line_inf"
 faction = "france"
-col = 8
+col = 14
 row = 7
-name = "II Korpus Victora"
+name = "II Korpus Victora (Probstheida)"
 strength = 10
-experience = 120
+experience = 130
+entrenchment = 2
 is_core = true
 
 [[units]]
@@ -117,6 +118,17 @@ name = "VI Korpus Marmonta (Woltyż.)"
 strength = 10
 experience = 120
 is_core = true
+
+[[units]]
+unit_type = "fr_lancer"
+faction = "france"
+col = 11
+row = 10
+name = "VIII Korpus Polski (Ks. J. Poniatowski)"
+strength = 10
+experience = 200
+entrenchment = 1
+is_core = false
 
 [[units]]
 unit_type = "fr_old_guard"
@@ -203,22 +215,22 @@ entrenchment = 2
 [[units]]
 unit_type = "co_grenadier"
 faction = "coalition"
-col = 14
-row = 7
+col = 16
+row = 8
 name = "Gwardia Rosyjsko-Pruska"
 strength = 10
 experience = 200
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "co_line_inf"
 faction = "coalition"
-col = 12
-row = 10
-name = "Korpus Kleista (Wachau)"
+col = 13
+row = 11
+name = "Korpus Kleista (natarcie na Wachau)"
 strength = 10
 experience = 120
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "co_line_inf"
@@ -251,8 +263,8 @@ experience = 120
 [[units]]
 unit_type = "co_artillery"
 faction = "coalition"
-col = 15
-row = 7
+col = 17
+row = 8
 name = "Bateria Główna Schwarzenberga"
 strength = 10
 experience = 120
@@ -269,18 +281,6 @@ experience = 100
 entrenchment = 2
 
 # === HISTORYCZNE POSIŁKI TUROWE ===
-
-[[reinforcements]]
-turn = 4
-unit_type = "fr_lancer"
-faction = "france"
-col = 7
-row = 10
-name = "VIII Korpus Polski ks. Poniatowskiego"
-strength = 10
-experience = 200
-is_core = false
-message = "POSIŁKI: VIII Korpus Polski marszałka Poniatowskiego uderza wzdłuż Pleisse na Wachau!"
 
 [[reinforcements]]
 turn = 5

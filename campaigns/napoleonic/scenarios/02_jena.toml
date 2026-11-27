@@ -152,15 +152,6 @@ name = "Huzarzy Lasalle'a"
 strength = 10
 experience = 120
 
-[[units]]
-unit_type = "fr_cuirassier"
-faction = "france"
-col = 14
-row = 9
-name = "Kirasjerzy Murata"
-strength = 10
-experience = 140
-
 [[reinforcements]]
 turn = 3
 unit_type = "fr_voltigeur"
@@ -171,6 +162,18 @@ name = "VI Korpus (Ney - Awangarda)"
 strength = 10
 experience = 140
 message = "POSIŁKI! Awangarda VI Korpusu Marszałka Neya wspina się z Jeny na płaskowyż!"
+
+[[reinforcements]]
+turn = 4
+unit_type = "fr_cuirassier"
+faction = "france"
+col = 14
+row = 9
+name = "Rezerwa Kawalerii (Kirasjerzy Murata)"
+strength = 10
+experience = 140
+is_core = false
+message = "POSIŁKI! Rezerwa Kawalerii Marszałka Murata dociera w południe na płaskowyż Landgrafenberg!"
 
 [[reinforcements]]
 turn = 5
