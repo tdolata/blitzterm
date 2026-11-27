@@ -149,16 +149,6 @@ experience = 110
 is_core = true
 
 [[units]]
-unit_type = "al_hq_staff"
-faction = "allies"
-col = 12
-row = 2
-name = "Sztab Lorda Raglana"
-strength = 10
-experience = 130
-is_core = false
-
-[[units]]
 unit_type = "al_steam_frigate"
 faction = "allies"
 col = 1

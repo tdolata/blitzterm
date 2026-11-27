@@ -101,7 +101,7 @@
   6. Obrona Dale i Ereboru (22×14, `snow`, Krasnoludy króla Dáina pod Samotną Górą)
   7. Bitwa na Polach Pelennoru (24×15, `overcast` → `clear`, Minas Tirith, Mumakile, Czarnoksiężnik, szarża Rohirrimów t. 4, flota Aragorna w Harlondzie t. 6)
   8. Bitwa pod Czarną Bramą — Morannon (23×14, finał pod Wieżami Zębów Carchost i Narchost)
-- [x] **Wojna Krymska (1854–1855)** (`campaigns/crimean/`) — **7 historycznie odwzorowanych bitew** (2 rozgałęzienia, 20 historycznych jednostek Koalicji Sprzymierzonych i Imperium Rosyjskiego, Sztab Polowy z Aurą Dowodzenia `✦ AURA +2`, parowe fregaty i pierwsze pływające baterie pancerne świata `⚓`, ilustracja `preview.jpg`):
+- [x] **Wojna Krymska (1854–1855)** (`campaigns/crimean/`) — **7 historycznie odwzorowanych bitew** (2 rozgałęzienia, 19 historycznych jednostek Koalicji Sprzymierzonych i Imperium Rosyjskiego, parowe fregaty i pierwsze pływające baterie pancerne świata `⚓`, ilustracja `preview.jpg`):
   1. Bitwa nad rzeką Almą (20 IX 1854) — **24×15**, `clear`, Morze Czarne (`HMS Agamemnon`), Wzgórze Telegraficzne (Bosquet) i Wielka Reduta na Wzgórzu Kurgan
   2. Bitwa pod Bałakławą (25 X 1854) — **24×15**, `clear`, Kadikoi («Cienka Czerwona Linia» 93. Górali), Grzbiet Woroncowa, Dolina Północna i Południowa, Ciężka i Lekka Brygada + Szaserzy Afrykańscy w t. 4
   3. Bitwa pod Inkermanem (5 XI 1854) — **22×14**, `rain` → `overcast`, Bateria Worków z Piaskiem, Home Ridge, odsiecz Żuawów Bosqueta w t. 5; **rozgałęzienie:** Wielkie → Czarna Rzeka, Zwykłe → Eupatoria

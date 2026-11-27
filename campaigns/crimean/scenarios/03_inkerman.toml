@@ -129,16 +129,6 @@ experience = 130
 entrenchment = 1
 is_core = true
 
-[[units]]
-unit_type = "al_hq_staff"
-faction = "allies"
-col = 5
-row = 12
-name = "Sztab Lorda Raglana"
-strength = 10
-experience = 150
-is_core = false
-
 # === KOLUMNY SZTURMOWE SOJMONOWA I PAWŁOWA ===
 
 [[units]]
@@ -215,15 +205,6 @@ row = 4
 name = "Kozacy Wąwozu Kilen"
 strength = 10
 experience = 100
-
-[[units]]
-unit_type = "ru_hq_staff"
-faction = "russia"
-col = 11
-row = 3
-name = "Sztab Gen. Dannenberga"
-strength = 10
-experience = 140
 
 [[units]]
 unit_type = "ru_sailors"

@@ -150,16 +150,6 @@ experience = 140
 entrenchment = 1
 is_core = true
 
-[[units]]
-unit_type = "al_hq_staff"
-faction = "allies"
-col = 3
-row = 7
-name = "Sztab Gen. Pélissiera i La Marmory"
-strength = 10
-experience = 160
-is_core = false
-
 # === ARMIA KSIĘCIA GORCZAKOWA (KORPUSY READA I LIPRANDIEGO) ===
 
 [[units]]
@@ -237,15 +227,6 @@ name = "Odwód na Wzgórzach Mekenzi"
 strength = 10
 experience = 120
 entrenchment = 1
-
-[[units]]
-unit_type = "ru_hq_staff"
-faction = "russia"
-col = 17
-row = 7
-name = "Sztab Księcia Gorczakowa"
-strength = 10
-experience = 150
 
 [[units]]
 unit_type = "ru_line_inf"

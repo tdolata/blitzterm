@@ -6,8 +6,8 @@ briefing = "Korpus gen. Liprandiego uderzył na brytyjską bazę zaopatrzenia w 
 historical_note = "25 października 1854 — słynna «Cienka Czerwona Linia» 93. Górali Szkockich, zwycięska Szarża Ciężkiej Brygady oraz tragiczna Szarża Lekkiej Brygady Lorda Cardigana w Dolinie Północnej."
 max_turns = 17
 major_victory_turns = 12
-player_prestige = 310
-enemy_prestige = 150
+player_prestige = 330
+enemy_prestige = 135
 prestige_per_turn = 40
 weather = "clear"
 weather_changes = false
@@ -130,16 +130,6 @@ name = "Bateria Królewska (Kadikoi)"
 strength = 10
 experience = 120
 is_core = true
-
-[[units]]
-unit_type = "al_hq_staff"
-faction = "allies"
-col = 5
-row = 9
-name = "Sztab Sir Colina Campbella"
-strength = 10
-experience = 150
-is_core = false
 
 # === KORPUS ROSYJSKI GEN. LIPRANDIEGO I KAWALERIA RYŻOWA ===
 

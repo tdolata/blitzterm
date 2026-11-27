@@ -103,16 +103,6 @@ experience = 200
 is_core = false
 
 [[units]]
-unit_type = "al_hq_staff"
-faction = "allies"
-col = 14
-row = 9
-name = "Sztab Marszałka Pélissiera"
-strength = 10
-experience = 180
-is_core = false
-
-[[units]]
 unit_type = "al_highlanders"
 faction = "allies"
 col = 13
@@ -292,15 +282,6 @@ row = 1
 name = "Parowiec «Władimir» (Zatoka)"
 strength = 10
 experience = 150
-
-[[units]]
-unit_type = "ru_hq_staff"
-faction = "russia"
-col = 14
-row = 4
-name = "Sztab Obrony (Totleben i Gorczakow)"
-strength = 10
-experience = 170
 
 [[reinforcements]]
 turn = 6
