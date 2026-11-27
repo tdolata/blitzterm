@@ -1,0 +1,247 @@
+id = "03_yavin_death_star"
+name = "Bitwa o Yavin (I Gwiazda Śmierci)"
+date = "0 BBY"
+location = "Orbita gazowego olbrzyma Yavin i księżyca Yavin IV"
+briefing = "Gwiazda Śmierci wchodzi na orbitę Yavina! Masz ograniczony czas, zanim stacja bojowa znajdzie się w zasięgu bazy na Yavinie IV. Poprowadź eskadry X-Wingów i Y-Wingów wsparte fregatami przez rój myśliwców TIE i zniszcz Gwiazdę Śmierci!"
+historical_note = "Zniszczenie I Gwiazdy Śmierci w bitwie o Yavin stało się punktem zwrotnym Galaktycznej Wojny Domowej i wyznaczyło punkt zerowy kalendarza galaktycznego (0 BBY/ABY)."
+max_turns = 20
+major_victory_turns = 14
+player_prestige = 440
+enemy_prestige = 220
+prestige_per_turn = 40
+weather = "clear"
+weather_changes = false
+theme = "space"
+deploy_core_army = false
+next_on_major = "04_tatooine_mos_eisley"
+next_on_minor = "04_tatooine_mos_eisley"
+
+# 36x20 Yavin space sector: Yavin IV Rebel base (W), asteroid debris & trench approaches, Death Star (E)
+map = [
+  "....ff........hh............ff......",
+  "...ffff......hhhh..........ffff.....",
+  "===t==ff======hh======A=====t=======",
+  "...=..A...............=.....=.......",
+  "...=.........ff.......=.....=.......",
+  "...=........ffff......=..FF.=.......",
+  "===t=========ff=======t=====t=======",
+  "...=..................=.....=.......",
+  "...=....hh............=..C..=.......",
+  "...=...hhhh...........===C==t=======",
+  "===t====hh============t==C==t=======",
+  "...=..................=.....=.......",
+  "...=....ff............=..FF.=.......",
+  "...=...ffff...........=.....=.......",
+  "===t====ff============t=====t=======",
+  "...=..................=.....=.......",
+  "...=..A.....hh........=..ff.=.......",
+  "....ff.....hhhh.........ffff........",
+  "............hh...........ff.........",
+  "....................................",
+]
+
+[[objectives]]
+col = 3
+row = 10
+name = "Orbita Yavin IV (Baza)"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 3
+name = "Hangary Yavin IV (Północ)"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 22
+row = 6
+name = "Północna Wieża Turbolaserowa"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+[[objectives]]
+col = 25
+row = 9
+name = "Szyb Wentylacyjny Gwiazdy Śmierci"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 150
+
+[[objectives]]
+col = 28
+row = 14
+name = "Południowy Węzeł Obrony"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 90
+
+# Player Strike Force (X-Wing / Y-Wing squadrons + escort fleet)
+[[units]]
+unit_type = "reb_mc80"
+faction = "rebel"
+col = 6
+row = 9
+name = "Krążownik Wsparcia Yavin"
+is_core = false
+
+[[units]]
+unit_type = "reb_mc80"
+faction = "rebel"
+col = 6
+row = 13
+name = "Krążownik MC80 Defiance"
+is_core = false
+
+[[units]]
+unit_type = "reb_nebulon"
+faction = "rebel"
+col = 6
+row = 11
+name = "Fregata Eskortowa Yavin"
+is_core = false
+
+[[units]]
+unit_type = "reb_cr90"
+faction = "rebel"
+col = 8
+row = 6
+name = "Korweta CR90 (Osłona)"
+is_core = false
+
+[[units]]
+unit_type = "reb_cr90"
+faction = "rebel"
+col = 8
+row = 14
+name = "Korweta CR90 (Skrzydło)"
+is_core = false
+
+[[units]]
+unit_type = "reb_cr90"
+faction = "rebel"
+col = 9
+row = 10
+name = "Korweta CR90 (Szpica)"
+is_core = false
+
+[[units]]
+unit_type = "reb_xwing"
+faction = "rebel"
+col = 6
+row = 3
+name = "Czerwony Pięć (Luke Skywalker)"
+is_core = false
+experience = 100
+
+[[units]]
+unit_type = "reb_xwing"
+faction = "rebel"
+col = 7
+row = 3
+name = "Eskadra Czerwonych (X-Wing)"
+is_core = false
+
+[[units]]
+unit_type = "reb_xwing"
+faction = "rebel"
+col = 8
+row = 3
+name = "Wedge Antilles (Czerwony Dwa)"
+is_core = false
+experience = 50
+
+[[units]]
+unit_type = "reb_ywing"
+faction = "rebel"
+col = 6
+row = 16
+name = "Eskadra Złotych (Y-Wing)"
+is_core = false
+
+[[units]]
+unit_type = "reb_ywing"
+faction = "rebel"
+col = 7
+row = 16
+name = "Dywizjon Torpedowy (Y-Wing)"
+is_core = false
+
+[[units]]
+unit_type = "reb_ywing"
+faction = "rebel"
+col = 8
+row = 16
+name = "Eskadra Zielonych (Y-Wing)"
+is_core = false
+
+# Imperial Death Star Defenses
+[[units]]
+unit_type = "imp_death_star"
+faction = "empire"
+col = 25
+row = 9
+name = "I Gwiazda Śmierci (Tarkin)"
+strength = 8
+entrenchment = 1
+
+[[units]]
+unit_type = "imp_turbolaser"
+faction = "empire"
+col = 22
+row = 6
+name = "Bateria Turbolaserów Płn."
+entrenchment = 1
+
+[[units]]
+unit_type = "imp_turbolaser"
+faction = "empire"
+col = 28
+row = 14
+name = "Bateria Turbolaserów Płd."
+entrenchment = 1
+
+[[units]]
+unit_type = "imp_tie_interceptor"
+faction = "empire"
+col = 23
+row = 9
+name = "Eskadra Czarnych (Darth Vader)"
+experience = 100
+
+[[units]]
+unit_type = "imp_tie_fighter"
+faction = "empire"
+col = 22
+row = 2
+name = "Skrzydło TIE-1"
+
+[[units]]
+unit_type = "imp_tie_fighter"
+faction = "empire"
+col = 26
+row = 6
+name = "Skrzydło TIE-2"
+
+[[units]]
+unit_type = "imp_tie_fighter"
+faction = "empire"
+col = 26
+row = 13
+name = "Skrzydło TIE-3"
+
+[[units]]
+unit_type = "imp_tie_bomber"
+faction = "empire"
+col = 28
+row = 9
+name = "Bombowce TIE/sa"

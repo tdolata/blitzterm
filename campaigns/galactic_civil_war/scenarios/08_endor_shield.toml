@@ -1,0 +1,227 @@
+id = "08_endor_shield"
+name = "Księżyc Endoru — Generator Tarczy"
+date = "4 ABY"
+location = "Leśny Księżyc Endoru — Bunkier Generatora Tarczy"
+briefing = "Przed nami kluczowa operacja naziemna całej wojny! Zanim nasza flota zaatakuje II Gwiazdę Śmierci, komandosi Rebelii, Jedi i Twoja Armia Rdzeniowa muszą przedrzeć się przez gęstą puszczę Endoru, rozbić imperialny legion szturmowców oraz kolumny AT-ST i wysadzić Bunkier Generatora Tarczy!"
+historical_note = "Zniszczenie generatora tarcz na Leśnym Księżycu Endoru otworzyło flocie Rebelii drogę do reaktora II Gwiazdy Śmierci."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 560
+enemy_prestige = 250
+prestige_per_turn = 45
+weather = "clear"
+weather_changes = false
+theme = "land"
+next_on_major = "09_endor_orbit"
+next_on_minor = "09_endor_orbit"
+
+# 36x20 Endor dense forest moon: rebel landing clearing (W), redwood forests (f), creeks (r/B), Shield Bunker (E C)
+map = [
+  "....ff........ff............A.......",
+  "...ffff......ffff...................",
+  "===t==ff======ff======ff====t=======",
+  "...=..A..............ffff...=.......",
+  "...=..ff.....ff.......ff.FF.=.......",
+  "...=.ffff...ffff............=.......",
+  "===t==ff=====ff=======t=====t=======",
+  "...=..................=..ff.=.......",
+  "...=....ff.......ff...=.ffff=..C....",
+  "...=...ffff.....ffff..=..ff==t=C====",
+  "===t====ff=======ff===t======t=C====",
+  "...=..................=.....=.......",
+  "...=....ff.......ff...=..FF.=.......",
+  "...=...ffff.....ffff..=.....=.......",
+  "===t====ff=======ff===t=====t=======",
+  "...=..................=..ff.=.......",
+  "...=..A.....hh........=.ffff=t======",
+  "....ff.....hhhh..........ff.........",
+  "...ffff.....hh......................",
+  "....................................",
+]
+
+[[objectives]]
+col = 3
+row = 6
+name = "Polana Zrzutu (Oddział Uderzeniowy)"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 3
+name = "Lądowisko Wsparcia Powietrznego"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 22
+row = 6
+name = "Posterunek Śmigaczy 74-Z"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 31
+row = 9
+name = "Bunkier Generatora Tarczy"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 150
+
+[[objectives]]
+col = 28
+row = 14
+name = "Platforma Lądowania Imperium"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+# Player Core Slots
+[[units]]
+unit_type = "reb_jedi"
+faction = "rebel"
+col = 7
+row = 6
+name = "Mistrz Jedi"
+is_core = true
+
+[[units]]
+unit_type = "reb_commandos"
+faction = "rebel"
+col = 7
+row = 10
+name = "Komandosi Endoru (Han Solo)"
+is_core = true
+experience = 50
+
+[[units]]
+unit_type = "reb_vanguard"
+faction = "rebel"
+col = 7
+row = 14
+name = "Piechota Przeciwpancerna"
+is_core = true
+
+[[units]]
+unit_type = "reb_speeder_bike"
+faction = "rebel"
+col = 9
+row = 2
+name = "Zwiad Leśny na Śmigaczach"
+is_core = true
+
+[[units]]
+unit_type = "reb_t4b_tank"
+faction = "rebel"
+col = 9
+row = 10
+name = "Ciężkie Czołgi T4-B"
+is_core = true
+
+[[units]]
+unit_type = "reb_t2b_tank"
+faction = "rebel"
+col = 9
+row = 6
+name = "Czołgi T2-B"
+is_core = true
+
+[[units]]
+unit_type = "reb_ion_cannon"
+faction = "rebel"
+col = 5
+row = 9
+name = "Działo Wsparcia Rebelii"
+is_core = true
+
+[[units]]
+unit_type = "reb_aa_turret"
+faction = "rebel"
+col = 5
+row = 5
+name = "Bateria Plot."
+is_core = true
+
+[[units]]
+unit_type = "reb_xwing"
+faction = "rebel"
+col = 6
+row = 3
+name = "Eskadra X-Wing"
+is_core = true
+
+[[units]]
+unit_type = "reb_ywing"
+faction = "rebel"
+col = 7
+row = 3
+name = "Bombowce Y-Wing (Wsparcie)"
+is_core = false
+
+# Imperial Best Legion (Tempest Force)
+[[units]]
+unit_type = "imp_stormtrooper"
+faction = "empire"
+col = 22
+row = 6
+name = "Legion Szturmowców (Zasadzka)"
+entrenchment = 1
+
+[[units]]
+unit_type = "imp_scout_bike"
+faction = "empire"
+col = 20
+row = 2
+name = "Patrol Śmigaczy 74-Z"
+
+[[units]]
+unit_type = "imp_atst"
+faction = "empire"
+col = 22
+row = 10
+name = "AT-ST Tempest Scout 1"
+
+[[units]]
+unit_type = "imp_atst"
+faction = "empire"
+col = 24
+row = 14
+name = "AT-ST Tempest Scout 2"
+
+[[units]]
+unit_type = "imp_death_trooper"
+faction = "empire"
+col = 31
+row = 9
+name = "Elitarna Gwardia Bunkra"
+entrenchment = 2
+
+[[units]]
+unit_type = "imp_turbolaser"
+faction = "empire"
+col = 25
+row = 4
+name = "Wieża Lasera Płn."
+entrenchment = 1
+
+[[units]]
+unit_type = "imp_aa_battery"
+faction = "empire"
+col = 28
+row = 2
+name = "Bateria Plot. Endoru"
+
+[[units]]
+unit_type = "imp_tie_interceptor"
+faction = "empire"
+col = 28
+row = 0
+name = "Patrol TIE Interceptor"

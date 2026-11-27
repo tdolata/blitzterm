@@ -1,0 +1,32 @@
+id = "galactic_civil_war"
+name = "Galaktyczna Wojna Domowa"
+era = "Space Opera (0–5 ABY)"
+years = "2400–2405 (0–5 ABY)"
+theme = "land"
+description = "Epicka kampania łącząca wielkie bitwy kosmiczne (Scarif, Yavin, Kuat, Endor) z operacjami lądowo-powietrznymi (Cytadela Scarif, Tatooine, Hoth, Bespin, Sullust, Endor, Jakku i Coruscant) — 12 dużych scenariuszy, 2 rozgałęzienia i 17 ikonicznych sprajtów sci-fi!"
+scenarios = [
+  "02_scarif_citadel.toml",
+  "01_scarif_orbit.toml",
+  "03_yavin_death_star.toml",
+  "04_tatooine_mos_eisley.toml",
+  "05_hoth_echo_base.toml",
+  "06a_bespin_cloud_city.toml",
+  "06b_kuat_shipyards.toml",
+  "07_sullust_factories.toml",
+  "08_endor_shield.toml",
+  "09_endor_orbit.toml",
+  "10a_jakku_desert.toml",
+  "10b_coruscant_finale.toml",
+]
+
+[player_faction]
+id = "rebel"
+name = "Sojusz Rebeliantów"
+short = "REB"
+color = "cyan"
+
+[enemy_faction]
+id = "empire"
+name = "Imperium Galaktyczne"
+short = "IMP"
+color = "red"

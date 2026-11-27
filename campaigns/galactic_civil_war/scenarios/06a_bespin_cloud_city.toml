@@ -1,0 +1,218 @@
+id = "06a_bespin_cloud_city"
+name = "Wyzwolenie Bespinu (Miasto w Chmurach)"
+date = "3 ABY"
+location = "Platformy i Lądowiska Miasta w Chmurach na Bespinie"
+briefing = "Imperium zajęło Miasto w Chmurach na Bespinie! Wykorzystaj sieć platform i korytarzy powietrznych, by odbić Komorę Zamrażania, Główne Lądowisko i Centralę Gazu Tibanna z rąk imperialnego garnizonu i Szturmowców Śmierci!"
+historical_note = "Po ewakuacji z Hoth siły Sojuszu podjęły operacje wyzwalania kluczowych ośrodków wydobycia gazu tibanna — paliwa dla blasterów i napędów floty."
+max_turns = 20
+major_victory_turns = 14
+player_prestige = 500
+enemy_prestige = 230
+prestige_per_turn = 45
+weather = "overcast"
+weather_changes = false
+theme = "land"
+next_on_major = "07_sullust_factories"
+next_on_minor = "07_sullust_factories"
+
+# 34x19 Cloud City platforms: sky chasms (r) spanned by skybridges (B), urban plazas (t/C), landing pads (A)
+map = [
+  "....r........r..........A.........",
+  "....r........r....................",
+  "===tB========B======t=======t=====",
+  "...=r..A.....r......=.......=.....",
+  "...=r........r..FF..=.......=.....",
+  "...=r........r......=.......=.....",
+  "===tB========B======t=======t=====",
+  "...=r........r......=.......=.....",
+  "...=r...t....r......=....C..=.....",
+  "...=r===t====r======t====C==t=====",
+  "===tB========B======t====C==t=====",
+  "...=r........r......=.......=.....",
+  "...=r........r..FF..=.......=.....",
+  "...=r........r......=.......=.....",
+  "===tB========B======t=======t=====",
+  "...=r........r......=.......=.....",
+  "...=r..A.....r......=.......=.....",
+  "....r........r....................",
+  "....r........r....................",
+]
+
+[[objectives]]
+col = 3
+row = 6
+name = "Lądowisko Wschodnie 327"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 7
+row = 3
+name = "Płyta Startowa Rebelii"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 20
+row = 6
+name = "Komora Karbonitowa"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 25
+row = 9
+name = "Wieża Administracyjna Bespinu"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+[[objectives]]
+col = 28
+row = 14
+name = "Rafineria Gazu Tibanna"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+# Player Core Slots
+[[units]]
+unit_type = "reb_jedi"
+faction = "rebel"
+col = 6
+row = 6
+name = "Rycerz Jedi"
+is_core = true
+
+[[units]]
+unit_type = "reb_commandos"
+faction = "rebel"
+col = 6
+row = 10
+name = "Komandosi Rebelii"
+is_core = true
+
+[[units]]
+unit_type = "reb_trooper"
+faction = "rebel"
+col = 6
+row = 14
+name = "Straż Skrzydłowa / Piechota"
+is_core = true
+
+[[units]]
+unit_type = "reb_vanguard"
+faction = "rebel"
+col = 8
+row = 9
+name = "Piechota PPanc."
+is_core = true
+
+[[units]]
+unit_type = "reb_t2b_tank"
+faction = "rebel"
+col = 8
+row = 6
+name = "Czołgi T2-B"
+is_core = true
+
+[[units]]
+unit_type = "reb_ion_cannon"
+faction = "rebel"
+col = 6
+row = 8
+name = "Działo Jonowe"
+is_core = true
+
+[[units]]
+unit_type = "reb_aa_turret"
+faction = "rebel"
+col = 6
+row = 12
+name = "Bateria Plot."
+is_core = true
+
+[[units]]
+unit_type = "reb_xwing"
+faction = "rebel"
+col = 7
+row = 3
+name = "Eskadra X-Wing"
+is_core = true
+
+# Imperial Bespin Garrison
+[[units]]
+unit_type = "imp_stormtrooper"
+faction = "empire"
+col = 20
+row = 6
+name = "Garnizon Komory Karbonitowej"
+entrenchment = 2
+
+[[units]]
+unit_type = "imp_death_trooper"
+faction = "empire"
+col = 25
+row = 9
+name = "Szturmowcy Śmierci (Wieża)"
+entrenchment = 3
+
+[[units]]
+unit_type = "imp_atst"
+faction = "empire"
+col = 20
+row = 10
+name = "AT-ST Patrolu Miejskiego"
+
+[[units]]
+unit_type = "imp_stormtrooper"
+faction = "empire"
+col = 28
+row = 14
+name = "Ochrona Rafinerii Tibanna"
+entrenchment = 2
+
+[[units]]
+unit_type = "imp_turbolaser"
+faction = "empire"
+col = 16
+row = 4
+name = "Bunkier Mostowy Płn."
+entrenchment = 2
+
+[[units]]
+unit_type = "imp_turbolaser"
+faction = "empire"
+col = 16
+row = 12
+name = "Bunkier Mostowy Płd."
+entrenchment = 2
+
+[[units]]
+unit_type = "imp_aa_battery"
+faction = "empire"
+col = 24
+row = 2
+name = "Bateria Plot. Lądowiska"
+
+[[units]]
+unit_type = "imp_tie_fighter"
+faction = "empire"
+col = 24
+row = 0
+name = "Patrol TIE Chmur"
+
+[[units]]
+unit_type = "imp_lambda"
+faction = "empire"
+col = 25
+row = 0
+name = "Wahadłowiec Szturmowy Lambda"

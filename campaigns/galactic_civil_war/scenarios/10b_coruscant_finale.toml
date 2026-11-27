@@ -1,0 +1,262 @@
+id = "10b_coruscant_finale"
+name = "Wyzwolenie Coruscant (Finał Galaktyki)"
+date = "5 ABY"
+location = "Stolica Galaktyki — Dzielnica Senacka i Pałac Imperialny na Coruscant"
+briefing = "WIELKI FINAŁ KAMPANII! Po zmiażdżeniu II Gwiazdy Śmierci Twoja elitarna Armia Rdzeniowa ląduje na planecie-mieście Coruscant! Przełam wielowarstwową obronę Gwardii Imperialnej, kroczących AT-AT, Mrocznego Lorda Sithów i eskadr TIE Interceptor, by zdobyć Senat Galaktyczny i Pałac Imperialny!"
+historical_note = "Wyzwolenie Coruscant przypieczętowało narodziny Nowej Republiki i ostateczny kres tyranii Imperium Galaktycznego."
+max_turns = 24
+major_victory_turns = 18
+player_prestige = 640
+enemy_prestige = 300
+prestige_per_turn = 55
+weather = "clear"
+weather_changes = false
+theme = "land"
+
+# 38x21 Coruscant ecumenopolis: western spaceport plazas, urban canyons (t/C), skyway rivers (r/B), Imperial Palace (E C)
+map = [
+  "....t........r................A.......",
+  ".............r........................",
+  "===t=========B======t=========t=======",
+  "...=..A......r......=.........=.......",
+  "...=.........r..FF..=....FF...=.......",
+  "...=....t....r......=.........=.......",
+  "===t=========B======t=========t=======",
+  "...=.........r......=.........=.......",
+  "...=....t....r......=....C....=..C....",
+  "...=....t....r======t====C====t==C====",
+  "===t=========B======t====C====t==C====",
+  "...=.........r......=.........=.......",
+  "...=....t....r..FF..=....FF...=.......",
+  "...=.........r......=.........=.......",
+  "===t=========B======t=========t=======",
+  "...=.........r......=.........=.......",
+  "...=..A......r......=....t....=t======",
+  ".............r................=.......",
+  "===t=========B======t=========t=======",
+  ".............r........................",
+  ".............r........................",
+]
+
+[[objectives]]
+col = 3
+row = 6
+name = "Kosmodrom Zachodni (Desant)"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 3
+name = "Lądowisko Eskadr Nowej Republiki"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 20
+row = 6
+name = "Gmach Senatu Galaktycznego"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 120
+
+[[objectives]]
+col = 25
+row = 9
+name = "Plac Zwycięstwa (Cytadela)"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+[[objectives]]
+col = 33
+row = 9
+name = "Pałac Imperialny Coruscant"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 180
+
+# Player Core Slots
+[[units]]
+unit_type = "reb_jedi"
+faction = "rebel"
+col = 7
+row = 6
+name = "Mistrz Jedi (Szpica)"
+is_core = true
+experience = 100
+
+[[units]]
+unit_type = "reb_commandos"
+faction = "rebel"
+col = 7
+row = 10
+name = "Komandosi Nowej Republiki"
+is_core = true
+
+[[units]]
+unit_type = "reb_vanguard"
+faction = "rebel"
+col = 7
+row = 14
+name = "Piechota Przeciwpancerna"
+is_core = true
+transport = "reb_hover_apc"
+
+[[units]]
+unit_type = "reb_t4b_tank"
+faction = "rebel"
+col = 9
+row = 10
+name = "1. Brygada Ciężkich T4-B"
+is_core = true
+
+[[units]]
+unit_type = "reb_t4b_tank"
+faction = "rebel"
+col = 9
+row = 6
+name = "2. Brygada Ciężkich T4-B"
+is_core = true
+
+[[units]]
+unit_type = "reb_speeder_bike"
+faction = "rebel"
+col = 9
+row = 2
+name = "Zwiad Miejski na Śmigaczach"
+is_core = true
+
+[[units]]
+unit_type = "reb_ion_cannon"
+faction = "rebel"
+col = 5
+row = 9
+name = "Ciężkie Działo Jonowe"
+is_core = true
+
+[[units]]
+unit_type = "reb_aa_turret"
+faction = "rebel"
+col = 5
+row = 5
+name = "Bateria Plot."
+is_core = true
+
+[[units]]
+unit_type = "reb_xwing"
+faction = "rebel"
+col = 6
+row = 3
+name = "Eskadra Łotrów (X-Wing)"
+is_core = true
+
+# Auxiliary Air Wing
+[[units]]
+unit_type = "reb_awing"
+faction = "rebel"
+col = 7
+row = 3
+name = "Eskadra Zielonych (A-Wing)"
+is_core = false
+
+[[units]]
+unit_type = "reb_ywing"
+faction = "rebel"
+col = 6
+row = 16
+name = "Dywizjon Bombowy Y-Wing"
+is_core = false
+
+# Imperial Capital Defense (Imperial Palace + Sith + AT-ATs)
+[[units]]
+unit_type = "imp_stormtrooper"
+faction = "empire"
+col = 20
+row = 6
+name = "Garnizon Senatu"
+entrenchment = 2
+
+[[units]]
+unit_type = "imp_atat"
+faction = "empire"
+col = 20
+row = 10
+name = "AT-AT Alei Imperialnej"
+experience = 50
+
+[[units]]
+unit_type = "imp_atst"
+faction = "empire"
+col = 20
+row = 14
+name = "AT-ST Dzielnicy Południowej"
+
+[[units]]
+unit_type = "imp_death_trooper"
+faction = "empire"
+col = 25
+row = 9
+name = "Szturmowcy Śmierci (Plac)"
+entrenchment = 3
+
+[[units]]
+unit_type = "imp_sith"
+faction = "empire"
+col = 33
+row = 9
+name = "Mroczny Lord Sithów (Pałac)"
+experience = 100
+entrenchment = 3
+
+[[units]]
+unit_type = "imp_atat"
+faction = "empire"
+col = 30
+row = 10
+name = "AT-AT Bramy Pałacowej"
+strength = 8
+
+[[units]]
+unit_type = "imp_turbolaser"
+faction = "empire"
+col = 25
+row = 4
+name = "Wieża Obronna Płn."
+entrenchment = 1
+
+[[units]]
+unit_type = "imp_artillery"
+faction = "empire"
+col = 31
+row = 8
+name = "Bateria SPMA-T Pałacu"
+
+[[units]]
+unit_type = "imp_aa_battery"
+faction = "empire"
+col = 30
+row = 2
+name = "Bateria Plot. Coruscant"
+
+[[units]]
+unit_type = "imp_tie_interceptor"
+faction = "empire"
+col = 30
+row = 0
+name = "Gwardia Powietrzna TIE Interceptor"
+experience = 50
+
+[[units]]
+unit_type = "imp_tie_bomber"
+faction = "empire"
+col = 31
+row = 0
+name = "Bombowce TIE/sa"

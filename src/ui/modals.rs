@@ -31,7 +31,7 @@ pub(super) fn draw_purchase_modal(frame: &mut Frame, app: &App) {
                 format!(
                     "{}{} {:<23} {:>4}P │ Ruch:{} Zas:{} At:{}/{} Obr:{} Wzr:{}",
                     prefix,
-                    ut.class.icon_for(g.campaign.meta.theme),
+                    ut.class.icon_for(g.active_theme()),
                     ut.name,
                     ut.cost,
                     ut.movement,
@@ -89,7 +89,7 @@ pub(super) fn draw_upgrade_modal(frame: &mut Frame, app: &App) {
                 format!(
                     "{}▸ {} {:<23} {:>4}P │ Ruch:{} At:{}/{} Obr:{}",
                     if selected { "◆ " } else { "  " },
-                    ut.class.icon_for(g.campaign.meta.theme),
+                    ut.class.icon_for(g.active_theme()),
                     ut.name,
                     cost,
                     ut.movement,

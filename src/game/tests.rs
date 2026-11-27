@@ -644,6 +644,10 @@
             "middle_earth",
             "crimean",
             "solar_expanse",
+            "ww1_west",
+            "ww1_east",
+            "ww1_desert",
+            "galactic_civil_war",
         ] {
             let camp = campaign_by_id(camp_id);
             println!("\n============================================================");
@@ -873,6 +877,7 @@
             weather_events: Vec::new(),
             next_on_major: None,
             next_on_minor: None,
+            theme: None,
             deploy_core_army: true,
             map: vec![
                 "A.......".to_string(),
@@ -1094,6 +1099,7 @@
             weather_events: Vec::new(),
             next_on_major: None,
             next_on_minor: None,
+            theme: None,
             deploy_core_army: true,
             map: vec![
                 "==========".to_string(),

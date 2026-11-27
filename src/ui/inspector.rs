@@ -112,15 +112,15 @@ pub(super) fn draw_playing(frame: &mut Frame, app: &mut App, gfx: &mut GfxRender
                     if g.next_weather != g.weather {
                         format!(
                             "{}{}→ {}│ ",
-                            g.weather.icon_for(g.campaign.meta.theme),
-                            g.weather.label_for(g.campaign.meta.theme),
-                            g.next_weather.icon_for(g.campaign.meta.theme)
+                            g.weather.icon_for(g.active_theme()),
+                            g.weather.label_for(g.active_theme()),
+                            g.next_weather.icon_for(g.active_theme())
                         )
                     } else {
                         format!(
                             "{}{} │ ",
-                            g.weather.icon_for(g.campaign.meta.theme),
-                            g.weather.label_for(g.campaign.meta.theme)
+                            g.weather.icon_for(g.active_theme()),
+                            g.weather.label_for(g.active_theme())
                         )
                     },
                     Style::default().fg(Color::Rgb(170, 215, 255)),
@@ -219,7 +219,7 @@ pub(super) fn draw_playing(frame: &mut Frame, app: &mut App, gfx: &mut GfxRender
         } else {
             parse_color(&g.campaign.meta.enemy_faction.color)
         };
-        Some((ut.class.icon_for(g.campaign.meta.theme), u.name.clone(), ut.name.clone(), col))
+        Some((ut.class.icon_for(g.active_theme()), u.name.clone(), ut.name.clone(), col))
     }) {
         Line::from(vec![
             Span::styled(
@@ -350,7 +350,7 @@ fn draw_inspector(
         )));
     } else {
         let t = game.terrain_at(h);
-        let theme = game.campaign.meta.theme;
+        let theme = game.active_theme();
         hex_lines.push(Line::from(vec![
             Span::raw(t.inspector_icon_for(theme)),
             Span::styled(
@@ -447,7 +447,7 @@ fn draw_inspector(
         let max_first = inner_w.saturating_sub(3).max(12);
         let max_second = inner_w.saturating_sub(2).max(12);
         let (name_line1, name_line2) = wrap_unit_name_two_lines(&u.name, max_first, max_second);
-        let theme = game.campaign.meta.theme;
+        let theme = game.active_theme();
         unit_lines.push(Line::from(Span::styled(
             format!("{} {}", ut.class.icon_for(theme), name_line1),
             Style::default().fg(side_color).add_modifier(Modifier::BOLD),

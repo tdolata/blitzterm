@@ -1,0 +1,232 @@
+id = "05_hoth_echo_base"
+name = "Bitwa o Hoth (Obrona Bazy Echo)"
+date = "3 ABY"
+location = "Lodowa Równina Północna i Baza Echo na Hoth"
+briefing = "Imperium odnalazło Bazę Echo! Na śnieżnej równinie Hoth maszeruje pancerna kolumna kroczących AT-AT i AT-ST gen. Veersa wspierana przez Mrocznego Lorda Sithów. Utrzymaj Generator Tarczy i zniszcz imperialną strefę lądowania — do akcji wchodzi Eskadra Łotrów na Snowspeederach! Wielkie Zwycięstwo otworzy śmiały rajd na Stocznie Kuat!"
+historical_note = "Bitwa o Hoth (3 ABY) to najsłynniejsze starcie lądowe Galaktycznej Wojny Domowej, w którym śmigacze T-47 stawiły czoła czteronożnym kolosom AT-AT."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 520
+enemy_prestige = 240
+prestige_per_turn = 45
+weather = "snow"
+weather_changes = false
+theme = "land"
+next_on_major = "06b_kuat_shipyards"
+next_on_minor = "06a_bespin_cloud_city"
+
+# 36x20 Hoth icy plain: Echo Base & Shield Generator (W), snow trenches & ice ridges (h/m), Imperial landing zone (E)
+map = [
+  "....mm........hh............mm......",
+  "...mmmm......hhhh..........mmmm.....",
+  "===t==mm======hh======hh====t=======",
+  "...=..A..............hhhh...=.......",
+  "...=..FF.....hh.......hh....=.......",
+  "...=........hhhh............=.......",
+  "===t=========hh=======t=====t=======",
+  "...=..................=.....=.......",
+  "..C=....hh............=..hh.=.......",
+  "==C=...hhhh...........=.hhhh=t======",
+  "==C=t===hh============t==hh==t======",
+  "...=..................=.....=.......",
+  "...=..FF.hh...........=..FF.=.......",
+  "...=....hhhh..........=.....=.......",
+  "===t=====hh===========t=====t=======",
+  "...=..................=.....=.......",
+  "...=..A.....mm........=..hh.=.......",
+  "....hh.....mmmm.........hhhh........",
+  "...........mmmm..........hh.........",
+  "............mm......................",
+]
+
+[[objectives]]
+col = 2
+row = 9
+name = "Baza Echo i Generator Tarczy"
+owner = "rebel"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 60
+
+[[objectives]]
+col = 6
+row = 3
+name = "Hangary Eskadry Łotrów"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 22
+row = 10
+name = "Grzbiet Lodowy Północny"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 28
+row = 6
+name = "Strefa Lądowania Blizzard (Płn.)"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 120
+
+[[objectives]]
+col = 29
+row = 10
+name = "Sztab Polowy Gen. Veersa"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+# Player Core Slots
+[[units]]
+unit_type = "reb_jedi"
+faction = "rebel"
+col = 6
+row = 9
+name = "Luke Skywalker (Rycerz Jedi)"
+is_core = true
+experience = 100
+
+[[units]]
+unit_type = "reb_commandos"
+faction = "rebel"
+col = 8
+row = 6
+name = "Komandosi Bazy Echo"
+is_core = true
+
+[[units]]
+unit_type = "reb_vanguard"
+faction = "rebel"
+col = 8
+row = 10
+name = "Obrona Okopów (PPanc.)"
+is_core = true
+entrenchment = 2
+
+[[units]]
+unit_type = "reb_trooper"
+faction = "rebel"
+col = 8
+row = 14
+name = "Piechota Śnieżna Rebelii"
+is_core = true
+entrenchment = 2
+
+[[units]]
+unit_type = "reb_t2b_tank"
+faction = "rebel"
+col = 10
+row = 10
+name = "Czołgi T2-B"
+is_core = true
+
+[[units]]
+unit_type = "reb_ion_cannon"
+faction = "rebel"
+col = 5
+row = 8
+name = "Działo Jonowe v-150"
+is_core = true
+
+[[units]]
+unit_type = "reb_aa_turret"
+faction = "rebel"
+col = 5
+row = 11
+name = "Bateria Plot. Bazy Echo"
+is_core = true
+
+[[units]]
+unit_type = "reb_xwing"
+faction = "rebel"
+col = 6
+row = 3
+name = "Eskadra X-Wing"
+is_core = true
+
+# Auxiliary Rogue Squadron Snowspeeders
+[[units]]
+unit_type = "reb_snowspeeder"
+faction = "rebel"
+col = 6
+row = 16
+name = "Eskadra Łotrów (Snowspeedery)"
+is_core = false
+experience = 50
+
+[[units]]
+unit_type = "reb_snowspeeder"
+faction = "rebel"
+col = 7
+row = 16
+name = "Klucz Harpunowy (T-47)"
+is_core = false
+
+[[units]]
+unit_type = "reb_t4b_tank"
+faction = "rebel"
+col = 8
+row = 8
+name = "Ciężkie Czołgi Obrony Bazy Echo"
+is_core = false
+
+# Imperial Blizzard Force (Gen. Veers + Vader)
+[[units]]
+unit_type = "imp_atat"
+faction = "empire"
+col = 22
+row = 8
+name = "AT-AT Blizzard 1 (Gen. Veers)"
+experience = 50
+
+[[units]]
+unit_type = "imp_atst"
+faction = "empire"
+col = 22
+row = 12
+name = "AT-ST Blizzard 2"
+
+[[units]]
+unit_type = "imp_atst"
+faction = "empire"
+col = 24
+row = 6
+name = "AT-ST Osłony Północnej"
+
+[[units]]
+unit_type = "imp_stormtrooper"
+faction = "empire"
+col = 26
+row = 10
+name = "Szturmowcy Śnieżni (501. Legion)"
+entrenchment = 1
+
+[[units]]
+unit_type = "imp_sith"
+faction = "empire"
+col = 29
+row = 10
+name = "Darth Vader (Lord Sithów)"
+experience = 50
+
+[[units]]
+unit_type = "imp_aa_battery"
+faction = "empire"
+col = 28
+row = 6
+name = "Bateria Plot. Strefy Lądowania"
+
+[[units]]
+unit_type = "imp_tie_fighter"
+faction = "empire"
+col = 28
+row = 2
+name = "Eskadra TIE Hoth"

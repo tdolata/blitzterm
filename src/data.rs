@@ -182,6 +182,24 @@ pub enum SpriteKind {
     AircraftCarrier,
     TruckTransport,
     HalftrackTransport,
+    // Iconic sci-fi ground, air, and space sprites
+    SciFiTrooper,
+    ArmoredTrooper,
+    EnergyBlade,
+    SpeederBike,
+    HoverTank,
+    LightWalker,
+    HeavyWalker,
+    IonCannon,
+    HoverTransport,
+    StarFighterX,
+    StarBomber,
+    TwinPodFighter,
+    AssaultShuttle,
+    BlockadeRunner,
+    OrganicCruiser,
+    WedgeDestroyer,
+    BattleStation,
 }
 
 #[allow(dead_code)]
@@ -888,7 +906,10 @@ pub struct ScenarioDef {
     pub next_on_major: Option<String>,
     #[serde(default)]
     pub next_on_minor: Option<String>,
-    /// If false (e.g. a pure naval battle like Jutland), the player's land Core Army rests safely off-map
+    /// Optional per-scenario visual theme override (e.g. a space battle or desert planet inside a mixed campaign).
+    #[serde(default)]
+    pub theme: Option<CampaignTheme>,
+    /// If false (e.g. a pure naval or space battle), the player's land Core Army rests safely off-map
     /// and is preserved intact into the next scenario while the player commands scenario auxiliary forces.
     #[serde(default = "default_true")]
     pub deploy_core_army: bool,

@@ -1,0 +1,241 @@
+id = "10a_jakku_desert"
+name = "Bitwa o Jakku (Pustynia Wraków)"
+date = "5 ABY"
+location = "Pustynia Cmentarzyska Okrętów na Jakku"
+briefing = "Rok po Endorze resztki floty i armii Imperium stawiają ostatni, desperacki opór na pustynnym Jakku! W cieniu spadających wraków Gwiezdnych Niszczycieli poprowadź swoją weterancką Armię Rdzeniową do ostatecznego rozbicia imperialnego korpusu kroczących AT-AT!"
+historical_note = "Bitwa o Jakku (5 ABY) zakończyła Galaktyczną Wojnę Domową podpisaniem Konkordatu Galaktycznego."
+max_turns = 23
+major_victory_turns = 17
+player_prestige = 600
+enemy_prestige = 280
+prestige_per_turn = 50
+weather = "clear"
+weather_changes = false
+theme = "desert"
+
+# 38x20 Jakku desert wasteland: western New Republic drop zone, dunes & wreck ridges (h/m), Imperial fortress (E C)
+map = [
+  "....hh........mmmm............A.......",
+  "...hhhh......mmmmmm...................",
+  "===t==hh======mmmm====hh======t=======",
+  "...=..A..............hhhh.....=.......",
+  "...=.........hh.......hh..FF..=.......",
+  "...=........hhhh..............=.......",
+  "===t=========hh=======t=======t=======",
+  "...=..................=....hh.=.......",
+  "...=....hh............=...hhhh=..C....",
+  "...=...hhhh...........=....hh==t=C====",
+  "===t====hh============t========t=C====",
+  "...=..................=.......=.......",
+  "...=....hh............=...FF..=.......",
+  "...=...hhhh...........=.......=.......",
+  "===t====hh============t=======t=======",
+  "...=..................=....hh.=.......",
+  "...=..A..mm...........=...hhhh=t======",
+  "........mmmm...............hh.........",
+  ".........mm...........................",
+  "......................................",
+]
+
+[[objectives]]
+col = 3
+row = 6
+name = "Baza Nowej Republiki"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 3
+name = "Lądowisko Eskadr Nowej Republiki"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 22
+row = 6
+name = "Wrak Niszczyciela Inflictor"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 110
+
+[[objectives]]
+col = 33
+row = 9
+name = "Obserwatorium Imperialne Jakku"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 160
+
+[[objectives]]
+col = 30
+row = 14
+name = "Bastion Szturmowców Pustynnych"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 110
+
+# Player Core Slots
+[[units]]
+unit_type = "reb_jedi"
+faction = "rebel"
+col = 7
+row = 6
+name = "Mistrz Jedi"
+is_core = true
+
+[[units]]
+unit_type = "reb_commandos"
+faction = "rebel"
+col = 7
+row = 10
+name = "Komandosi Nowej Republiki"
+is_core = true
+
+[[units]]
+unit_type = "reb_vanguard"
+faction = "rebel"
+col = 7
+row = 14
+name = "Piechota Przeciwpancerna"
+is_core = true
+transport = "reb_hover_apc"
+
+[[units]]
+unit_type = "reb_t4b_tank"
+faction = "rebel"
+col = 9
+row = 10
+name = "1. Brygada T4-B"
+is_core = true
+
+[[units]]
+unit_type = "reb_t4b_tank"
+faction = "rebel"
+col = 9
+row = 6
+name = "2. Brygada T4-B"
+is_core = true
+
+[[units]]
+unit_type = "reb_speeder_bike"
+faction = "rebel"
+col = 9
+row = 2
+name = "Zwiad Pustynny"
+is_core = true
+
+[[units]]
+unit_type = "reb_ion_cannon"
+faction = "rebel"
+col = 5
+row = 9
+name = "Ciężkie Działo Jonowe"
+is_core = true
+
+[[units]]
+unit_type = "reb_aa_turret"
+faction = "rebel"
+col = 5
+row = 5
+name = "Bateria Plot."
+is_core = true
+
+[[units]]
+unit_type = "reb_xwing"
+faction = "rebel"
+col = 6
+row = 3
+name = "Eskadra X-Wing"
+is_core = true
+
+[[units]]
+unit_type = "reb_ywing"
+faction = "rebel"
+col = 6
+row = 16
+name = "Bombowce Y-Wing"
+is_core = false
+
+[[units]]
+unit_type = "reb_awing"
+faction = "rebel"
+col = 7
+row = 3
+name = "Eskadra A-Wing (Nowa Republika)"
+is_core = false
+
+# Imperial Remnant Last Stand
+[[units]]
+unit_type = "imp_atat"
+faction = "empire"
+col = 22
+row = 6
+name = "AT-AT Wraku Inflictor"
+experience = 50
+
+[[units]]
+unit_type = "imp_atst"
+faction = "empire"
+col = 24
+row = 11
+name = "AT-ST Gwardii Jakku"
+
+[[units]]
+unit_type = "imp_atst"
+faction = "empire"
+col = 22
+row = 14
+name = "AT-ST Skrzydła Południowego"
+
+[[units]]
+unit_type = "imp_death_trooper"
+faction = "empire"
+col = 33
+row = 9
+name = "Ostatni Legion Szturmowców Śmierci"
+entrenchment = 2
+
+[[units]]
+unit_type = "imp_stormtrooper"
+faction = "empire"
+col = 30
+row = 14
+name = "Garnizon Bastionu"
+entrenchment = 1
+
+[[units]]
+unit_type = "imp_turbolaser"
+faction = "empire"
+col = 26
+row = 4
+name = "Wieża Turbolaserowa Płn."
+entrenchment = 1
+
+[[units]]
+unit_type = "imp_artillery"
+faction = "empire"
+col = 31
+row = 8
+name = "Bateria SPMA-T"
+
+[[units]]
+unit_type = "imp_aa_battery"
+faction = "empire"
+col = 30
+row = 2
+name = "Bateria Plot. Obserwatorium"
+
+[[units]]
+unit_type = "imp_tie_interceptor"
+faction = "empire"
+col = 30
+row = 0
+name = "Ostatnie Skrzydło TIE Interceptor"

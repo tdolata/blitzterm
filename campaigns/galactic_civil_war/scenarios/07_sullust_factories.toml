@@ -1,0 +1,229 @@
+id = "07_sullust_factories"
+name = "Bitwa o Sullust (Wulkaniczne Fabryki)"
+date = "4 ABY"
+location = "Pola Lawowe i Kompleksy Przemysłowe SoroSuub na Sullust"
+briefing = "Zanim flota Rebelii zbierze się nad Sullust do decydującego uderzenia na Endor, Twoja Armia Rdzeniowa musi oczyścić powierzchnię planety z imperialnych garnizonów i zdobyć fabryki SoroSuub! Przełam linię kroczących AT-AT i baterii turbolaserów przez wulkaniczne wąwozy!"
+historical_note = "Sullust stał się głównym punktem zbornym floty Sojuszu Rebeliantów przed wielką ofensywą pod Endorem w 4 ABY."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 540
+enemy_prestige = 160
+prestige_per_turn = 45
+weather = "overcast"
+weather_changes = false
+theme = "desert"
+next_on_major = "08_endor_shield"
+next_on_minor = "08_endor_shield"
+
+# 36x20 Sullust volcanic wastes: rocky ridges (m), ash dunes (h), lava channels (r/B), SoroSuub complexes (E C)
+map = [
+  "....mm........r............A........",
+  "...mmmm.......r.....................",
+  "===t==mm======B=====hh======t=======",
+  "...=..A.......r....hhhh.....=.......",
+  "...=.........hr.....hh..FF..=.......",
+  "...=........hhr.............=.......",
+  "===t=========hB=====t=======t=======",
+  "...=..........r.....=....hh.=.......",
+  "...=....hh....r.....=...hhhh=..C....",
+  "...=...hhhh...r.....=....hh==t=C====",
+  "===t====hh====B=====t========t=C====",
+  "...=..........r.....=.......=.......",
+  "...=....hh....r.....=...FF..=.......",
+  "...=...hhhh...r.....=.......=.......",
+  "===t====hh====B=====t=======t=======",
+  "...=..........r.....=....hh.=.......",
+  "...=..A..mm...r.....=...hhhh=t======",
+  "........mmmm..r..........hh.........",
+  ".........mm...r.....................",
+  "..............r.....................",
+]
+
+[[objectives]]
+col = 3
+row = 6
+name = "Przyczółek Rebelii Sullust"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 3
+name = "Płyta Lądowania Lotnictwa"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 20
+row = 6
+name = "Kompleks Hutniczy Północ"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 31
+row = 9
+name = "Główna Fabryka SoroSuub"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+[[objectives]]
+col = 28
+row = 14
+name = "Elektrownia Geotermalna"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+# Player Core Slots
+[[units]]
+unit_type = "reb_jedi"
+faction = "rebel"
+col = 7
+row = 6
+name = "Rycerz Jedi"
+is_core = true
+
+[[units]]
+unit_type = "reb_commandos"
+faction = "rebel"
+col = 7
+row = 10
+name = "Komandosi Rebelii"
+is_core = true
+
+[[units]]
+unit_type = "reb_vanguard"
+faction = "rebel"
+col = 7
+row = 14
+name = "Piechota Przeciwpancerna"
+is_core = true
+transport = "reb_hover_apc"
+
+[[units]]
+unit_type = "reb_trooper"
+faction = "rebel"
+col = 9
+row = 2
+name = "Sullustańska Milicja / Piechota"
+is_core = true
+
+[[units]]
+unit_type = "reb_t4b_tank"
+faction = "rebel"
+col = 9
+row = 10
+name = "Ciężkie Czołgi T4-B"
+is_core = true
+
+[[units]]
+unit_type = "reb_t2b_tank"
+faction = "rebel"
+col = 9
+row = 6
+name = "Czołgi T2-B"
+is_core = true
+
+[[units]]
+unit_type = "reb_ion_cannon"
+faction = "rebel"
+col = 5
+row = 9
+name = "Działo Jonowe"
+is_core = true
+
+[[units]]
+unit_type = "reb_aa_turret"
+faction = "rebel"
+col = 5
+row = 5
+name = "Bateria Plot."
+is_core = true
+
+[[units]]
+unit_type = "reb_xwing"
+faction = "rebel"
+col = 6
+row = 3
+name = "Eskadra X-Wing"
+is_core = true
+
+[[units]]
+unit_type = "reb_ywing"
+faction = "rebel"
+col = 6
+row = 16
+name = "Bombowce Y-Wing"
+is_core = false
+
+# Imperial Sullust Garrison
+[[units]]
+unit_type = "imp_stormtrooper"
+faction = "empire"
+col = 20
+row = 6
+name = "Garnizon Kompleksu Płn."
+entrenchment = 2
+
+[[units]]
+unit_type = "imp_atst"
+faction = "empire"
+col = 20
+row = 10
+name = "Kroczący AT-ST (Most Lawowy)"
+
+[[units]]
+unit_type = "imp_atat"
+faction = "empire"
+col = 25
+row = 9
+name = "Ciężki AT-AT (Obrona Fabryki)"
+strength = 8
+
+[[units]]
+unit_type = "imp_death_trooper"
+faction = "empire"
+col = 31
+row = 9
+name = "Szturmowcy Śmierci (SoroSuub)"
+entrenchment = 2
+
+[[units]]
+unit_type = "imp_stormtrooper"
+faction = "empire"
+col = 28
+row = 14
+name = "Garnizon Elektrowni"
+entrenchment = 1
+
+[[units]]
+unit_type = "imp_turbolaser"
+faction = "empire"
+col = 24
+row = 4
+name = "Wieża Turbolaserowa Płn."
+entrenchment = 1
+
+[[units]]
+unit_type = "imp_aa_battery"
+faction = "empire"
+col = 27
+row = 2
+name = "Bateria Plot. Sullust"
+
+[[units]]
+unit_type = "imp_tie_interceptor"
+faction = "empire"
+col = 27
+row = 0
+name = "Eskadra TIE Interceptor"

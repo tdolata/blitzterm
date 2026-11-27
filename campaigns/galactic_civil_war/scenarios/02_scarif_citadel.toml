@@ -1,0 +1,229 @@
+id = "02_scarif_citadel"
+name = "Szturm na Cytadelę Scarif (Plaża)"
+date = "0 BBY"
+location = "Tropikalne wyspy i Cytadela Archiwum na Scarif"
+briefing = "Desant na powierzchni Scarif! Komandosi Łotra 1 i oddziały Rebelii lądują na tropikalnych plażach, by zdobyć Wieżę Cytadeli i Przełącznik Komunikacyjny. Z tej bitwy powstaje Twoja lądowa Armia Rdzeniowa, która przejdzie przez całą galaktyczną kampanię!"
+historical_note = "Szturm na plażach Scarif był chrztem bojowym regularnych sił lądowych Sojuszu Rebeliantów przeciwko imperialnym machinom kroczącym."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 440
+enemy_prestige = 200
+prestige_per_turn = 40
+weather = "clear"
+weather_changes = false
+theme = "land"
+next_on_major = "01_scarif_orbit"
+next_on_minor = "01_scarif_orbit"
+
+# 34x19 tropical archipelago: western landing beach, lagoons (r/B), jungles (f), Imperial Citadel (E C)
+map = [
+  "~~~~~.....ff..........r......A....",
+  "~~~~.....ffff.........r...........",
+  "~~~==t====ff==========B=====t=====",
+  "~~~..=..A.............r.....=.....",
+  "~~~..=........ff......r..FF.=.....",
+  "~~~..=.......ffff.....r.....=.....",
+  "~~~==t========ff======B=====t=====",
+  "~~~..=................r.....=.....",
+  "~~~..=....hh..........r..C..=.....",
+  "~~~..=...hhhh.........r==C==t=====",
+  "~~~==t====hh==========B==C==t=====",
+  "~~~..=................r.....=.....",
+  "~~~..=....ff..........r.....=.....",
+  "~~~..=...ffff.........r..FF.=.....",
+  "~~~==t====ff==========B=====t=====",
+  "~~~~.=................r.....=.....",
+  "~~~~.=.......hh.......r..ff.=.....",
+  "~~~~~........hhhh.....r.ffff......",
+  "~~~~~.................r..ff.......",
+]
+
+[[objectives]]
+col = 5
+row = 6
+name = "Lądowisko Plaża 9"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 8
+row = 3
+name = "Strefa Zrzutu Lotnictwa"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 28
+row = 2
+name = "Przełącznik Północny"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+[[objectives]]
+col = 25
+row = 9
+name = "Wieża Cytadeli (Archiwum)"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+[[objectives]]
+col = 28
+row = 14
+name = "Platforma Antenowa"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+# Player Core Army (initial land force)
+[[units]]
+unit_type = "reb_commandos"
+faction = "rebel"
+col = 8
+row = 6
+name = "Oddział Łotr 1 (Komandosi)"
+is_core = true
+experience = 50
+
+[[units]]
+unit_type = "reb_trooper"
+faction = "rebel"
+col = 8
+row = 10
+name = "1. Kompania Szturmowa"
+is_core = true
+transport = "reb_hover_apc"
+
+[[units]]
+unit_type = "reb_vanguard"
+faction = "rebel"
+col = 8
+row = 14
+name = "2. Drużyna Przeciwpancerna"
+is_core = true
+transport = "reb_hover_apc"
+
+[[units]]
+unit_type = "reb_speeder_bike"
+faction = "rebel"
+col = 10
+row = 2
+name = "Zwiadowcy Plażowi"
+is_core = true
+
+[[units]]
+unit_type = "reb_t2b_tank"
+faction = "rebel"
+col = 10
+row = 10
+name = "Czołgi Repulsorowe T2-B"
+is_core = true
+
+[[units]]
+unit_type = "reb_ion_cannon"
+faction = "rebel"
+col = 6
+row = 9
+name = "Bateria Wsparcia Rebelii"
+is_core = true
+
+[[units]]
+unit_type = "reb_aa_turret"
+faction = "rebel"
+col = 6
+row = 5
+name = "Osłona Plot. Desantu"
+is_core = true
+
+[[units]]
+unit_type = "reb_xwing"
+faction = "rebel"
+col = 8
+row = 3
+name = "Eskadra Niebieskich (Wsparcie)"
+is_core = true
+
+[[units]]
+unit_type = "reb_ywing"
+faction = "rebel"
+col = 9
+row = 3
+name = "Bombowce Y-Wing (Wsparcie)"
+is_core = false
+
+[[units]]
+unit_type = "reb_t2b_tank"
+faction = "rebel"
+col = 10
+row = 6
+name = "2. Pluton T2-B"
+is_core = true
+
+# Imperial Scarif Garrison
+[[units]]
+unit_type = "imp_stormtrooper"
+faction = "empire"
+col = 20
+row = 6
+name = "Szturmowcy Brzegowi"
+entrenchment = 1
+
+[[units]]
+unit_type = "imp_stormtrooper"
+faction = "empire"
+col = 20
+row = 14
+name = "Garnizon Południowej Laguny"
+entrenchment = 1
+
+[[units]]
+unit_type = "imp_death_trooper"
+faction = "empire"
+col = 25
+row = 9
+name = "Gwardia Śmierci Krennica"
+entrenchment = 2
+
+[[units]]
+unit_type = "imp_atst"
+faction = "empire"
+col = 23
+row = 10
+name = "Kroczący AT-ST (Plaża)"
+
+[[units]]
+unit_type = "imp_atst"
+faction = "empire"
+col = 25
+row = 4
+name = "Kroczący AT-ACT (Osłona)"
+
+[[units]]
+unit_type = "imp_turbolaser"
+faction = "empire"
+col = 28
+row = 14
+name = "Bunkier Antenowy"
+entrenchment = 2
+
+[[units]]
+unit_type = "imp_aa_battery"
+faction = "empire"
+col = 28
+row = 2
+name = "Bateria Plot. Cytadeli"
+
+[[units]]
+unit_type = "imp_tie_fighter"
+faction = "empire"
+col = 29
+row = 0
+name = "Patrol TIE Striker"

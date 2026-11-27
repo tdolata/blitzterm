@@ -190,6 +190,11 @@ pub struct GameState {
 }
 
 impl GameState {
+    /// Returns the active visual theme for the current scenario (per-scenario override or campaign default).
+    pub fn active_theme(&self) -> crate::data::CampaignTheme {
+        self.scenario.theme.unwrap_or(self.campaign.meta.theme)
+    }
+
     #[allow(dead_code)]
     pub fn new(campaign: LoadedCampaign, scenario_index: usize, carry_prestige: Option<i32>) -> Self {
         Self::new_with_core(campaign, scenario_index, None, carry_prestige)

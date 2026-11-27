@@ -302,7 +302,7 @@ fn render_pixel_map(img_w: u32, img_h: u32, app: &App, game: &GameState) -> Rgba
             let explored = game.is_explored_by_player(hex);
             let terrain = game.terrain_at(hex);
 
-            let theme = game.campaign.meta.theme;
+            let theme = game.active_theme();
             let base = if !explored {
                 if theme == CampaignTheme::Space {
                     [8, 10, 18]
@@ -364,7 +364,7 @@ fn render_pixel_map(img_w: u32, img_h: u32, app: &App, game: &GameState) -> Rgba
                 cx,
                 cy,
                 terrain,
-                game.campaign.meta.theme,
+                game.active_theme(),
                 visible,
                 hex,
                 zoom,
@@ -663,9 +663,26 @@ mod tests {
             SpriteKind::AircraftCarrier,
             SpriteKind::TruckTransport,
             SpriteKind::HalftrackTransport,
+            SpriteKind::SciFiTrooper,
+            SpriteKind::ArmoredTrooper,
+            SpriteKind::EnergyBlade,
+            SpriteKind::SpeederBike,
+            SpriteKind::HoverTank,
+            SpriteKind::LightWalker,
+            SpriteKind::HeavyWalker,
+            SpriteKind::IonCannon,
+            SpriteKind::HoverTransport,
+            SpriteKind::StarFighterX,
+            SpriteKind::StarBomber,
+            SpriteKind::TwinPodFighter,
+            SpriteKind::AssaultShuttle,
+            SpriteKind::BlockadeRunner,
+            SpriteKind::OrganicCruiser,
+            SpriteKind::WedgeDestroyer,
+            SpriteKind::BattleStation,
         ];
-        // Render crisp 5-row preview sheet of all 38 unit subtype icons on blue & red counters
-        let mut sheet = RgbaImage::from_pixel(720, 800, Rgba([22, 28, 42, 255]));
+        // Render crisp preview sheet of all 55 unit subtype icons on blue & red counters
+        let mut sheet = RgbaImage::from_pixel(720, 1120, Rgba([22, 28, 42, 255]));
         for (i, &kind) in kinds.iter().enumerate() {
             let col_i = (i % 8) as i32;
             let row_i = (i / 8) as i32;

@@ -46,7 +46,7 @@ pub(super) fn render_hex_map(buf: &mut Buffer, area: Rect, app: &App, game: &Gam
             let mut bg_rgb = if !explored {
                 (16, 18, 22)
             } else {
-                let textured = hex_texture_rgb(terrain_bg_rgb(terrain, game.campaign.meta.theme), hex);
+                let textured = hex_texture_rgb(terrain_bg_rgb(terrain, game.active_theme()), hex);
                 if visible { textured } else { dim_rgb(textured) }
             };
 
@@ -273,7 +273,7 @@ fn draw_single_hex(
         put_str(buf, area, x + 8, y + 3, " ", Style::default().bg(bg));
 
         let eff_ut = game.unit_effective_type(unit);
-        let icon = eff_ut.class.icon_for(game.campaign.meta.theme);
+        let icon = eff_ut.class.icon_for(game.active_theme());
         let short3: String = eff_ut.short.chars().take(3).collect();
         let line2 = format!("{} {:<3} ", icon, short3);
         let text_fg = if unit.side == Side::Player && !can_act {
@@ -408,7 +408,7 @@ fn draw_single_hex(
         );
     } else {
         // Rich terrain interior for empty hexes (8 cols wide)
-        let theme = game.campaign.meta.theme;
+        let theme = game.active_theme();
         let (mid_pat, bot_pat) = if !visible {
             ("   ··   ", "        ")
         } else if theme == CampaignTheme::Space {

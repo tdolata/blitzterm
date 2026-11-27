@@ -1,0 +1,248 @@
+id = "09_endor_orbit"
+name = "Bitwa o Endor (II Gwiazda Śmierci)"
+date = "4 ABY"
+location = "Orbita Endoru — Wielka Bitwa Flotowa"
+briefing = "To pułapka! Flota Imperium wraz z Superniszczycielem Executor i w pełni uzbrojoną II Gwiazdą Śmierci zablokowała drogę odwrotu! Admirał Ackbar na Home One zarządza bój na krótkim dystansie — zniszcz Executora i II Gwiazdę Śmierci! Wielkie Zwycięstwo otworzy bezpośredni szturm na stolicę galaktyki — Coruscant!"
+historical_note = "Bitwa o Endor była największym starciem flotowym Galaktycznej Wojny Domowej — zagłada Executora i II Gwiazdy Śmierci przypieczętowała upadek Imperium."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 560
+enemy_prestige = 280
+prestige_per_turn = 50
+weather = "clear"
+weather_changes = false
+theme = "space"
+deploy_core_army = false
+next_on_major = "10b_coruscant_finale"
+next_on_minor = "10a_jakku_desert"
+
+# 38x20 Endor orbital battle: Rebel fleet (W), Imperial Star Destroyer blockade (center-E), Death Star II (far E)
+map = [
+  "....ff........hh............ff........",
+  "...ffff......hhhh..........ffff.......",
+  "===t==ff======hh======A=====t=========",
+  "...=..A...............=.....=.........",
+  "...=.........ff.......=..FF.=.........",
+  "...=........ffff......=.....=.........",
+  "===t=========ff=======t=====t=========",
+  "...=..................=.....=.........",
+  "...=....hh............=..C..=....C....",
+  "...=...hhhh...........===C==t====C====",
+  "===t====hh============t==C==t====C====",
+  "...=..................=.....=.........",
+  "...=....ff............=..FF.=.........",
+  "...=...ffff...........=.....=.........",
+  "===t====ff============t=====t=========",
+  "...=..................=.....=.........",
+  "...=..A.....hh........=..ff.=.........",
+  "....ff.....hhhh.........ffff..........",
+  "............hh...........ff...........",
+  "......................................",
+]
+
+[[objectives]]
+col = 3
+row = 10
+name = "Punkt Zborny Floty Rebelii"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 3
+name = "Korytarz Myśliwców"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 22
+row = 6
+name = "Sektor Gwiezdnych Niszczycieli"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 25
+row = 9
+name = "Mostek Superniszczyciela Executor"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+[[objectives]]
+col = 33
+row = 9
+name = "Rdzeń II Gwiazdy Śmierci"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 160
+
+# Player Grand Fleet (Ackbar + Lando + Wedge)
+[[units]]
+unit_type = "reb_home_one"
+faction = "rebel"
+col = 6
+row = 10
+name = "Okręt Flagowy Home One (Ackbar)"
+is_core = false
+experience = 100
+
+[[units]]
+unit_type = "reb_mc80"
+faction = "rebel"
+col = 6
+row = 6
+name = "Krążownik MC80 Liberty"
+is_core = false
+
+[[units]]
+unit_type = "reb_mc80"
+faction = "rebel"
+col = 6
+row = 14
+name = "Krążownik MC80 Defiance"
+is_core = false
+
+[[units]]
+unit_type = "reb_nebulon"
+faction = "rebel"
+col = 9
+row = 8
+name = "Fregata Nebulon-B"
+is_core = false
+
+[[units]]
+unit_type = "reb_cr90"
+faction = "rebel"
+col = 10
+row = 5
+name = "Korweta CR90 (Szpica)"
+is_core = false
+
+[[units]]
+unit_type = "reb_cr90"
+faction = "rebel"
+col = 10
+row = 13
+name = "Korweta CR90 (Osłona)"
+is_core = false
+
+[[units]]
+unit_type = "reb_xwing"
+faction = "rebel"
+col = 6
+row = 3
+name = "Eskadra Czerwonych (Wedge)"
+is_core = false
+experience = 100
+
+[[units]]
+unit_type = "reb_awing"
+faction = "rebel"
+col = 7
+row = 3
+name = "Eskadra Zielonych (A-Wing)"
+is_core = false
+experience = 50
+
+[[units]]
+unit_type = "reb_ywing"
+faction = "rebel"
+col = 6
+row = 16
+name = "Eskadra Złotych (Y-Wing)"
+is_core = false
+
+[[units]]
+unit_type = "reb_ywing"
+faction = "rebel"
+col = 7
+row = 16
+name = "Eskadra Szarych (Y-Wing)"
+is_core = false
+
+# Imperial Death Fleet (Executor + ISDs + Death Star II)
+[[units]]
+unit_type = "imp_executor"
+faction = "empire"
+col = 25
+row = 9
+name = "Superniszczyciel Executor (Piett)"
+experience = 100
+entrenchment = 1
+
+[[units]]
+unit_type = "imp_death_star"
+faction = "empire"
+col = 33
+row = 9
+name = "II Gwiazda Śmierci (Imperator)"
+entrenchment = 2
+
+[[units]]
+unit_type = "imp_isd"
+faction = "empire"
+col = 22
+row = 6
+name = "Gwiezdny Niszczyciel Devastator"
+entrenchment = 1
+
+[[units]]
+unit_type = "imp_isd"
+faction = "empire"
+col = 22
+row = 14
+name = "Gwiezdny Niszczyciel Chimaera"
+entrenchment = 1
+
+[[units]]
+unit_type = "imp_raider"
+faction = "empire"
+col = 19
+row = 10
+name = "Korweta Raider-1"
+
+[[units]]
+unit_type = "imp_turbolaser"
+faction = "empire"
+col = 28
+row = 14
+name = "Bateria Osłonowa Gwiazdy"
+entrenchment = 2
+
+[[units]]
+unit_type = "imp_tie_interceptor"
+faction = "empire"
+col = 22
+row = 2
+name = "181. Skrzydło TIE Interceptor"
+experience = 100
+
+[[units]]
+unit_type = "imp_tie_fighter"
+faction = "empire"
+col = 26
+row = 6
+name = "Rój TIE Endor-1"
+
+[[units]]
+unit_type = "imp_tie_fighter"
+faction = "empire"
+col = 26
+row = 13
+name = "Rój TIE Endor-2"
+
+[[units]]
+unit_type = "imp_tie_bomber"
+faction = "empire"
+col = 30
+row = 9
+name = "Bombowce TIE/sa"

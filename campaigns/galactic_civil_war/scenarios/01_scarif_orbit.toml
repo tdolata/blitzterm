@@ -1,0 +1,227 @@
+id = "01_scarif_orbit"
+name = "Brama Tarczy nad Scarif (Orbita)"
+date = "0 BBY"
+location = "Orbita planety Scarif — Brama Tarczy"
+briefing = "Admirał Raddus wyskakuje z nadprzestrzeni nad Scarif! Aby oddział Łotr 1 na powierzchni mógł przesłać plany Gwiazdy Śmierci, flota Rebelii musi przełamać blokadę dwóch Gwiezdnych Niszczycieli i zdobyć węzły Bramy Tarczy! W tej bitwie kosmicznej dowodzisz gotową flotą uderzeniową (lądowa Armia Rdzeniowa pojawi się w szturmie na Cytadelę)."
+historical_note = "Pierwsza wielka bitwa kosmiczna Sojuszu Rebeliantów — dzięki poświęceniu floty Raddusa plany Gwiazdy Śmierci trafiły w ręce księżniczki Lei."
+max_turns = 20
+major_victory_turns = 14
+player_prestige = 440
+enemy_prestige = 120
+prestige_per_turn = 40
+weather = "clear"
+weather_changes = false
+theme = "space"
+deploy_core_army = false
+next_on_major = "03_yavin_death_star"
+next_on_minor = "03_yavin_death_star"
+
+# 34x19 orbital sector: Rebel hyperspace entry (W), asteroid belt & nebula (center), Shield Gate & orbital docks (E)
+map = [
+  "....ff........hh............ff....",
+  "...ffff......hhhh..........ffff...",
+  "===t==ff======hh======A=====t=====",
+  "...=..A...............=.....=.....",
+  "...=.........ff.......=.....=.....",
+  "...=........ffff...FF.=.....=.....",
+  "===t=========ff====t==t=====t=====",
+  "...=...............=..=.....=.....",
+  "...=....hh.........=..=..C..=.....",
+  "...=...hhhh........=..===C===.....",
+  "===t====hh=========t=====C========",
+  "...=...............=..=.....=.....",
+  "...=....ff.........=..=.....=.....",
+  "...=...ffff........=..=.....=.....",
+  "===t====ff=========t==t=====t=====",
+  "...=...............=........=.....",
+  "...=..A.....hh.....=..ff....=.....",
+  "....ff.....hhhh......ffff.........",
+  "............hh........ff..........",
+]
+
+[[objectives]]
+col = 3
+row = 6
+name = "Punkt Skoku (Flota Raddusa)"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 3
+name = "Hangary Eskadry Czerwonych"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 19
+row = 6
+name = "Węzeł Czujników Północnych"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+[[objectives]]
+col = 25
+row = 9
+name = "Brama Tarczy Scarif"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+[[objectives]]
+col = 28
+row = 14
+name = "Orbitalna Platforma Przekaźnikowa"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+# Player Fleet (Auxiliary space task force)
+[[units]]
+unit_type = "reb_mc80"
+faction = "rebel"
+col = 6
+row = 9
+name = "Krążownik Profundity (Raddus)"
+is_core = false
+
+[[units]]
+unit_type = "reb_mc80"
+faction = "rebel"
+col = 6
+row = 11
+name = "Krążownik MC80 Liberty"
+is_core = false
+
+[[units]]
+unit_type = "reb_nebulon"
+faction = "rebel"
+col = 6
+row = 6
+name = "Fregata Nebulon-B (Eskorta)"
+is_core = false
+
+[[units]]
+unit_type = "reb_nebulon"
+faction = "rebel"
+col = 6
+row = 12
+name = "Fregata Medyczna Redemption"
+is_core = false
+
+[[units]]
+unit_type = "reb_cr90"
+faction = "rebel"
+col = 9
+row = 5
+name = "Korweta Tantive IV"
+is_core = false
+
+[[units]]
+unit_type = "reb_cr90"
+faction = "rebel"
+col = 9
+row = 13
+name = "Korweta Lightmaker"
+is_core = false
+
+[[units]]
+unit_type = "reb_xwing"
+faction = "rebel"
+col = 6
+row = 3
+name = "Eskadra Czerwonych (X-Wing)"
+is_core = false
+
+[[units]]
+unit_type = "reb_xwing"
+faction = "rebel"
+col = 7
+row = 3
+name = "Eskadra Niebieskich (X-Wing)"
+is_core = false
+
+[[units]]
+unit_type = "reb_ywing"
+faction = "rebel"
+col = 6
+row = 16
+name = "Eskadra Złotych (Y-Wing)"
+is_core = false
+
+[[units]]
+unit_type = "reb_ywing"
+faction = "rebel"
+col = 7
+row = 16
+name = "Dywizjon Jonowy (Y-Wing)"
+is_core = false
+
+# Imperial Orbital Blockade
+[[units]]
+unit_type = "imp_isd"
+faction = "empire"
+col = 24
+row = 7
+name = "Gwiezdny Niszczyciel Persecutor"
+strength = 8
+
+[[units]]
+unit_type = "imp_isd"
+faction = "empire"
+col = 24
+row = 12
+name = "Gwiezdny Niszczyciel Intimidator"
+strength = 8
+
+[[units]]
+unit_type = "imp_raider"
+faction = "empire"
+col = 19
+row = 6
+name = "Korweta Raider-1"
+
+[[units]]
+unit_type = "imp_turbolaser"
+faction = "empire"
+col = 25
+row = 9
+name = "Baterie Bramy Tarczy"
+entrenchment = 1
+
+[[units]]
+unit_type = "imp_turbolaser"
+faction = "empire"
+col = 28
+row = 14
+name = "Wieża Przekaźnikowa"
+entrenchment = 1
+
+[[units]]
+unit_type = "imp_tie_fighter"
+faction = "empire"
+col = 22
+row = 2
+name = "Skrzydło TIE Bramy"
+
+[[units]]
+unit_type = "imp_tie_fighter"
+faction = "empire"
+col = 26
+row = 10
+name = "Patrol TIE Scarif"
+
+[[units]]
+unit_type = "imp_tie_bomber"
+faction = "empire"
+col = 27
+row = 9
+name = "Bombowce TIE/sa"

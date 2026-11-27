@@ -230,7 +230,7 @@ pub(super) fn draw_pixel_connections(
     }
 
     let dim = if visible { 1.0 } else { 0.5 };
-    let is_space = game.campaign.meta.theme == CampaignTheme::Space;
+    let is_space = game.active_theme() == CampaignTheme::Space;
     let river_col = if is_space {
         [(145.0 * dim) as u8, (55.0 * dim) as u8, (95.0 * dim) as u8, 220]
     } else {

@@ -1,0 +1,227 @@
+id = "06b_kuat_shipyards"
+name = "Rajd na Stocznie Orbitalne Kuat"
+date = "3 ABY"
+location = "Pierścień Stoczni Orbitalnych Kuat Drive Yards"
+briefing = "Po zwycięstwie na Hoth wywiad Rebelii uderza w samo serce imperialnej floty — Stocznie Orbitalne Kuat! Krążowniki Mon Calamari i dywizjony Y-Wingów mają zniszczyć doki budujące nowe Gwiezdne Niszczyciele, zanim ściągną posiłki z Rdzenia!"
+historical_note = "Stocznie Kuat Drive Yards dostarczały Imperium większość Gwiezdnych Niszczycieli klasy Imperial oraz ciężkich kroczących AT-AT."
+max_turns = 20
+major_victory_turns = 14
+player_prestige = 480
+enemy_prestige = 240
+prestige_per_turn = 45
+weather = "clear"
+weather_changes = false
+theme = "space"
+deploy_core_army = false
+next_on_major = "07_sullust_factories"
+next_on_minor = "07_sullust_factories"
+
+# 36x20 Kuat orbital ring: Rebel assault fleet (W), drydocks & asteroid mines (center), main shipyards (E)
+map = [
+  "....ff........hh............ff......",
+  "...ffff......hhhh..........ffff.....",
+  "===t==ff======hh======A=====t=======",
+  "...=..A...............=.....=.......",
+  "...=.........ff.......=..FF.=.......",
+  "...=........ffff......=.....=.......",
+  "===t=========ff=======t=====t=======",
+  "...=..................=.....=.......",
+  "...=....hh............=..C..=.......",
+  "...=...hhhh...........===C==t=======",
+  "===t====hh============t==C==t=======",
+  "...=..................=.....=.......",
+  "...=....ff............=..FF.=.......",
+  "...=...ffff...........=.....=.......",
+  "===t====ff============t=====t=======",
+  "...=..................=.....=.......",
+  "...=..A.....hh........=..ff.=.......",
+  "....ff.....hhhh.........ffff........",
+  "............hh...........ff.........",
+  "....................................",
+]
+
+[[objectives]]
+col = 3
+row = 10
+name = "Punkt Skoku Floty Rajdowej"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 6
+row = 3
+name = "Hangary Myśliwców"
+owner = "rebel"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 30
+
+[[objectives]]
+col = 22
+row = 6
+name = "Dok Północny (Niszczyciele)"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 25
+row = 9
+name = "Główny Węzeł Stoczni Kuat"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+[[objectives]]
+col = 28
+row = 14
+name = "Magazyn Reaktorów Hyperdrive"
+owner = "empire"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+# Player Raid Fleet
+[[units]]
+unit_type = "reb_mc80"
+faction = "rebel"
+col = 6
+row = 9
+name = "Krążownik MC80 Liberty"
+is_core = false
+
+[[units]]
+unit_type = "reb_mc80"
+faction = "rebel"
+col = 6
+row = 11
+name = "Krążownik MC80 Independence"
+is_core = false
+
+[[units]]
+unit_type = "reb_nebulon"
+faction = "rebel"
+col = 7
+row = 6
+name = "Fregata Nebulon-B"
+is_core = false
+
+[[units]]
+unit_type = "reb_cr90"
+faction = "rebel"
+col = 9
+row = 5
+name = "Korweta CR90 (Szpica)"
+is_core = false
+
+[[units]]
+unit_type = "reb_cr90"
+faction = "rebel"
+col = 9
+row = 14
+name = "Korweta CR90 (Skrzydło)"
+is_core = false
+
+[[units]]
+unit_type = "reb_xwing"
+faction = "rebel"
+col = 6
+row = 3
+name = "Eskadra X-Wing (Osłona)"
+is_core = false
+
+[[units]]
+unit_type = "reb_awing"
+faction = "rebel"
+col = 7
+row = 3
+name = "Eskadra Zielonych (A-Wing)"
+is_core = false
+
+[[units]]
+unit_type = "reb_ywing"
+faction = "rebel"
+col = 6
+row = 16
+name = "Dywizjon Bombowy Y-Wing"
+is_core = false
+
+[[units]]
+unit_type = "reb_ywing"
+faction = "rebel"
+col = 7
+row = 16
+name = "Eskadra Torpedowa Y-Wing"
+is_core = false
+
+# Imperial Kuat Defense Fleet
+[[units]]
+unit_type = "imp_isd"
+faction = "empire"
+col = 23
+row = 8
+name = "Gwiezdny Niszczyciel Tyrant"
+entrenchment = 1
+
+[[units]]
+unit_type = "imp_isd"
+faction = "empire"
+col = 24
+row = 13
+name = "Gwiezdny Niszczyciel Avenger"
+entrenchment = 1
+
+[[units]]
+unit_type = "imp_raider"
+faction = "empire"
+col = 20
+row = 6
+name = "Korweta Raider Kuat-1"
+
+[[units]]
+unit_type = "imp_raider"
+faction = "empire"
+col = 20
+row = 14
+name = "Korweta Raider Kuat-2"
+
+[[units]]
+unit_type = "imp_turbolaser"
+faction = "empire"
+col = 25
+row = 9
+name = "Bateria Stoczniowa Golan"
+entrenchment = 2
+
+[[units]]
+unit_type = "imp_turbolaser"
+faction = "empire"
+col = 28
+row = 14
+name = "Wieża Ochrony Reaktorów"
+entrenchment = 2
+
+[[units]]
+unit_type = "imp_tie_interceptor"
+faction = "empire"
+col = 22
+row = 2
+name = "Skrzydło TIE Interceptor"
+
+[[units]]
+unit_type = "imp_tie_fighter"
+faction = "empire"
+col = 26
+row = 9
+name = "Patrol TIE Kuat"
+
+[[units]]
+unit_type = "imp_tie_bomber"
+faction = "empire"
+col = 27
+row = 10
+name = "Bombowce TIE/sa"

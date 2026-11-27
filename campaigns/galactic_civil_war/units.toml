@@ -1,0 +1,884 @@
+# ==============================================================================
+# GALAKTYCZNA WOJNA DOMOWA — Sojusz Rebeliantów vs Imperium Galaktyczne
+# Kompletny roster lądowy, powietrzny i kosmiczny z 17 ikonicznymi sprajtami
+# ==============================================================================
+
+# --- SOJUSZ REBELIANTÓW: SIŁY LĄDOWE ---
+
+[[units]]
+id = "reb_trooper"
+name = "Piechota Rebelii"
+short = "REB"
+faction = "rebel"
+class = "infantry"
+sprite = "sci_fi_trooper"
+cost = 100
+movement = 3
+spotting = 2
+range = 1
+ammo = 7
+soft_attack = 9
+hard_attack = 5
+air_attack = 0
+defense = 8
+close_defense = 9
+air_defense = 8
+initiative = 5
+is_hard_target = false
+can_capture = true
+upgrades_to = ["reb_vanguard", "reb_commandos"]
+description = "Wszechstronna piechota Sojuszu uzbrojona w karabiny blasterowe A280."
+
+[[units]]
+id = "reb_vanguard"
+name = "Piechota Przeciwpancerna"
+short = "PPN"
+faction = "rebel"
+class = "infantry"
+sprite = "sci_fi_trooper"
+cost = 135
+movement = 3
+spotting = 2
+range = 1
+ammo = 6
+soft_attack = 9
+hard_attack = 11
+air_attack = 0
+defense = 9
+close_defense = 10
+air_defense = 8
+initiative = 6
+is_hard_target = false
+can_capture = true
+upgrades_to = ["reb_commandos"]
+description = "Oddziały szturmowe z wyrzutniami rakiet PLX-2M przeciw machinom kroczącym."
+
+[[units]]
+id = "reb_commandos"
+name = "Komandosi Rebelii"
+short = "KOM"
+faction = "rebel"
+class = "elite_infantry"
+sprite = "sci_fi_trooper"
+cost = 185
+movement = 3
+spotting = 3
+range = 1
+ammo = 7
+soft_attack = 14
+hard_attack = 9
+air_attack = 0
+defense = 11
+close_defense = 13
+air_defense = 10
+initiative = 8
+is_hard_target = false
+can_capture = true
+description = "Elitarne oddziały specjalne (Pathfinders / Łotr 1) — zabójcze w lasach, miastach i bunkrach."
+
+[[units]]
+id = "reb_jedi"
+name = "Rycerz Jedi"
+short = "JED"
+faction = "rebel"
+class = "elite_infantry"
+sprite = "energy_blade"
+cost = 260
+movement = 4
+spotting = 3
+range = 1
+ammo = 10
+soft_attack = 16
+hard_attack = 13
+air_attack = 4
+defense = 13
+close_defense = 15
+air_defense = 12
+initiative = 10
+is_hard_target = false
+can_capture = true
+aura_bonus = 2
+description = "Mistrz Mocy z mieczem świetlnym — wzmacnia sąsiednich sojuszników Aurą +2 do ataku i obrony."
+
+[[units]]
+id = "reb_speeder_bike"
+name = "Zwiad na Śmigaczach"
+short = "ZWD"
+faction = "rebel"
+class = "skirmisher"
+sprite = "speeder_bike"
+cost = 115
+movement = 6
+spotting = 5
+range = 1
+ammo = 6
+soft_attack = 8
+hard_attack = 4
+air_attack = 0
+defense = 6
+close_defense = 6
+air_defense = 7
+initiative = 8
+is_hard_target = false
+can_capture = true
+description = "Błyskawiczny zwiad wieloetapowy na śmigaczach repulsorowych."
+
+[[units]]
+id = "reb_t2b_tank"
+name = "Czołg Repulsorowy T2-B"
+short = "T2B"
+faction = "rebel"
+class = "armor"
+sprite = "hover_tank"
+cost = 220
+movement = 5
+spotting = 3
+range = 1
+ammo = 7
+fuel = 32
+soft_attack = 11
+hard_attack = 13
+air_attack = 0
+defense = 11
+close_defense = 8
+air_defense = 9
+initiative = 7
+is_hard_target = true
+can_capture = true
+upgrades_to = ["reb_t4b_tank"]
+description = "Szybki czołg repulsorowy z tarczami deflektorowymi i podwójnym działem laserowym."
+
+[[units]]
+id = "reb_t4b_tank"
+name = "Ciężki Czołg T4-B"
+short = "T4B"
+faction = "rebel"
+class = "armor"
+sprite = "hover_tank"
+cost = 310
+movement = 4
+spotting = 3
+range = 1
+ammo = 7
+fuel = 28
+soft_attack = 14
+hard_attack = 17
+air_attack = 0
+defense = 14
+close_defense = 10
+air_defense = 10
+initiative = 8
+is_hard_target = true
+can_capture = true
+description = "Ciężki pancerny niszczyciel zdolny stawić czoła kroczącym AT-AT."
+
+[[units]]
+id = "reb_ion_cannon"
+name = "Działo Jonowe / Laserowe"
+short = "JON"
+faction = "rebel"
+class = "artillery"
+sprite = "ion_cannon"
+cost = 210
+movement = 2
+spotting = 2
+range = 3
+ammo = 6
+soft_attack = 12
+hard_attack = 15
+air_attack = 0
+defense = 6
+close_defense = 5
+air_defense = 6
+initiative = 4
+is_hard_target = false
+can_capture = false
+description = "Ciężka artyleria energetyczna krusząca okopy i pancerze machin kroczących z dystansu 3."
+
+[[units]]
+id = "reb_aa_turret"
+name = "Bateria Plot. Rebelii"
+short = "PLT"
+faction = "rebel"
+class = "anti_air"
+sprite = "ion_cannon"
+cost = 165
+movement = 2
+spotting = 3
+range = 2
+ammo = 7
+soft_attack = 5
+hard_attack = 6
+air_attack = 15
+defense = 7
+close_defense = 6
+air_defense = 12
+initiative = 8
+is_hard_target = false
+can_capture = false
+description = "Szybkostrzelne działka przeciwlotnicze osłaniające kolumny przed myśliwcami TIE."
+
+[[units]]
+id = "reb_hover_apc"
+name = "Transporter Repulsorowy"
+short = "TRP"
+faction = "rebel"
+class = "transport"
+sprite = "hover_transport"
+cost = 85
+movement = 7
+spotting = 2
+range = 1
+ammo = 0
+fuel = 34
+soft_attack = 0
+hard_attack = 0
+air_attack = 0
+defense = 5
+close_defense = 4
+air_defense = 5
+initiative = 2
+is_hard_target = true
+can_capture = false
+description = "Opancerzony transporter repulsorowy (doczepka dla piechoty i dział)."
+
+# --- SOJUSZ REBELIANTÓW: LOTNICTWO I MYŚLIWCE KOSMICZNE ---
+
+[[units]]
+id = "reb_snowspeeder"
+name = "Śmigacz T-47 (Snowspeeder)"
+short = "T47"
+faction = "rebel"
+class = "air_fighter"
+sprite = "star_fighter_x"
+cost = 210
+movement = 11
+spotting = 4
+range = 1
+ammo = 7
+fuel = 38
+soft_attack = 10
+hard_attack = 12
+air_attack = 11
+defense = 9
+close_defense = 9
+air_defense = 10
+initiative = 9
+is_hard_target = false
+can_capture = false
+carrier_capable = true
+upgrades_to = ["reb_xwing"]
+description = "Zwrotny śmigacz atmosferyczny z linką harpunową przeciw AT-AT."
+
+[[units]]
+id = "reb_xwing"
+name = "Myśliwiec T-65 X-Wing"
+short = "XWG"
+faction = "rebel"
+class = "air_fighter"
+sprite = "star_fighter_x"
+cost = 270
+movement = 13
+spotting = 4
+range = 1
+ammo = 7
+fuel = 46
+soft_attack = 11
+hard_attack = 12
+air_attack = 16
+defense = 12
+close_defense = 12
+air_defense = 14
+initiative = 10
+is_hard_target = false
+can_capture = false
+carrier_capable = true
+upgrades_to = ["reb_awing"]
+description = "Ikoniczny myśliwiec wielozadaniowy Rebelii z 4 działkami laserowymi i torpedami protonowymi."
+
+[[units]]
+id = "reb_awing"
+name = "Przechwytujący RZ-1 A-Wing"
+short = "AWG"
+faction = "rebel"
+class = "air_fighter"
+sprite = "assault_shuttle"
+cost = 290
+movement = 15
+spotting = 5
+range = 1
+ammo = 6
+fuel = 44
+soft_attack = 8
+hard_attack = 8
+air_attack = 18
+defense = 11
+close_defense = 11
+air_defense = 15
+initiative = 12
+is_hard_target = false
+can_capture = false
+carrier_capable = true
+description = "Najszybszy myśliwiec przechwytujący galaktyki — dominuje w walce kołowej."
+
+[[units]]
+id = "reb_ywing"
+name = "Bombowiec BTL-A4 Y-Wing"
+short = "YWG"
+faction = "rebel"
+class = "air_bomber"
+sprite = "star_bomber"
+cost = 260
+movement = 11
+spotting = 3
+range = 1
+ammo = 6
+fuel = 48
+soft_attack = 16
+hard_attack = 18
+air_attack = 7
+defense = 11
+close_defense = 11
+air_defense = 10
+initiative = 7
+is_hard_target = true
+can_capture = false
+carrier_capable = true
+description = "Ciężki myśliwiec bombowy z torpedami protonowymi i działkiem jonowym — niszczyciel okrętów i bunkrów."
+
+# --- SOJUSZ REBELIANTÓW: FLOTA KOSMICZNA ---
+
+[[units]]
+id = "reb_cr90"
+name = "Korweta CR90"
+short = "CR9"
+faction = "rebel"
+class = "cavalry"
+sprite = "blockade_runner"
+cost = 190
+movement = 6
+spotting = 4
+range = 2
+ammo = 7
+soft_attack = 10
+hard_attack = 10
+air_attack = 11
+defense = 9
+close_defense = 9
+air_defense = 10
+initiative = 8
+is_hard_target = true
+can_capture = true
+description = "Szybka korweta koreliańska przełamująca blokady i zwalczająca eskadry myśliwców."
+
+[[units]]
+id = "reb_nebulon"
+name = "Fregata Nebulon-B"
+short = "NEB"
+faction = "rebel"
+class = "artillery"
+sprite = "blockade_runner"
+cost = 260
+movement = 4
+spotting = 3
+range = 2
+ammo = 7
+soft_attack = 12
+hard_attack = 13
+air_attack = 11
+defense = 11
+close_defense = 11
+air_defense = 11
+initiative = 7
+is_hard_target = true
+can_capture = true
+is_carrier = true
+description = "Fregata eskortowa i lotniskowiec wsparcia dla eskadr X-Wing i Y-Wing."
+
+[[units]]
+id = "reb_mc80"
+name = "Krążownik Mon Calamari MC80"
+short = "MC8"
+faction = "rebel"
+class = "armor"
+sprite = "organic_cruiser"
+cost = 420
+movement = 4
+spotting = 4
+range = 2
+ammo = 8
+soft_attack = 16
+hard_attack = 18
+air_attack = 12
+defense = 17
+close_defense = 15
+air_defense = 14
+initiative = 8
+is_hard_target = true
+can_capture = true
+is_carrier = true
+aura_bonus = 1
+description = "Ciężki krążownik liniowy z potężnymi tarczami i hangarami myśliwców."
+
+[[units]]
+id = "reb_home_one"
+name = "Okręt Flagowy Home One"
+short = "HOM"
+faction = "rebel"
+class = "elite_infantry"
+sprite = "organic_cruiser"
+cost = 480
+movement = 4
+spotting = 5
+range = 3
+ammo = 9
+soft_attack = 18
+hard_attack = 20
+air_attack = 14
+defense = 19
+close_defense = 17
+air_defense = 15
+initiative = 9
+is_hard_target = true
+can_capture = true
+is_carrier = true
+aura_bonus = 2
+description = "Okręt dowodzenia admirała Ackbara — potężny lotniskowiec z Aurą Dowodzenia +2."
+
+# ==============================================================================
+# --- IMPERIUM GALAKTYCZNE: SIŁY LĄDOWE ---
+# ==============================================================================
+
+[[units]]
+id = "imp_stormtrooper"
+name = "Szturmowcy Imperium"
+short = "SZT"
+faction = "empire"
+class = "infantry"
+sprite = "armored_trooper"
+cost = 115
+movement = 3
+spotting = 2
+range = 1
+ammo = 7
+soft_attack = 10
+hard_attack = 5
+air_attack = 0
+defense = 9
+close_defense = 9
+air_defense = 8
+initiative = 6
+is_hard_target = false
+can_capture = true
+description = "Elitarny korpus szturmowy Imperium w białych pancerzach z plastoidu."
+
+[[units]]
+id = "imp_death_trooper"
+name = "Szturmowcy Śmierci"
+short = "SMR"
+faction = "empire"
+class = "elite_infantry"
+sprite = "armored_trooper"
+cost = 195
+movement = 3
+spotting = 3
+range = 1
+ammo = 7
+soft_attack = 14
+hard_attack = 9
+air_attack = 0
+defense = 12
+close_defense = 13
+air_defense = 10
+initiative = 8
+is_hard_target = false
+can_capture = true
+description = "Gwardia specjalna Wywiadu Imperialnego o zabójczej sile ognia."
+
+[[units]]
+id = "imp_sith"
+name = "Mroczny Lord Sithów"
+short = "STH"
+faction = "empire"
+class = "elite_infantry"
+sprite = "energy_blade"
+cost = 290
+movement = 4
+spotting = 3
+range = 1
+ammo = 10
+soft_attack = 17
+hard_attack = 13
+air_attack = 5
+defense = 14
+close_defense = 15
+air_defense = 13
+initiative = 10
+is_hard_target = false
+can_capture = true
+aura_bonus = 2
+description = "Potężny wojownik Ciemnej Strony z aurą terroru +2 dla pobliskich jednostek Imperium."
+
+[[units]]
+id = "imp_scout_bike"
+name = "Zwiadowcy 74-Z"
+short = "74Z"
+faction = "empire"
+class = "skirmisher"
+sprite = "speeder_bike"
+cost = 115
+movement = 6
+spotting = 5
+range = 1
+ammo = 6
+soft_attack = 7
+hard_attack = 4
+air_attack = 0
+defense = 6
+close_defense = 6
+air_defense = 7
+initiative = 8
+is_hard_target = false
+can_capture = true
+description = "Szybkie patrole na śmigaczach 74-Z."
+
+[[units]]
+id = "imp_atst"
+name = "Kroczący AT-ST"
+short = "AST"
+faction = "empire"
+class = "armor"
+sprite = "light_walker"
+cost = 200
+movement = 5
+spotting = 3
+range = 1
+ammo = 7
+fuel = 32
+soft_attack = 12
+hard_attack = 10
+air_attack = 4
+defense = 10
+close_defense = 8
+air_defense = 8
+initiative = 7
+is_hard_target = true
+can_capture = true
+description = "Dwunożny transport zwiadowczy AT-ST — zabójczy przeciw piechocie i lekkiemu sprzętowi."
+
+[[units]]
+id = "imp_atat"
+name = "Ciężki Kroczący AT-AT"
+short = "AAT"
+faction = "empire"
+class = "armor"
+sprite = "heavy_walker"
+cost = 360
+movement = 3
+spotting = 3
+range = 2
+ammo = 8
+fuel = 30
+soft_attack = 16
+hard_attack = 18
+air_attack = 4
+defense = 16
+close_defense = 10
+air_defense = 11
+initiative = 8
+is_hard_target = true
+can_capture = true
+description = "Czteronożny kolos pancerny Imperium z ciężkimi działami laserowymi o zasięgu 2."
+
+[[units]]
+id = "imp_turbolaser"
+name = "Wieża Turbolaserowa"
+short = "TRB"
+faction = "empire"
+class = "fortification"
+sprite = "ion_cannon"
+cost = 180
+movement = 0
+spotting = 3
+range = 2
+ammo = 8
+soft_attack = 12
+hard_attack = 14
+air_attack = 10
+defense = 14
+close_defense = 12
+air_defense = 12
+initiative = 7
+is_hard_target = true
+can_capture = false
+description = "Umocniona bateria turbolaserów broniąca baz, generatorów i stacji."
+
+[[units]]
+id = "imp_artillery"
+name = "Samobieżne Działo SPMA-T"
+short = "SPM"
+faction = "empire"
+class = "artillery"
+sprite = "hover_tank"
+cost = 220
+movement = 2
+spotting = 2
+range = 3
+ammo = 6
+soft_attack = 13
+hard_attack = 14
+air_attack = 0
+defense = 7
+close_defense = 6
+air_defense = 6
+initiative = 4
+is_hard_target = true
+can_capture = false
+description = "Ciężka artyleria energetyczna Imperium o zasięgu 3."
+
+[[units]]
+id = "imp_aa_battery"
+name = "Imperialna Bateria Plot."
+short = "IPL"
+faction = "empire"
+class = "anti_air"
+sprite = "ion_cannon"
+cost = 170
+movement = 2
+spotting = 3
+range = 2
+ammo = 7
+soft_attack = 5
+hard_attack = 6
+air_attack = 15
+defense = 7
+close_defense = 6
+air_defense = 12
+initiative = 8
+is_hard_target = false
+can_capture = false
+description = "Bateria laserowa obrony przeciwlotniczej."
+
+[[units]]
+id = "imp_hover_apc"
+name = "Transporter Imperialny"
+short = "ITR"
+faction = "empire"
+class = "transport"
+sprite = "hover_transport"
+cost = 85
+movement = 7
+spotting = 2
+range = 1
+ammo = 0
+fuel = 34
+soft_attack = 0
+hard_attack = 0
+air_attack = 0
+defense = 5
+close_defense = 4
+air_defense = 5
+initiative = 2
+is_hard_target = true
+can_capture = false
+description = "Opancerzony transporter repulsorowy Imperium."
+
+# --- IMPERIUM GALAKTYCZNE: LOTNICTWO I MYŚLIWCE KOSMICZNE ---
+
+[[units]]
+id = "imp_tie_fighter"
+name = "Myśliwiec TIE/ln"
+short = "TIE"
+faction = "empire"
+class = "air_fighter"
+sprite = "twin_pod_fighter"
+cost = 220
+movement = 14
+spotting = 4
+range = 1
+ammo = 6
+fuel = 38
+soft_attack = 8
+hard_attack = 6
+air_attack = 14
+defense = 9
+close_defense = 9
+air_defense = 11
+initiative = 10
+is_hard_target = false
+can_capture = false
+carrier_capable = true
+description = "Szybki, masowy myśliwiec Imperium bez tarcz, ale o wysokiej zwrotności."
+
+[[units]]
+id = "imp_tie_interceptor"
+name = "TIE Interceptor"
+short = "TIN"
+faction = "empire"
+class = "air_fighter"
+sprite = "twin_pod_fighter"
+cost = 280
+movement = 15
+spotting = 5
+range = 1
+ammo = 6
+fuel = 40
+soft_attack = 9
+hard_attack = 8
+air_attack = 17
+defense = 10
+close_defense = 10
+air_defense = 13
+initiative = 11
+is_hard_target = false
+can_capture = false
+carrier_capable = true
+description = "Elitarny myśliwiec przechwytujący z czterema działkami laserowymi."
+
+[[units]]
+id = "imp_tie_bomber"
+name = "Bombowiec TIE/sa"
+short = "TBM"
+faction = "empire"
+class = "air_bomber"
+sprite = "twin_pod_fighter"
+cost = 245
+movement = 11
+spotting = 3
+range = 1
+ammo = 6
+fuel = 42
+soft_attack = 15
+hard_attack = 16
+air_attack = 6
+defense = 10
+close_defense = 10
+air_defense = 9
+initiative = 7
+is_hard_target = true
+can_capture = false
+carrier_capable = true
+description = "Dwukadłubowy bombowiec orbitalny i szturmowy."
+
+[[units]]
+id = "imp_lambda"
+name = "Wahadłowiec Lambda"
+short = "LMB"
+faction = "empire"
+class = "air_bomber"
+sprite = "assault_shuttle"
+cost = 230
+movement = 11
+spotting = 3
+range = 1
+ammo = 6
+fuel = 44
+soft_attack = 12
+hard_attack = 11
+air_attack = 9
+defense = 12
+close_defense = 12
+air_defense = 11
+initiative = 7
+is_hard_target = true
+can_capture = false
+carrier_capable = true
+description = "Uzbrojony wahadłowiec szturmowy i eskortowy klasy Lambda."
+
+# --- IMPERIUM GALAKTYCZNE: FLOTA KOSMICZNA ---
+
+[[units]]
+id = "imp_raider"
+name = "Korweta Raider"
+short = "RDR"
+faction = "empire"
+class = "cavalry"
+sprite = "blockade_runner"
+cost = 200
+movement = 6
+spotting = 4
+range = 2
+ammo = 7
+soft_attack = 10
+hard_attack = 9
+air_attack = 14
+defense = 9
+close_defense = 9
+air_defense = 12
+initiative = 8
+is_hard_target = true
+can_capture = true
+description = "Imperialna korweta przeciwlotnicza polująca na eskadry myśliwców Rebelii."
+
+[[units]]
+id = "imp_isd"
+name = "Gwiezdny Niszczyciel (ISD)"
+short = "ISD"
+faction = "empire"
+class = "armor"
+sprite = "wedge_destroyer"
+cost = 440
+movement = 3
+spotting = 4
+range = 2
+ammo = 8
+soft_attack = 17
+hard_attack = 19
+air_attack = 12
+defense = 17
+close_defense = 15
+air_defense = 14
+initiative = 8
+is_hard_target = true
+can_capture = true
+is_carrier = true
+description = "Potężny okręt liniowy klasy Imperial — symbol militarnej dominacji Imperium."
+
+[[units]]
+id = "imp_executor"
+name = "Superniszczyciel Executor"
+short = "EXC"
+faction = "empire"
+class = "elite_infantry"
+sprite = "wedge_destroyer"
+cost = 560
+movement = 3
+spotting = 5
+range = 3
+ammo = 9
+soft_attack = 20
+hard_attack = 22
+air_attack = 14
+defense = 20
+close_defense = 17
+air_defense = 15
+initiative = 9
+is_hard_target = true
+can_capture = true
+is_carrier = true
+aura_bonus = 2
+description = "Okręt flagowy Dartha Vadera o długości 19 km — gigantyczna siła ognia i lotniskowiec."
+
+[[units]]
+id = "imp_death_star"
+name = "Stacja Bojowa Gwiazda Śmierci"
+short = "GWS"
+faction = "empire"
+class = "fortification"
+sprite = "battle_station"
+cost = 600
+movement = 0
+spotting = 5
+range = 3
+ammo = 10
+soft_attack = 16
+hard_attack = 18
+air_attack = 11
+defense = 16
+close_defense = 13
+air_defense = 12
+initiative = 7
+is_hard_target = true
+can_capture = false
+is_carrier = true
+description = "Kulista stacja bojowa wielkości księżyca z superlaserem — groźna dla okrętów, ale wrażliwa na rajdy myśliwców."
