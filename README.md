@@ -1,42 +1,64 @@
 # BlitzTerm
 
-Turowa gra strategiczna w terminalu inspirowana klasycznym *Panzer General*, napisana w języku **Rust** z użyciem **Ratatui**.
+Turowa gra strategiczna w terminalu inspirowana klasycznym *Panzer General*, napisana w języku **Rust** z użyciem **Ratatui** oraz **ratatui-image** (tryb grafiki pikselowej Sixel/Kitty/iTerm2 z automatycznym fallbackiem do trybu tekstowego UTF-8).
 
 ## Cechy
-- **Mapa heksagonalna** (siatka *odd-q* z wyraźnym podświetleniem tła kursora, zaznaczonej jednostki, zasięgu ruchu i celów ataku).
-- **Pełna obsługa myszki i klawiatury** (LPM wybierz/ruch/atak, PPM odznacz, najechanie myszką pokazuje inspekcję i prognozę walki, kółko przewija mapę).
-- **Sekwencyjna kampania z Armią Rdzeniową i Sztabem Kampanii (HQ):**
-  - Scenariusze kampanii rozgrywane są po kolei.
-  - Ocalałe oddziały zachowują doświadczenie i przechodzą do kolejnej bitwy.
-  - Między bitwami (w Sztabie Kampanii) oraz w trakcie bitwy (przy punkcie mobilizacji `+`) możesz **uzupełniać**, **ulepszać (przezbrajać)** i **werbować** nowe oddziały za zdobyty prestiż.
-- **Architektura wielokampanijna (data-driven)** — każda kampania to niezależny katalog w `campaigns/<id>/`.
-- **Mechanika operacyjna:** teren, Strefa Kontroli (ZoC), okopywanie, artyleria bez kontrataku, prognoza walki, **Mgła Wojny (FoW)** z linią wzroku i zasadzkami, taktyczne AI.
+- **Dwa tryby graficzne (przełączane w locie klawiszem `g`):**
+  - **Tryb pikselowy (`--gfx=sixel|kitty|iterm2|halfblocks`):** 16 ręcznie projektowanych sprajtów podtypów jednostek 20×12, płynne skalowanie mapy (`+` / `-` / `0`, 85%–200%), pikselowy baner i ilustracje kampanii w Menu Głównym.
+  - **Tryb tekstowy (`--text`):** bezszwowy krajobraz RGB 10×5 z ciągłymi rzekami/drogami, pełnokolorowymi żetonami sztabowymi i interaktywną minimapą.
+- **Pełna obsługa myszy i klawiatury** (`LPM` wybierz/ruch/atak i skok na minimapie, `PPM` odznacz, kółko przewija mapę, najechanie aktualizuje Inspektor i Prognozę Walki).
+- **Rozgałęzione kampanie z Armią Rdzeniową (`Core` / `Aux`) i Sztabem (HQ):**
+  - Ocalałe oddziały rdzeniowe (limit 15) przechodzą między bitwami z gwiazdkami doświadczenia (`1★–5★`), ulepszeniami i **Przepełnieniem weteranów (`[o]` Overstrength, siła 11–15)**.
+  - **Faza rozstawienia** przed 1. turą bitwy (przestawianie i zamiana jednostek na polach rozstawienia).
+  - **Rozgałęzienia kampanii** zależne od Wielkiego vs Zwykłego Zwycięstwa (`next_on_major` / `next_on_minor`).
+- **Pełna mechanika operacyjna:** teren, Strefa Kontroli (ZoC), okopywanie, **defensywne wsparcie artylerii**, **odwrót i poddanie się w kotle**, **wieloetapowy ruch zwiadu (*Recon Move*)**, **ograniczenie zaopatrzenia w kontakcie z wrogiem/okrążeniu (100% / 50% / 0%)**, **dynamiczna i historyczna pogoda między turami (`[[weather_events]]`)**, **okręty wojenne i ostrzał z morza/rzek (`⚓`)**, Mgła Wojny (FoW) z LOS i zasadzkami, cofnięcie ruchu (`z`), zapis/odczyt (`F5` / `F9`), animowana tura AI i 7-stronicowy Podręcznik Dowódcy (`?`).
+- **Architektura wielokampanijna (data-driven):** każda kampania to niezależny katalog w `campaigns/<id>/`.
 
 ## Dostępne kampanie
-1. **Wojny Napoleońskie (1805–1815)** — `campaigns/napoleonic/` (6 bitew po kolei):
-   1. *Bitwa pod Austerlitz (1805)*
-   2. *Bitwa pod Jeną (1806)*
-   3. *Bitwa pod Frydlandem (1807)*
-   4. *Bitwa pod Wagram (1809)*
-   5. *Bitwa pod Borodino (1812)*
-   6. *Bitwa pod Waterloo (1815)*
+
+1. **Wojny Napoleońskie (1805–1815)** — `campaigns/napoleonic/` (6–8 bitew, 2 rozgałęzienia):
+   - *Austerlitz (1805)* → *Jena (1806)* → opcjonalna zimowa *Iława Pruska (1807)* → *Frydland (1807)* → *Wagram (1809)* → *Borodino (1812)* → opcjonalna *Bitwa Narodów pod Lipskiem (1813)* → *Waterloo (1815)*.
+2. **Wojna Secesyjna (1861–1865)** — `campaigns/civil_war/` (7–11 bitew, 3 rozgałęzienia, operacje rzeczne i pancerniki `⚓`):
+   - *I Bull Run (1861)* → *Forty Henry i Donelson (1862)* → opcjonalne *Hampton Roads i Półwysep (1862)* → *Shiloh (1862)* → *Antietam (1862)* → opcjonalny *Fredericksburg (1862)* → *Oblężenie Vicksburga (1863)* → *Gettysburg (1863)* → opcjonalna *Chickamauga i Chattanooga (1863)* → *Atlanta (1864)* → *Petersburg i Five Forks (1865)*.
 
 ## Uruchomienie
 
 ```bash
+# Automatyczne wykrywanie trybu graficznego terminala
 cargo run --release
+
+# Wymuszenie trybu Sixel (np. Windows Terminal) + tryb deweloperski (wybór dowolnej bitwy)
+cargo run --release -- --gfx=sixel --dev
+
+# Wymuszenie klasycznego trybu tekstowego UTF-8
+cargo run --release -- --text
 ```
 
+Dostępne flagi CLI: `--gfx` / `--pixel`, `--gfx=sixel|kitty|iterm2|halfblocks`, `--text` / `--ascii`, `--dev` / `-d`, `--help` / `-h`.
+
 ## Sterowanie
-- **Mysz:** `LPM` — wybór/ruch/atak, `PPM` — odznaczenie, ruch kursorem — podgląd terenu i prognozy walki, `Kółko` — przewijanie mapy
+- **Mysz:** `LPM` — wybór/ruch/atak (i skok na minimapie), `PPM` — odznaczenie, ruch kursorem — podgląd Inspektora i Prognozy Walki, `Kółko` — przewijanie mapy
 - `Strzałki` / `hjkl` — ruch kursora
 - `Enter` / `Spacja` — wybór jednostki, ruch (cyjanowe pole) lub atak (czerwone pole)
-- `n` / `Tab` — przejście do następnej gotowej jednostki
-- `r` / `e` — uzupełnienia regularne / elitarne (za prestiż)
+- `n` / `Tab` — przejście do kolejnej jednostki z wolną akcją
+- `z` / `Backspace` — cofnięcie ostatniego ruchu
+- `r` / `e` — uzupełnienia regularne / elitarne (w Sztabie HQ dodatkowo `o` — przepełnienie weterana 11–15)
 - `u` — ulepszenie (przezbrojenie) jednostki
 - `s` — uzupełnienie amunicji
 - `p` — werbunek nowej jednostki
-- `t` — zakończenie tury
+- `t` — start bitwy (z Fazy Rozstawienia) lub zakończenie tury
 - `f` — przełączenie Mgły Wojny
-- `?` — pomoc i legenda
-- `Esc` / `q` — odznaczenie / powrót do menu
+- `g` — przełączenie trybu Grafika ↔ Tekst; `+` / `-` / `0` — zoom mapy graficznej
+- `F5` / `Shift+S` — zapis gry; `F9` / `Shift+L` — wczytanie zapisu
+- `?` — 7-stronicowy Podręcznik Dowódcy
+- `Esc` — odznaczenie / zamknięcie okna; `q` / `Ctrl+Q` — powrót do Menu Głównego (`Ctrl+Q` w Menu Głównym zamyka program)
+
+## Testy i automatyczny raport balansu
+
+```bash
+# Standardowe testy jednostkowe i walidacja wszystkich kampanii i scenariuszy
+cargo test -j8
+
+# Automatyczny playtest i raport balansu wszystkich scenariuszy (taktyczny bot gracza vs AI)
+cargo test -j8 playtest_balance_report -- --ignored --nocapture
+```
