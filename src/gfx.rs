@@ -1,5 +1,5 @@
 use crate::app::App;
-use crate::data::{TerrainType, UnitClass};
+use crate::data::{SpriteKind, TerrainType};
 use crate::game::{GameState, Side};
 use crate::hex::Hex;
 use image::{DynamicImage, Rgba, RgbaImage};
@@ -970,8 +970,8 @@ fn draw_unit_counter(
     fill_rect(img, x0, y0 + h - 1, w, 1, [10, 12, 18, 225]);
     fill_rect(img, x0 + w - 1, y0, 1, h, [10, 12, 18, 225]);
 
-    // High-contrast handcrafted 20x12 pixel-art unit class sprite with 1px dark outline
-    draw_class_sprite(img, cx, y0 + top_h / 2, ut.class, top_h - 2, w - 4);
+    // High-contrast handcrafted 20x12 pixel-art unit subtype sprite with 1px dark outline
+    draw_unit_sprite(img, cx, y0 + top_h / 2, ut.resolved_sprite(), top_h - 2, w - 4);
 
     // Strength digits in bottom-left (scaled 1x or 2x for crisp readability!)
     let str_col = if unit.strength <= 3 {
@@ -1019,28 +1019,45 @@ fn draw_unit_counter(
     }
 }
 
-/// Draws a handcrafted 20x12 pixel-art unit class icon with crisp dark outline and shading,
+/// Draws a handcrafted 20x12 pixel-art unit subtype icon with crisp 1px dark outline and shading,
 /// nearest-neighbor scaled to fit cleanly inside the counter's top badge area.
-fn draw_class_sprite(
+fn draw_unit_sprite(
     img: &mut RgbaImage,
     cx: i32,
     cy: i32,
-    class: UnitClass,
+    kind: SpriteKind,
     max_h: i32,
     max_w: i32,
 ) {
     // Legend:
     // '.' transparent
-    // 'K' dark outline        [14, 16, 24]
-    // 'L' bright highlight    [252, 252, 255]
-    // 'M' mid steel / silver  [202, 212, 226]
-    // 'S' shaded steel / dark [112, 122, 138]
-    // 'G' rich gold / brass   [252, 206, 62]
-    // 'W' warm wood / bronze  [184, 122, 62]
-    // 'R' crimson accent      [235, 62, 68]
-    let sprite: [&str; 12] = match class {
-        // Crossed bayoneted rifles (timeless infantry emblem)
-        UnitClass::Infantry => [
+    // 'K' dark outline          [14, 16, 24]
+    // 'L' bright highlight      [252, 252, 255]
+    // 'M' mid steel / silver    [198, 210, 226]
+    // 'S' dark steel / slate    [92, 104, 122]
+    // 'G' rich gold / brass     [252, 206, 62]
+    // 'W' warm wood / bronze    [186, 120, 58]
+    // 'D' dark wood / leather   [124, 76, 36]
+    // 'R' crimson accent        [238, 62, 68]
+    // 'C' cyan water / glass    [95, 215, 245]
+    let sprite: [&str; 12] = match kind {
+        // Volunteers / Militia: single angled bayoneted musket + kepi cap (lighter than crossed rifles)
+        SpriteKind::MilitiaInfantry => [
+            "..............KKK...",
+            ".............KLLK...",
+            "............KMMK....",
+            "....KKKK...KMMK.....",
+            "...KMMMMK.KMMK......",
+            "..KMMMMMMKMMK.......",
+            "..KKKKKKKKWWK.......",
+            "........KWWWK.......",
+            ".......KWWWK........",
+            "......KDDDK.........",
+            ".....KDDDK..........",
+            ".....KKKK...........",
+        ],
+        // Regular Line / Rifled Infantry: bold crossed bayoneted rifles
+        SpriteKind::LineInfantry => [
             ".KK..............KK.",
             "KLLK............KLLK",
             ".KLMK..........KMLK.",
@@ -1054,8 +1071,8 @@ fn draw_class_sprite(
             "...KWWWK....KWWWK...",
             "...KKKK......KKKK...",
         ],
-        // Imperial / Royal Crown with gold & crimson jewels (elite guard emblem)
-        UnitClass::EliteInfantry => [
+        // Elite / Guard Infantry: imperial golden crown with crimson jewels
+        SpriteKind::EliteGuard => [
             ".........KK.........",
             "........KLLK........",
             "..KK....KGGK....KK..",
@@ -1069,8 +1086,8 @@ fn draw_class_sprite(
             "...KWWWWWWWWWWWWK...",
             "....KKKKKKKKKKKK....",
         ],
-        // Precision optic crosshair with glowing center dot (skirmisher / recon)
-        UnitClass::Skirmisher => [
+        // Skirmisher / Sharpshooter / Recon: precision crosshair optic
+        SpriteKind::Skirmisher => [
             "........KKKK........",
             "......KKLLLLKK......",
             ".....KLLKGGKLLK.....",
@@ -1084,8 +1101,8 @@ fn draw_class_sprite(
             "......KKLLLLKK......",
             "........KKKK........",
         ],
-        // Chess-knight horse head with golden bridle & shaded mane (cavalry)
-        UnitClass::Cavalry => [
+        // Light Cavalry (Hussars / Cossacks / Scouts): agile white horse head with brown mane
+        SpriteKind::LightCavalry => [
             "........KKKK........",
             ".......KLLKK........",
             "......KLLLLKK.......",
@@ -1099,8 +1116,38 @@ fn draw_class_sprite(
             "......KMMMMMMMMK....",
             "......KKKKKKKKKK....",
         ],
-        // Field cannon with brass barrel, spoked wooden wheel & trail (artillery)
-        UnitClass::Artillery => [
+        // Lancer / Repeating Cavalry (Lancers / Spencer): horse head + diagonal lance with crimson-white pennant
+        SpriteKind::LancerCavalry => [
+            "......KKKK......KK..",
+            ".....KLLKK.....KLLK.",
+            "....KLLLLKK...KRRRK.",
+            "...KLLKLLWWK.KRRLLK.",
+            "..KLLLLLLWWWKLLKWWK.",
+            ".KLLLLGLLLWWKKKWWK..",
+            ".KLLKKGGLLLWWKWWK...",
+            ".KKK..KGGLLWWKWK....",
+            "......KMMLLWWKK.....",
+            ".....KMMMMLLWK......",
+            "....KMMMMMMMMK......",
+            "....KKKKKKKKKK......",
+        ],
+        // Heavy Cavalry (Cuirassiers / Heavy Dragoons): armored steel horse head with golden crest & dark barding
+        SpriteKind::HeavyCavalry => [
+            ".......KKKKKK.......",
+            "......KGGGGGGK......",
+            ".....KLLGGGGLLK.....",
+            "....KLLKSSSSLLSK....",
+            "...KLLMMSSSSSSSKK...",
+            "..KLLMMGSSSSSSSKK...",
+            "..KLLKKGGSSSSSSKK...",
+            "..KKK..KGGSSSSKK....",
+            ".......KGGSSSSK.....",
+            "......KSSSSSSSK.....",
+            ".....KGGGGGGGGGK....",
+            ".....KKKKKKKKKKK....",
+        ],
+        // Field Artillery (Smoothbore 12-pdr / Napoleon): gleaming brass barrel + spoked wooden wheel
+        SpriteKind::FieldArtillery => [
             ".............KKKKKK.",
             "...........KKGGGGGGK",
             ".........KKGGLLLLGGK",
@@ -1114,23 +1161,83 @@ fn draw_class_sprite(
             "......KWWLLWWK......",
             ".......KKKKKK.......",
         ],
-        // Armored tank profile with turret, barrel & roadwheels (armor)
-        UnitClass::Armor => [
-            "....................",
+        // Heavy Rifled / Siege Artillery (Parrott / Whitworth, range 3): long dark-steel barrel with brass band + cannonballs
+        SpriteKind::HeavyRifledArtillery => [
+            "..............KKKKKK",
+            "...........KKKSSSSSK",
+            "........KKKSSSMMMGGK",
+            ".....KKKSSSSSSGGKKK.",
+            "...KKSSSSSSGGKKK....",
+            "..KSSKKDDKKKK.......",
+            ".KDDKDDSSDDK..KK....",
+            "KDDKDSKSSKSDK.KSSK..",
+            ".KK.KDKGGKDK.KKSSKK.",
+            "....KDSKSSKSDKSSSSSK",
+            ".....KDDSSDDK.KKKKK.",
             "......KKKKKK........",
-            ".....KLLLLLLKKKKKKKK",
-            "....KLLMMMMMGGGGGGGK",
-            "....KMMMMMMMKKKKKKKK",
-            "..KKKLLLLLLLLLKKK...",
-            ".KLLMMMMMMMMMMMMMK..",
-            ".KMMMMMMMMMMMMMMMK..",
-            ".KSSKKKKKKKKKKKKSSK.",
-            ".KSKGKGGKGGKGGKGKSK.",
+        ],
+        // Horse Artillery (fast movement 4): compact field gun + bright golden speed wings/chevrons on left
+        SpriteKind::HorseArtillery => [
+            ".............KKKKKK.",
+            ".KKKK......KKGGGGGGK",
+            "KGGGGK...KKGGLLLLGGK",
+            ".KKKK..KKGGGGGGGGKK.",
+            "..KKKKKGGGGGGKKKK...",
+            ".KGGGGK.KWWKK.......",
+            "..KKKK.KWWLLWWK.....",
+            "......KWLLKKLLWK....",
+            ".....KWWKKGGKKWWK...",
+            "......KWLLKKLLWK....",
+            ".......KWWLLWWK.....",
+            "........KKKKKK......",
+        ],
+        // Wooden Gunboat (Timberclad / Cottonclad): tall smokestack, wooden brown hull & waves
+        SpriteKind::Gunboat => [
+            "........KK..KK......",
+            ".......KLLKKSSK.....",
+            "........KK.KSSK.....",
+            "......KKKKKKSSKK....",
+            ".....KWWWWWWWWWWK...",
+            "....KWWLLWWLLWWWWK..",
+            ".KKKWWWWWWWWWWWWWWKK",
+            "KWWWWWWWWWWWWWWWWWWK",
+            ".KDDDDDDDDDDDDDDDDK.",
             "..KKKKKKKKKKKKKKKK..",
+            ".CC..CCC..CCC..CCC..",
             "....................",
         ],
-        // Battlemented stone fortress tower with arched gate (fortification)
-        UnitClass::Fortification => [
+        // Casemate River Ironclad (USS Cairo / CSS Virginia): sloped armored grey casemate, twin stacks & ram bow
+        SpriteKind::RiverIronclad => [
+            ".......KK..KK.......",
+            "......KSSKKSSK......",
+            "......KSSKKSSK......",
+            "....KKKSSSSSSKKK....",
+            "...KSSMMMMMMMMSSK...",
+            "..KSSMMGGMMGGMMSSK..",
+            ".KSSMMMMMMMMMMMMSSKK",
+            "KLLSSSSSSSSSSSSSSLLK",
+            ".KSSSSSSSSSSSSSSSSK.",
+            "..KKKKKKKKKKKKKKKK..",
+            ".CC..CCC..CCC..CCC..",
+            "....................",
+        ],
+        // Turreted Monitor (USS Monitor): iconic ultra-low flat deck + central round revolving turret & cannon
+        SpriteKind::Monitor => [
+            "....................",
+            "......KKKKKKKK......",
+            ".....KLLLLLLLLK.....",
+            ".....KMMMMMMMMKKKKK.",
+            ".....KMMMMGGGGGGGGK.",
+            ".....KMMMMMMMMKKKKK.",
+            ".....KSSSSSSSSK.....",
+            ".KKKKKKKKKKKKKKKKKK.",
+            "KLLLLMMMMMMMMMMLLLLK",
+            ".KKKKKKKKKKKKKKKKKK.",
+            "CCC..CCC..CCC..CCC..",
+            "....................",
+        ],
+        // Stone Fort / Redoubt / Farmstead: battlemented tower with arched gate
+        SpriteKind::FortRedoubt => [
             "..KKK...KKKK...KKK..",
             "..KLLK..KLLK..KLLK..",
             "..KLLKKKKLLKKKKLLK..",
@@ -1144,19 +1251,34 @@ fn draw_class_sprite(
             "..KSSSKSSSSSSKSSSK..",
             "..KKKKKKKKKKKKKKKK..",
         ],
-        // Warship / ironclad / gunboat profile with funnel, turret & cannon (naval)
-        UnitClass::Naval => [
-            ".......KK..KK.......",
-            "......KSSKKSSK......",
-            "......KSSKKSSK......",
-            "....KKKLLLLLLKKK....",
-            "...KLLMMMMMMMMLLKK..",
-            "..KMMMGGGGGGGGMMMK..",
-            ".KKKKKKKKKKKKKKKKKK.",
-            "KLLLLMMMMMMMMMMLLLLK",
-            ".KMMMMMMMMMMMMMMMMK.",
-            "..KSSSSSSSSSSSSSSK..",
-            "...KKKKKKKKKKKKKK...",
+        // Coastal / Siege Fort Battery (range 2): heavy bastion with protruding brass/steel siege cannon
+        SpriteKind::CoastalBattery => [
+            "..........KKKKKKKK..",
+            "..KKK...KKGGGGGGGGK.",
+            "..KLLK..KGGLLLLGGGKK",
+            "..KLLKKKKGGGGGGGGKK.",
+            "..KLLLLLLLLKKKKKK...",
+            "..KMMMMMMMMMMMMMK...",
+            "..KMMMMKKKKKMMMMK...",
+            "..KMMMKSSSSSKMMMK...",
+            "..KMMMKSSSSSKMMMK...",
+            "..KSSSKSSSSSKSSSK...",
+            "..KKKKKKKKKKKKKKK...",
+            "....................",
+        ],
+        // Armored Tank (future WW1/WW2 campaigns)
+        SpriteKind::Tank => [
+            "....................",
+            "......KKKKKK........",
+            ".....KLLLLLLKKKKKKKK",
+            "....KLLMMMMMGGGGGGGK",
+            "....KMMMMMMMKKKKKKKK",
+            "..KKKLLLLLLLLLKKK...",
+            ".KLLMMMMMMMMMMMMMK..",
+            ".KMMMMMMMMMMMMMMMK..",
+            ".KSSKKKKKKKKKKKKSSK.",
+            ".KSKGKGGKGGKGGKGKSK.",
+            "..KKKKKKKKKKKKKKKK..",
             "....................",
         ],
     };
@@ -1179,11 +1301,13 @@ fn draw_class_sprite(
             let col = match row_bytes[sx] {
                 b'K' => [14, 16, 24, 255],
                 b'L' => [252, 252, 255, 255],
-                b'M' => [202, 212, 226, 255],
-                b'S' => [92, 102, 118, 255],
+                b'M' => [198, 210, 226, 255],
+                b'S' => [92, 104, 122, 255],
                 b'G' => [252, 206, 62, 255],
-                b'W' => [186, 124, 62, 255],
-                b'R' => [235, 62, 68, 255],
+                b'W' => [186, 120, 58, 255],
+                b'D' => [124, 76, 36, 255],
+                b'R' => [238, 62, 68, 255],
+                b'C' => [95, 215, 245, 255],
                 _ => continue,
             };
             blend_px(img, x0 + dx, y0 + dy, col);
@@ -1260,28 +1384,40 @@ mod tests {
         let card = render_campaign_card(480, 220, "napoleonic", "Napoleonic");
         assert_eq!(card.dimensions(), (480, 220));
 
-        let classes = [
-            UnitClass::Infantry,
-            UnitClass::EliteInfantry,
-            UnitClass::Skirmisher,
-            UnitClass::Cavalry,
-            UnitClass::Artillery,
-            UnitClass::Armor,
-            UnitClass::Fortification,
-            UnitClass::Naval,
+        let kinds = [
+            SpriteKind::MilitiaInfantry,
+            SpriteKind::LineInfantry,
+            SpriteKind::EliteGuard,
+            SpriteKind::Skirmisher,
+            SpriteKind::LightCavalry,
+            SpriteKind::LancerCavalry,
+            SpriteKind::HeavyCavalry,
+            SpriteKind::FieldArtillery,
+            SpriteKind::HeavyRifledArtillery,
+            SpriteKind::HorseArtillery,
+            SpriteKind::Gunboat,
+            SpriteKind::RiverIronclad,
+            SpriteKind::Monitor,
+            SpriteKind::FortRedoubt,
+            SpriteKind::CoastalBattery,
+            SpriteKind::Tank,
         ];
-        // Render crisp preview sheet of all 8 unit classes on blue & red counters
-        let mut sheet = RgbaImage::from_pixel(700, 180, Rgba([46, 72, 42, 255]));
-        for (i, &cls) in classes.iter().enumerate() {
-            let cx = 48 + i as i32 * 86;
-            // Blue counter (1.3x scale)
-            fill_rect(&mut sheet, cx - 26, 20, 52, 40, [24, 68, 156, 255]);
-            fill_rect(&mut sheet, cx - 26, 46, 52, 14, [14, 40, 114, 255]);
-            draw_class_sprite(&mut sheet, cx, 33, cls, 24, 48);
-            // Red counter (1.8x scale)
-            fill_rect(&mut sheet, cx - 34, 82, 68, 52, [156, 30, 38, 255]);
-            fill_rect(&mut sheet, cx - 34, 116, 68, 18, [96, 18, 22, 255]);
-            draw_class_sprite(&mut sheet, cx, 99, cls, 32, 62);
+        // Render crisp 2-row preview sheet of all 16 unit subtype icons on blue & red counters
+        let mut sheet = RgbaImage::from_pixel(720, 320, Rgba([46, 72, 42, 255]));
+        for (i, &kind) in kinds.iter().enumerate() {
+            let col_i = (i % 8) as i32;
+            let row_i = (i / 8) as i32;
+            let cx = 48 + col_i * 88;
+            let by = 18 + row_i * 155;
+            // Blue counter
+            fill_rect(&mut sheet, cx - 32, by, 64, 48, [24, 68, 156, 255]);
+            fill_rect(&mut sheet, cx - 32, by + 32, 64, 16, [14, 40, 114, 255]);
+            draw_unit_sprite(&mut sheet, cx, by + 16, kind, 30, 60);
+            // Red counter
+            let ry = by + 62;
+            fill_rect(&mut sheet, cx - 32, ry, 64, 48, [156, 30, 38, 255]);
+            fill_rect(&mut sheet, cx - 32, ry + 32, 64, 16, [96, 18, 22, 255]);
+            draw_unit_sprite(&mut sheet, cx, ry + 16, kind, 30, 60);
         }
         if let Ok(path) = std::env::var("BLITZTERM_DUMP_PREVIEW") {
             let _ = sheet.save(&path);

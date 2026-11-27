@@ -74,6 +74,27 @@ impl UnitClass {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SpriteKind {
+    MilitiaInfantry,
+    LineInfantry,
+    EliteGuard,
+    Skirmisher,
+    LightCavalry,
+    LancerCavalry,
+    HeavyCavalry,
+    FieldArtillery,
+    HeavyRifledArtillery,
+    HorseArtillery,
+    Gunboat,
+    RiverIronclad,
+    Monitor,
+    FortRedoubt,
+    CoastalBattery,
+    Tank,
+}
+
 #[allow(dead_code)]
 #[derive(Debug, Clone, Deserialize)]
 pub struct UnitType {
@@ -82,6 +103,8 @@ pub struct UnitType {
     pub short: String,
     pub faction: String,
     pub class: UnitClass,
+    #[serde(default)]
+    pub sprite: Option<SpriteKind>,
     pub cost: i32,
     pub movement: i32,
     pub spotting: i32,
@@ -100,6 +123,61 @@ pub struct UnitType {
     pub upgrades_to: Vec<String>,
     #[serde(default)]
     pub description: String,
+}
+
+impl UnitType {
+    /// Resolves the specific visual sprite subtype (explicit `sprite` override or smart era-agnostic inference).
+    pub fn resolved_sprite(&self) -> SpriteKind {
+        if let Some(s) = self.sprite {
+            return s;
+        }
+        match self.class {
+            UnitClass::Infantry => {
+                if self.cost > 0 && self.cost <= 90 {
+                    SpriteKind::MilitiaInfantry
+                } else {
+                    SpriteKind::LineInfantry
+                }
+            }
+            UnitClass::EliteInfantry => SpriteKind::EliteGuard,
+            UnitClass::Skirmisher => SpriteKind::Skirmisher,
+            UnitClass::Cavalry => {
+                if self.is_hard_target {
+                    SpriteKind::HeavyCavalry
+                } else if self.soft_attack >= 11 {
+                    SpriteKind::LancerCavalry
+                } else {
+                    SpriteKind::LightCavalry
+                }
+            }
+            UnitClass::Artillery => {
+                if self.movement >= 4 {
+                    SpriteKind::HorseArtillery
+                } else if self.range >= 3 {
+                    SpriteKind::HeavyRifledArtillery
+                } else {
+                    SpriteKind::FieldArtillery
+                }
+            }
+            UnitClass::Naval => {
+                if !self.is_hard_target {
+                    SpriteKind::Gunboat
+                } else if self.range >= 3 {
+                    SpriteKind::Monitor
+                } else {
+                    SpriteKind::RiverIronclad
+                }
+            }
+            UnitClass::Fortification => {
+                if self.range >= 2 {
+                    SpriteKind::CoastalBattery
+                } else {
+                    SpriteKind::FortRedoubt
+                }
+            }
+            UnitClass::Armor => SpriteKind::Tank,
+        }
+    }
 }
 
 fn default_true() -> bool {
