@@ -186,15 +186,7 @@ faction = "empire"
 col = 16
 row = 4
 name = "Bunkier Mostowy Płn."
-entrenchment = 2
-
-[[units]]
-unit_type = "imp_turbolaser"
-faction = "empire"
-col = 16
-row = 12
-name = "Bunkier Mostowy Płd."
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "imp_aa_battery"

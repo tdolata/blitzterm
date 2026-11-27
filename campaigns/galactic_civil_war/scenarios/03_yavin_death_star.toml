@@ -95,14 +95,6 @@ name = "Krążownik Wsparcia Yavin"
 is_core = false
 
 [[units]]
-unit_type = "reb_mc80"
-faction = "rebel"
-col = 6
-row = 13
-name = "Krążownik MC80 Defiance"
-is_core = false
-
-[[units]]
 unit_type = "reb_nebulon"
 faction = "rebel"
 col = 6
@@ -191,8 +183,23 @@ faction = "empire"
 col = 25
 row = 9
 name = "I Gwiazda Śmierci (Tarkin)"
-strength = 8
+strength = 9
 entrenchment = 1
+
+[[units]]
+unit_type = "imp_isd"
+faction = "empire"
+col = 22
+row = 10
+name = "Gwiezdny Niszczyciel Eskorty"
+strength = 8
+
+[[units]]
+unit_type = "imp_raider"
+faction = "empire"
+col = 20
+row = 6
+name = "Korweta Raider (Osłona)"
 
 [[units]]
 unit_type = "imp_turbolaser"
