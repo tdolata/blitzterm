@@ -186,6 +186,8 @@ pub struct GameState {
     pub outcome: ScenarioOutcome,
     pub log: Vec<String>,
     pub last_move: Option<UndoMove>,
+    /// Optional 1-hex free advance into a hex just vacated by a retreating/destroyed defender after close combat.
+    pub pending_advance: Option<(u32, Hex)>,
     rng_state: u64,
 }
 
@@ -460,6 +462,7 @@ impl GameState {
             outcome: ScenarioOutcome::Ongoing,
             log: vec![],
             last_move: None,
+            pending_advance: None,
             rng_state: init_rng,
         };
 
@@ -961,6 +964,7 @@ impl GameState {
             outcome: saved.outcome,
             log: saved.log,
             last_move: None,
+            pending_advance: None,
             rng_state: saved.rng_state,
         };
         state.recompute_visibility();

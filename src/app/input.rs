@@ -870,7 +870,11 @@ impl App {
                         Ok(_) => {
                             let can_still_move = g
                                 .unit_by_id(sel_id)
-                                .map(|u| u.strength > 0 && !u.has_moved)
+                                .map(|u| {
+                                    u.strength > 0
+                                        && (!u.has_moved
+                                            || g.pending_advance.map(|(id, _)| id) == Some(sel_id))
+                                })
                                 .unwrap_or(false);
                             if can_still_move {
                                 self.refresh_selection_overlays();

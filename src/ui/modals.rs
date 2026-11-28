@@ -226,6 +226,8 @@ pub(super) fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("    odwrotu PODDAJE SIĘ, dając atakującemu premię prestiżu!"),
                 Line::from("  • Każda jednostka ma 1 RUCH i 1 ATAK w turze — w dowolnej kolejności (Ruch → Atak"),
                 Line::from("    albo Atak → Ruch: np. rozbicie wroga i wejście na jego pole lub odlot na lotnisko)."),
+                Line::from("  • Zajęcie pola po walce: po szturmie z bliska, gdy wróg się wycofa lub zginie, możesz"),
+                Line::from("    od razu opcjonalnie wejść na zwolniony heks (także po wcześniejszym ruchu!)."),
                 Line::from("  • Aura dowodzenia/wsparcia (✦ AURA +X): specjalne oddziały dowódcze lub wsparcia"),
                 Line::from("    (cyjanowa ramka / ✦ na żetonie) dają sąsiadom (odl. 1) +X do ataku i obrony."),
             ]);

@@ -1465,3 +1465,175 @@
         gs.move_unit(recon_id, Hex::new(5, 1)).expect("recon second hop after attack");
         assert_eq!(gs.unit_by_id(recon_id).unwrap().pos, Hex::new(5, 1));
     }
+
+    #[test]
+    fn test_advance_after_combat_after_move_and_attack() {
+        use crate::data::{
+            CampaignMeta, FactionInfo, LoadedCampaign, ObjectiveDef, ScenarioDef, SpriteKind,
+            UnitClass, UnitType, Weather,
+        };
+        use std::collections::HashMap;
+        use std::path::PathBuf;
+
+        let make_ut = |id: &str, faction: &str, class: UnitClass, soft: i32, def: i32, mov: i32, range: i32| UnitType {
+            id: id.to_string(),
+            name: id.to_string(),
+            short: id.chars().take(3).collect(),
+            faction: faction.to_string(),
+            class,
+            cost: 100,
+            soft_attack: soft,
+            hard_attack: soft,
+            air_attack: 0,
+            defense: def,
+            close_defense: def,
+            air_defense: None,
+            initiative: 10,
+            movement: mov,
+            range,
+            spotting: 3,
+            ammo: 6,
+            fuel: 0,
+            is_hard_target: false,
+            can_capture: true,
+            aura_bonus: 0,
+            is_carrier: false,
+            carrier_capable: false,
+            available_from_year: None,
+            sprite: Some(SpriteKind::LineInfantry),
+            upgrades_to: Vec::new(),
+            description: String::new(),
+        };
+
+        let unit_list = vec![
+            make_ut("p_inf", "p", UnitClass::Infantry, 22, 12, 3, 1),
+            make_ut("e_inf", "e", UnitClass::Infantry, 2, 2, 2, 1),
+        ];
+        let mut unit_types = HashMap::new();
+        for u in &unit_list {
+            unit_types.insert(u.id.clone(), u.clone());
+        }
+
+        let scenario = ScenarioDef {
+            id: "adv_test".to_string(),
+            name: "Advance After Combat Test".to_string(),
+            date: "1941".to_string(),
+            location: "Test".to_string(),
+            briefing: "Test".to_string(),
+            historical_note: String::new(),
+            max_turns: 10,
+            major_victory_turns: 6,
+            player_prestige: 500,
+            enemy_prestige: 500,
+            prestige_per_turn: 20,
+            weather: Weather::Clear,
+            weather_changes: false,
+            weather_events: Vec::new(),
+            next_on_major: None,
+            next_on_minor: None,
+            theme: None,
+            deploy_core_army: true,
+            map: vec!["..........".to_string(); 5],
+            objectives: vec![
+                ObjectiveDef {
+                    col: 3,
+                    row: 2,
+                    name: "Town".to_string(),
+                    owner: "e".to_string(),
+                    is_victory_hex: true,
+                    is_deploy_hex: false,
+                    prestige_bonus: 80,
+                },
+                ObjectiveDef {
+                    col: 9,
+                    row: 4,
+                    name: "Rear".to_string(),
+                    owner: "e".to_string(),
+                    is_victory_hex: true,
+                    is_deploy_hex: false,
+                    prestige_bonus: 80,
+                },
+            ],
+            units: Vec::new(),
+            reinforcements: Vec::new(),
+        };
+
+        let camp = LoadedCampaign {
+            dir: PathBuf::from("."),
+            meta: CampaignMeta {
+                id: "test_adv".to_string(),
+                name: "Test Adv".to_string(),
+                era: "Modern".to_string(),
+                years: "1941".to_string(),
+                description: String::new(),
+                theme: crate::data::CampaignTheme::Land,
+                player_faction: FactionInfo {
+                    id: "p".to_string(),
+                    name: "Player".to_string(),
+                    short: "PLR".to_string(),
+                    color: "blue".to_string(),
+                },
+                enemy_faction: FactionInfo {
+                    id: "e".to_string(),
+                    name: "Enemy".to_string(),
+                    short: "ENM".to_string(),
+                    color: "red".to_string(),
+                },
+                scenarios: vec!["adv_test".to_string()],
+            },
+            unit_types,
+            unit_list,
+            scenarios: vec![scenario],
+        };
+
+        let mut gs = GameState::new_with_core(camp, 0, None, Some(500));
+        gs.fow_enabled = false;
+        gs.deployment_phase = false;
+
+        let push_u = |gs: &mut GameState, type_id: &str, side: Side, pos: Hex, strength: i32| -> u32 {
+            let id = gs.next_unit_id;
+            gs.next_unit_id += 1;
+            let ut = gs.unit_type(type_id).clone();
+            gs.units.push(Unit {
+                id,
+                type_id: type_id.to_string(),
+                name: type_id.to_string(),
+                side,
+                pos,
+                strength,
+                ammo: ut.ammo,
+                fuel: 0,
+                experience: 0,
+                entrenchment: 0,
+                suppressed: 0,
+                has_moved: false,
+                movement_left: ut.movement,
+                has_attacked: false,
+                is_core: false,
+                transport_id: None,
+                embarked: false,
+            });
+            id
+        };
+
+        let inf_id = push_u(&mut gs, "p_inf", Side::Player, Hex::new(1, 2), 10);
+        let def_id = push_u(&mut gs, "e_inf", Side::Enemy, Hex::new(3, 2), 5);
+
+        // 1. Infantry moves first (has_moved = true), then attacks enemy on objective (3, 2)
+        gs.move_unit(inf_id, Hex::new(2, 2)).expect("move into ZoC");
+        assert!(gs.unit_by_id(inf_id).unwrap().has_moved);
+        gs.resolve_combat(inf_id, def_id, false).expect("close assault");
+
+        // 2. Defender retreated or was destroyed -> (3, 2) is now empty -> pending_advance offered!
+        assert!(gs.unit_at_ground(Hex::new(3, 2)).is_none(), "Defender should retreat or be destroyed");
+        assert_eq!(gs.pending_advance, Some((inf_id, Hex::new(3, 2))));
+        let reach = gs.reachable_for_unit(inf_id);
+        assert_eq!(reach.len(), 1);
+        assert!(reach.contains_key(&Hex::new(3, 2)));
+
+        // 3. Infantry advances onto the vacated hex and immediately captures the objective!
+        gs.move_unit(inf_id, Hex::new(3, 2)).expect("advance into vacated hex");
+        assert_eq!(gs.unit_by_id(inf_id).unwrap().pos, Hex::new(3, 2));
+        assert_eq!(gs.objectives.get(&Hex::new(3, 2)).and_then(|o| o.owner), Some(Side::Player));
+        assert!(gs.pending_advance.is_none());
+    }

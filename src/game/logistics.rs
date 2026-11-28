@@ -564,6 +564,7 @@ impl GameState {
 
     pub fn end_player_turn(&mut self) {
         self.last_move = None;
+        self.pending_advance = None;
         self.process_turn_end_fuel(Side::Player);
         // Dig in ground units that didn't move
         let terrain_caps: Vec<(u32, i32)> = self
@@ -599,6 +600,7 @@ impl GameState {
     }
 
     pub fn end_enemy_turn(&mut self) {
+        self.pending_advance = None;
         self.process_turn_end_fuel(Side::Enemy);
         // Dig in enemy ground units that didn't move
         let terrain_caps: Vec<(u32, i32)> = self

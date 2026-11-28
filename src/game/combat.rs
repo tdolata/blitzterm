@@ -399,6 +399,7 @@ impl GameState {
         }
         if !is_ambush {
             self.last_move = None;
+            self.pending_advance = None;
         }
 
         // Apply defender state
@@ -473,6 +474,26 @@ impl GameState {
             self.push_log(note);
         }
         self.last_move = None;
+
+        // Classic Panzer General Advance After Combat:
+        // If a ground/naval close-assault attacker already used its move before attacking,
+        // and the defender retreated or was destroyed leaving `def_pos` empty, offer a free 1-hex advance!
+        if !is_ambush
+            && is_close_assault
+            && !att_destroyed
+            && !matches!(
+                att_class,
+                UnitClass::Artillery | UnitClass::AntiAir | UnitClass::Fortification | UnitClass::AirFighter | UnitClass::AirBomber
+            )
+            && self.terrain_at(def_pos).move_cost(att_class).is_some()
+            && self.unit_at_exact_layer(def_pos, false).is_none()
+        {
+            if let Some(a) = self.unit_by_id(attacker_id) {
+                if a.strength > 0 && a.has_moved {
+                    self.pending_advance = Some((attacker_id, def_pos));
+                }
+            }
+        }
 
         self.recompute_visibility();
         self.check_outcome();

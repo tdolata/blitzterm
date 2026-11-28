@@ -167,11 +167,23 @@ impl GameState {
         let Some(unit) = self.unit_by_id(unit_id) else {
             return (HashMap::new(), HashMap::new());
         };
-        if unit.has_moved || unit.strength <= 0 {
+        if unit.strength <= 0 {
             return (HashMap::new(), HashMap::new());
         }
         let ut = self.unit_type(&unit.type_id);
         let is_air = ut.is_air();
+
+        if unit.has_moved {
+            // Optional free 1-hex Advance After Combat into the hex just vacated by the defender
+            if let Some((adv_id, adv_hex)) = self.pending_advance {
+                if adv_id == unit_id && self.unit_at_exact_layer(adv_hex, is_air).is_none() {
+                    let mut one = HashMap::new();
+                    one.insert(adv_hex, 0);
+                    return (one, HashMap::new());
+                }
+            }
+            return (HashMap::new(), HashMap::new());
+        }
 
         if unit.embarked {
             if let Some(tr) = self.unit_transport_type(unit) {
@@ -254,6 +266,9 @@ impl GameState {
         if !unit.has_moved {
             return true;
         }
+        if self.pending_advance.map(|(id, _)| id) == Some(unit.id) {
+            return true;
+        }
         !unit.has_attacked && !self.attackable_targets(unit.id).is_empty()
     }
 
@@ -290,6 +305,7 @@ impl GameState {
         } else {
             return Err("Cel poza zasięgiem ruchu.".to_string());
         };
+        self.pending_advance = None;
 
         let is_air = self
             .unit_by_id(unit_id)
