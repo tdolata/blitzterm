@@ -351,20 +351,20 @@ impl GameState {
         let rugged_defense_chance = if !att_air
             && !def_air
             && dist == 1
-            && eff_def_entrenchment >= 1
+            && eff_def_entrenchment >= 2
             && !def.embarked
             && !engineer_assault
         {
-            let mut ch = eff_def_entrenchment * 8;
+            let mut ch = (eff_def_entrenchment - 1) * 7;
             if matches!(att_t.class, UnitClass::Armor | UnitClass::Cavalry)
                 && def_terrain.is_close_terrain()
             {
-                ch += 15;
+                ch += 12;
             } else if att_t.class.is_foot() {
-                ch -= 5;
+                ch -= 4;
             }
-            ch += (def.stars() - att.stars()).max(0) * 5;
-            ch.clamp(5, 65)
+            ch += (def.stars() - att.stars()).max(0) * 4;
+            ch.clamp(5, 45)
         } else {
             0
         };
@@ -446,7 +446,7 @@ impl GameState {
                     .unwrap_or_else(|| "Artyleria".to_string());
                 if let Some(art) = self.unit_by_id_mut(art_id) {
                     art.ammo = (art.ammo - 1).max(0);
-                    art.experience = (art.experience + support_loss * 10).min(500);
+                    art.experience = (art.experience + support_loss * 6).min(500);
                 }
                 self.push_log(format!(
                     "✹ Wsparcie: {} ostrzeliwuje {} (-{})!",
@@ -470,13 +470,13 @@ impl GameState {
 
         let retal_expected = (preview.expected_attacker_loss - preview.expected_support_loss).max(0);
         let (def_loss, retal_loss) = if rugged_triggered {
-            // Defender fires FIRST with +2 extra punch from prepared firing positions!
-            let r_loss = (retal_expected + 2 + jitter_att).clamp(1, remaining_att_str);
+            // Defender fires FIRST with +1 extra punch from prepared firing positions
+            let r_loss = (retal_expected + 1 + jitter_att).clamp(1, remaining_att_str);
             let surviving_att = (remaining_att_str - r_loss).max(0);
             let d_loss = if surviving_att > 0 {
-                // Disrupted assault deals roughly half expected damage scaled by surviving strength
-                let scaled = (preview.expected_defender_loss * surviving_att) / remaining_att_str.max(1);
-                ((scaled / 2) + jitter_def.min(0)).clamp(0, def_str)
+                let scaled = (preview.expected_defender_loss * surviving_att * 2)
+                    / (remaining_att_str.max(1) * 3);
+                (scaled + jitter_def).clamp(0, def_str)
             } else {
                 0
             };
@@ -516,7 +516,7 @@ impl GameState {
                     a.has_moved = true;
                 }
             }
-            a.experience = (a.experience + def_loss * 12).min(500);
+            a.experience = (a.experience + def_loss * 7).min(500);
         }
         if !is_ambush {
             self.last_move = None;
@@ -528,7 +528,7 @@ impl GameState {
             d.strength = (d.strength - def_loss).max(0);
             if preview.retaliates && !is_ambush {
                 d.ammo = (d.ammo - 1).max(0);
-                d.experience = (d.experience + att_loss * 12).min(500);
+                d.experience = (d.experience + att_loss * 7).min(500);
             }
             if matches!(att_class, UnitClass::Artillery | UnitClass::Naval | UnitClass::AirBomber) {
                 d.entrenchment = (d.entrenchment - 1).max(0);
@@ -657,10 +657,10 @@ impl GameState {
 
         // Field Heroes / Battle Honors (Odznaczenia / Bohaterowie Polowi) for surviving veteran player units
         if !is_ambush {
-            if att_side == Side::Player && !att_destroyed && (def_loss >= 2 || def_destroyed) {
+            if att_side == Side::Player && !att_destroyed && (def_loss >= 4 || def_destroyed) {
                 self.try_award_hero(attacker_id, def_destroyed);
             }
-            if def_side == Side::Player && !def_destroyed && (att_loss >= 2 || att_destroyed) {
+            if def_side == Side::Player && !def_destroyed && (att_loss >= 4 || att_destroyed) {
                 self.try_award_hero(defender_id, att_destroyed);
             }
         }
@@ -681,14 +681,14 @@ impl GameState {
             (u.experience, u.heroes.clone(), u.name.clone(), ut.movement, ut.range)
         };
         let req_xp = match cur_heroes.len() {
-            0 => 100,
-            1 => 250,
-            _ => 400,
+            0 => 150,
+            1 => 300,
+            _ => 450,
         };
         if xp < req_xp {
             return None;
         }
-        let chance = if destroyed_enemy { 45 } else { 20 };
+        let chance = if destroyed_enemy { 15 } else { 6 };
         if (self.next_rand() % 100) as i32 >= chance {
             return None;
         }
