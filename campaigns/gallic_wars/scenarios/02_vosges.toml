@@ -1,0 +1,201 @@
+id = "02_vosges"
+name = "Bitwa w Wogezach (Ariowist)"
+date = "IX 58 p.n.e."
+location = "Podnóże Wogezów i równina Alzacji nad Renem"
+briefing = "Król Swebów Ariowist przekroczył Ren i zagarnął ziemie Sekwanów! Cezar prowadzi legiony ze zboczy Wogezów na równinę Alzacji, by rozbić kliny germańskich wojowników i odrzucić ich za Ren!"
+historical_note = "Klęska Ariowista w Alzacji położyła kres germańskiej inwazji na Galię i ustaliła granicę wpływów Rzymu na Renie."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 460
+enemy_prestige = 180
+prestige_per_turn = 40
+weather = "overcast"
+weather_changes = true
+next_on_major = "03_sabis"
+next_on_minor = "03_sabis"
+
+map = [
+  "...............................r....",
+  "....m..........................r....",
+  "..mmmmm....f...................r....",
+  ".mmmmmmm.fffff................r.....",
+  "mmmmmmmmmffffff...............r.....",
+  ".mmmmmmmffffffff..............r.....",
+  "..mmmmm.fffffff...............r.....",
+  "....m....fffff.........h......r.....",
+  "...........f.........hhhhh....rr....",
+  "...................====F=====C=====.",
+  ".....=t============hhhhhhhhh...r....",
+  "...............==...hhhhhhh....r....",
+  "..............f.===..hhhhh......r...",
+  ".....m.....fffffff===..h........r...",
+  "...mmmmm..fffffffff.==..........r...",
+  "..mmmmmmmfffffffffff..=======t=B....",
+  ".mmmmmmmmmfffffffff............r....",
+  "..mmmmmmm..fffffff.............r....",
+  "...mmmmm......f...............r.....",
+  ".....m........................r.....",
+]
+
+[[weather_events]]
+turn = 4
+weather = "clear"
+message = "Wrześniowe chmury nad Wogezami rozchodzą się — widać obóz wozów Ariowista!"
+
+[[weather_events]]
+turn = 12
+weather = "overcast"
+message = "Chłodny wiatr znad Renu przynosi jesienne chmury."
+
+[[objectives]]
+col = 6
+row = 10
+name = "Obóz Cezara (Wogezy)"
+owner = "rome"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 23
+row = 9
+name = "Krąg Wozów Swebów"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 29
+row = 9
+name = "Przeprawa przez Ren (Płn.)"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+[[objectives]]
+col = 29
+row = 15
+name = "Obóz Ariowista (Płd.)"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 90
+
+[[units]]
+unit_type = "rom_caesar_hq"
+faction = "rome"
+col = 7
+row = 10
+name = "Juliusz Cezar"
+is_core = true
+
+[[units]]
+unit_type = "rom_tenth_legion"
+faction = "rome"
+col = 9
+row = 8
+name = "X Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_legion"
+faction = "rome"
+col = 9
+row = 10
+name = "VII Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_legion"
+faction = "rome"
+col = 9
+row = 12
+name = "VIII Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_legion"
+faction = "rome"
+col = 8
+row = 14
+name = "IX Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_aux_archers"
+faction = "rome"
+col = 7
+row = 7
+name = "Łucznicy Kreteńscy"
+is_core = true
+
+[[units]]
+unit_type = "rom_aux_cav"
+faction = "rome"
+col = 10
+row = 6
+name = "Jazda Pomocnicza"
+is_core = true
+
+[[units]]
+unit_type = "rom_scorpio"
+faction = "rome"
+col = 6
+row = 9
+name = "Bateria Skorpionów"
+is_core = true
+
+[[units]]
+unit_type = "gal_german_berserk"
+faction = "gaul"
+col = 20
+row = 8
+name = "Klin Swebów (1)"
+
+[[units]]
+unit_type = "gal_german_berserk"
+faction = "gaul"
+col = 20
+row = 12
+name = "Klin Swebów (2)"
+
+[[units]]
+unit_type = "gal_german_berserk"
+faction = "gaul"
+col = 23
+row = 9
+name = "Gwardia Kręgu Wozów"
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_cavalry"
+faction = "gaul"
+col = 22
+row = 5
+name = "Jazda Germańska z Piechotą"
+
+[[units]]
+unit_type = "gal_skirmisher"
+faction = "gaul"
+col = 25
+row = 13
+name = "Oszczepnicy Markomanów"
+
+[[units]]
+unit_type = "gal_chieftain"
+faction = "gaul"
+col = 29
+row = 9
+name = "Król Ariowist"
+experience = 50
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 29
+row = 15
+name = "Wojownicy Harudów"
+entrenchment = 1

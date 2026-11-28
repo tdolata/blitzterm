@@ -649,6 +649,7 @@
             "ww1_desert",
             "galactic_civil_war",
             "clone_wars",
+            "gallic_wars",
         ] {
             let camp = campaign_by_id(camp_id);
             println!("\n============================================================");

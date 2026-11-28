@@ -1,0 +1,212 @@
+id = "03_sabis"
+name = "Zasadzka nad rzeką Sabis (Nerwiowie)"
+date = "VII 57 p.n.e."
+location = "Dolina rzeki Sambry (Sabis) w Galii Belgijskiej"
+briefing = "ZASADZKA! Gdy legiony budowały obóz na wzgórzu nad rzeką Sabis, z gęstych lasów na wschodnim brzegu runęło 60 tysięcy Nerwiów i Wiromanduów! Przetrwaj pierwsze uderzenie, sforsuj Sabis i rozbij obóz Boduognata — w turze 4 nadciągnie z odsieczą X Legion Tytusa Labienusa!"
+historical_note = "Cezar sam chwycił tarczę i stanął w pierwszym szeregu XII Legionu, ratując armię przed zagładą do przybycia X Legionu Labienusa."
+max_turns = 23
+major_victory_turns = 17
+player_prestige = 480
+enemy_prestige = 180
+prestige_per_turn = 45
+weather = "overcast"
+weather_changes = true
+next_on_major = "04_morbihan"
+next_on_minor = "04_morbihan"
+
+map = [
+  "................r...................",
+  "................r...................",
+  ".................r..................",
+  ".................r......f...........",
+  ".................rr..f=====f........",
+  "..................rfff=ffff===t.....",
+  ".........h.......rrf==ffffffff......",
+  ".......hhhhh.....rff=ffffffffff.....",
+  "......hhhhhhh...rr==ffffffffff......",
+  "......hhhhhhh...r==fffffffff===C....",
+  "....===t===hhh.r=...===F=====.......",
+  "......hhhh==========....f.f.........",
+  "......hhhhhhh..rr......fffffff......",
+  ".......hhhhh....r....fffffffffff....",
+  ".........h......rr.s.fffffffffff....",
+  ".................rssfffffffffffff...",
+  "................ssrssfffffffffff....",
+  ".................srssfffffffffff....",
+  ".................rrs...fffffff......",
+  ".................r........f.........",
+]
+
+[[weather_events]]
+turn = 5
+weather = "rain"
+message = "Lipcowa ulewa spada na dolinę Sabis, zamieniając brzegi rzeki w śliskie błoto!"
+
+[[weather_events]]
+turn = 10
+weather = "clear"
+message = "Burza przechodzi — rzymskie orły widać z daleka na wschodnim brzegu!"
+
+[[objectives]]
+col = 7
+row = 10
+name = "Obóz Rzymski na Wzgórzu"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 50
+
+[[objectives]]
+col = 23
+row = 10
+name = "Skraj Lasu Nerwiów"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 31
+row = 9
+name = "Główny Obóz Boduognata"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+[[objectives]]
+col = 30
+row = 5
+name = "Obóz Atrebatów (Płn.)"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 90
+
+[[units]]
+unit_type = "rom_caesar_hq"
+faction = "rome"
+col = 7
+row = 10
+name = "Juliusz Cezar"
+is_core = true
+
+[[units]]
+unit_type = "rom_tenth_legion"
+faction = "rome"
+col = 10
+row = 8
+name = "X Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_legion"
+faction = "rome"
+col = 10
+row = 10
+name = "XII Legion (W Oblężeniu)"
+is_core = true
+
+[[units]]
+unit_type = "rom_legion"
+faction = "rome"
+col = 10
+row = 12
+name = "VII Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_legion"
+faction = "rome"
+col = 9
+row = 14
+name = "XI Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_aux_archers"
+faction = "rome"
+col = 6
+row = 8
+name = "Łucznicy Kreteńscy"
+is_core = true
+
+[[units]]
+unit_type = "rom_aux_cav"
+faction = "rome"
+col = 11
+row = 5
+name = "Jazda Pomocnicza"
+is_core = true
+
+[[units]]
+unit_type = "rom_scorpio"
+faction = "rome"
+col = 6
+row = 11
+name = "Skorpiony Obozowe"
+is_core = true
+
+[[units]]
+unit_type = "gal_oathsworn"
+faction = "gaul"
+col = 19
+row = 10
+name = "Szturm Nerwiów"
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 19
+row = 13
+name = "Wojownicy Wiromanduów"
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 19
+row = 6
+name = "Wojownicy Atrebatów"
+
+[[units]]
+unit_type = "gal_skirmisher"
+faction = "gaul"
+col = 23
+row = 10
+name = "Leśni Oszczepnicy"
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_cavalry"
+faction = "gaul"
+col = 24
+row = 5
+name = "Jazda Belgijska"
+
+[[units]]
+unit_type = "gal_chieftain"
+faction = "gaul"
+col = 31
+row = 9
+name = "Wódz Boduognat"
+experience = 50
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 30
+row = 5
+name = "Odwód Belgów"
+entrenchment = 1
+
+[[reinforcements]]
+turn = 4
+unit_type = "rom_tenth_legion"
+faction = "rome"
+col = 4
+row = 6
+name = "Odsiecz X Legionu (Labienus)"
+message = "Tytus Labienus zawraca X Legion z pościgu i uderza na tyły Nerwiów!"
+is_core = false
+experience = 100

@@ -1,0 +1,204 @@
+id = "01_bibracte"
+name = "Bitwa pod Bibrakte (Helwetowie)"
+date = "VI 58 p.n.e."
+location = "Wzgórza Mont Beuvray i dolina Arroux (Galia Środkowa)"
+briefing = "Lato 58 p.n.e.! Wielka migracja Helwetów zagraża sojuszniczym Eduom. Juliusz Cezar ustawił cztery legiony weteranów na zboczu wzgórza, a na wschodzie czeka ufortyfikowany tabor wozów Helwetów i oppidum Bibrakte. Z tej bitwy powstaje Twoja Armia Rdzeniowa!"
+historical_note = "Zwycięstwo pod Bibrakte powstrzymało migrację Helwetów i otworzyło Cezarowi drogę do podboju całej Galii."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 440
+enemy_prestige = 170
+prestige_per_turn = 40
+weather = "clear"
+weather_changes = true
+next_on_major = "02_vosges"
+next_on_minor = "02_vosges"
+
+map = [
+  ".............r....................",
+  ".............r.....f..............",
+  "..............r.fffffff...........",
+  "..............rfffffffff..........",
+  "..............r.fffffff.h.........",
+  ".........h.....r...f.hhhhhhh......",
+  ".......hhhhh...r....hhhhhhhhh.....",
+  "......hhhhhhh..r...hhhhhhh===C....",
+  "......hhhhhhh.r.....=======hh.....",
+  ".....hhhhhhhhhr.=====hhhhhhh......",
+  "...==t==========........h.........",
+  "......hhhhhhhr===.................",
+  ".......hhhhhrr..===.......f.......",
+  ".........h..r......==..fffffff....",
+  "............r........=F======tf...",
+  ".............r.......fffffffffff..",
+  ".............r........fffffffff...",
+  ".............r.........fffffff....",
+  "..............r...........f.......",
+  "..............r...................",
+]
+
+[[weather_events]]
+turn = 7
+weather = "overcast"
+message = "Popołudniowe chmury i kurz z taboru wozów zasnuwają dolinę Arroux."
+
+[[weather_events]]
+turn = 12
+weather = "clear"
+message = "Wieczorne słońce rozświetla pobojowisko pod Bibrakte."
+
+[[objectives]]
+col = 5
+row = 10
+name = "Obóz Cezara (Wzgórze)"
+owner = "rome"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 22
+row = 14
+name = "Tabor Wozów Helwetów"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 90
+
+[[objectives]]
+col = 29
+row = 7
+name = "Oppidum Bibrakte"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 130
+
+[[objectives]]
+col = 29
+row = 14
+name = "Obóz Bojów i Tulingów"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 90
+
+[[units]]
+unit_type = "rom_caesar_hq"
+faction = "rome"
+col = 7
+row = 10
+name = "Juliusz Cezar (Sztab)"
+is_core = true
+experience = 50
+
+[[units]]
+unit_type = "rom_tenth_legion"
+faction = "rome"
+col = 9
+row = 8
+name = "X Legion Equestris"
+is_core = true
+experience = 50
+
+[[units]]
+unit_type = "rom_legion"
+faction = "rome"
+col = 9
+row = 10
+name = "VII Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_legion"
+faction = "rome"
+col = 9
+row = 12
+name = "VIII Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_legion"
+faction = "rome"
+col = 8
+row = 14
+name = "IX Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_aux_archers"
+faction = "rome"
+col = 7
+row = 7
+name = "Łucznicy Kreteńscy"
+is_core = true
+
+[[units]]
+unit_type = "rom_aux_cav"
+faction = "rome"
+col = 10
+row = 5
+name = "Jazda Eduów"
+is_core = true
+
+[[units]]
+unit_type = "rom_scorpio"
+faction = "rome"
+col = 6
+row = 9
+name = "Bateria Skorpionów"
+is_core = true
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 18
+row = 9
+name = "Klin Helwetów"
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 19
+row = 13
+name = "Wojownicy Tygurynów"
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_oathsworn"
+faction = "gaul"
+col = 22
+row = 14
+name = "Straż Taboru Wozów"
+entrenchment = 2
+
+[[units]]
+unit_type = "gal_skirmisher"
+faction = "gaul"
+col = 23
+row = 8
+name = "Oszczepnicy Helwetów"
+
+[[units]]
+unit_type = "gal_cavalry"
+faction = "gaul"
+col = 25
+row = 5
+name = "Jazda Helwecka"
+
+[[units]]
+unit_type = "gal_chieftain"
+faction = "gaul"
+col = 29
+row = 7
+name = "Wódz Diwiko (Bibrakte)"
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 29
+row = 14
+name = "Odwód Bojów i Tulingów"
+entrenchment = 1

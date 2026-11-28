@@ -1,0 +1,195 @@
+id = "05a_rhine_crossing"
+name = "Most Cezara na Renie (Germania)"
+date = "VI 55 p.n.e."
+location = "Nadrenia — Drewniany Most Inżynieryjny pod Koblencją"
+briefing = "W zaledwie 10 dni inżynierowie Cezara przerzucili potężny drewniany most przez Ren! Przepraw legiony na wschodni brzeg, zabezpiecz przyczółek i rozbij germańskie plemiona Sugambrów oraz Usypetów w głębi puszczy!"
+historical_note = "Przekroczenie Renu po moście zbudowanym w dziesięć dni zrobiło piorunujące wrażenie na plemionach germańskich i zapewniło spokój na granicy."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 500
+enemy_prestige = 180
+prestige_per_turn = 45
+weather = "clear"
+weather_changes = true
+next_on_major = "06_avaricum"
+next_on_minor = "06_avaricum"
+
+map = [
+  "............r.....................",
+  "............r.....................",
+  "............rr........f...........",
+  ".............r.....fffffff........",
+  ".............rr...fffffffff.......",
+  "..............r...fffffffff.......",
+  "..............r..fffffffffff......",
+  "..............r...fffffffff.......",
+  ".............r....fffffffff.......",
+  ".............r...hhffffff====C....",
+  "............r...=====F===.........",
+  "....=t======B====hhhhhhh..........",
+  "...........rr==.hhhhhhh.f.........",
+  "...........r..===hhhhfffffff......",
+  "...........rr...===fffffffffff....",
+  "............r.....==ffffffffff....",
+  "............r.....ff=========tf...",
+  "............r......fffffffffff....",
+  ".............r.....fffffffffff....",
+  ".............r.......fffffff......",
+  ".............rr.........f.........",
+  "..............r...................",
+]
+
+[[weather_events]]
+turn = 6
+weather = "rain"
+message = "Czerwcowa burza nad Nadrenią podnosi poziom wód Renu!"
+
+[[weather_events]]
+turn = 10
+weather = "clear"
+message = "Deszcz ustaje — legiony prą w głąb Germanii."
+
+[[objectives]]
+col = 5
+row = 11
+name = "Przyczółek Zachodni Mostu"
+owner = "rome"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 21
+row = 10
+name = "Zasieki Leśne Sugambrów"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 29
+row = 9
+name = "Główny Gród Sugambrów"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+[[objectives]]
+col = 29
+row = 16
+name = "Obóz Usypetów i Tenkterów"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+[[units]]
+unit_type = "rom_caesar_hq"
+faction = "rome"
+col = 6
+row = 11
+name = "Juliusz Cezar"
+is_core = true
+
+[[units]]
+unit_type = "rom_tenth_legion"
+faction = "rome"
+col = 8
+row = 9
+name = "X Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_veteran"
+faction = "rome"
+col = 8
+row = 11
+name = "VII Legion (Weterani)"
+is_core = true
+
+[[units]]
+unit_type = "rom_legion"
+faction = "rome"
+col = 8
+row = 13
+name = "VIII Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_aux_archers"
+faction = "rome"
+col = 6
+row = 8
+name = "Łucznicy Kreteńscy"
+is_core = true
+
+[[units]]
+unit_type = "rom_aux_cav"
+faction = "rome"
+col = 9
+row = 7
+name = "Jazda Pomocnicza"
+is_core = true
+
+[[units]]
+unit_type = "rom_scorpio"
+faction = "rome"
+col = 5
+row = 10
+name = "Skorpiony Mostowe"
+is_core = true
+
+[[units]]
+unit_type = "gal_german_berserk"
+faction = "gaul"
+col = 18
+row = 10
+name = "Wojownicy Sugambrów"
+
+[[units]]
+unit_type = "gal_german_berserk"
+faction = "gaul"
+col = 21
+row = 10
+name = "Obrońcy Zasieków"
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 21
+row = 15
+name = "Wojownicy Usypetów"
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_cavalry"
+faction = "gaul"
+col = 23
+row = 6
+name = "Jazda Tenkterów"
+
+[[units]]
+unit_type = "gal_skirmisher"
+faction = "gaul"
+col = 25
+row = 11
+name = "Leśni Oszczepnicy"
+
+[[units]]
+unit_type = "gal_chieftain"
+faction = "gaul"
+col = 29
+row = 9
+name = "Wódz Sugambrów"
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_german_berserk"
+faction = "gaul"
+col = 29
+row = 16
+name = "Straż Obozu"
+entrenchment = 1

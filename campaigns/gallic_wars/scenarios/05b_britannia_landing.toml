@@ -1,0 +1,213 @@
+id = "05b_britannia_landing"
+name = "Desant na Brytanię (Klify Dover)"
+date = "VIII 55 p.n.e."
+location = "Kanał La Manche, Białe Klify Dover i Wybrzeże Kentu"
+briefing = "WYPRAWA ZA OCEAN! Pod osłoną trirem i katapult okrętowych chorąży X Legionu skacze w fale Kanału La Manche na plaże pod Dover! Rozbij rydwany bojowe Brytów, opanuj Wzgórza Kentu i zdobądź warownię Kasywelauna!"
+historical_note = "Lądowanie Cezara w Brytanii w 55 p.n.e. było pierwszą rzymską inwazją na Wyspy Brytyjskie."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 520
+enemy_prestige = 180
+prestige_per_turn = 45
+weather = "rain"
+weather_changes = true
+next_on_major = "06_avaricum"
+next_on_minor = "06_avaricum"
+
+map = [
+  "................................",
+  "................................",
+  "................................",
+  ".........fC............f........",
+  "......ffff==f.......ffff=tf.....",
+  ".....ffffff=ff.....ffff==fff....",
+  "....ffffffff=ff...ffff=ffffff...",
+  ".....ffffffff=.....f==ffffff....",
+  "......fffffff==...==fffffff.....",
+  ".........f....=h===....f........",
+  "...........hhhhF=hhh............",
+  ".....m....hhhhh=hhhhh.....m.....",
+  "..mmmmmmm..hhhh=hhhh...mmmmmmm..",
+  ".mmmmmmmmm.....=..~~~.mmmmmmmmm.",
+  "..mmmmmmm.....~t~~~~~~~~mmmmmm..",
+  "~~...m......~~~~~~~~~~~~~~~.....",
+  "~~~~~...~~~~~~~~~~~~~~~~~~~~~~..",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+]
+
+[[weather_events]]
+turn = 4
+weather = "overcast"
+message = "Sztormowy deszcz nad Kanałem La Manche słabnie — okręty mogą ostrzeliwać brzeg!"
+
+[[weather_events]]
+turn = 9
+weather = "clear"
+message = "Przejaśnienie nad Białymi Klifami Dover!"
+
+[[objectives]]
+col = 15
+row = 14
+name = "Plaża Desantowa (Deal)"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 50
+
+[[objectives]]
+col = 15
+row = 10
+name = "Wzgórza Kentu"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 10
+row = 3
+name = "Gród Kasywelauna (Canterbury)"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 150
+
+[[objectives]]
+col = 25
+row = 4
+name = "Obóz Rydwanów Brytów"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+[[units]]
+unit_type = "rom_caesar_hq"
+faction = "rome"
+col = 15
+row = 14
+name = "Juliusz Cezar"
+is_core = true
+
+[[units]]
+unit_type = "rom_tenth_legion"
+faction = "rome"
+col = 13
+row = 14
+name = "X Legion (Chorąży Orła)"
+is_core = true
+experience = 50
+
+[[units]]
+unit_type = "rom_veteran"
+faction = "rome"
+col = 16
+row = 13
+name = "VII Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_legion"
+faction = "rome"
+col = 11
+row = 14
+name = "Kohorty Szturmowe"
+is_core = true
+
+[[units]]
+unit_type = "rom_aux_archers"
+faction = "rome"
+col = 17
+row = 12
+name = "Łucznicy i Procarze"
+is_core = true
+
+[[units]]
+unit_type = "rom_aux_cav"
+faction = "rome"
+col = 15
+row = 13
+name = "Zwiad Konny"
+is_core = true
+
+[[units]]
+unit_type = "rom_scorpio"
+faction = "rome"
+col = 12
+row = 13
+name = "Skorpiony Plażowe"
+is_core = true
+
+[[units]]
+unit_type = "rom_trireme"
+faction = "rome"
+col = 11
+row = 18
+name = "Trirema Osłony (1)"
+is_core = false
+
+[[units]]
+unit_type = "rom_trireme"
+faction = "rome"
+col = 19
+row = 18
+name = "Trirema Osłony (2)"
+is_core = false
+
+[[units]]
+unit_type = "gal_chariot"
+faction = "gaul"
+col = 12
+row = 10
+name = "Rydwany Bojowe Brytów (1)"
+
+[[units]]
+unit_type = "gal_chariot"
+faction = "gaul"
+col = 19
+row = 10
+name = "Rydwany Bojowe Brytów (2)"
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 15
+row = 10
+name = "Wojownicy Kantów"
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_skirmisher"
+faction = "gaul"
+col = 15
+row = 7
+name = "Oszczepnicy Brytów"
+
+[[units]]
+unit_type = "gal_oathsworn"
+faction = "gaul"
+col = 10
+row = 3
+name = "Gwardia Kasywelauna"
+entrenchment = 2
+
+[[units]]
+unit_type = "gal_chieftain"
+faction = "gaul"
+col = 25
+row = 4
+name = "Wódz Brytów"
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 22
+row = 6
+name = "Wojownicy Trynobantów"

@@ -1,0 +1,250 @@
+id = "09_alesia_finale"
+name = "Podwójne Oblężenie Alezji (Finał)"
+date = "IX 52 p.n.e."
+location = "Wzgórze Mont Auxois między rzekami Ose i Oserain (Burgundia)"
+briefing = "WIELKI FINAŁ WOJEN GALIJSKICH! Wercyngetoryks zamknął się na wzgórzu Alezji, otoczony przez podwójny pierścień rzymskich fortyfikacji — ale od zachodu nadciąga potężna armia odsieczy Galów (Kommiusz i Wercasywellaunus)! Odeprzyj odsiecz pod Mont Réa i zdobądź twierdzę Alezję!"
+historical_note = "Zwycięstwo Cezara pod Alezją złamało opór zjednoczonej Galii — Wercyngetoryks rzucił broń pod stopy Cezara, a Galia stała się rzymską prowincją na pięć stuleci."
+max_turns = 26
+major_victory_turns = 20
+player_prestige = 440
+enemy_prestige = 320
+prestige_per_turn = 40
+weather = "overcast"
+weather_changes = true
+
+map = [
+  "..............r.........................",
+  "...............rr.......................",
+  "...........h....rr......................",
+  ".........hhhhh....r.....................",
+  "........hhhhhhh...r==B=B=B=B=...........",
+  ".......hhhhFhhhh..=..........rrrr....rrr",
+  "........hhhhhhh..==.............rrrrr...",
+  ".........hhhhh...=........hhhhh.........",
+  "...........h....=.......hhhhhhhhh..f....",
+  "...............=........hhhhhhhhhfffff..",
+  "..............==..=====F====CC======ff..",
+  "....==========t====.....hhhhhhhhhffffff.",
+  ".......f......===.......hhhhhhhhhfffff..",
+  "....fffffff.....=.........hhhhh..fffff..",
+  "...fffffffff....===................f....",
+  "..fffffffffff.....=...............rrr...",
+  "...fffffffff......===.........rrrr...rrr",
+  "....fffffff.......rr=B=B=B=B=Br.........",
+  ".......f.........rr.....................",
+  "................r.......................",
+  "..............rr........................",
+  ".............rr.........................",
+]
+
+[[weather_events]]
+turn = 6
+weather = "rain"
+message = "Jesienny deszcz smaga podwójne palisady wokół Alezji!"
+
+[[weather_events]]
+turn = 11
+weather = "clear"
+message = "Słońce przedziera się przez chmury — widać purpurowy płaszcz Cezara prowadzącego kontratak!"
+
+[[objectives]]
+col = 14
+row = 11
+name = "Główny Obóz Cezara (Pierścień)"
+owner = "rome"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 60
+
+[[objectives]]
+col = 11
+row = 5
+name = "Wzgórze Mont Réa (Szturm Odsieczy)"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 120
+
+[[objectives]]
+col = 23
+row = 10
+name = "Brama Zachodnia Alezji"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 120
+
+[[objectives]]
+col = 28
+row = 10
+name = "Cytadela Alezji (Wercyngetoryks)"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 180
+
+[[units]]
+unit_type = "rom_caesar_hq"
+faction = "rome"
+col = 14
+row = 11
+name = "Juliusz Cezar (Purpurowy Płaszcz)"
+is_core = true
+experience = 100
+
+[[units]]
+unit_type = "rom_tenth_legion"
+faction = "rome"
+col = 16
+row = 9
+name = "X Legion Equestris"
+is_core = true
+experience = 100
+
+[[units]]
+unit_type = "rom_veteran"
+faction = "rome"
+col = 16
+row = 11
+name = "VII Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_veteran"
+faction = "rome"
+col = 16
+row = 13
+name = "VIII Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_veteran"
+faction = "rome"
+col = 13
+row = 8
+name = "Kohorty Labienusa (Mont Réa)"
+is_core = true
+
+[[units]]
+unit_type = "rom_aux_archers"
+faction = "rome"
+col = 15
+row = 10
+name = "Łucznicy Kreteńscy"
+is_core = true
+
+[[units]]
+unit_type = "rom_equites"
+faction = "rome"
+col = 13
+row = 14
+name = "Ciężka Jazda Germańska Cezara"
+is_core = true
+
+[[units]]
+unit_type = "rom_onager"
+faction = "rome"
+col = 15
+row = 12
+name = "Ciężkie Onagry Oblężnicze"
+is_core = true
+
+[[units]]
+unit_type = "rom_scorpio"
+faction = "rome"
+col = 14
+row = 9
+name = "Skorpiony na Palisadzie"
+is_core = true
+
+[[units]]
+unit_type = "gal_oppidum_wall"
+faction = "gaul"
+col = 23
+row = 10
+name = "Mury Alezji"
+entrenchment = 2
+
+[[units]]
+unit_type = "gal_ballista"
+faction = "gaul"
+col = 26
+row = 9
+name = "Machiny Obronne Alezji"
+
+[[units]]
+unit_type = "gal_chieftain"
+faction = "gaul"
+col = 28
+row = 10
+name = "Wercyngetoryks (Alezja)"
+experience = 100
+entrenchment = 2
+
+[[units]]
+unit_type = "gal_oathsworn"
+faction = "gaul"
+col = 27
+row = 11
+name = "Gwardia Arwernów"
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 26
+row = 12
+name = "Garnizon Mont Auxois"
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_oathsworn"
+faction = "gaul"
+col = 11
+row = 5
+name = "Wercasywellaunus (Mont Réa)"
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_cavalry"
+faction = "gaul"
+col = 7
+row = 8
+name = "Jazda Kommiusza (Odsiecz)"
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 6
+row = 12
+name = "Armia Odsieczy Galów"
+
+[[reinforcements]]
+turn = 5
+unit_type = "gal_warband"
+faction = "gaul"
+col = 3
+row = 6
+name = "Druga Fala Odsieczy Galów"
+message = "Od zachodu nadciąga druga fala galijskiej armii odsieczy na Mont Réa!"
+is_core = false
+
+[[reinforcements]]
+turn = 7
+unit_type = "gal_oathsworn"
+faction = "gaul"
+col = 4
+row = 10
+name = "Elita Odsieczy Wercasywellaunusa"
+message = "Elitarni Zaprzysiężeni armii odsieczy uderzają na zachodni pierścień Cezara!"
+is_core = false
+
+[[reinforcements]]
+turn = 7
+unit_type = "gal_cavalry"
+faction = "gaul"
+col = 4
+row = 13
+name = "Jazda Odsieczy Kommiusza"
+message = "Kawaleria galijska Kommiusza szarżuje na południowe palisady!"
+is_core = false

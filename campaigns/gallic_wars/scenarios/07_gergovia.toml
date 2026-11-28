@@ -1,0 +1,213 @@
+id = "07_gergovia"
+name = "Bitwa pod Gergowią (Płaskowyż)"
+date = "V 52 p.n.e."
+location = "Stromy Płaskowyż Gergowii w Owernii"
+briefing = "Wercyngetoryks okopał się na niemal niedostępnym płaskowyżu Gergowii! Zajmij wzgórze La Roche Blanche, przełam kamienny mur na zboczu i nie daj się wciągnąć w pułapkę pod bramą! Wielkie Zwycięstwo pozwoli ruszyć wprost na Alezję!"
+historical_note = "Historycznie Gergowia była jedyną poważną porażką Cezara w Galii — tylko opanowanie X Legionu uchroniło Rzymian przed pogromem."
+max_turns = 23
+major_victory_turns = 17
+player_prestige = 420
+enemy_prestige = 260
+prestige_per_turn = 35
+weather = "clear"
+weather_changes = true
+next_on_major = "09_alesia_finale"
+next_on_minor = "08a_lutetia"
+
+map = [
+  "..................................",
+  "..................................",
+  "....................m...h.........",
+  "........f.........mmmhhhhhhh......",
+  "......fffff......mmhhhhhhhhhhh....",
+  ".....fffffff......mhhhhhhhhhhh....",
+  "....fffffffff.....hhhhhh=Chhhhh...",
+  ".....fffffff.......hhhhh=hhhhh....",
+  "......fffff........hhh===hhhhh....",
+  "........f............F=hhhhhmmmm..",
+  "....................===.h.mmmmmmm.",
+  "..................===......mmmmm..",
+  "............hhhhh==..........m....",
+  "...........hhhh==h................",
+  ".........=====t======.............",
+  "....=t===..hhhhhhh..==========t...",
+  "............hhhhh.................",
+  "..................................",
+  "..................................",
+  "..................................",
+  "..................................",
+  "..................................",
+]
+
+[[weather_events]]
+turn = 8
+weather = "overcast"
+message = "Ciężkie chmury zbierają się nad wulkanicznymi wzgórzami Owernii."
+
+[[weather_events]]
+turn = 13
+weather = "clear"
+message = "Niebo nad płaskowyżem Gergowii znów jest czyste."
+
+[[objectives]]
+col = 5
+row = 15
+name = "Główny Obóz Cezara"
+owner = "rome"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 21
+row = 9
+name = "Kamienny Wał na Zboczu"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 110
+
+[[objectives]]
+col = 25
+row = 6
+name = "Płaskowyż Gergowii (Wercyngetoryks)"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 150
+
+[[objectives]]
+col = 30
+row = 15
+name = "Obóz Zbuntowanych Eduów"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+[[units]]
+unit_type = "rom_caesar_hq"
+faction = "rome"
+col = 6
+row = 15
+name = "Juliusz Cezar"
+is_core = true
+
+[[units]]
+unit_type = "rom_tenth_legion"
+faction = "rome"
+col = 9
+row = 14
+name = "X Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_veteran"
+faction = "rome"
+col = 9
+row = 16
+name = "VIII Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_veteran"
+faction = "rome"
+col = 8
+row = 12
+name = "XIII Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_aux_archers"
+faction = "rome"
+col = 6
+row = 13
+name = "Łucznicy Kreteńscy"
+is_core = true
+
+[[units]]
+unit_type = "rom_equites"
+faction = "rome"
+col = 10
+row = 11
+name = "Jazda Cezara"
+is_core = true
+
+[[units]]
+unit_type = "rom_onager"
+faction = "rome"
+col = 5
+row = 14
+name = "Onagry Oblężnicze"
+is_core = true
+
+[[units]]
+unit_type = "rom_scorpio"
+faction = "rome"
+col = 5
+row = 16
+name = "Skorpiony"
+is_core = true
+
+[[units]]
+unit_type = "gal_oppidum_wall"
+faction = "gaul"
+col = 21
+row = 9
+name = "Kamienny Wał Gergowii"
+entrenchment = 2
+
+[[units]]
+unit_type = "gal_oathsworn"
+faction = "gaul"
+col = 25
+row = 6
+name = "Gwardia Arwernów"
+entrenchment = 2
+
+[[units]]
+unit_type = "gal_chieftain"
+faction = "gaul"
+col = 24
+row = 7
+name = "Wercyngetoryks"
+experience = 50
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 23
+row = 10
+name = "Wojownicy Galijskich Obozów"
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_skirmisher"
+faction = "gaul"
+col = 20
+row = 7
+name = "Oszczepnicy na Skarpie"
+
+[[units]]
+unit_type = "gal_cavalry"
+faction = "gaul"
+col = 26
+row = 12
+name = "Jazda Galijska"
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 30
+row = 15
+name = "Odwód Eduów"
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_oathsworn"
+faction = "gaul"
+col = 23
+row = 6
+name = "Elita Płaskowyżu Gergowii"
+entrenchment = 2

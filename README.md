@@ -38,6 +38,8 @@ Turowa gra strategiczna w terminalu inspirowana klasycznym *Panzer General*, nap
     - *Cytadela Scarif (ląd)* → *Brama Tarczy nad Scarif (kosmos)* → *Yavin — I Gwiazda Śmierci (kosmos)* → *Tatooine (pustynia)* → *Hoth — Baza Echo (śnieg)* → *Bespin* lub *Stocznie Kuat (kosmos)* → *Sullust* → *Księżyc Endoru (las)* → *Bitwa o Endor — II Gwiazda Śmierci (kosmos)* → *Jakku (pustynia)* → *Wyzwolenie Coruscant (finał)*.
 11. **Wojny Klonów (22–19 BBY)** — `campaigns/clone_wars/` (**13 dużych bitew łączących ląd i kosmos na mapach 34–38 × 19–21**, 2 rozgałęzienia, 9 dodatkowych dedykowanych sprajtów: B1/B2, AAT, Vulture, Lucrehulk, AT-TE, LAAT/i, Delta-7 i Venator):
     - *Geonosis (pustynia)* → *Christophsis* → *Malevolence (kosmos)* → *Ryloth* → *Fabryka Geonosis* → *Felucja* lub *Obrona Kamino (deszcz)* → *Umbara* → *Ringo Vinda (kosmos)* → *Kashyyyk* → *Bitwa nad Coruscant (kosmos)* → *Mosty Mygeeto (śnieg)* → *Bitwa o Utapau (finał)*.
+12. **Wojny Galijskie Juliusza Cezara (58–51 p.n.e.)** — `campaigns/gallic_wars/` (**10 dużych historycznych bitew na mapach 32–40 × 20–24**, 2 rozgałęzienia, wierna kartografia i pogoda z *Commentarii de bello Gallico*, X Legion Equestris, skorpiony/onagry, triremy `⚓`):
+    - *Bibrakte (58 p.n.e.)* → *Wogezy* → *Zasadzka nad Sabis (57 p.n.e.)* → *Zatoka Morbihan (`⚓`, 56 p.n.e.)* → *Most na Renie* lub *Desant na Brytanię (`⚓`, 55 p.n.e.)* → *Avaricum (52 p.n.e.)* → *Gergowia* → opcjonalna *Lutecja* → *Podwójne Oblężenie Alezji (finał)*.
 
 ## Uruchomienie
 
@@ -79,7 +81,7 @@ Dostępne flagi CLI: `--gfx` / `--pixel`, `--gfx=sixel|kitty|iterm2|halfblocks`,
 # Standardowe testy jednostkowe i walidacja wszystkich kampanii i scenariuszy
 cargo test -j8
 
-# Automatyczny playtest i raport balansu wszystkich 111 scenariuszy osobno
+# Automatyczny playtest i raport balansu wszystkich 121 scenariuszy osobno
 cargo test -j8 playtest_balance_report -- --ignored --nocapture
 
 # Symulacja całych kampanii z rozwojem Armii Rdzeniowej (HQ: uzupełnienia, ulepszenia, Overstrength, rozgałęzienia)

@@ -1,0 +1,436 @@
+# ==============================================================================
+# WOJNY GALIJSKIE JULIUSZA CEZARA (58–51 p.n.e.)
+# Republika Rzymska (Legiony Cezara) vs Plemiona Galii, Germanii i Brytów
+# ==============================================================================
+
+# --- REPUBLIKA RZYMSKA (CEZAR) ---
+
+[[units]]
+id = "rom_legion"
+name = "Legion Rzymski"
+short = "LEG"
+faction = "rome"
+class = "infantry"
+sprite = "shield_infantry"
+cost = 110
+movement = 3
+spotting = 2
+range = 1
+ammo = 7
+soft_attack = 11
+hard_attack = 8
+defense = 11
+close_defense = 11
+initiative = 6
+is_hard_target = false
+can_capture = true
+upgrades_to = ["rom_veteran"]
+description = "Zdyscyplinowane kohorty legionistów z pilum, gladiusami i tarczami scutum."
+
+[[units]]
+id = "rom_veteran"
+name = "Kohorty Weteranów"
+short = "WET"
+faction = "rome"
+class = "infantry"
+sprite = "shield_infantry"
+cost = 150
+movement = 3
+spotting = 2
+range = 1
+ammo = 8
+soft_attack = 13
+hard_attack = 10
+defense = 13
+close_defense = 13
+initiative = 7
+is_hard_target = false
+can_capture = true
+description = "Zaprawione w bojach kohorty VII, VIII i IX Legionu."
+
+[[units]]
+id = "rom_tenth_legion"
+name = "X Legion Equestris"
+short = "XEG"
+faction = "rome"
+class = "elite_infantry"
+sprite = "shield_infantry"
+cost = 210
+movement = 3
+spotting = 3
+range = 1
+ammo = 8
+soft_attack = 15
+hard_attack = 12
+defense = 14
+close_defense = 15
+initiative = 9
+is_hard_target = false
+can_capture = true
+aura_bonus = 1
+description = "Ulubiony, niepokonany legion Juliusza Cezara — wzmacnia sąsiednie kohorty Aurą +1."
+
+[[units]]
+id = "rom_caesar_hq"
+name = "Sztab Juliusza Cezara"
+short = "CEZ"
+faction = "rome"
+class = "elite_infantry"
+sprite = "elite_guard"
+cost = 260
+movement = 4
+spotting = 4
+range = 1
+ammo = 8
+soft_attack = 14
+hard_attack = 11
+defense = 13
+close_defense = 14
+initiative = 10
+is_hard_target = false
+can_capture = true
+aura_bonus = 2
+description = "Prokonsul Gajusz Juliusz Cezar w purpurowym płaszczu — Aura Dowodzenia +2 dla sąsiednich jednostek."
+
+[[units]]
+id = "rom_aux_archers"
+name = "Łucznicy Kreteńscy i Procarze"
+short = "LUC"
+faction = "rome"
+class = "skirmisher"
+sprite = "archer_skirmisher"
+cost = 105
+movement = 3
+spotting = 3
+range = 2
+ammo = 7
+soft_attack = 9
+hard_attack = 5
+defense = 6
+close_defense = 6
+initiative = 7
+is_hard_target = false
+can_capture = true
+description = "Pomocniczy łucznicy kreteńscy i procarze z Balearów — wsparcie ogniowe z dystansu 2."
+
+[[units]]
+id = "rom_aux_cav"
+name = "Jazda Pomocnicza (Eduowie)"
+short = "JAZ"
+faction = "rome"
+class = "cavalry"
+sprite = "light_cavalry"
+cost = 125
+movement = 5
+spotting = 4
+range = 1
+ammo = 6
+soft_attack = 10
+hard_attack = 6
+defense = 7
+close_defense = 7
+initiative = 8
+is_hard_target = false
+can_capture = true
+upgrades_to = ["rom_equites"]
+description = "Szybka jazda zwiadowcza (ruch wieloetapowy) do rozpoznania i pościgu."
+
+[[units]]
+id = "rom_equites"
+name = "Ciężka Jazda Germańska / Ekwici"
+short = "EKW"
+faction = "rome"
+class = "cavalry"
+sprite = "heavy_cavalry"
+cost = 180
+movement = 5
+spotting = 3
+range = 1
+ammo = 7
+soft_attack = 14
+hard_attack = 10
+defense = 10
+close_defense = 9
+initiative = 9
+is_hard_target = true
+can_capture = true
+description = "Uderzeniowa jazda Cezara łamiąca szarże galijskie pod Alezją i Bibrakte."
+
+[[units]]
+id = "rom_scorpio"
+name = "Skorpiony i Balisty Polowe"
+short = "SKR"
+faction = "rome"
+class = "artillery"
+sprite = "catapult"
+cost = 155
+movement = 2
+spotting = 2
+range = 2
+ammo = 7
+soft_attack = 12
+hard_attack = 11
+defense = 5
+close_defense = 4
+initiative = 5
+is_hard_target = false
+can_capture = false
+upgrades_to = ["rom_onager"]
+description = "Precyzyjne rzymskie machiny miotające zapewniające ogień zaporowy."
+
+[[units]]
+id = "rom_onager"
+name = "Ciężkie Onagry Oblężnicze"
+short = "ONG"
+faction = "rome"
+class = "artillery"
+sprite = "catapult"
+cost = 210
+movement = 1
+spotting = 2
+range = 3
+ammo = 6
+soft_attack = 14
+hard_attack = 15
+defense = 5
+close_defense = 4
+initiative = 4
+is_hard_target = false
+can_capture = false
+description = "Ciężka artyleria oblężnicza krusząca mury galijskich oppidów (zasięg 3)."
+
+[[units]]
+id = "rom_trireme"
+name = "Trirema Floty Brutusa"
+short = "TRI"
+faction = "rome"
+class = "naval"
+sprite = "ancient_galley"
+cost = 200
+movement = 5
+spotting = 4
+range = 2
+ammo = 7
+soft_attack = 12
+hard_attack = 12
+defense = 11
+close_defense = 10
+initiative = 8
+is_hard_target = true
+can_capture = false
+description = "Zwrotne galery rzymskie z taranami i sierpami do cięcia lin żagli Wenetów."
+
+# ==============================================================================
+# --- PLEMIONA GALII, GERMANII I BRYTÓW ---
+# ==============================================================================
+
+[[units]]
+id = "gal_warband"
+name = "Wojownicy Galijscy"
+short = "WOJ"
+faction = "gaul"
+class = "infantry"
+sprite = "militia_infantry"
+cost = 80
+movement = 3
+spotting = 2
+range = 1
+ammo = 6
+soft_attack = 10
+hard_attack = 5
+defense = 7
+close_defense = 8
+initiative = 6
+is_hard_target = false
+can_capture = true
+description = "Waleczne pospolite ruszenie plemion galijskich (Helwetowie, Belgowie, Arwernowie)."
+
+[[units]]
+id = "gal_oathsworn"
+name = "Zaprzysiężeni (Gwardia Wodza)"
+short = "ZPR"
+faction = "gaul"
+class = "elite_infantry"
+sprite = "dwarf_axe"
+cost = 155
+movement = 3
+spotting = 2
+range = 1
+ammo = 7
+soft_attack = 14
+hard_attack = 9
+defense = 11
+close_defense = 12
+initiative = 8
+is_hard_target = false
+can_capture = true
+description = "Opancerzona kolczugami elita szlachty galijskiej walcząca do ostatniego tchu."
+
+[[units]]
+id = "gal_german_berserk"
+name = "Swebowie Ariowista"
+short = "SWB"
+faction = "gaul"
+class = "elite_infantry"
+sprite = "line_infantry"
+cost = 145
+movement = 4
+spotting = 2
+range = 1
+ammo = 7
+soft_attack = 14
+hard_attack = 8
+defense = 9
+close_defense = 11
+initiative = 8
+is_hard_target = false
+can_capture = true
+description = "Szybcy i zacieki wojownicy germańscy walczący w klinie."
+
+[[units]]
+id = "gal_skirmisher"
+name = "Oszczepnicy i Łucznicy Galijscy"
+short = "OSZ"
+faction = "gaul"
+class = "skirmisher"
+sprite = "archer_skirmisher"
+cost = 95
+movement = 3
+spotting = 3
+range = 2
+ammo = 6
+soft_attack = 9
+hard_attack = 5
+defense = 6
+close_defense = 6
+initiative = 7
+is_hard_target = false
+can_capture = true
+description = "Leśni harcownicy z oszczepami i łukami (wsparcie ogniowe z dystansu 2)."
+
+[[units]]
+id = "gal_cavalry"
+name = "Szlachetna Jazda Galijska"
+short = "JGL"
+faction = "gaul"
+class = "cavalry"
+sprite = "light_cavalry"
+cost = 135
+movement = 5
+spotting = 4
+range = 1
+ammo = 6
+soft_attack = 12
+hard_attack = 7
+defense = 8
+close_defense = 8
+initiative = 8
+is_hard_target = false
+can_capture = true
+description = "Słynna z odwagi i szybkości kawaleria galijskiej arystokracji."
+
+[[units]]
+id = "gal_chariot"
+name = "Rydwany Bojowe Brytów"
+short = "RYD"
+faction = "gaul"
+class = "cavalry"
+sprite = "lancer_cavalry"
+cost = 160
+movement = 6
+spotting = 4
+range = 1
+ammo = 6
+soft_attack = 13
+hard_attack = 9
+defense = 8
+close_defense = 7
+initiative = 9
+is_hard_target = true
+can_capture = true
+description = "Błyskawiczne rydwany bojowe Brytów siejące popłoch na plażach Dover."
+
+[[units]]
+id = "gal_chieftain"
+name = "Wódz Naczelny (Wercyngetoryks)"
+short = "WDZ"
+faction = "gaul"
+class = "elite_infantry"
+sprite = "elite_guard"
+cost = 230
+movement = 4
+spotting = 3
+range = 1
+ammo = 8
+soft_attack = 15
+hard_attack = 10
+defense = 12
+close_defense = 13
+initiative = 9
+is_hard_target = false
+can_capture = true
+aura_bonus = 2
+description = "Charyzmatyczny wódz plemion — Aura +2 dla sąsiednich wojowników."
+
+[[units]]
+id = "gal_oppidum_wall"
+name = "Murus Gallicus (Umocnienia)"
+short = "MUR"
+faction = "gaul"
+class = "fortification"
+sprite = "fort_redoubt"
+cost = 150
+movement = 0
+spotting = 3
+range = 1
+ammo = 8
+soft_attack = 10
+hard_attack = 10
+defense = 14
+close_defense = 13
+initiative = 6
+is_hard_target = true
+can_capture = false
+description = "Potężny galijski wał drewniano-kamienny odporny na tarany i ogień."
+
+[[units]]
+id = "gal_ballista"
+name = "Machiny Obronne Oppidum"
+short = "MCH"
+faction = "gaul"
+class = "artillery"
+sprite = "catapult"
+cost = 150
+movement = 1
+spotting = 2
+range = 2
+ammo = 6
+soft_attack = 11
+hard_attack = 10
+defense = 5
+close_defense = 4
+initiative = 4
+is_hard_target = false
+can_capture = false
+description = "Zdobyczne machiny miotające broniące murów Avaricum i Alezji."
+
+[[units]]
+id = "gal_veneti_ship"
+name = "Dębowy Okręt Wenetów"
+short = "WEN"
+faction = "gaul"
+class = "naval"
+sprite = "ancient_galley"
+cost = 210
+movement = 4
+spotting = 4
+range = 2
+ammo = 7
+soft_attack = 11
+hard_attack = 11
+defense = 13
+close_defense = 12
+initiative = 6
+is_hard_target = true
+can_capture = false
+description = "Masywne, wysokoburtowe żaglowce dębowe Wenetów z Zatoki Morbihan."

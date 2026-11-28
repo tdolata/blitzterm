@@ -1,0 +1,190 @@
+id = "08a_lutetia"
+name = "Bitwa pod Lutecją (Paryż — Labienus)"
+date = "V 52 p.n.e."
+location = "Dolina Sekwany i wyspa Lutecja (Île de la Cité)"
+briefing = "Tytus Labienus z czterema legionami zostaje odcięty nad Sekwaną przez armię Kamulogenusa! Przełam linię Paryzjów na wyspie Lutecja i rozbij armię Kamulogenusa na południowym brzegu, by połączyć się z Cezarem przed Alezją!"
+historical_note = "Błyskotliwy manewr nocnej przeprawy Labienusa przez Sekwanę pozwolił Rzymianom odzyskać inicjatywę w północnej Galii."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 520
+enemy_prestige = 190
+prestige_per_turn = 45
+weather = "overcast"
+weather_changes = true
+next_on_major = "09_alesia_finale"
+next_on_minor = "09_alesia_finale"
+
+map = [
+  "....................................",
+  "............................h.......",
+  "........fffff............hhhhhhh....",
+  ".......fffffff..........hhhhhhhhh...",
+  "......fffffffff........hhhhhhhhhhh..",
+  ".......fffffff......=========hhhh...",
+  "....=t==============.....hhh===t....",
+  "..............===...........h.......",
+  "................=B=..............rrr",
+  "rrrrr.......rrrrr.=C=.rrr.....rrr...",
+  "....rrrrrrrr........===..rrrrr......",
+  "......................==............",
+  "........................==..........",
+  "...............sssssss....=====F....",
+  ".............sssssssssss............",
+  "............sssssssssssss...........",
+  ".............sssssssssss............",
+  "...............sssssss..............",
+  "....................................",
+  "....................................",
+]
+
+[[weather_events]]
+turn = 4
+weather = "clear"
+message = "Poranna mgła nad Sekwaną opada — legiony Labienusa uderzają ze skrzydeł!"
+
+[[objectives]]
+col = 5
+row = 6
+name = "Obóz Tytusa Labienusa"
+owner = "rome"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 19
+row = 9
+name = "Wyspa Lutecja (Île de la Cité)"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 110
+
+[[objectives]]
+col = 31
+row = 6
+name = "Wzgórza Montmartre (Płn.)"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+[[objectives]]
+col = 31
+row = 13
+name = "Obóz Kamulogenusa (Płd.)"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+[[units]]
+unit_type = "rom_caesar_hq"
+faction = "rome"
+col = 6
+row = 6
+name = "Tytus Labienus (Legat)"
+is_core = true
+
+[[units]]
+unit_type = "rom_tenth_legion"
+faction = "rome"
+col = 8
+row = 5
+name = "VII Legion (Weterani)"
+is_core = true
+
+[[units]]
+unit_type = "rom_veteran"
+faction = "rome"
+col = 8
+row = 7
+name = "XII Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_legion"
+faction = "rome"
+col = 7
+row = 8
+name = "Kohorty Rezerwowe"
+is_core = true
+
+[[units]]
+unit_type = "rom_aux_archers"
+faction = "rome"
+col = 6
+row = 4
+name = "Łucznicy Kreteńscy"
+is_core = true
+
+[[units]]
+unit_type = "rom_equites"
+faction = "rome"
+col = 10
+row = 5
+name = "Jazda Rzymska"
+is_core = true
+
+[[units]]
+unit_type = "rom_scorpio"
+faction = "rome"
+col = 5
+row = 7
+name = "Bateria Skorpionów"
+is_core = true
+
+[[units]]
+unit_type = "gal_oathsworn"
+faction = "gaul"
+col = 19
+row = 9
+name = "Obrońcy Lutecji"
+entrenchment = 2
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 25
+row = 6
+name = "Wojownicy Paryzjów"
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 25
+row = 12
+name = "Wojownicy Aulerków"
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_skirmisher"
+faction = "gaul"
+col = 22
+row = 11
+name = "Oszczepnicy nad Sekwaną"
+
+[[units]]
+unit_type = "gal_cavalry"
+faction = "gaul"
+col = 28
+row = 7
+name = "Jazda Galijska"
+
+[[units]]
+unit_type = "gal_chieftain"
+faction = "gaul"
+col = 31
+row = 13
+name = "Wódz Kamulogenus"
+experience = 50
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 31
+row = 6
+name = "Garnizon Północny"
+entrenchment = 1

@@ -1,0 +1,201 @@
+id = "06_avaricum"
+name = "Oblężenie Avaricum (Bourges)"
+date = "IV 52 p.n.e."
+location = "Bagna rzek Yèvre i Auron oraz twierdza Avaricum"
+briefing = "Wielkie powstanie Wercyngetoryksa! Choć Galowie spalili własne miasta, Biturygowie ubłagali o ocalenie pięknego Avaricum, otoczonego bagnami z trzech stron. Wykorzystaj ulewny deszcz, by zaskoczyć straże na murach Murus Gallicus i zdobyć twierdzę!"
+historical_note = "Po 27 dniach budowy potężnej rampy oblężniczej legiony Cezara zdobyły Avaricum w trakcie gwałtownej wiosennej ulewy."
+max_turns = 23
+major_victory_turns = 17
+player_prestige = 400
+enemy_prestige = 240
+prestige_per_turn = 35
+weather = "rain"
+weather_changes = true
+next_on_major = "07_gergovia"
+next_on_minor = "07_gergovia"
+
+map = [
+  "..................r.................",
+  "..................r.................",
+  "...................r................",
+  "...........f.......rsssssss.........",
+  ".........fffff....srrsssrrrrrr......",
+  "........fffffff..sssrrrrsssssstrr...",
+  ".......fffffffff..sssssssssss....rrr",
+  "........fffffff.....sssssss.........",
+  ".........fffff......................",
+  "...........f........................",
+  "....=t=================F=====CC.....",
+  "............f.......................",
+  "..........fffff.....................",
+  ".........fffffff.....sssssss........",
+  "........fffffffff..sssssssssss....rr",
+  ".........fffffff..sssrrrrssssssrrr..",
+  "..........fffff....srssssrrrrrr.....",
+  "............f......r.sssssss........",
+  "..................r.................",
+  ".................r..................",
+]
+
+[[weather_events]]
+turn = 5
+weather = "mud"
+message = "Wiosenna ulewa zamienia okolice Avaricum w grzęzawisko!"
+
+[[weather_events]]
+turn = 10
+weather = "clear"
+message = "Słońce wychodzi zza chmur nad murami Avaricum."
+
+[[objectives]]
+col = 5
+row = 10
+name = "Obóz Oblężniczy Cezara"
+owner = "rome"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 23
+row = 10
+name = "Rampa i Brama Avaricum"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 110
+
+[[objectives]]
+col = 29
+row = 10
+name = "Cytadela Avaricum (Rynek)"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 150
+
+[[objectives]]
+col = 30
+row = 5
+name = "Obóz Odsieczy Wercyngetoryksa"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+[[units]]
+unit_type = "rom_caesar_hq"
+faction = "rome"
+col = 6
+row = 10
+name = "Juliusz Cezar"
+is_core = true
+
+[[units]]
+unit_type = "rom_tenth_legion"
+faction = "rome"
+col = 8
+row = 8
+name = "X Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_veteran"
+faction = "rome"
+col = 8
+row = 10
+name = "VII Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_veteran"
+faction = "rome"
+col = 8
+row = 12
+name = "VIII Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_aux_archers"
+faction = "rome"
+col = 7
+row = 7
+name = "Łucznicy Kreteńscy"
+is_core = true
+
+[[units]]
+unit_type = "rom_equites"
+faction = "rome"
+col = 9
+row = 6
+name = "Ciężka Jazda Cezara"
+is_core = true
+
+[[units]]
+unit_type = "rom_onager"
+faction = "rome"
+col = 5
+row = 9
+name = "Ciężkie Onagry Oblężnicze"
+is_core = true
+
+[[units]]
+unit_type = "rom_scorpio"
+faction = "rome"
+col = 5
+row = 11
+name = "Bateria Skorpionów"
+is_core = true
+
+[[units]]
+unit_type = "gal_oppidum_wall"
+faction = "gaul"
+col = 23
+row = 10
+name = "Murus Gallicus Avaricum"
+entrenchment = 2
+
+[[units]]
+unit_type = "gal_ballista"
+faction = "gaul"
+col = 26
+row = 9
+name = "Machiny Obronne"
+
+[[units]]
+unit_type = "gal_oathsworn"
+faction = "gaul"
+col = 29
+row = 10
+name = "Obrońcy Biturygów"
+entrenchment = 2
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 26
+row = 11
+name = "Garnizon Murów"
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_skirmisher"
+faction = "gaul"
+col = 22
+row = 8
+name = "Łucznicy z Murów"
+
+[[units]]
+unit_type = "gal_cavalry"
+faction = "gaul"
+col = 27
+row = 5
+name = "Jazda Wercyngetoryksa"
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 30
+row = 5
+name = "Obóz Zewnętrzny"
+entrenchment = 1

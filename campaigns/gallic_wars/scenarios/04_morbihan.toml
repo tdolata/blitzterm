@@ -1,0 +1,214 @@
+id = "04_morbihan"
+name = "Zatoka Morbihan (Flota Wenetów)"
+date = "VIII 56 p.n.e."
+location = "Wybrzeże Bretanii i Zatoka Morbihan (Ocean Atlantycki)"
+briefing = "Morskie plemię Wenetów zbuntowało się w swoich nadmorskich twierdzach! Decymus Brutus wyprowadza z Loary flotę rzymskich trirem wyposażonych w długie sierpy do cięcia lin żagli. Zdobądź nadmorskie oppida! Wielkie Zwycięstwo otworzy śmiały Desant na Brytanię!"
+historical_note = "Gdy wiatr nad Zatoką Morbihan nagle ucichł, ciężkie żaglowce Wenetów stanęły w miejscu i zostały rozbite przez wiosłowe triremy Brutusa."
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 500
+enemy_prestige = 180
+prestige_per_turn = 45
+weather = "overcast"
+weather_changes = true
+next_on_major = "05b_britannia_landing"
+next_on_minor = "05a_rhine_crossing"
+
+map = [
+  "..................................",
+  "..................................",
+  "..................................",
+  ".........fffff........hhhhh.......",
+  "........fffffff......hhhhhhh......",
+  ".......fffffffff....hhhhhhhhh.....",
+  "....=t=============..hhhhhhh......",
+  ".........fffff..=.============C...",
+  "................=...........=.....",
+  "................=...........=.....",
+  "~~~~~~~~~~~~~~..=...........=.....",
+  "~~~~~~~~~~~~~~..=..~~~~~~~~~B~~~~~",
+  "~~~~~~~~~~~~~~..=..~~~~~~~~~=~~~~~",
+  "~~~~~~~~~~~~~~~~B~~~~~~~~~~~B~~~~~",
+  "~~~~~~~~~~~~~~..=..~~~~~~~~~=~~~~~",
+  "~~~~~~~~~~~~~...=...~~~~~~..=..~~~",
+  "~~~~~~~~~~~~~...F...~~~~~...C...~~",
+  "~~~~~~~~~~~~~.......~~~~~.......~~",
+  "~~~~~~~~~~~~~~.....~~~~~~.......~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~.....~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+]
+
+[[weather_events]]
+turn = 4
+weather = "clear"
+message = "Wiatr nad Zatoką Morbihan nagle cichnie — ciężkie żaglowce Wenetów stają w miejscu!"
+
+[[objectives]]
+col = 5
+row = 6
+name = "Baza Cezara (Wybrzeże)"
+owner = "rome"
+is_victory_hex = false
+is_deploy_hex = true
+prestige_bonus = 40
+
+[[objectives]]
+col = 16
+row = 16
+name = "Twierdza Przylądkowa Wenetów"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = false
+prestige_bonus = 100
+
+[[objectives]]
+col = 30
+row = 7
+name = "Port Darioritum (Vannes)"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 140
+
+[[objectives]]
+col = 28
+row = 16
+name = "Półwysep Quiberon"
+owner = "gaul"
+is_victory_hex = true
+is_deploy_hex = true
+prestige_bonus = 100
+
+[[units]]
+unit_type = "rom_caesar_hq"
+faction = "rome"
+col = 6
+row = 6
+name = "Juliusz Cezar"
+is_core = true
+
+[[units]]
+unit_type = "rom_tenth_legion"
+faction = "rome"
+col = 8
+row = 5
+name = "X Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_legion"
+faction = "rome"
+col = 8
+row = 7
+name = "VII Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_legion"
+faction = "rome"
+col = 7
+row = 8
+name = "VIII Legion"
+is_core = true
+
+[[units]]
+unit_type = "rom_aux_archers"
+faction = "rome"
+col = 6
+row = 4
+name = "Łucznicy Kreteńscy"
+is_core = true
+
+[[units]]
+unit_type = "rom_aux_cav"
+faction = "rome"
+col = 9
+row = 4
+name = "Jazda Pomocnicza"
+is_core = true
+
+[[units]]
+unit_type = "rom_scorpio"
+faction = "rome"
+col = 5
+row = 5
+name = "Skorpiony Nadbrzeżne"
+is_core = true
+
+[[units]]
+unit_type = "rom_trireme"
+faction = "rome"
+col = 6
+row = 14
+name = "Trirema Flagowa Brutusa"
+is_core = false
+experience = 50
+
+[[units]]
+unit_type = "rom_trireme"
+faction = "rome"
+col = 8
+row = 16
+name = "Trirema z Sierpami (1)"
+is_core = false
+
+[[units]]
+unit_type = "rom_trireme"
+faction = "rome"
+col = 10
+row = 18
+name = "Trirema z Sierpami (2)"
+is_core = false
+
+[[units]]
+unit_type = "gal_veneti_ship"
+faction = "gaul"
+col = 21
+row = 14
+name = "Dębowy Okręt Wenetów (1)"
+
+[[units]]
+unit_type = "gal_veneti_ship"
+faction = "gaul"
+col = 23
+row = 18
+name = "Dębowy Okręt Wenetów (2)"
+
+[[units]]
+unit_type = "gal_oppidum_wall"
+faction = "gaul"
+col = 16
+row = 16
+name = "Mur Przylądkowy"
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_oathsworn"
+faction = "gaul"
+col = 30
+row = 7
+name = "Garnizon Darioritum"
+entrenchment = 2
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 28
+row = 16
+name = "Wojownicy Quiberonu"
+entrenchment = 1
+
+[[units]]
+unit_type = "gal_skirmisher"
+faction = "gaul"
+col = 22
+row = 7
+name = "Oszczepnicy Armoryki"
+
+[[units]]
+unit_type = "gal_warband"
+faction = "gaul"
+col = 26
+row = 6
+name = "Wojownicy Wenetów"

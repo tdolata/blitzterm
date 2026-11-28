@@ -1,0 +1,30 @@
+id = "gallic_wars"
+name = "Wojny Galijskie Juliusza Cezara"
+era = "Starożytność (58–51 p.n.e.)"
+years = "58–51 p.n.e."
+theme = "land"
+description = "Podbój Galii na podstawie «Commentarii de bello Gallico»! Poprowadź X Legion i weteranów Juliusza Cezara przez 10 historycznych bitew o wiernej topografii (2 rozgałęzienia): od Bibrakte, Wogezów i zasadzki nad Sabis przez bitwę morską w Zatoce Morbihan, Desant na Brytanię, bagna Avaricum i płaskowyż Gergowii aż po podwójne oblężenie Alezji!"
+scenarios = [
+  "01_bibracte.toml",
+  "02_vosges.toml",
+  "03_sabis.toml",
+  "04_morbihan.toml",
+  "05a_rhine_crossing.toml",
+  "05b_britannia_landing.toml",
+  "06_avaricum.toml",
+  "07_gergovia.toml",
+  "08a_lutetia.toml",
+  "09_alesia_finale.toml",
+]
+
+[player_faction]
+id = "rome"
+name = "Republika Rzymska (Cezar)"
+short = "ROM"
+color = "red"
+
+[enemy_faction]
+id = "gaul"
+name = "Plemiona Galii i Germanii"
+short = "GAL"
+color = "green"
