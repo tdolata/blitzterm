@@ -4,10 +4,10 @@ date = "18 czerwca 1815"
 location = "Brabancja (Mont-Saint-Jean / La Belle Alliance / Plancenoit)"
 briefing = "Finałowa bitwa Stu Dni na słynnie zwartym, gęstym polu bitwy! Książę Wellington ukrył armię anglo-aliancką za grzbietem Mont-Saint-Jean, opierając obronę o trzy ufortyfikowane folwarki: Hougoumont na zachodzie, La Haye Sainte w centrum i Papelotte na wschodzie. Zdobądź folwarki, złam centrum Wellingtona i opanuj Mont-Saint-Jean/Waterloo — lecz miej w odwodzie VI Korpus Lobau na prawym skrzydle, bo w turze 6 z Lasu Paryskiego wyjdą Prusacy feldmarszałka Blüchera!"
 historical_note = "18 czerwca 1815 roku na kompaktowym polu pod Waterloo (~4×3 km) uporczywa obrona folwarków i przybycie pruskiego IV Korpusu Bülowa pod Plancenoit przesądziły o końcu epoki napoleońskiej."
-max_turns = 19
-major_victory_turns = 14
-player_prestige = 300
-enemy_prestige = 250
+max_turns = 21
+major_victory_turns = 16
+player_prestige = 380
+enemy_prestige = 212
 prestige_per_turn = 45
 weather = "mud"
 weather_changes = false
@@ -231,7 +231,7 @@ row = 5
 name = "Coldstream Guards (Hougoumont)"
 strength = 10
 experience = 180
-entrenchment = 4
+entrenchment = 2
 
 [[units]]
 unit_type = "co_redoubt"
@@ -241,7 +241,7 @@ row = 5
 name = "King's German Legion (La Haye Sainte)"
 strength = 10
 experience = 160
-entrenchment = 4
+entrenchment = 2
 
 [[units]]
 unit_type = "co_line_inf"

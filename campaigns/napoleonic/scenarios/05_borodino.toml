@@ -4,10 +4,10 @@ date = "7 września 1812"
 location = "Gubernia smoleńska (Kołocza / Borodino / Szewardino)"
 briefing = "Feldmarszałek Kutuzow zagrodził drogę na Moskwę potężnym, głębokim pasem fortyfikacji ziemnych. Na północy Wicekról Eugeniusz naciera przez Borodino na Wielką Redutę Rajewskiego; w centrum Davout i Ney szturmują Flecze Bagrationa; na dalekim południu V Korpus Polski ks. Józefa Poniatowskiego uderza Starym Traktem Smoleńskim na Uticę. Zdobądź rosyjskie reduty i otwórz Nowy Trakt Smoleński pod Gorkami — i uważaj na dywersyjny rajd Kozaków Płatowa na północnej flance (tura 5)!"
 historical_note = "7 września 1812 roku rozegrała się najkrwawsza jednodniowa bitwa epoki napoleońskiej (~70 tys. zabitych i rannych)."
-max_turns = 24
-major_victory_turns = 17
-player_prestige = 360
-enemy_prestige = 85
+max_turns = 27
+major_victory_turns = 19
+player_prestige = 520
+enemy_prestige = 50
 prestige_per_turn = 50
 weather = "overcast"
 weather_changes = false
@@ -194,7 +194,7 @@ faction = "france"
 col = 6
 row = 4
 name = "Artyleria Konna Eugeniusza"
-strength = 10
+strength = 8
 experience = 130
 
 [[reinforcements]]
@@ -216,7 +216,7 @@ faction = "coalition"
 col = 10
 row = 3
 name = "Strzelcy Gwardii (Borodino)"
-strength = 10
+strength = 8
 experience = 140
 entrenchment = 2
 
@@ -226,7 +226,7 @@ faction = "coalition"
 col = 14
 row = 3
 name = "6. Korpus (Dochturow)"
-strength = 10
+strength = 8
 entrenchment = 2
 
 [[units]]
@@ -235,7 +235,7 @@ faction = "coalition"
 col = 13
 row = 5
 name = "Wielka Reduta Rajewskiego (18 dział)"
-strength = 10
+strength = 8
 experience = 130
 entrenchment = 2
 
@@ -245,7 +245,7 @@ faction = "coalition"
 col = 15
 row = 4
 name = "Bateria Barclaya de Tolly"
-strength = 10
+strength = 8
 entrenchment = 2
 
 [[units]]
@@ -254,7 +254,7 @@ faction = "coalition"
 col = 13
 row = 7
 name = "4. Korpus (Osterman-Tołstoj - Siemionowskoje)"
-strength = 10
+strength = 8
 entrenchment = 2
 
 [[units]]
@@ -263,7 +263,7 @@ faction = "coalition"
 col = 11
 row = 9
 name = "Flecze Bagrationa (Północna)"
-strength = 10
+strength = 8
 experience = 120
 entrenchment = 2
 
@@ -273,7 +273,7 @@ faction = "coalition"
 col = 12
 row = 10
 name = "2. Armia Bagrationa (Dyw. Niewierowskiego)"
-strength = 10
+strength = 8
 experience = 140
 entrenchment = 2
 
@@ -283,7 +283,7 @@ faction = "coalition"
 col = 14
 row = 9
 name = "Bateria 2. Armii (Bagration)"
-strength = 10
+strength = 8
 entrenchment = 1
 
 [[units]]
@@ -292,7 +292,7 @@ faction = "coalition"
 col = 15
 row = 7
 name = "Kirasjerzy Borozdina"
-strength = 10
+strength = 8
 experience = 140
 
 [[units]]
@@ -301,7 +301,7 @@ faction = "coalition"
 col = 11
 row = 14
 name = "3. Korpus Tuczkowa (Utica)"
-strength = 10
+strength = 8
 experience = 110
 entrenchment = 2
 
@@ -311,7 +311,7 @@ faction = "coalition"
 col = 17
 row = 3
 name = "Gwardia Izmaiłowska (Gorki)"
-strength = 10
+strength = 8
 experience = 200
 entrenchment = 2
 
@@ -321,5 +321,5 @@ faction = "coalition"
 col = 16
 row = 6
 name = "2. Korpus Bagowuta (Rezerwa)"
-strength = 10
+strength = 8
 entrenchment = 1

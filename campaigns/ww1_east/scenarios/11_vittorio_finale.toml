@@ -4,10 +4,10 @@ date = "24 X 1918"
 location = "Nizina Wenecka — Padwa, Mestre i Laguna Wenecka, Włochy"
 briefing = "Październik 1918 — Wielki Finał Frontu Południowego (scenariusz What-If)! Po zwycięskim sforsowaniu Piawy droga ku Lagunie Weneckiej i Nizinie Padańskiej stoi otworem. Rzuć do boju całą zahartowaną Armię Rdzeniową: Stoßtruppen, czołgi A7V, moździerze Škoda 305mm oraz eskadry Fokker D.VII i Gotha, aby zdobyć Vicenzę, Padwę i Mestre nad samą Wenecją!"
 historical_note = "Scenariusz alternatywny (What-If) zwieńczający kampanię Państw Centralnych po pomyślnym przełamaniu linii Piawy w 1918 r."
-max_turns = 24
-major_victory_turns = 18
-player_prestige = 650
-enemy_prestige = 300
+max_turns = 28
+major_victory_turns = 21
+player_prestige = 770
+enemy_prestige = 210
 prestige_per_turn = 55
 weather = "overcast"
 weather_changes = true
@@ -185,7 +185,7 @@ faction = "east_allies"
 col = 19
 row = 11
 name = "Pozycja Przednia Brenty"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "rus_fort"
@@ -193,7 +193,7 @@ faction = "east_allies"
 col = 28
 row = 5
 name = "Umocnienia Vicenzy"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "rus_fort"
@@ -201,7 +201,7 @@ faction = "east_allies"
 col = 28
 row = 14
 name = "Forty Mestre"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "rus_guards"
@@ -209,7 +209,7 @@ faction = "east_allies"
 col = 32
 row = 1
 name = "Korpus Brytyjsko-Francuski (Vicenza)"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "rus_guards"
@@ -217,7 +217,7 @@ faction = "east_allies"
 col = 36
 row = 8
 name = "Sztab Padwy (Arditi)"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "rus_inf_1916"
@@ -225,7 +225,7 @@ faction = "east_allies"
 col = 31
 row = 13
 name = "Garnizon Mestre"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "rus_armored_car"

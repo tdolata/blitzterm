@@ -4,10 +4,10 @@ date = "19 września – 25 listopada 1863"
 location = "Georgia / Tennessee (Potok Chickamauga / Missionary Ridge)"
 briefing = "Ciężkie walki w gęstych lasach Georgii i na stromych grzbietach pod Chattanoogą! Armia Bragga wsparta korpusem Longstreeta z Wirginii próbuje rozbić Armię Cumberland nad potokiem Chickamauga. Utrzymaj pozycję 'Skały z Chickamaugi' (gen. Thomas na Snodgrass Hill), a po przybyciu posiłków Granta i Shermana (tura 4) zdobądź Lookout Mountain i Missionary Ridge!"
 historical_note = "Pod Chickamaugą (IX 1863) nieugięta obrona gen. George'a Thomasa uratowała Armię Unii przed zagładą, a dwa miesiące później słynny szturm na Missionary Ridge otworzył drogę na Atlantę."
-max_turns = 19
-major_victory_turns = 14
-player_prestige = 300
-enemy_prestige = 140
+max_turns = 22
+major_victory_turns = 16
+player_prestige = 420
+enemy_prestige = 98
 prestige_per_turn = 45
 weather = "overcast"
 weather_changes = false
@@ -88,7 +88,7 @@ row = 8
 name = "XIV Korpus Thomasa (Skała z Chickamaugi)"
 strength = 10
 experience = 200
-entrenchment = 3
+entrenchment = 1
 is_core = true
 
 [[units]]
@@ -151,7 +151,7 @@ row = 2
 name = "Umocnienia Missionary Ridge"
 strength = 10
 experience = 150
-entrenchment = 4
+entrenchment = 1
 
 [[units]]
 unit_type = "cs_rebel_inf"
@@ -161,7 +161,7 @@ row = 2
 name = "Obrona Lookout Mountain (Stevenson)"
 strength = 10
 experience = 140
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "cs_stonewall_brigade"
@@ -180,7 +180,7 @@ row = 11
 name = "Dywizja Cleburne'a"
 strength = 10
 experience = 170
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "cs_rebel_inf"
@@ -190,7 +190,7 @@ row = 3
 name = "Korpus Hardeego (Missionary Ridge)"
 strength = 10
 experience = 150
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "cs_rifled_art"
@@ -200,7 +200,7 @@ row = 2
 name = "Bateria Missionary Ridge"
 strength = 10
 experience = 140
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "cs_raiders"

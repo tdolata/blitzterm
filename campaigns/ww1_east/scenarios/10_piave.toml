@@ -4,10 +4,10 @@ date = "15 VI 1918"
 location = "Rzeka Piawa — Montello, Treviso i Grappa, Włochy"
 briefing = "Czerwiec 1918! Ostatnia wielka ofensywa c.k. armii i wojsk niemieckich we Włoszech! Sforsuj wezbraną rzekę Piawę pod ogniem włoskiej artylerii i myśliwców Hanriot/SPAD, wykorzystaj nowe Stoßtruppen, czołgi A7V i Fokkery D.VII, aby zdobyć wzgórze Montello, Conegliano i Treviso!"
 historical_note = "Bitwa nad Piawą (15–23 czerwca 1918) była desperacką próbą wyeliminowania Włoch z wojny — wezbrane wody rzeki znosiły mosty pontonowe pod ogniem lotnictwa."
-max_turns = 23
-major_victory_turns = 17
-player_prestige = 580
-enemy_prestige = 280
+max_turns = 27
+major_victory_turns = 20
+player_prestige = 700
+enemy_prestige = 196
 prestige_per_turn = 50
 weather = "rain"
 weather_changes = true
@@ -176,7 +176,7 @@ faction = "east_allies"
 col = 26
 row = 5
 name = "Bunkry Montello"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "rus_fort"
@@ -184,7 +184,7 @@ faction = "east_allies"
 col = 25
 row = 12
 name = "Linia Piawy (Płd.)"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "rus_guards"
@@ -192,7 +192,7 @@ faction = "east_allies"
 col = 33
 row = 2
 name = "8. Armia Włoska (Montello)"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "rus_inf_1916"
@@ -200,7 +200,7 @@ faction = "east_allies"
 col = 25
 row = 9
 name = "Korpus Brytyjsko-Włoski"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "rus_guards"
@@ -208,7 +208,7 @@ faction = "east_allies"
 col = 36
 row = 8
 name = "Garnizon Treviso (Arditi)"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "rus_inf_1916"
@@ -216,7 +216,7 @@ faction = "east_allies"
 col = 33
 row = 15
 name = "3. Armia (San Donà)"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "rus_art_152"

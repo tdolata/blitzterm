@@ -4,10 +4,10 @@ date = "6 IX 1914"
 location = "Dolina Marny i Ourcq, Francja"
 briefing = "Wrzesień 1914! Niemiecka 1. Armia von Klucka skręciła na wschód od Paryża, odsłaniając swoją flankę nad rzeką Ourcq. Generał Joffre i Gallieni rzucają kontrofensywę — słynne paryskie taksówki przerzucają posiłki na front! Przekrocz Marnę, rozbij klin między 1. i 2. Armią i ocal Paryż!"
 historical_note = "6–12 września 1914 r. bitwa nad Marną przekreśliła niemiecki Plan Schlieffena. Ponad 600 paryskich taksówek Renault przerzuciło 6 000 żołnierzy 7. Dywizji na front nad Ourcq."
-max_turns = 22
-major_victory_turns = 16
-player_prestige = 400
-enemy_prestige = 150
+max_turns = 26
+major_victory_turns = 19
+player_prestige = 500
+enemy_prestige = 112
 prestige_per_turn = 35
 weather = "clear"
 weather_changes = true
@@ -180,7 +180,7 @@ faction = "central"
 col = 12
 row = 3
 name = "IV Korpus Rezerwowy (Ourcq)"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_inf_1914"
@@ -188,7 +188,7 @@ faction = "central"
 col = 19
 row = 8
 name = "II Korpus von Klucka"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_uhlan"
@@ -203,7 +203,7 @@ faction = "central"
 col = 29
 row = 14
 name = "X Korpus (Château-Thierry)"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_jaeger"

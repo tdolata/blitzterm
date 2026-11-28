@@ -4,10 +4,10 @@ date = "25 IV 1915"
 location = "Półwysep Gallipoli i Cieśnina Dardanele"
 briefing = "Kwiecień 1915! Ekspedycja śródziemnomorska Ententy uderza na Półwysep Gallipoli, by otworzyć Cieśninę Dardanele. Współdziałaj flotą Royal Navy (drednoty i krążowniki liniowe ⚓), aby uciszyć baterie nadbrzeżne, i poprowadź natarcie ANZAC oraz dywizji brytyjsko-francuskich przez grzbiet Sari Bair na Krithię i Kilid Bahr!"
 historical_note = "25 kwietnia 1915 r. żołnierze ANZAC i 29. Dywizji wylądowali na plażach Gallipoli pod osłoną pancerników HMS Queen Elizabeth, Agamemnon i francuskiego Bouvet."
-max_turns = 19
-major_victory_turns = 14
-player_prestige = 360
-enemy_prestige = 250
+max_turns = 23
+major_victory_turns = 17
+player_prestige = 540
+enemy_prestige = 121
 prestige_per_turn = 40
 weather = "overcast"
 weather_changes = true
@@ -206,7 +206,7 @@ faction = "central"
 col = 15
 row = 7
 name = "19. Dywizja (Mustafa Kemal)"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_inf_1914"
@@ -214,7 +214,7 @@ faction = "central"
 col = 15
 row = 13
 name = "9. Dywizja (Achi Baba)"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_inf_1914"
@@ -222,7 +222,7 @@ faction = "central"
 col = 17
 row = 17
 name = "Garnizon Kilid Bahr"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_inf_1914"
@@ -230,7 +230,7 @@ faction = "central"
 col = 15
 row = 4
 name = "Odwód Suvla"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_jaeger"
@@ -238,7 +238,7 @@ faction = "central"
 col = 13
 row = 11
 name = "Strzelcy Górscy"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_fort"
@@ -246,7 +246,7 @@ faction = "central"
 col = 18
 row = 6
 name = "Umocnienia Sari Bair"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_coastal_fort"
@@ -254,7 +254,7 @@ faction = "central"
 col = 16
 row = 14
 name = "Bateria Cieśniny Dardanele"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_art_150"

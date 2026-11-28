@@ -4,10 +4,10 @@ date = "19 BBY"
 location = "Wielkie Leje Krasowe i Miasto Pau na Utapau"
 briefing = "WIELKI FINAŁ WOJEN KLONÓW! Generał Grievous ukrył Radę Separatystów i ostatnią armię droidów w skalnych lejach Pau City na Utapau! Generał Obi-Wan Kenobi, Komandor Cody i Twoja elitarna Armia Rdzeniowa uderzają ze wszystkich stron, by rozbić Grievousa i zakończyć Wojny Klonów!"
 historical_note = "Pokonanie generała Grievousa przez Obi-Wana Kenobiego i 212. Batalion na Utapau zakończyło działania zbrojne Wojen Klonów."
-max_turns = 24
-major_victory_turns = 18
-player_prestige = 480
-enemy_prestige = 340
+max_turns = 26
+major_victory_turns = 20
+player_prestige = 560
+enemy_prestige = 272
 prestige_per_turn = 40
 weather = "clear"
 weather_changes = false
@@ -207,7 +207,7 @@ col = 33
 row = 9
 name = "Generał Grievous (Dowódca CIS)"
 experience = 100
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "cis_commando_droid"
@@ -215,7 +215,7 @@ faction = "cis"
 col = 30
 row = 14
 name = "MagnaGuard / Komandosi BX"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "cis_turret"
@@ -266,7 +266,7 @@ faction = "cis"
 col = 29
 row = 6
 name = "Gwardia Super Droidów B2"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "cis_mtt_heavy"

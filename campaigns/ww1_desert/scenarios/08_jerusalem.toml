@@ -4,10 +4,10 @@ date = "8 XII 1917"
 location = "Wzgórza Judzkie — Nebi Samwil, Betlejem i Jerozolima"
 briefing = "Grudzień 1917! Po przełamaniu Gazy i Beerszeby armia Allenby'ego wspina się w zimowym deszczu przez skaliste Wzgórza Judzkie w kierunku Jerozolimy! Zdobycie górującego wzgórza Nebi Samwil, obejście przez Betlejem i przełamanie niemieckiego Asien-Korpsu otworzy bramy Świętego Miasta!"
 historical_note = "9 grudnia 1917 r. burmistrz Jerozolimy poddał miasto wojskom brytyjskim, a dwa dni później gen. Allenby wkroczył pieszo przez Bramę Jafską z szacunku dla Świętego Miasta."
-max_turns = 22
-major_victory_turns = 16
-player_prestige = 560
-enemy_prestige = 240
+max_turns = 26
+major_victory_turns = 19
+player_prestige = 720
+enemy_prestige = 126
 prestige_per_turn = 45
 weather = "rain"
 weather_changes = true
@@ -175,46 +175,52 @@ is_core = false
 [[units]]
 unit_type = "osm_fort"
 faction = "ottoman"
+strength = 8
 col = 19
 row = 7
 name = "Twierdza Nebi Samwil"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "osm_inf_1916"
 faction = "ottoman"
+strength = 8
 col = 20
 row = 7
 name = "XX Korpus Osmański"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "osm_fort"
 faction = "ottoman"
+strength = 8
 col = 24
 row = 14
 name = "Reduta Zachodnia"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "osm_asienkorps"
 faction = "ottoman"
+strength = 8
 col = 33
 row = 10
 name = "Asien-Korps (Jerozolima)"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "osm_inf_1916"
 faction = "ottoman"
+strength = 8
 col = 30
 row = 16
 name = "Garnizon Betlejem"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "osm_art_150"
 faction = "ottoman"
+strength = 8
 col = 30
 row = 9
 name = "Haubice 150mm"
@@ -222,6 +228,7 @@ name = "Haubice 150mm"
 [[units]]
 unit_type = "osm_flak"
 faction = "ottoman"
+strength = 8
 col = 29
 row = 4
 name = "Flak 88mm"
@@ -229,6 +236,7 @@ name = "Flak 88mm"
 [[units]]
 unit_type = "osm_fighter_1917"
 faction = "ottoman"
+strength = 8
 col = 28
 row = 0
 name = "Eskadra Jildirim"
@@ -236,6 +244,7 @@ name = "Eskadra Jildirim"
 [[units]]
 unit_type = "osm_bomber"
 faction = "ottoman"
+strength = 8
 col = 29
 row = 0
 name = "Bombowiec Rumpler"

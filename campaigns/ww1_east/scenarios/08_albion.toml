@@ -4,10 +4,10 @@ date = "12 X 1917"
 location = "Morze Bałtyckie — Zatoka Tagga i Wyspa Ozylia (Saaremaa)"
 briefing = "Październik 1917! Największa i najbardziej udana operacja morsko-lądowa I Wojny Światowej! Kaiserliche Marine (pancerniki SMS Bayern i SMS Moltke ⚓) wspiera desant 42. Dywizji i rowerzystów na rosyjską Wyspę Ozylia (Saaremaa). Zniszcz rosyjskie baterie 305mm na Półwyspie Sworbe, pokonaj pancernik Sława i zdobądź Arensburg oraz groblę na wyspę Moon!"
 historical_note = "12–20 października 1917 r. niemiecka flota i wojska lądowe opanowały Wyspy Moonsundzkie, zmuszając rosyjską Flotę Bałtycką do odwrotu po starciu pancernika Sława z SMS König."
-max_turns = 21
-major_victory_turns = 15
-player_prestige = 530
-enemy_prestige = 240
+max_turns = 25
+major_victory_turns = 18
+player_prestige = 710
+enemy_prestige = 117
 prestige_per_turn = 45
 weather = "overcast"
 weather_changes = true
@@ -202,38 +202,43 @@ is_core = false
 [[units]]
 unit_type = "rus_coastal_fort"
 faction = "east_allies"
+strength = 8
 col = 14
 row = 16
 name = "Bateria 305mm (Zerel / Sworbe)"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "rus_inf_1916"
 faction = "east_allies"
+strength = 8
 col = 15
 row = 16
 name = "107. Dywizja (Sworbe)"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "rus_inf_1916"
 faction = "east_allies"
+strength = 8
 col = 19
 row = 12
 name = "Garnizon Arensburga"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "rus_guards"
 faction = "east_allies"
+strength = 8
 col = 30
 row = 12
 name = "Batalion Śmierci (Grobla Moon)"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "rus_art_152"
 faction = "east_allies"
+strength = 8
 col = 22
 row = 12
 name = "Haubice 152mm"
@@ -241,6 +246,7 @@ name = "Haubice 152mm"
 [[units]]
 unit_type = "rus_aa"
 faction = "east_allies"
+strength = 8
 col = 24
 row = 7
 name = "Obrona Plot. Ozylii"
@@ -248,6 +254,7 @@ name = "Obrona Plot. Ozylii"
 [[units]]
 unit_type = "rus_battleship"
 faction = "east_allies"
+strength = 8
 col = 33
 row = 18
 name = "Pancernik Sława"
@@ -255,6 +262,7 @@ name = "Pancernik Sława"
 [[units]]
 unit_type = "rus_destroyer"
 faction = "east_allies"
+strength = 8
 col = 31
 row = 19
 name = "Niszczyciel Nowik"
@@ -262,6 +270,7 @@ name = "Niszczyciel Nowik"
 [[units]]
 unit_type = "rus_fighter_1917"
 faction = "east_allies"
+strength = 8
 col = 23
 row = 0
 name = "Eskadra Bałtycka"

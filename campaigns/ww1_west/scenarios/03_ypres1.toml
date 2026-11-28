@@ -4,10 +4,10 @@ date = "29 X 1914"
 location = "Flandria — Ypres i Menin Road, Belgia"
 briefing = "Październik 1914. „Wyścig do Morza” dotarł do Flandrii. Cesarstwo Niemieckie rzuca nowe korpusy rezerwowe na Ypres, chcąc przebić się do portów nad kanałem La Manche. W deszczu i błocie musisz utrzymać Ypres, zdobyć kluczowy grzbiet Gheluvelt i oczyścić przedpole aż po Menin!"
 historical_note = "I Bitwa pod Ypres (październik–listopad 1914) zamknęła wojnę manewrową na Zachodzie i zapoczątkowała 4 lata wojny okopowej od Morza Północnego po Szwajcarię."
-max_turns = 18
-major_victory_turns = 13
-player_prestige = 310
-enemy_prestige = 230
+max_turns = 21
+major_victory_turns = 15
+player_prestige = 390
+enemy_prestige = 184
 prestige_per_turn = 35
 weather = "rain"
 weather_changes = true
@@ -94,7 +94,7 @@ faction = "entente"
 col = 11
 row = 7
 name = "1. Dywizja BEF (Ypres)"
-entrenchment = 2
+entrenchment = 1
 is_core = true
 
 [[units]]
@@ -103,7 +103,7 @@ faction = "entente"
 col = 15
 row = 8
 name = "2. Brygada Gwardii"
-entrenchment = 2
+entrenchment = 1
 is_core = true
 
 [[units]]
@@ -163,7 +163,7 @@ faction = "central"
 col = 21
 row = 5
 name = "XXIII Korpus Rezerwowy"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_inf_1914"
@@ -171,7 +171,7 @@ faction = "central"
 col = 23
 row = 8
 name = "XXVI Korpus (Polygon Wood)"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_guards"
@@ -179,7 +179,7 @@ faction = "central"
 col = 28
 row = 8
 name = "Dywizja Gwardii (Gheluvelt)"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_inf_1914"
@@ -187,7 +187,7 @@ faction = "central"
 col = 16
 row = 14
 name = "Korpus Bawarski (Messines)"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_jaeger"
@@ -203,7 +203,7 @@ faction = "central"
 col = 31
 row = 18
 name = "Garnizon Menin"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_art_77"
@@ -227,7 +227,7 @@ faction = "central"
 col = 26
 row = 9
 name = "Umocnienia Menin Road"
-entrenchment = 3
+entrenchment = 1
 
 [[reinforcements]]
 turn = 5

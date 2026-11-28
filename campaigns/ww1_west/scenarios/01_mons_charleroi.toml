@@ -4,10 +4,10 @@ date = "23 VIII 1914"
 location = "Kanał Mons–Condé i Sambre, Belgia"
 briefing = "Sierpień 1914. Prawe skrzydło armii niemieckiej (1. Armia von Klucka) runęło przez Belgię na Kanał Mons–Condé i Sambre. Brytyjski Korpus Ekspedycyjny (BEF) oraz francuska 5. Armia muszą powstrzymać pierwsze uderzenie i utrzymać lub odbić kluczowe przeprawy na linii Mons–Charleroi–Maubeuge!"
 historical_note = "23 sierpnia 1914 r. brytyjska piechota zawodowa BEF pod Mons otworzyła tak szybki i celny ogień karabinowy („Mad Minute”), że Niemcy sądzili, iż natrafili na dywizję karabinów maszynowych."
-max_turns = 20
-major_victory_turns = 15
-player_prestige = 360
-enemy_prestige = 140
+max_turns = 23
+major_victory_turns = 17
+player_prestige = 440
+enemy_prestige = 112
 prestige_per_turn = 35
 weather = "rain"
 weather_changes = true
@@ -91,7 +91,7 @@ col = 9
 row = 5
 name = "4. Pułk Royal Fusiliers"
 experience = 50
-entrenchment = 2
+entrenchment = 1
 is_core = true
 
 [[units]]
@@ -101,7 +101,7 @@ col = 17
 row = 5
 name = "3. Dywizja BEF (Mons)"
 experience = 50
-entrenchment = 2
+entrenchment = 1
 is_core = true
 
 [[units]]
@@ -163,7 +163,7 @@ col = 17
 row = 16
 name = "Garnizon Maubeuge"
 is_core = false
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "ent_inf_1914"
@@ -172,7 +172,7 @@ col = 18
 row = 5
 name = "5. Dywizja BEF (Kanał)"
 is_core = false
-entrenchment = 2
+entrenchment = 1
 
 # Enemy (German 1st & 2nd Army vanguard)
 [[units]]
@@ -205,7 +205,7 @@ faction = "central"
 col = 30
 row = 6
 name = "2. Armia von Bülowa"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_jaeger"
@@ -242,7 +242,7 @@ faction = "central"
 col = 14
 row = 1
 name = "Odwód Soignies"
-entrenchment = 2
+entrenchment = 1
 
 [[reinforcements]]
 turn = 4

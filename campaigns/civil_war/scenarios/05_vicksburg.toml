@@ -4,10 +4,10 @@ date = "18 maja – 4 lipca 1863"
 location = "Missisipi (Zakole Missisipi / Vicksburg / Champion Hill)"
 briefing = "Klucz do rzeki Missisipi! Twierdza Vicksburg góruje na stromych skarpach nad ostrym zakolem rzeki, blokując żeglugę Unii. Po śmiałym manewrze okrążającym od południa armia gen. Granta odcina gen. Pembertona od wschodu, podczas gdy flotylla pancerników rzecznych adm. Portera (USS Benton, USS Cairo, USS Carondelet) prowadzi morderczy pojedynek z bateriami nadbrzeżnymi! Zdobądź Champion Hill, Big Black River oraz reduty i miasto Vicksburg, aby przeciąć Konfederację na pół!"
 historical_note = "4 lipca 1863 roku — dzień po klęsce Lee pod Gettysburgiem — twierdza Vicksburg skapitulowała przed Grantem, oddając Unii pełną kontrolę nad rzeką Missisipi."
-max_turns = 22
-major_victory_turns = 16
-player_prestige = 310
-enemy_prestige = 140
+max_turns = 25
+major_victory_turns = 18
+player_prestige = 390
+enemy_prestige = 112
 prestige_per_turn = 45
 weather = "overcast"
 weather_changes = false
@@ -189,7 +189,7 @@ row = 2
 name = "Reduta Stockade"
 strength = 10
 experience = 150
-entrenchment = 4
+entrenchment = 2
 
 [[units]]
 unit_type = "cs_earthwork"
@@ -199,7 +199,7 @@ row = 4
 name = "Baterie Nadbrzeżne Missisipi"
 strength = 10
 experience = 150
-entrenchment = 4
+entrenchment = 2
 
 [[units]]
 unit_type = "cs_rebel_inf"
@@ -209,7 +209,7 @@ row = 3
 name = "Garnizon Vicksburga (Pemberton)"
 strength = 10
 experience = 150
-entrenchment = 3
+entrenchment = 2
 
 [[units]]
 unit_type = "cs_rebel_inf"

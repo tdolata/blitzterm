@@ -4,10 +4,10 @@ date = "21 III 1918"
 location = "Pikardia — Villers-Bretonneux i Amiens, Francja"
 briefing = "Marzec–kwiecień 1918! Po wyjściu Rosji z wojny Ludendorff rzuca na Zachód wszystko co ma: elitarne Stoßtruppen, nowe myśliwce Fokker D.VII i niemieckie czołgi ciężkie A7V! Powstrzymaj „Operację Michael” przed bramami Amiens, wygraj pierwszy w historii pojedynek czołgów pod Villers-Bretonneux i odbij Albert oraz Péronne!"
 historical_note = "24 kwietnia 1918 r. pod Villers-Bretonneux doszło do pierwszej w historii bitwy czołgów: brytyjskie Mark IV starły się z niemieckimi ciężkimi czołgami A7V."
-max_turns = 20
-major_victory_turns = 15
-player_prestige = 520
-enemy_prestige = 360
+max_turns = 24
+major_victory_turns = 18
+player_prestige = 680
+enemy_prestige = 202
 prestige_per_turn = 50
 weather = "overcast"
 weather_changes = true
@@ -96,7 +96,7 @@ faction = "entente"
 col = 8
 row = 5
 name = "Korpus Australijski (Villers)"
-entrenchment = 2
+entrenchment = 1
 is_core = true
 
 [[units]]
@@ -105,7 +105,7 @@ faction = "entente"
 col = 8
 row = 9
 name = "18. Dywizja Szturmowa"
-entrenchment = 2
+entrenchment = 1
 is_core = true
 
 [[units]]
@@ -180,7 +180,7 @@ faction = "central"
 col = 14
 row = 9
 name = "Stoßtruppen (Villers-Bretonneux)"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_a7v"
@@ -211,7 +211,7 @@ faction = "central"
 col = 34
 row = 2
 name = "Dywizja Gwardii (Albert)"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_inf_1916"
@@ -219,7 +219,7 @@ faction = "central"
 col = 37
 row = 9
 name = "Garnizon Péronne"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_art_150"

@@ -4,10 +4,10 @@ date = "17 września 1862"
 location = "Maryland (Sharpsburg / Pole Kukurydzy / Krwawa Droga / Most Burnside'a)"
 briefing = "Najkrwawszy jeden dzień w historii Ameryki! Generał Robert E. Lee wkroczył do Marylandu i zajął pozycje za potokiem Antietam pod Sharpsburgiem. Uderz o świcie I Korpusem Hookera przez Pole Kukurydzy na Kościół Dunker, przełam centrum Konfederatów w Krwawej Drodze (Sunken Road) i sforsuj Most Burnside'a na południu — zanim lekka dywizja A.P. Hilla dotrze z Harpers Ferry (tura 5)!"
 historical_note = "17 września 1862 roku nad potokiem Antietam poległo i odniosło rany blisko 23 tys. żołnierzy w ciągu 12 godzin. Powstrzymanie inwazji Lee pozwoliło Lincolnowi ogłosić Proklamację Emancypacji."
-max_turns = 20
-major_victory_turns = 15
-player_prestige = 290
-enemy_prestige = 135
+max_turns = 23
+major_victory_turns = 17
+player_prestige = 390
+enemy_prestige = 101
 prestige_per_turn = 45
 weather = "overcast"
 weather_changes = false
@@ -191,7 +191,7 @@ row = 5
 name = "Dywizja D.H. Hilla (Sunken Road)"
 strength = 10
 experience = 150
-entrenchment = 3
+entrenchment = 2
 
 [[units]]
 unit_type = "cs_rebel_inf"
@@ -211,7 +211,7 @@ row = 11
 name = "Strzelcy z Georgii (Most Burnside'a)"
 strength = 9
 experience = 140
-entrenchment = 3
+entrenchment = 2
 
 [[units]]
 unit_type = "cs_cavalry"

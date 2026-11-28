@@ -4,10 +4,10 @@ date = "9 IV 1917"
 location = "Grzbiet Vimy i Arras, Francja"
 briefing = "Kwiecień 1917 — „Krwawy Kwiecień” nad Arras! W śnieżnej zadymce Korpus Kanadyjski szturmuje potężnie ufortyfikowany Grzbiet Vimy, podczas gdy na niebie toczą się zacięte walki z nowymi niemieckimi Albatrosami D.III. Zdobądź Vimy, Monchy-le-Preux i Lens! Wielkie Zwycięstwo otwiera wielki atak pancerny pod Cambrai!"
 historical_note = "9–12 kwietnia 1917 r. wszystkie 4 dywizje Korpusu Kanadyjskiego zdobyły Grzbiet Vimy dzięki perfekcyjnej koordynacji wału ogniowego artylerii, map okopów i wsparcia lotniczego."
-max_turns = 25
-major_victory_turns = 19
-player_prestige = 540
-enemy_prestige = 170
+max_turns = 28
+major_victory_turns = 21
+player_prestige = 640
+enemy_prestige = 128
 prestige_per_turn = 45
 weather = "snow"
 weather_changes = true
@@ -195,7 +195,7 @@ faction = "central"
 col = 15
 row = 5
 name = "Umocnienia Vimy"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_inf_1916"
@@ -203,7 +203,7 @@ faction = "central"
 col = 15
 row = 7
 name = "79. Dywizja Rezerwowa"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_inf_1916"
@@ -211,7 +211,7 @@ faction = "central"
 col = 15
 row = 12
 name = "I Korpus Bawarski"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_fort"
@@ -219,7 +219,7 @@ faction = "central"
 col = 18
 row = 15
 name = "Bunkier Monchy"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_guards"
@@ -227,7 +227,7 @@ faction = "central"
 col = 27
 row = 1
 name = "Odwód Lens"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_inf_1916"
@@ -235,7 +235,7 @@ faction = "central"
 col = 27
 row = 12
 name = "Garnizon Monchy-le-Preux"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_art_150"

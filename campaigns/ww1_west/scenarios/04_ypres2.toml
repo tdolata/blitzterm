@@ -4,10 +4,10 @@ date = "22 IV 1915"
 location = "Łuk Ypres — Langemarck i St. Julien, Belgia"
 briefing = "Kwiecień 1915! Nad Flandrią debiutują pierwsze uzbrojone myśliwce i działa przeciwlotnicze — pamiętaj o klawiszu [a] (warstwa Powietrze)! Niemcy uderzają na północny odcinek łuku Ypres. Powstrzymaj natarcie i odbij St. Julien, Langemarck oraz Passchendaele! Wielkie Zwycięstwo otwiera ekspedycję morsko-lądową na Gallipoli!"
 historical_note = "22 kwietnia 1915 r. pod Ypres 1. Dywizja Kanadyjska utrzymała wyłom pod St. Julien. W 1915 r. nad frontem rozgorzały też pierwsze zorganizowane walki powietrzne."
-max_turns = 20
-major_victory_turns = 15
-player_prestige = 390
-enemy_prestige = 180
+max_turns = 24
+major_victory_turns = 18
+player_prestige = 570
+enemy_prestige = 87
 prestige_per_turn = 40
 weather = "overcast"
 weather_changes = true
@@ -107,7 +107,7 @@ faction = "entente"
 col = 11
 row = 7
 name = "1. Dywizja Kanadyjska"
-entrenchment = 2
+entrenchment = 1
 is_core = true
 
 [[units]]
@@ -116,7 +116,7 @@ faction = "entente"
 col = 12
 row = 9
 name = "Brygada Gwardii"
-entrenchment = 2
+entrenchment = 1
 is_core = true
 
 [[units]]
@@ -134,7 +134,7 @@ faction = "entente"
 col = 9
 row = 9
 name = "Garnizon Ypres"
-entrenchment = 2
+entrenchment = 1
 is_core = true
 
 [[units]]
@@ -193,7 +193,7 @@ faction = "central"
 col = 19
 row = 5
 name = "XXVI Korpus (Langemarck)"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_inf_1914"
@@ -201,7 +201,7 @@ faction = "central"
 col = 24
 row = 5
 name = "Odwód Langemarck"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_guards"
@@ -209,7 +209,7 @@ faction = "central"
 col = 24
 row = 10
 name = "Dywizja Szturmowa (St. Julien)"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_inf_1914"
@@ -217,7 +217,7 @@ faction = "central"
 col = 29
 row = 9
 name = "Garnizon Passchendaele"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_inf_1914"
@@ -225,7 +225,7 @@ faction = "central"
 col = 24
 row = 16
 name = "XXVII Korpus (Grzbiet)"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_art_150"
@@ -257,7 +257,7 @@ faction = "central"
 col = 22
 row = 7
 name = "Bunkier Pilckem"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_fokker_e3"

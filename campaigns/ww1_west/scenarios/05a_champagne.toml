@@ -4,10 +4,10 @@ date = "25 IX 1915"
 location = "Szampania, Francja"
 briefing = "Jesień 1915. Generał Joffre rozpoczyna wielką ofensywę w Szampanii, by przełamać dwie niemieckie linie okopów i zmusić przeciwnika do odwrotu z Francji. Wykorzystaj ciężkie haubice 155mm, lotnictwo myśliwskie oraz obronę plot., aby sforsować wzgórza Tahure i Somme-Py!"
 historical_note = "Druga Bitwa w Szampanii (wrzesień–październik 1915) była pierwszą wielką próbą przełamania głębokiej, wieloliniowej obrony okopowej za pomocą zmasowanego przygotowania artyleryjskiego."
-max_turns = 22
-major_victory_turns = 16
-player_prestige = 450
-enemy_prestige = 180
+max_turns = 26
+major_victory_turns = 19
+player_prestige = 610
+enemy_prestige = 94
 prestige_per_turn = 40
 weather = "rain"
 weather_changes = true
@@ -168,7 +168,7 @@ faction = "central"
 col = 16
 row = 9
 name = "I Linia Okopów"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_inf_1914"
@@ -176,7 +176,7 @@ faction = "central"
 col = 18
 row = 7
 name = "VIII Korpus Rezerwowy"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_inf_1914"
@@ -184,7 +184,7 @@ faction = "central"
 col = 18
 row = 11
 name = "XII Korpus Saksoński"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_fort"
@@ -192,7 +192,7 @@ faction = "central"
 col = 24
 row = 4
 name = "Bunkier Tahure-Płn."
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_fort"
@@ -200,7 +200,7 @@ faction = "central"
 col = 24
 row = 13
 name = "Bunkier Mesnil"
-entrenchment = 3
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_guards"
@@ -208,7 +208,7 @@ faction = "central"
 col = 33
 row = 7
 name = "Gwardia (Tahure)"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_inf_1914"
@@ -216,7 +216,7 @@ faction = "central"
 col = 33
 row = 11
 name = "Garnizon Mesnil"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_inf_1914"
@@ -224,7 +224,7 @@ faction = "central"
 col = 33
 row = 2
 name = "Odwód Somme-Py"
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ger_art_150"

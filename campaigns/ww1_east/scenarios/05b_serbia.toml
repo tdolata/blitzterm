@@ -6,8 +6,8 @@ briefing = "Październik 1915! Grupa Armii von Mackensena uderza przez Dunaj i S
 historical_note = "6 października 1915 r. po niszczycielskim ostrzale z moździerzy 305mm i monitorów dunajskich (SMS Temes, Bodrog) wojska Państw Centralnych sforsowały Dunaj i zdobyły Belgrad."
 max_turns = 21
 major_victory_turns = 16
-player_prestige = 460
-enemy_prestige = 210
+player_prestige = 520
+enemy_prestige = 157
 prestige_per_turn = 45
 weather = "overcast"
 weather_changes = true
@@ -184,6 +184,7 @@ is_core = false
 [[units]]
 unit_type = "rus_guards"
 faction = "east_allies"
+strength = 8
 col = 14
 row = 7
 name = "Obrońcy Belgradu (Mjr Gavrilović)"
@@ -192,6 +193,7 @@ entrenchment = 3
 [[units]]
 unit_type = "rus_fort"
 faction = "east_allies"
+strength = 8
 col = 20
 row = 6
 name = "Twierdza Smederevo"
@@ -200,6 +202,7 @@ entrenchment = 3
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
+strength = 8
 col = 17
 row = 10
 name = "1. Armia Serbska (Avala)"
@@ -208,6 +211,7 @@ entrenchment = 2
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
+strength = 8
 col = 30
 row = 10
 name = "3. Armia Serbska"
@@ -216,6 +220,7 @@ entrenchment = 2
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
+strength = 8
 col = 17
 row = 16
 name = "Garnizon Kragujevac"
@@ -224,6 +229,7 @@ entrenchment = 2
 [[units]]
 unit_type = "rus_inf_1914"
 faction = "east_allies"
+strength = 8
 col = 33
 row = 19
 name = "Garnizon Nisz"
@@ -232,6 +238,7 @@ entrenchment = 2
 [[units]]
 unit_type = "rus_art_76"
 faction = "east_allies"
+strength = 8
 col = 15
 row = 7
 name = "Artyleria Belgradu"
@@ -239,6 +246,7 @@ name = "Artyleria Belgradu"
 [[units]]
 unit_type = "rus_art_152"
 faction = "east_allies"
+strength = 8
 col = 31
 row = 19
 name = "Haubice Morawy"

@@ -4,10 +4,10 @@ date = "3 ABY"
 location = "Lodowa Równina Północna i Baza Echo na Hoth"
 briefing = "Imperium odnalazło Bazę Echo! Na śnieżnej równinie Hoth maszeruje pancerna kolumna kroczących AT-AT i AT-ST gen. Veersa wspierana przez Mrocznego Lorda Sithów. Utrzymaj Generator Tarczy i zniszcz imperialną strefę lądowania — do akcji wchodzi Eskadra Łotrów na Snowspeederach! Wielkie Zwycięstwo otworzy śmiały rajd na Stocznie Kuat!"
 historical_note = "Bitwa o Hoth (3 ABY) to najsłynniejsze starcie lądowe Galaktycznej Wojny Domowej, w którym śmigacze T-47 stawiły czoła czteronożnym kolosom AT-AT."
-max_turns = 22
-major_victory_turns = 16
-player_prestige = 520
-enemy_prestige = 240
+max_turns = 25
+major_victory_turns = 18
+player_prestige = 600
+enemy_prestige = 192
 prestige_per_turn = 45
 weather = "snow"
 weather_changes = false
@@ -109,7 +109,7 @@ col = 8
 row = 10
 name = "Obrona Okopów (PPanc.)"
 is_core = true
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "reb_trooper"
@@ -118,7 +118,7 @@ col = 8
 row = 14
 name = "Piechota Śnieżna Rebelii"
 is_core = true
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "reb_t2b_tank"

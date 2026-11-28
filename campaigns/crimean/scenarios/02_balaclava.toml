@@ -4,10 +4,10 @@ date = "25 października 1854"
 location = "Doliny Bałakławy i Grzbiet Woroncowa"
 briefing = "Korpus gen. Liprandiego uderzył na brytyjską bazę zaopatrzenia w porcie Bałakława, zdobywając reduty na Grzbiecie Woroncowa! Utrzymaj Kadikoi «Cienką Czerwoną Linią» 93. Pułku Górali, rozbij kawalerię gen. Ryżowa szarżą Ciężkiej Brygady Scarletta i odbij Grzbiet Woroncowa oraz Wzgórza Fiediuchińskie przy wsparciu francuskich Szaserów Afrykańskich!"
 historical_note = "25 października 1854 — słynna «Cienka Czerwona Linia» 93. Górali Szkockich, zwycięska Szarża Ciężkiej Brygady oraz tragiczna Szarża Lekkiej Brygady Lorda Cardigana w Dolinie Północnej."
-max_turns = 17
-major_victory_turns = 12
-player_prestige = 330
-enemy_prestige = 135
+max_turns = 20
+major_victory_turns = 14
+player_prestige = 510
+enemy_prestige = 70
 prestige_per_turn = 40
 weather = "clear"
 weather_changes = false
@@ -83,7 +83,7 @@ row = 9
 name = "93. Pułk Górali (Cienka Czerwona Linia)"
 strength = 10
 experience = 170
-entrenchment = 2
+entrenchment = 1
 is_core = false
 
 [[units]]
@@ -145,7 +145,7 @@ faction = "russia"
 col = 11
 row = 6
 name = "Huzarzy Kijowscy (Gen. Ryżow)"
-strength = 10
+strength = 8
 experience = 130
 
 [[units]]
@@ -154,7 +154,7 @@ faction = "russia"
 col = 13
 row = 7
 name = "Ułani Ingermanlandzcy"
-strength = 10
+strength = 8
 experience = 120
 
 [[units]]
@@ -163,7 +163,7 @@ faction = "russia"
 col = 15
 row = 6
 name = "Pułk Kozaków Dońskich"
-strength = 10
+strength = 8
 experience = 110
 
 [[units]]
@@ -172,9 +172,9 @@ faction = "russia"
 col = 8
 row = 4
 name = "Pułk Dnieprowski (Reduta nr 3)"
-strength = 10
+strength = 8
 experience = 120
-entrenchment = 2
+entrenchment = 1
 
 [[units]]
 unit_type = "ru_fort_gun"
@@ -182,7 +182,7 @@ faction = "russia"
 col = 14
 row = 4
 name = "Zdobyta Reduta nr 1 (Wzgórze Kanonierów)"
-strength = 10
+strength = 8
 experience = 120
 entrenchment = 1
 
@@ -192,7 +192,7 @@ faction = "russia"
 col = 15
 row = 4
 name = "Pułk Azowski (Korpus Liprandiego)"
-strength = 10
+strength = 8
 experience = 120
 entrenchment = 1
 
@@ -202,7 +202,7 @@ faction = "russia"
 col = 10
 row = 1
 name = "Bateria Wzgórz Fiediuchińskich"
-strength = 10
+strength = 8
 experience = 120
 entrenchment = 1
 
@@ -212,7 +212,7 @@ faction = "russia"
 col = 17
 row = 3
 name = "Bateria Doliny Północnej"
-strength = 10
+strength = 8
 experience = 110
 entrenchment = 1
 
@@ -222,7 +222,7 @@ faction = "russia"
 col = 18
 row = 4
 name = "Pułk Ukraiński (Odwód)"
-strength = 10
+strength = 8
 experience = 100
 entrenchment = 1
 
