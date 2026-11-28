@@ -224,6 +224,8 @@ pub(super) fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("  • Atak i kontratak zużywają po 1 szt. amunicji; brak amunicji = brak kontrataku!"),
                 Line::from("  • Odwrót i poddanie (↩ / 🏳): rozbity obrońca cofa się o 1 heks; okrążony bez drogi"),
                 Line::from("    odwrotu PODDAJE SIĘ, dając atakującemu premię prestiżu!"),
+                Line::from("  • Każda jednostka ma 1 RUCH i 1 ATAK w turze — w dowolnej kolejności (Ruch → Atak"),
+                Line::from("    albo Atak → Ruch: np. rozbicie wroga i wejście na jego pole lub odlot na lotnisko)."),
                 Line::from("  • Aura dowodzenia/wsparcia (✦ AURA +X): specjalne oddziały dowódcze lub wsparcia"),
                 Line::from("    (cyjanowa ramka / ✦ na żetonie) dają sąsiadom (odl. 1) +X do ataku i obrony."),
             ]);
@@ -268,7 +270,9 @@ pub(super) fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("  • Kliknięcie złotego pola zasięgu automatycznie ładuje jednostkę do transportu."),
                 Line::from("  • Załadowana jednostka NIE może atakować i w obronie używa słabszego pancerza transportu"),
                 Line::from("    (wpadnięcie ciężarówką w zasadzkę grozi rozbiciem!) — wysiadaj klawiszem [m]!"),
-                Line::from("  • Artyleria i Plot. holowane w transporcie nie mogą strzelać w tej samej turze po ruchu."),
+                Line::from("  • Artyleria i Plot. holowane w transporcie NIE mogą strzelać po ruchu w transporcie,"),
+                Line::from("    ani wsiąść do transportu po strzale (po strzale mogą tylko przetoczyć się pieszo)."),
+                Line::from("  • Piechota może zaatakować i wsiąść do transportu, lub dojechać, wysiąść [m] i uderzyć."),
                 Line::from(""),
                 Line::from(vec![
                     Span::styled("🧱 Okopywanie i redukcja okopania: ", hi),
@@ -303,7 +307,7 @@ pub(super) fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("  • Rzeka (🌊): zatrzymuje ruch większości oddziałów (kara -2 obrony w nurcie) i blokuje"),
                 Line::from("    ciężki sprzęt/artylerię — walcz o kontrolę nad mostami (🌉)!"),
                 Line::from("  • Strefa Kontroli (ZoC): wejście na pole sąsiadujące z wrogiem kończy ruch."),
-                Line::from("  • Zwiad (⌖): może poruszać się wieloetapowo w jednej turze, aż wyczerpie punkty ruchu!"),
+                Line::from("  • Zwiad (⌖): może dzielić ruch na etapy przed i po ataku, aż wyczerpie punkty ruchu!"),
                 Line::from("  • Pogoda (☀/☁/🌧/🟤/❄): deszcz, błoto i śnieg ograniczają wzrok, ruch poza drogami i atak."),
                 Line::from("  • Zaopatrzenie (📦): 1 sąsiedni wróg ogranicza uzupełnienia do 50%; ≥2 wrogów = blokada (0%)."),
                 Line::from("  • Mgła Wojny (🌫): lasy, miasta i góry zasłaniają linię wzroku (LOS). [f] przełącza FoW."),

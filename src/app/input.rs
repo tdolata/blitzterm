@@ -868,7 +868,15 @@ impl App {
                 if let Some(target_id) = preferred {
                     match g.resolve_combat(sel_id, target_id, false) {
                         Ok(_) => {
-                            self.clear_selection();
+                            let can_still_move = g
+                                .unit_by_id(sel_id)
+                                .map(|u| u.strength > 0 && !u.has_moved)
+                                .unwrap_or(false);
+                            if can_still_move {
+                                self.refresh_selection_overlays();
+                            } else {
+                                self.clear_selection();
+                            }
                         }
                         Err(e) => self.status_message = Some(e),
                     }

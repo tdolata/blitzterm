@@ -329,9 +329,10 @@ impl GameState {
             .preview_combat(attacker_id, defender_id)
             .ok_or("Nie można zaatakować tego celu.")?;
 
-        let (att_class, att_side, att_pos) = {
+        let (att_class, att_side, att_pos, att_can_move) = {
             let a = self.unit_by_id(attacker_id).ok_or("Brak atakującego")?;
-            (self.unit_type(&a.type_id).class, a.side, a.pos)
+            let at = self.unit_type(&a.type_id);
+            (at.class, a.side, a.pos, at.movement > 0)
         };
         let (att_name, def_name, att_str, def_str, def_pos, def_class, def_cost) = {
             let a = self.unit_by_id(attacker_id).unwrap();
@@ -388,9 +389,16 @@ impl GameState {
             a.ammo = (a.ammo - 1).max(0);
             if !is_ambush {
                 a.has_attacked = true;
-                a.has_moved = true;
+                // Classic Panzer General rule: attacking does NOT consume movement if the unit hasn't moved yet
+                // (immobile fortifications with movement == 0 have no movement to preserve).
+                if !att_can_move {
+                    a.has_moved = true;
+                }
             }
             a.experience = (a.experience + def_loss * 12).min(500);
+        }
+        if !is_ambush {
+            self.last_move = None;
         }
 
         // Apply defender state

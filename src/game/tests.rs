@@ -1108,15 +1108,26 @@
                 "==========".to_string(),
                 "==========".to_string(),
             ],
-            objectives: vec![ObjectiveDef {
-                col: 0,
-                row: 0,
-                name: "HQ".to_string(),
-                owner: "p".to_string(),
-                is_victory_hex: true,
-                is_deploy_hex: true,
-                prestige_bonus: 50,
-            }],
+            objectives: vec![
+                ObjectiveDef {
+                    col: 0,
+                    row: 0,
+                    name: "HQ".to_string(),
+                    owner: "p".to_string(),
+                    is_victory_hex: true,
+                    is_deploy_hex: true,
+                    prestige_bonus: 50,
+                },
+                ObjectiveDef {
+                    col: 9,
+                    row: 4,
+                    name: "Enemy HQ".to_string(),
+                    owner: "e".to_string(),
+                    is_victory_hex: true,
+                    is_deploy_hex: false,
+                    prestige_bonus: 50,
+                },
+            ],
             units: Vec::new(),
             reinforcements: Vec::new(),
         };
@@ -1245,4 +1256,212 @@
         );
         gs.resupply_unit(tank_id).expect("tank refuels via resupply");
         assert_eq!(gs.unit_by_id(tank_id).unwrap().fuel, 6);
+    }
+
+    #[test]
+    fn test_panzer_general_attack_then_move_all_unit_types() {
+        use crate::data::{
+            CampaignMeta, FactionInfo, LoadedCampaign, ObjectiveDef, ScenarioDef, SpriteKind,
+            UnitClass, UnitType, Weather,
+        };
+        use std::collections::HashMap;
+        use std::path::PathBuf;
+
+        let make_ut = |id: &str,
+                       faction: &str,
+                       class: UnitClass,
+                       soft: i32,
+                       def: i32,
+                       mov: i32,
+                       range: i32,
+                       spot: i32,
+                       sprite: SpriteKind| UnitType {
+            id: id.to_string(),
+            name: id.to_string(),
+            short: id.chars().take(3).collect(),
+            faction: faction.to_string(),
+            class,
+            cost: 100,
+            soft_attack: soft,
+            hard_attack: soft,
+            air_attack: 0,
+            defense: def,
+            close_defense: def,
+            air_defense: None,
+            initiative: 8,
+            movement: mov,
+            range,
+            spotting: spot,
+            ammo: 6,
+            fuel: 0,
+            is_hard_target: false,
+            can_capture: true,
+            aura_bonus: 0,
+            is_carrier: false,
+            carrier_capable: false,
+            available_from_year: None,
+            sprite: Some(sprite),
+            upgrades_to: Vec::new(),
+            description: String::new(),
+        };
+
+        let unit_list = vec![
+            make_ut("p_inf", "p", UnitClass::Infantry, 18, 10, 3, 1, 2, SpriteKind::LineInfantry),
+            make_ut("p_recon", "p", UnitClass::Skirmisher, 10, 8, 5, 1, 4, SpriteKind::Skirmisher),
+            make_ut("p_art", "p", UnitClass::Artillery, 12, 6, 1, 2, 2, SpriteKind::FieldArtillery),
+            make_ut("p_truck", "p", UnitClass::Transport, 0, 1, 6, 1, 2, SpriteKind::TruckTransport),
+            make_ut("e_inf", "e", UnitClass::Infantry, 4, 4, 2, 1, 2, SpriteKind::LineInfantry),
+        ];
+        let mut unit_types = HashMap::new();
+        for u in &unit_list {
+            unit_types.insert(u.id.clone(), u.clone());
+        }
+
+        let scenario = ScenarioDef {
+            id: "atm_test".to_string(),
+            name: "Attack Then Move Test".to_string(),
+            date: "1941".to_string(),
+            location: "Test Plain".to_string(),
+            briefing: "Test".to_string(),
+            historical_note: String::new(),
+            max_turns: 10,
+            major_victory_turns: 6,
+            player_prestige: 500,
+            enemy_prestige: 500,
+            prestige_per_turn: 20,
+            weather: Weather::Clear,
+            weather_changes: false,
+            weather_events: Vec::new(),
+            next_on_major: None,
+            next_on_minor: None,
+            theme: None,
+            deploy_core_army: true,
+            map: vec![
+                "..........".to_string(),
+                "..........".to_string(),
+                "..........".to_string(),
+                "..........".to_string(),
+                "..........".to_string(),
+            ],
+            objectives: vec![
+                ObjectiveDef {
+                    col: 0,
+                    row: 0,
+                    name: "HQ".to_string(),
+                    owner: "p".to_string(),
+                    is_victory_hex: true,
+                    is_deploy_hex: true,
+                    prestige_bonus: 50,
+                },
+                ObjectiveDef {
+                    col: 9,
+                    row: 4,
+                    name: "Enemy HQ".to_string(),
+                    owner: "e".to_string(),
+                    is_victory_hex: true,
+                    is_deploy_hex: false,
+                    prestige_bonus: 50,
+                },
+            ],
+            units: Vec::new(),
+            reinforcements: Vec::new(),
+        };
+
+        let camp = LoadedCampaign {
+            dir: PathBuf::from("."),
+            meta: CampaignMeta {
+                id: "test_atm".to_string(),
+                name: "Test ATM".to_string(),
+                era: "Modern".to_string(),
+                years: "1941".to_string(),
+                description: String::new(),
+                theme: crate::data::CampaignTheme::Land,
+                player_faction: FactionInfo {
+                    id: "p".to_string(),
+                    name: "Player".to_string(),
+                    short: "PLR".to_string(),
+                    color: "blue".to_string(),
+                },
+                enemy_faction: FactionInfo {
+                    id: "e".to_string(),
+                    name: "Enemy".to_string(),
+                    short: "ENM".to_string(),
+                    color: "red".to_string(),
+                },
+                scenarios: vec!["atm_test".to_string()],
+            },
+            unit_types,
+            unit_list,
+            scenarios: vec![scenario],
+        };
+
+        let mut gs = GameState::new_with_core(camp, 0, None, Some(500));
+        gs.fow_enabled = false;
+        gs.deployment_phase = false;
+
+        let push_u = |gs: &mut GameState, type_id: &str, side: Side, pos: Hex, strength: i32, tr: Option<&str>| -> u32 {
+            let id = gs.next_unit_id;
+            gs.next_unit_id += 1;
+            let ut = gs.unit_type(type_id).clone();
+            gs.units.push(Unit {
+                id,
+                type_id: type_id.to_string(),
+                name: type_id.to_string(),
+                side,
+                pos,
+                strength,
+                ammo: ut.ammo,
+                fuel: 0,
+                experience: 0,
+                entrenchment: 0,
+                suppressed: 0,
+                has_moved: false,
+                movement_left: ut.movement,
+                has_attacked: false,
+                is_core: false,
+                transport_id: tr.map(|s| s.to_string()),
+                embarked: false,
+            });
+            id
+        };
+
+        let inf_id = push_u(&mut gs, "p_inf", Side::Player, Hex::new(2, 1), 10, Some("p_truck"));
+        let weak_enemy = push_u(&mut gs, "e_inf", Side::Enemy, Hex::new(3, 1), 1, None);
+        let art_id = push_u(&mut gs, "p_art", Side::Player, Hex::new(2, 3), 10, Some("p_truck"));
+        let art_target = push_u(&mut gs, "e_inf", Side::Enemy, Hex::new(4, 3), 10, None);
+        let recon_id = push_u(&mut gs, "p_recon", Side::Player, Hex::new(7, 1), 10, None);
+        let recon_target = push_u(&mut gs, "e_inf", Side::Enemy, Hex::new(8, 1), 10, None);
+
+        // 1. Infantry attacks FIRST, then moves in the same turn (and can even embark!)
+        gs.resolve_combat(inf_id, weak_enemy, false).expect("infantry attacks first");
+        assert!(gs.unit_by_id(inf_id).unwrap().has_attacked);
+        assert!(!gs.unit_by_id(inf_id).unwrap().has_moved, "Attacking must NOT consume movement");
+        let (inf_foot, inf_tr) = gs.reachable_split_for_unit(inf_id);
+        assert!(inf_foot.contains_key(&Hex::new(1, 1)), "Infantry can move after attacking");
+        assert!(!inf_tr.is_empty(), "Infantry with transport can still embark and move after attacking");
+        gs.move_unit(inf_id, Hex::new(1, 1)).expect("infantry moves after attack");
+        assert_eq!(gs.unit_by_id(inf_id).unwrap().pos, Hex::new(1, 1));
+        assert!(gs.unit_by_id(inf_id).unwrap().has_attacked, "Must not allow second attack after moving");
+        // Undo of post-attack move restores position while keeping has_attacked == true
+        gs.undo_last_move().expect("undo post-attack move");
+        assert_eq!(gs.unit_by_id(inf_id).unwrap().pos, Hex::new(2, 1));
+        assert!(gs.unit_by_id(inf_id).unwrap().has_attacked);
+
+        // 2. Towed Artillery fires FIRST -> CANNOT embark into transport, but CAN still move 1 hex on foot!
+        gs.resolve_combat(art_id, art_target, false).expect("artillery fires first");
+        assert!(gs.unit_by_id(art_id).unwrap().has_attacked);
+        assert!(!gs.unit_by_id(art_id).unwrap().has_moved);
+        let (art_foot, art_tr) = gs.reachable_split_for_unit(art_id);
+        assert!(art_tr.is_empty(), "Towed gun must NOT have transport reach after firing");
+        assert!(gs.toggle_embark(art_id).is_err(), "Towed gun must NOT manually embark after firing");
+        assert!(art_foot.contains_key(&Hex::new(1, 3)), "Towed gun can still manhandle 1 hex on foot after firing");
+        gs.move_unit(art_id, Hex::new(1, 3)).expect("towed gun moves 1 hex on foot after firing");
+
+        // 3. Recon unit attacks FIRST from ZoC, then disengages in multiple hops!
+        gs.resolve_combat(recon_id, recon_target, false).expect("recon attacks first");
+        assert!(!gs.unit_by_id(recon_id).unwrap().has_moved, "Recon still has full movement after attacking");
+        gs.move_unit(recon_id, Hex::new(6, 1)).expect("recon first hop away after attack");
+        assert!(!gs.unit_by_id(recon_id).unwrap().has_moved, "Recon keeps remaining movement_left outside ZoC");
+        gs.move_unit(recon_id, Hex::new(5, 1)).expect("recon second hop after attack");
+        assert_eq!(gs.unit_by_id(recon_id).unwrap().pos, Hex::new(5, 1));
     }

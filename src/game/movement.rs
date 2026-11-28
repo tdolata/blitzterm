@@ -4,7 +4,7 @@ impl GameState {
     /// Toggles embarked state (`[m]` Mount / Dismount) for a unit with an organic transport.
     /// Returns `Ok(true)` if now embarked, `Ok(false)` if now dismounted.
     pub fn toggle_embark(&mut self, unit_id: u32) -> Result<bool, String> {
-        let (pos, side, currently_embarked, has_moved, has_attacked, name, tr_opt, can_capture) = {
+        let (pos, side, currently_embarked, has_moved, has_attacked, name, tr_opt, can_capture, is_towed) = {
             let u = self.unit_by_id(unit_id).ok_or("Brak jednostki.")?;
             let ut = self.unit_type(&u.type_id);
             let tr = self.unit_transport_type(u).cloned();
@@ -17,6 +17,7 @@ impl GameState {
                 u.name.clone(),
                 tr,
                 ut.can_capture && !ut.is_air(),
+                ut.is_towed_gun(),
             )
         };
         let Some(tr) = tr_opt else {
@@ -67,8 +68,11 @@ impl GameState {
             self.push_log(format!("{} wyładowuje się z transportu.", name));
             Ok(false)
         } else {
-            if has_moved || has_attacked {
-                return Err("Nie można załadować jednostki do transportu po wykonaniu akcji.".to_string());
+            if has_moved {
+                return Err("Nie można załadować jednostki do transportu po wykonaniu ruchu.".to_string());
+            }
+            if has_attacked && is_towed {
+                return Err("Działo holowane po oddaniu strzału nie może wsiąść do transportu w tej turze.".to_string());
             }
             if self.terrain_at(pos).move_cost(UnitClass::Transport).is_none() {
                 return Err("Transport nie może operować w tym terenie.".to_string());
@@ -200,8 +204,14 @@ impl GameState {
         let normal = self.compute_reachable_with_profile(unit, ut.class, budget, is_air, false);
 
         // If dismounted and owns an organic transport, compute extended transport-only reachability
+        // (Panzer General rule: towed Artillery/AntiAir cannot embark into transport after firing in the same turn)
         let mut transport_only = HashMap::new();
-        if !is_air && !unit.embarked && self.terrain_at(unit.pos).move_cost(UnitClass::Transport).is_some() {
+        let towed_fired = unit.has_attacked && ut.is_towed_gun();
+        if !is_air
+            && !unit.embarked
+            && !towed_fired
+            && self.terrain_at(unit.pos).move_cost(UnitClass::Transport).is_some()
+        {
             if let Some(tr) = self.unit_transport_type(unit) {
                 let mut tr_budget = tr.movement;
                 if tr.fuel > 0 {
