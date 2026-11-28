@@ -766,6 +766,10 @@ impl App {
         self.reachable.clear();
         self.transport_reachable.clear();
         self.attackable_hexes.clear();
+        // Declining / deselecting cancels any optional Advance After Combat offer
+        if let Some(g) = self.game.as_mut() {
+            g.pending_advance = None;
+        }
     }
 
     fn try_toggle_embark(&mut self) {
@@ -868,14 +872,17 @@ impl App {
                 if let Some(target_id) = preferred {
                     match g.resolve_combat(sel_id, target_id, false) {
                         Ok(_) => {
+                            let has_pending_adv = g.pending_advance.map(|(id, _)| id) == Some(sel_id);
                             let can_still_move = g
                                 .unit_by_id(sel_id)
-                                .map(|u| {
-                                    u.strength > 0
-                                        && (!u.has_moved
-                                            || g.pending_advance.map(|(id, _)| id) == Some(sel_id))
-                                })
+                                .map(|u| u.strength > 0 && (!u.has_moved || has_pending_adv))
                                 .unwrap_or(false);
+                            if has_pending_adv {
+                                self.status_message = Some(
+                                    "Zajęcie pola: kliknij zwolniony heks (lub [Esc] / inny oddział, aby zrezygnować)."
+                                        .to_string(),
+                                );
+                            }
                             if can_still_move {
                                 self.refresh_selection_overlays();
                             } else {
@@ -915,7 +922,11 @@ impl App {
 
         if let Some(unit) = g.unit_at_layer(cursor, self.air_layer) {
             if unit.side == Side::Player {
-                self.selected_unit_id = Some(unit.id);
+                let uid = unit.id;
+                if g.pending_advance.map(|(id, _)| id) != Some(uid) {
+                    g.pending_advance = None;
+                }
+                self.selected_unit_id = Some(uid);
                 self.refresh_selection_overlays();
                 return;
             }
@@ -949,6 +960,11 @@ impl App {
             0
         };
         let (uid, pos) = ready[next_idx];
+        if let Some(g) = self.game.as_mut() {
+            if g.pending_advance.map(|(id, _)| id) != Some(uid) {
+                g.pending_advance = None;
+            }
+        }
         self.cursor = pos;
         self.selected_unit_id = Some(uid);
         self.refresh_selection_overlays();

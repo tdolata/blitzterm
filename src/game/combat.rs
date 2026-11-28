@@ -413,11 +413,12 @@ impl GameState {
             .preview_combat(attacker_id, defender_id)
             .ok_or("Nie można zaatakować tego celu.")?;
 
-        let (att_class, att_side, att_pos, att_can_move, att_can_capture, att_is_engineer, att_had_overrun) = {
+        let (att_class, att_range, att_side, att_pos, att_can_move, att_can_capture, att_is_engineer, att_had_overrun) = {
             let a = self.unit_by_id(attacker_id).ok_or("Brak atakującego")?;
             let at = self.unit_type(&a.type_id);
             (
                 at.class,
+                at.range,
                 a.side,
                 a.pos,
                 at.movement > 0,
@@ -628,15 +629,21 @@ impl GameState {
         }
 
         // Classic Panzer General Advance After Combat:
-        // If a ground/naval close-assault attacker already used its move before attacking,
-        // and the defender retreated or was destroyed leaving `def_pos` empty, offer a free 1-hex advance!
+        // ONLY close-combat ground units (range == 1, non-artillery/non-naval/non-air) that already moved
+        // before attacking get an immediate, optional 1-hex advance into the vacated hex `def_pos`.
         if !did_overrun
             && !is_ambush
             && is_close_assault
+            && att_range == 1
             && !att_destroyed
             && !matches!(
                 att_class,
-                UnitClass::Artillery | UnitClass::AntiAir | UnitClass::Fortification | UnitClass::AirFighter | UnitClass::AirBomber
+                UnitClass::Artillery
+                    | UnitClass::AntiAir
+                    | UnitClass::Fortification
+                    | UnitClass::Naval
+                    | UnitClass::AirFighter
+                    | UnitClass::AirBomber
             )
             && self.terrain_at(def_pos).move_cost(att_class).is_some()
             && self.unit_at_exact_layer(def_pos, false).is_none()

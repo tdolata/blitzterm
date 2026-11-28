@@ -283,13 +283,13 @@ impl GameState {
     }
 
     /// Returns `(can_move, can_attack)` action availability flags for a unit in the current turn.
+    /// Note: optional `pending_advance` is NOT a new movement action and does not light up the Move LED.
     pub fn unit_action_flags(&self, unit: &Unit) -> (bool, bool) {
         if unit.strength <= 0 {
             return (false, false);
         }
         let ut = self.unit_type(&unit.type_id);
-        let has_advance = self.pending_advance.map(|(id, _)| id) == Some(unit.id);
-        let can_move = (ut.movement > 0 && !unit.has_moved) || has_advance;
+        let can_move = ut.movement > 0 && !unit.has_moved;
         let can_attack = !unit.has_attacked
             && unit.ammo > 0
             && !unit.embarked

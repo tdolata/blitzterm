@@ -1641,6 +1641,8 @@
         // 2. Defender retreated or was destroyed -> (3, 2) is now empty -> pending_advance offered!
         assert!(gs.unit_at_ground(Hex::new(3, 2)).is_none(), "Defender should retreat or be destroyed");
         assert_eq!(gs.pending_advance, Some((inf_id, Hex::new(3, 2))));
+        // Optional advance must NOT light up the Move LED as if a new movement action was granted
+        assert_eq!(gs.unit_action_flags(gs.unit_by_id(inf_id).unwrap()), (false, false));
         let reach = gs.reachable_for_unit(inf_id);
         assert_eq!(reach.len(), 1);
         assert!(reach.contains_key(&Hex::new(3, 2)));
