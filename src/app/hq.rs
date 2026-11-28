@@ -358,6 +358,7 @@ impl App {
             strength: 10,
             experience: 0,
             transport_id: None,
+            heroes: Vec::new(),
         });
         self.hq_unit_idx = prog.core_army.len() - 1;
         self.status_message = Some(format!("Zwerbowano {} (-{} prestiżu).", name, cost));

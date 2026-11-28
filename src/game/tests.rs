@@ -353,6 +353,7 @@
             strength: 12,
             experience: 300,
             transport_id: None,
+            heroes: Vec::new(),
         }];
         assert_eq!(over_core[0].max_overstrength(), 13);
         let os_battle = GameState::new_with_core(nap.clone(), 1, Some(&over_core), Some(500));
@@ -754,6 +755,7 @@
                                 strength: 10,
                                 experience: 0,
                                 transport_id: None,
+                                heroes: Vec::new(),
                             });
                             hq_actions.push(format!("Werbunek:{}", inf.short));
                         }
@@ -844,6 +846,7 @@
             aura_bonus: 0,
             is_carrier,
             carrier_capable,
+            is_engineer: false,
             available_from_year: None,
             sprite: Some(sprite),
             upgrades_to: Vec::new(),
@@ -954,6 +957,8 @@
                 is_core: false,
                 transport_id: None,
                 embarked: false,
+                heroes: Vec::new(),
+                has_overrun: false,
             });
             id
         };
@@ -1066,6 +1071,7 @@
             aura_bonus: 0,
             is_carrier: false,
             carrier_capable: false,
+            is_engineer: false,
             available_from_year: None,
             sprite: Some(sprite),
             upgrades_to: Vec::new(),
@@ -1192,6 +1198,8 @@
                 is_core: false,
                 transport_id: tr.map(|s| s.to_string()),
                 embarked: false,
+                heroes: Vec::new(),
+                has_overrun: false,
             });
             id
         };
@@ -1299,6 +1307,7 @@
             aura_bonus: 0,
             is_carrier: false,
             carrier_capable: false,
+            is_engineer: false,
             available_from_year: None,
             sprite: Some(sprite),
             upgrades_to: Vec::new(),
@@ -1421,6 +1430,8 @@
                 is_core: false,
                 transport_id: tr.map(|s| s.to_string()),
                 embarked: false,
+                heroes: Vec::new(),
+                has_overrun: false,
             });
             id
         };
@@ -1499,6 +1510,7 @@
             aura_bonus: 0,
             is_carrier: false,
             carrier_capable: false,
+            is_engineer: false,
             available_from_year: None,
             sprite: Some(SpriteKind::LineInfantry),
             upgrades_to: Vec::new(),
@@ -1612,6 +1624,8 @@
                 is_core: false,
                 transport_id: None,
                 embarked: false,
+                heroes: Vec::new(),
+                has_overrun: false,
             });
             id
         };
@@ -1636,4 +1650,217 @@
         assert_eq!(gs.unit_by_id(inf_id).unwrap().pos, Hex::new(3, 2));
         assert_eq!(gs.objectives.get(&Hex::new(3, 2)).and_then(|o| o.owner), Some(Side::Player));
         assert!(gs.pending_advance.is_none());
+    }
+
+    #[test]
+    fn test_rugged_defense_overrun_heroes_and_engineers() {
+        use crate::data::{
+            CampaignMeta, CampaignTheme, FactionInfo, LoadedCampaign, ObjectiveDef, ScenarioDef,
+            UnitClass, UnitType, Weather,
+        };
+
+        let make_ut = |id: &str, faction: &str, class: UnitClass, mov: i32, rng: i32, atk: i32, def: i32, is_eng: bool| UnitType {
+            id: id.to_string(),
+            name: id.to_string(),
+            short: id.chars().take(3).collect(),
+            faction: faction.to_string(),
+            class,
+            sprite: None,
+            cost: 150,
+            movement: mov,
+            spotting: 2,
+            range: rng,
+            ammo: 6,
+            fuel: 0,
+            soft_attack: atk,
+            hard_attack: atk,
+            air_attack: 0,
+            defense: def,
+            close_defense: def,
+            air_defense: Some(def),
+            initiative: 5,
+            is_hard_target: class == UnitClass::Armor,
+            can_capture: true,
+            aura_bonus: 0,
+            is_carrier: false,
+            carrier_capable: false,
+            is_engineer: is_eng,
+            available_from_year: None,
+            upgrades_to: vec![],
+            description: String::new(),
+        };
+
+        let unit_list = vec![
+            make_ut("p_tank", "p", UnitClass::Armor, 5, 1, 16, 12, false),
+            make_ut("p_eng", "p", UnitClass::Infantry, 3, 1, 9, 8, true),
+            make_ut("p_art", "p", UnitClass::Artillery, 3, 2, 10, 5, false),
+            make_ut("e_inf", "e", UnitClass::Infantry, 3, 1, 6, 7, false),
+            make_ut("e_fort", "e", UnitClass::Fortification, 0, 1, 8, 10, false),
+        ];
+        let mut unit_types = HashMap::new();
+        for u in &unit_list {
+            unit_types.insert(u.id.clone(), u.clone());
+        }
+
+        // Map with a vertical river at col 3 (r) and a fort at (5, 2) (F) and forest at (2, 1) (f)
+        let scenario = ScenarioDef {
+            id: "pg_adv".to_string(),
+            name: "PG Advanced".to_string(),
+            date: "1940".to_string(),
+            location: "Test".to_string(),
+            briefing: String::new(),
+            historical_note: String::new(),
+            max_turns: 10,
+            major_victory_turns: 6,
+            player_prestige: 500,
+            enemy_prestige: 200,
+            prestige_per_turn: 20,
+            weather: Weather::Clear,
+            weather_changes: false,
+            theme: None,
+            weather_events: vec![],
+            deploy_core_army: true,
+            next_on_major: None,
+            next_on_minor: None,
+            map: vec![
+                "...r....".to_string(),
+                "..fr....".to_string(),
+                "...r.F..".to_string(),
+                "...r....".to_string(),
+                "...r....".to_string(),
+            ],
+            objectives: vec![
+                ObjectiveDef {
+                    col: 1,
+                    row: 0,
+                    name: "Wioska".to_string(),
+                    owner: "e".to_string(),
+                    is_victory_hex: false,
+                    is_deploy_hex: false,
+                    prestige_bonus: 50,
+                },
+                ObjectiveDef {
+                    col: 7,
+                    row: 4,
+                    name: "Stolica".to_string(),
+                    owner: "e".to_string(),
+                    is_victory_hex: true,
+                    is_deploy_hex: false,
+                    prestige_bonus: 100,
+                },
+            ],
+            units: vec![],
+            reinforcements: vec![],
+        };
+
+        let camp = LoadedCampaign {
+            dir: std::path::PathBuf::new(),
+            meta: CampaignMeta {
+                id: "test_adv".to_string(),
+                name: "Test Adv".to_string(),
+                era: "Test".to_string(),
+                years: "1940".to_string(),
+                description: String::new(),
+                theme: CampaignTheme::Land,
+                player_faction: FactionInfo { id: "p".into(), name: "P".into(), short: "P".into(), color: "blue".into() },
+                enemy_faction: FactionInfo { id: "e".into(), name: "E".into(), short: "E".into(), color: "red".into() },
+                scenarios: vec!["pg_adv.toml".into()],
+            },
+            unit_types,
+            unit_list,
+            scenarios: vec![scenario],
+        };
+
+        let mut gs = GameState::new_with_core(camp.clone(), 0, None, Some(500));
+        gs.fow_enabled = false;
+        gs.deployment_phase = false;
+
+        let push_u = |gs: &mut GameState, type_id: &str, side: Side, pos: Hex, strength: i32, entr: i32| -> u32 {
+            let id = gs.next_unit_id;
+            gs.next_unit_id += 1;
+            let ut = gs.unit_type(type_id).clone();
+            gs.units.push(Unit {
+                id,
+                type_id: type_id.to_string(),
+                name: type_id.to_string(),
+                side,
+                pos,
+                strength,
+                ammo: ut.ammo,
+                fuel: 0,
+                experience: 0,
+                entrenchment: entr,
+                suppressed: 0,
+                has_moved: false,
+                movement_left: ut.movement,
+                has_attacked: false,
+                is_core: side == Side::Player,
+                transport_id: None,
+                embarked: false,
+                heroes: Vec::new(),
+                has_overrun: false,
+            });
+            id
+        };
+
+        // 1. Rugged Defense & Engineer immunity:
+        let tank_id = push_u(&mut gs, "p_tank", Side::Player, Hex::new(1, 1), 10, 0);
+        let eng_id = push_u(&mut gs, "p_eng", Side::Player, Hex::new(2, 2), 10, 0);
+        let entrenched_e = push_u(&mut gs, "e_inf", Side::Enemy, Hex::new(2, 1), 10, 4);
+
+        let tank_prev = gs.preview_combat(tank_id, entrenched_e).unwrap();
+        assert!(tank_prev.rugged_defense_chance >= 40, "Armor attacking entrenched infantry in Forest must face high Rugged Defense chance (got {})", tank_prev.rugged_defense_chance);
+        assert_eq!(tank_prev.entrenchment, 4);
+
+        let eng_prev = gs.preview_combat(eng_id, entrenched_e).unwrap();
+        assert!(eng_prev.engineer_assault);
+        assert_eq!(eng_prev.rugged_defense_chance, 0, "Engineers must NEVER trigger Rugged Defense");
+        assert_eq!(eng_prev.entrenchment, 0, "Engineers must ignore defender entrenchment");
+
+        // Engineer attack strips -2 entrenchment!
+        gs.resolve_combat(eng_id, entrenched_e, false).expect("engineer assault");
+        if let Some(d) = gs.unit_by_id(entrenched_e) {
+            assert_eq!(d.entrenchment, 2, "Engineer attack should strip -2 entrenchment (4 -> 2)");
+        }
+
+        // 2. Bridge Engineering: Artillery normally cannot cross River at (3, 3),
+        //    but with a friendly Engineer standing on (3, 3) it can cross to (4, 3)!
+        let art_id = push_u(&mut gs, "p_art", Side::Player, Hex::new(2, 3), 10, 0);
+        let reach_no_bridge = gs.reachable_for_unit(art_id);
+        assert!(!reach_no_bridge.contains_key(&Hex::new(4, 3)), "Artillery cannot cross unbridged River");
+
+        let bridge_eng = push_u(&mut gs, "p_eng", Side::Player, Hex::new(3, 3), 10, 0);
+        let _ = bridge_eng;
+        let reach_with_bridge = gs.reachable_for_unit(art_id);
+        assert!(reach_with_bridge.contains_key(&Hex::new(4, 3)), "Artillery MUST be able to cross River through friendly Engineer pontoon bridge!");
+
+        // 3. Overrun: Armor wipes out weak enemy on objective (1, 0) -> auto-advances, captures objective, gets 2nd attack!
+        let weak_e = push_u(&mut gs, "e_inf", Side::Enemy, Hex::new(1, 0), 2, 0);
+        let ov_prev = gs.preview_combat(tank_id, weak_e).unwrap();
+        assert!(ov_prev.can_overrun, "Preview should predict Overrun when Armor can wipe out weak enemy");
+        gs.resolve_combat(tank_id, weak_e, false).expect("overrun assault");
+        let tank = gs.unit_by_id(tank_id).unwrap();
+        assert_eq!(tank.pos, Hex::new(1, 0), "Armor should automatically occupy vacated hex on Overrun");
+        assert!(tank.has_overrun, "has_overrun flag must be set");
+        assert!(!tank.has_attacked, "Overrun must grant a bonus follow-up attack");
+        assert_eq!(gs.objectives.get(&Hex::new(1, 0)).and_then(|o| o.owner), Some(Side::Player), "Overrun must capture objective");
+
+        // 4. Field Heroes: bonuses apply to stats, range, movement, and persist across Core Army & Save/Load!
+        if let Some(a) = gs.unit_by_id_mut(art_id) {
+            a.heroes.push(HeroKind::Range);
+            a.heroes.push(HeroKind::Attack);
+            a.heroes.push(HeroKind::Movement);
+        }
+        // Enemy at distance 3 from art (2, 3) -> (5, 3): normally out of range (2), now IN range (3)!
+        let far_e = push_u(&mut gs, "e_fort", Side::Enemy, Hex::new(5, 3), 10, 0);
+        assert!(gs.attackable_targets(art_id).contains(&far_e), "Range Hero (+1) must allow Artillery to fire at distance 3");
+
+        let core = gs.extract_core_army();
+        let saved_art = core.iter().find(|c| c.type_id == "p_art").expect("core artillery extracted");
+        assert_eq!(saved_art.heroes, vec![HeroKind::Range, HeroKind::Attack, HeroKind::Movement]);
+
+        let next_gs = GameState::new_with_core(camp, 0, Some(&core), Some(500));
+        let redeployed_art = next_gs.units.iter().find(|u| u.type_id == "p_art").expect("core artillery redeployed");
+        assert_eq!(redeployed_art.heroes, vec![HeroKind::Range, HeroKind::Attack, HeroKind::Movement]);
+        assert_eq!(redeployed_art.movement_left, 4, "Movement Hero (+1) must increase initial movement_left from 3 to 4");
     }

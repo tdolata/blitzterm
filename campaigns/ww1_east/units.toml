@@ -953,3 +953,23 @@ initiative = 5
 is_hard_target = true
 can_capture = false
 description = "Rosyjski pancernik przeddrednot broniący Zatoki Ryskiej w Operacji Albion (1917)."
+
+[[units]]
+id = "cen_pioneers"
+name = "Pionierzy Szturmowi"
+short = "PIO"
+faction = "central"
+class = "infantry"
+sprite = "line_infantry"
+cost = 165
+movement = 3
+spotting = 2
+range = 1
+ammo = 6
+soft_attack = 10
+hard_attack = 7
+defense = 8
+close_defense = 10
+initiative = 5
+is_engineer = true
+description = "Pionierzy armii Państw Centralnych (⛏): ignorują okopanie i Twardą Obronę, +3 vs Fort, -2 🧱 i przeprawiają wojska przez rzeki."

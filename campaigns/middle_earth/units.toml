@@ -419,3 +419,23 @@ close_defense = 5
 initiative = 7
 aura_bonus = 2
 description = "Sługa Ciemności siejący grozę (Aura ✦ +2 dla sąsiednich zastępów Ciemności!)."
+
+[[units]]
+id = "fp_dwarf_sappers"
+name = "Krasnoludzcy Saperzy"
+short = "SAP"
+faction = "free_peoples"
+class = "infantry"
+sprite = "dwarf_axe"
+cost = 165
+movement = 3
+spotting = 2
+range = 1
+ammo = 6
+soft_attack = 10
+hard_attack = 8
+defense = 8
+close_defense = 11
+initiative = 5
+is_engineer = true
+description = "Mistrzowie kamienia i prochu (⛏): ignorują okopanie i Twardą Obronę, burzą twierdze (+3 vs Fort, -2 🧱) i stawiają mosty przez rzeki."

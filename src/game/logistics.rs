@@ -299,6 +299,8 @@ impl GameState {
             fuel: ut.fuel,
             transport_id: None,
             embarked: false,
+            heroes: Vec::new(),
+            has_overrun: false,
         });
 
         let tag = if side == Side::Player {
@@ -327,6 +329,7 @@ impl GameState {
                 strength: u.strength,
                 experience: u.experience,
                 transport_id: u.transport_id.clone(),
+                heroes: u.heroes.clone(),
             })
             .collect()
     }
@@ -592,8 +595,9 @@ impl GameState {
             if let Some(u) = self.unit_by_id_mut(id) {
                 u.has_moved = false;
                 u.has_attacked = false;
+                u.has_overrun = false;
                 u.suppressed = 0;
-                u.movement_left = mov;
+                u.movement_left = if mov > 0 { mov + u.hero_movement_bonus() } else { 0 };
             }
         }
         self.enemy_prestige += self.prestige_per_turn / 2;
@@ -676,8 +680,9 @@ impl GameState {
             if let Some(u) = self.unit_by_id_mut(id) {
                 u.has_moved = false;
                 u.has_attacked = false;
+                u.has_overrun = false;
                 u.suppressed = 0;
-                u.movement_left = mov;
+                u.movement_left = if mov > 0 { mov + u.hero_movement_bonus() } else { 0 };
             }
         }
 
@@ -760,6 +765,8 @@ impl GameState {
                 fuel: ut.fuel.max(tr_fuel),
                 transport_id: r.transport.clone(),
                 embarked: r.embarked && r.transport.is_some(),
+                heroes: Vec::new(),
+                has_overrun: false,
             });
 
             if !r.message.is_empty() {

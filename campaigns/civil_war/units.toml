@@ -477,3 +477,23 @@ initiative = 5
 is_hard_target = true
 can_capture = false
 description = "Ciężkie fortyfikacje ziemne z działami nadbrzeżnymi zdolne prowadzić pojedynek z pancernikami."
+
+[[units]]
+id = "us_engineers"
+name = "Korpus Inżynierów Unii"
+short = "SAP"
+faction = "union"
+class = "infantry"
+sprite = "line_infantry"
+cost = 155
+movement = 3
+spotting = 2
+range = 1
+ammo = 6
+soft_attack = 9
+hard_attack = 6
+defense = 7
+close_defense = 9
+initiative = 5
+is_engineer = true
+description = "Saperzy i pontonierzy (⛏): ignorują okopanie i Twardą Obronę, szturmują forty (+3 vs Fort, -2 🧱) i budują mosty pontonowe na rzekach."

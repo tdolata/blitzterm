@@ -10,6 +10,7 @@ impl GameState {
             return Vec::new();
         }
         let ut = self.unit_type(&unit.type_id);
+        let eff_range = ut.range + unit.hero_range_bonus();
         let att_air = ut.is_air();
         let respect_fow = unit.side == Side::Player && self.fow_enabled;
 
@@ -26,16 +27,16 @@ impl GameState {
                         return false;
                     }
                     if att_air {
-                        d >= 1 && d <= ut.range.max(1)
+                        d >= 1 && d <= eff_range.max(1)
                     } else {
                         // Ground AntiAir / Naval can engage air directly overhead (d==0) or in range
-                        d <= ut.range.max(1)
+                        d <= eff_range.max(1)
                     }
                 } else if att_air {
                     // Air units attack ground targets directly underneath (d==0) or adjacent (d<=range)
-                    d <= ut.range.max(1)
+                    d <= eff_range.max(1)
                 } else {
-                    d >= 1 && d <= ut.range
+                    d >= 1 && d <= eff_range
                 }
             })
             .map(|t| t.id)
@@ -133,8 +134,10 @@ impl GameState {
             return None;
         }
         let att_t = self.unit_type(&att.type_id);
+        let att_range = att_t.range + att.hero_range_bonus();
         // Embarked defenders fight using their transport's defense, hard/soft target class, and retaliation!
         let def_t = self.unit_effective_type(def);
+        let def_range = def_t.range + if def.embarked { 0 } else { def.hero_range_bonus() };
         let def_entrenchment = if def.embarked { 0 } else { def.entrenchment };
 
         let att_air = att_t.is_air();
@@ -148,17 +151,17 @@ impl GameState {
                 return None;
             }
             if att_air {
-                if dist < 1 || dist > att_t.range.max(1) {
+                if dist < 1 || dist > att_range.max(1) {
                     return None;
                 }
-            } else if dist > att_t.range.max(1) {
+            } else if dist > att_range.max(1) {
                 return None;
             }
         } else if att_air {
-            if dist > att_t.range.max(1) {
+            if dist > att_range.max(1) {
                 return None;
             }
-        } else if dist < 1 || dist > att_t.range {
+        } else if dist < 1 || dist > att_range {
             return None;
         }
 
@@ -166,6 +169,17 @@ impl GameState {
         let att_terrain = self.terrain_at(att.pos);
         let attacker_aura = self.aura_bonus_for(attacker_id);
         let defender_aura = self.aura_bonus_for(defender_id);
+        let att_is_engineer = !att.embarked && att_t.is_engineer;
+        let def_is_engineer = !def.embarked && def_t.is_engineer;
+        let engineer_assault = att_is_engineer && !att_air && !def_air && dist == 1;
+        let eff_def_entrenchment = if engineer_assault { 0 } else { def_entrenchment };
+        let att_terrain_bonus = if att_air {
+            0
+        } else if att_is_engineer && att_terrain == TerrainType::River {
+            0
+        } else {
+            att_terrain.defense_bonus()
+        };
 
         // Defensive support fire (artillery/ranged vs ground, AntiAir/Fighter escort vs air) fires FIRST
         let support_artillery_id = self.find_supporting_artillery(attacker_id, defender_id);
@@ -179,16 +193,22 @@ impl GameState {
                 } else {
                     art_t.soft_attack
                 } + art.stars()
+                    + art.hero_attack_bonus()
                     + self.aura_bonus_for(art_id);
                 let att_defense = if att_air {
-                    att_t.effective_air_defense() + att.stars() + attacker_aura
+                    att_t.effective_air_defense() + att.stars() + att.hero_defense_bonus() + attacker_aura
                 } else {
                     let att_base = if att_terrain.is_close_terrain() {
                         att_t.close_defense
                     } else {
                         att_t.defense
                     };
-                    att_base + att_terrain.defense_bonus() + att.entrenchment + att.stars() + attacker_aura
+                    att_base
+                        + att_terrain_bonus
+                        + att.entrenchment
+                        + att.stars()
+                        + att.hero_defense_bonus()
+                        + attacker_aura
                 };
                 let art_eff_str = (art.strength - art.suppressed).max(1);
                 calc_expected_damage(art_eff_str, art_power, att_defense).min(att.strength)
@@ -202,17 +222,22 @@ impl GameState {
         let retaliates = def.ammo > 0
             && def.strength > 0
             && if att_air {
-                def_t.air_attack > 0 && dist <= def_t.range.max(1)
+                def_t.air_attack > 0 && dist <= def_range.max(1)
             } else if def_air {
-                dist <= def_t.range.max(1) && (def_t.soft_attack > 0 || def_t.hard_attack > 0)
+                dist <= def_range.max(1) && (def_t.soft_attack > 0 || def_t.hard_attack > 0)
             } else if def.embarked {
-                dist <= def_t.range.max(1) && (def_t.soft_attack > 0 || def_t.hard_attack > 0)
+                dist <= def_range.max(1) && (def_t.soft_attack > 0 || def_t.hard_attack > 0)
             } else {
-                dist <= def_t.range
+                dist <= def_range
             };
 
         let air_weather_penalty = if att_air && matches!(self.weather, Weather::Rain | Weather::Snow) {
             2
+        } else {
+            0
+        };
+        let eng_fort_bonus = if engineer_assault && def_t.class == UnitClass::Fortification {
+            3
         } else {
             0
         };
@@ -223,23 +248,36 @@ impl GameState {
         } else {
             att_t.soft_attack
         } + att.stars()
+            + att.hero_attack_bonus()
             + attacker_aura
+            + eng_fort_bonus
             - self.weather.attack_penalty()
             - air_weather_penalty)
         .max(1);
 
-        let terrain_bonus = if def_air { 0 } else { def_terrain.defense_bonus() };
+        let terrain_bonus = if def_air {
+            0
+        } else if def_is_engineer && def_terrain == TerrainType::River {
+            0
+        } else {
+            def_terrain.defense_bonus()
+        };
         let def_defense = if def_air {
-            def_t.effective_air_defense() + def.stars() + defender_aura
+            def_t.effective_air_defense() + def.stars() + def.hero_defense_bonus() + defender_aura
         } else if att_air {
-            def_t.effective_air_defense() + def_entrenchment + def.stars() + defender_aura
+            def_t.effective_air_defense() + eff_def_entrenchment + def.stars() + def.hero_defense_bonus() + defender_aura
         } else {
             let def_base = if def_terrain.is_close_terrain() {
                 def_t.close_defense
             } else {
                 def_t.defense
             };
-            def_base + terrain_bonus + def_entrenchment + def.stars() + defender_aura
+            def_base
+                + terrain_bonus
+                + eff_def_entrenchment
+                + def.stars()
+                + def.hero_defense_bonus()
+                + defender_aura
         };
 
         // Attacker strength after surviving defensive support fire
@@ -253,8 +291,11 @@ impl GameState {
 
         // Retaliation damage (accounting for initiative)
         let exp_retal_loss = if retaliates && att_after_support > 0 {
-            let att_init = att_t.initiative + att.stars();
-            let def_init = def_t.initiative + def.stars() + if !def_air && def.entrenchment > 0 { 1 } else { 0 };
+            let att_init = att_t.initiative + att.stars() + att.hero_initiative_bonus();
+            let def_init = def_t.initiative
+                + def.stars()
+                + def.hero_initiative_bonus()
+                + if !def_air && eff_def_entrenchment > 0 { 1 } else { 0 };
 
             let def_firing_str = if att_init > def_init {
                 (def.strength - exp_def_loss - def.suppressed).max(0)
@@ -272,18 +313,28 @@ impl GameState {
                 } else {
                     def_t.soft_attack
                 } + def.stars()
+                    + def.hero_attack_bonus()
                     + defender_aura;
                 let att_defense = if att_air {
-                    att_t.effective_air_defense() + att.stars() + attacker_aura
+                    att_t.effective_air_defense() + att.stars() + att.hero_defense_bonus() + attacker_aura
                 } else if def_air {
-                    att_t.effective_air_defense() + att.entrenchment + att.stars() + attacker_aura
+                    att_t.effective_air_defense()
+                        + att.entrenchment
+                        + att.stars()
+                        + att.hero_defense_bonus()
+                        + attacker_aura
                 } else {
                     let att_base = if att_terrain.is_close_terrain() {
                         att_t.close_defense
                     } else {
                         att_t.defense
                     };
-                    att_base + att_terrain.defense_bonus() + att.entrenchment + att.stars() + attacker_aura
+                    att_base
+                        + att_terrain_bonus
+                        + att.entrenchment
+                        + att.stars()
+                        + att.hero_defense_bonus()
+                        + attacker_aura
                 };
                 calc_expected_damage(def_firing_str, def_power, att_defense)
             }
@@ -297,6 +348,36 @@ impl GameState {
             && def_t.class != UnitClass::Fortification
             && self.find_retreat_hex(defender_id, att.pos).is_none();
 
+        let rugged_defense_chance = if !att_air
+            && !def_air
+            && dist == 1
+            && eff_def_entrenchment >= 1
+            && !def.embarked
+            && !engineer_assault
+        {
+            let mut ch = eff_def_entrenchment * 8;
+            if matches!(att_t.class, UnitClass::Armor | UnitClass::Cavalry)
+                && def_terrain.is_close_terrain()
+            {
+                ch += 15;
+            } else if att_t.class.is_foot() {
+                ch -= 5;
+            }
+            ch += (def.stars() - att.stars()).max(0) * 5;
+            ch.clamp(5, 65)
+        } else {
+            0
+        };
+
+        let can_overrun = !att_air
+            && !def_air
+            && dist == 1
+            && !att.has_overrun
+            && matches!(att_t.class, UnitClass::Armor | UnitClass::Cavalry)
+            && def_terrain != TerrainType::River
+            && def_terrain.move_cost(att_t.class).is_some()
+            && exp_def_loss >= def.strength;
+
         Some(CombatPreview {
             attacker_id,
             defender_id,
@@ -306,10 +387,13 @@ impl GameState {
             support_artillery_id,
             retaliates,
             terrain_bonus,
-            entrenchment: def.entrenchment,
+            entrenchment: eff_def_entrenchment,
             defender_trapped,
             attacker_aura,
             defender_aura,
+            rugged_defense_chance,
+            can_overrun,
+            engineer_assault,
         })
     }
 
@@ -329,16 +413,24 @@ impl GameState {
             .preview_combat(attacker_id, defender_id)
             .ok_or("Nie można zaatakować tego celu.")?;
 
-        let (att_class, att_side, att_pos, att_can_move) = {
+        let (att_class, att_side, att_pos, att_can_move, att_can_capture, att_is_engineer, att_had_overrun) = {
             let a = self.unit_by_id(attacker_id).ok_or("Brak atakującego")?;
             let at = self.unit_type(&a.type_id);
-            (at.class, a.side, a.pos, at.movement > 0)
+            (
+                at.class,
+                a.side,
+                a.pos,
+                at.movement > 0,
+                at.can_capture && !at.is_air() && !a.embarked,
+                at.is_engineer && !a.embarked,
+                a.has_overrun,
+            )
         };
-        let (att_name, def_name, att_str, def_str, def_pos, def_class, def_cost) = {
+        let (att_name, def_name, att_str, def_str, def_pos, def_class, def_cost, def_side) = {
             let a = self.unit_by_id(attacker_id).unwrap();
             let d = self.unit_by_id(defender_id).unwrap();
             let dt = self.unit_type(&d.type_id);
-            (a.name.clone(), d.name.clone(), a.strength, d.strength, d.pos, dt.class, dt.cost)
+            (a.name.clone(), d.name.clone(), a.strength, d.strength, d.pos, dt.class, dt.cost, d.side)
         };
 
         // 1. Resolve defensive artillery support fire FIRST (if applicable and not an ambush)
@@ -366,20 +458,48 @@ impl GameState {
         let jitter_def = self.combat_jitter();
         let jitter_att = self.combat_jitter();
 
-        let def_loss = if remaining_att_str > 0 {
-            (preview.expected_defender_loss + jitter_def).clamp(0, def_str)
-        } else {
-            0
-        };
-        let retal_expected = (preview.expected_attacker_loss - preview.expected_support_loss).max(0);
-        let retal_loss = if preview.retaliates
-            && !is_ambush
+        // 2. Classic Panzer General Rugged Defense (Twarda Obrona):
+        // Entrenched defender surprises the attacker with a full-strength first strike & disrupted assault!
+        let rugged_triggered = !is_ambush
+            && preview.rugged_defense_chance > 0
+            && preview.retaliates
             && remaining_att_str > 0
-            && (def_str - def_loss) > 0
-        {
-            (retal_expected + jitter_att).clamp(0, remaining_att_str)
+            && def_str > 0
+            && ((self.next_rand() % 100) as i32) < preview.rugged_defense_chance;
+
+        let retal_expected = (preview.expected_attacker_loss - preview.expected_support_loss).max(0);
+        let (def_loss, retal_loss) = if rugged_triggered {
+            // Defender fires FIRST with +2 extra punch from prepared firing positions!
+            let r_loss = (retal_expected + 2 + jitter_att).clamp(1, remaining_att_str);
+            let surviving_att = (remaining_att_str - r_loss).max(0);
+            let d_loss = if surviving_att > 0 {
+                // Disrupted assault deals roughly half expected damage scaled by surviving strength
+                let scaled = (preview.expected_defender_loss * surviving_att) / remaining_att_str.max(1);
+                ((scaled / 2) + jitter_def.min(0)).clamp(0, def_str)
+            } else {
+                0
+            };
+            self.push_log(format!(
+                "🛡 TWARDA OBRONA! {} zatrzymuje szturm {} z okopów!",
+                def_name, att_name
+            ));
+            (d_loss, r_loss)
         } else {
-            0
+            let d_loss = if remaining_att_str > 0 {
+                (preview.expected_defender_loss + jitter_def).clamp(0, def_str)
+            } else {
+                0
+            };
+            let r_loss = if preview.retaliates
+                && !is_ambush
+                && remaining_att_str > 0
+                && (def_str - d_loss) > 0
+            {
+                (retal_expected + jitter_att).clamp(0, remaining_att_str)
+            } else {
+                0
+            };
+            (d_loss, r_loss)
         };
         let att_loss = (support_loss + retal_loss).min(att_str);
 
@@ -412,6 +532,8 @@ impl GameState {
             if matches!(att_class, UnitClass::Artillery | UnitClass::Naval | UnitClass::AirBomber) {
                 d.entrenchment = (d.entrenchment - 1).max(0);
                 d.suppressed = (d.suppressed + 2).min(4);
+            } else if att_is_engineer {
+                d.entrenchment = (d.entrenchment - 2).max(0);
             } else if def_loss > 0 {
                 d.entrenchment = (d.entrenchment - 1).max(0);
             }
@@ -475,10 +597,41 @@ impl GameState {
         }
         self.last_move = None;
 
+        // Classic Panzer General Overrun (Armor / Cavalry wipes out defender -> auto-advance & bonus attack, max 1/turn)
+        let mut did_overrun = false;
+        if !is_ambush
+            && is_close_assault
+            && !att_destroyed
+            && def_destroyed
+            && !att_had_overrun
+            && att_remaining >= 4
+            && matches!(att_class, UnitClass::Armor | UnitClass::Cavalry)
+            && self.terrain_at(def_pos) != TerrainType::River
+            && self.terrain_at(def_pos).move_cost(att_class).is_some()
+            && self.unit_at_exact_layer(def_pos, false).is_none()
+        {
+            if let Some(a) = self.unit_by_id_mut(attacker_id) {
+                a.pos = def_pos;
+                a.entrenchment = 0;
+                a.has_overrun = true;
+                a.has_attacked = false;
+            }
+            if att_can_capture {
+                self.capture_objective_at(att_side, &att_name, def_pos);
+            }
+            self.pending_advance = None;
+            did_overrun = true;
+            self.push_log(format!(
+                "⚡ PRZEŁAMANIE! {} rozbija {}, zajmuje pole i może zaatakować ponownie!",
+                att_name, def_name
+            ));
+        }
+
         // Classic Panzer General Advance After Combat:
         // If a ground/naval close-assault attacker already used its move before attacking,
         // and the defender retreated or was destroyed leaving `def_pos` empty, offer a free 1-hex advance!
-        if !is_ambush
+        if !did_overrun
+            && !is_ambush
             && is_close_assault
             && !att_destroyed
             && !matches!(
@@ -495,9 +648,77 @@ impl GameState {
             }
         }
 
+        // Field Heroes / Battle Honors (Odznaczenia / Bohaterowie Polowi) for surviving veteran player units
+        if !is_ambush {
+            if att_side == Side::Player && !att_destroyed && (def_loss >= 2 || def_destroyed) {
+                self.try_award_hero(attacker_id, def_destroyed);
+            }
+            if def_side == Side::Player && !def_destroyed && (att_loss >= 2 || att_destroyed) {
+                self.try_award_hero(defender_id, att_destroyed);
+            }
+        }
+
         self.recompute_visibility();
         self.check_outcome();
         Ok((att_loss, def_loss))
+    }
+
+    /// Attempts to award a Field Hero / Battle Honor to a surviving veteran player unit (max 3 per unit).
+    pub fn try_award_hero(&mut self, unit_id: u32, destroyed_enemy: bool) -> Option<HeroKind> {
+        let (xp, cur_heroes, unit_name, movement, range) = {
+            let u = self.unit_by_id(unit_id)?;
+            if u.side != Side::Player || u.strength <= 0 || u.heroes.len() >= 3 {
+                return None;
+            }
+            let ut = self.unit_type(&u.type_id);
+            (u.experience, u.heroes.clone(), u.name.clone(), ut.movement, ut.range)
+        };
+        let req_xp = match cur_heroes.len() {
+            0 => 100,
+            1 => 250,
+            _ => 400,
+        };
+        if xp < req_xp {
+            return None;
+        }
+        let chance = if destroyed_enemy { 45 } else { 20 };
+        if (self.next_rand() % 100) as i32 >= chance {
+            return None;
+        }
+
+        let mut pool = vec![
+            HeroKind::Attack,
+            HeroKind::Defense,
+            HeroKind::Initiative,
+            HeroKind::Spotting,
+        ];
+        if movement > 0 {
+            pool.push(HeroKind::Movement);
+        }
+        if range >= 2 {
+            pool.push(HeroKind::Range);
+        }
+        // Prefer distinct heroes that this unit does not yet possess
+        let fresh: Vec<HeroKind> = pool
+            .iter()
+            .copied()
+            .filter(|h| !cur_heroes.contains(h))
+            .collect();
+        let choices = if fresh.is_empty() { &pool } else { &fresh };
+        let chosen = choices[(self.next_rand() as usize) % choices.len()];
+
+        if let Some(u) = self.unit_by_id_mut(unit_id) {
+            u.heroes.push(chosen);
+            if chosen == HeroKind::Movement && !u.has_moved {
+                u.movement_left += 1;
+            }
+        }
+        self.push_log(format!(
+            "🏅 ODZNACZENIE! {} zdobywa cechę: {}!",
+            unit_name,
+            chosen.label()
+        ));
+        Some(chosen)
     }
 
 }

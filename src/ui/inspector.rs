@@ -497,6 +497,14 @@ fn draw_inspector(
                 ));
             }
         }
+        if ut.is_engineer {
+            meta_spans.push(Span::styled(
+                " [⛏ SAPERZY]",
+                Style::default()
+                    .fg(Color::Rgb(120, 235, 255))
+                    .add_modifier(Modifier::BOLD),
+            ));
+        }
         if ut.is_carrier {
             meta_spans.push(Span::styled(
                 " [LOTNISK.]",
@@ -647,21 +655,27 @@ fn draw_inspector(
             Style::default().fg(Color::DarkGray),
         )));
 
-        // Line 6: Combat stats (Attack M/T/L, Defense O/B/L, Initiative)
+        // Line 6: Combat stats (Attack M/T/L, Defense O/B/L, Initiative) including Hero bonuses
+        let h_atk = u.hero_attack_bonus();
+        let h_def = u.hero_defense_bonus();
+        let h_ini = u.hero_initiative_bonus();
+        let h_mov = u.hero_movement_bonus();
+        let h_rng = u.hero_range_bonus();
+        let h_spt = u.hero_spotting_bonus();
         let atk_str = if ut.air_attack > 0 {
-            format!("{}/{}/{}", ut.soft_attack, ut.hard_attack, ut.air_attack)
+            format!("{}/{}/{}", ut.soft_attack + h_atk, ut.hard_attack + h_atk, ut.air_attack + h_atk)
         } else {
-            format!("{}/{}", ut.soft_attack, ut.hard_attack)
+            format!("{}/{}", ut.soft_attack + h_atk, ut.hard_attack + h_atk)
         };
         let def_str = if ut.air_defense.is_some() || ut.is_air() || ut.air_attack > 0 {
             format!(
                 "{}/{}/{}",
-                ut.defense,
-                ut.close_defense,
-                ut.effective_air_defense()
+                ut.defense + h_def,
+                ut.close_defense + h_def,
+                ut.effective_air_defense() + h_def
             )
         } else {
-            format!("{}/{}", ut.defense, ut.close_defense)
+            format!("{}/{}", ut.defense + h_def, ut.close_defense + h_def)
         };
         unit_lines.push(Line::from(vec![
             Span::styled("⚔  ", Style::default().fg(Color::LightRed)),
@@ -670,20 +684,21 @@ fn draw_inspector(
             Span::raw(format!("{:<8} ", def_str)),
             Span::raw("⚡ "),
             Span::styled(
-                format!("{}", ut.initiative),
+                format!("{}", ut.initiative + h_ini),
                 Style::default().fg(Color::Rgb(255, 220, 95)),
             ),
         ]));
 
         // Line 7: Maneuver & tactical stats (Move/Recon, Range, Spotting, Entrenchment)
+        let eff_mov = if ut.movement > 0 { ut.movement + h_mov } else { 0 };
         let mov_str = if ut.has_recon_move()
             && !u.has_moved
             && u.movement_left > 0
-            && u.movement_left < ut.movement
+            && u.movement_left < eff_mov
         {
-            format!("{}/{}", u.movement_left, ut.movement)
+            format!("{}/{}", u.movement_left, eff_mov)
         } else {
-            format!("{}", ut.movement)
+            format!("{}", eff_mov)
         };
         unit_lines.push(Line::from(vec![
             Span::raw("🥾 "),
@@ -693,12 +708,12 @@ fn draw_inspector(
             ),
             Span::raw("🎯 "),
             Span::styled(
-                format!("{:<3} ", ut.range),
+                format!("{:<3} ", ut.range + h_rng),
                 Style::default().fg(Color::LightRed),
             ),
             Span::raw("👀 "),
             Span::styled(
-                format!("{:<3} ", ut.spotting),
+                format!("{:<3} ", ut.spotting + h_spt),
                 Style::default().fg(Color::Cyan),
             ),
             Span::raw("🧱 "),
@@ -707,6 +722,24 @@ fn draw_inspector(
                 Style::default().fg(Color::Rgb(225, 195, 120)),
             ),
         ]));
+
+        if !u.heroes.is_empty() {
+            let badges: Vec<&str> = u.heroes.iter().map(|h| h.short_badge()).collect();
+            unit_lines.push(Line::from(vec![
+                Span::styled(
+                    "🏅 ",
+                    Style::default()
+                        .fg(Color::Rgb(255, 215, 85))
+                        .add_modifier(Modifier::BOLD),
+                ),
+                Span::styled(
+                    badges.join(" "),
+                    Style::default()
+                        .fg(Color::Rgb(255, 225, 115))
+                        .add_modifier(Modifier::BOLD),
+                ),
+            ]));
+        }
 
         // Organic transport stats line (always visible when unit has a transport, highlighted when embarked!)
         if let Some(tr) = game.unit_transport_type(u) {
@@ -858,6 +891,27 @@ fn draw_inspector(
                             format!("✹ Wsparcie artylerii obrońcy (-{})!", p.expected_support_loss),
                             Style::default()
                                 .fg(Color::Rgb(255, 165, 65))
+                                .add_modifier(Modifier::BOLD),
+                        )));
+                    } else if p.engineer_assault {
+                        combat_lines.push(Line::from(Span::styled(
+                            "⛏ Saperzy: ignorują okopanie i Twardą Obronę!",
+                            Style::default()
+                                .fg(Color::LightCyan)
+                                .add_modifier(Modifier::BOLD),
+                        )));
+                    } else if p.rugged_defense_chance > 0 {
+                        combat_lines.push(Line::from(Span::styled(
+                            format!("🛡  Ryzyko Twardej Obrony: {}%", p.rugged_defense_chance),
+                            Style::default()
+                                .fg(Color::Rgb(255, 175, 70))
+                                .add_modifier(Modifier::BOLD),
+                        )));
+                    } else if p.can_overrun {
+                        combat_lines.push(Line::from(Span::styled(
+                            "⚡ Możliwe Przełamanie (Overrun)!",
+                            Style::default()
+                                .fg(Color::Rgb(255, 225, 85))
                                 .add_modifier(Modifier::BOLD),
                         )));
                     } else if p.defender_trapped {

@@ -717,3 +717,23 @@ initiative = 5
 is_hard_target = true
 can_capture = false
 description = "Działa nadbrzeżne broniące portów przed atakiem od strony morza."
+
+[[units]]
+id = "emp_sappers"
+name = "Saperzy Królewscy (RE)"
+short = "SAP"
+faction = "empire"
+class = "infantry"
+sprite = "line_infantry"
+cost = 160
+movement = 3
+spotting = 2
+range = 1
+ammo = 6
+soft_attack = 10
+hard_attack = 7
+defense = 8
+close_defense = 10
+initiative = 5
+is_engineer = true
+description = "Royal Engineers (⛏): ignorują okopanie i Twardą Obronę, szturmują tureckie reduty (+3 vs Fort, -2 🧱) i stawiają mosty przez rzeki i kanały."

@@ -299,3 +299,23 @@ initiative = 5
 is_hard_target = true
 can_capture = false
 description = "Stacjonarny garnizon w ufortyfikowanych murach."
+
+[[units]]
+id = "fr_sappers"
+name = "Saperzy Wielkiej Armii"
+short = "SAP"
+faction = "france"
+class = "infantry"
+sprite = "line_infantry"
+cost = 155
+movement = 3
+spotting = 2
+range = 1
+ammo = 6
+soft_attack = 9
+hard_attack = 6
+defense = 7
+close_defense = 9
+initiative = 5
+is_engineer = true
+description = "Saperzy cesarscy (⛏): ignorują okopanie i Twardą Obronę, niszczą umocnienia (-2 🧱, +3 vs Fort) i stawiają most pontonowy na rzece."

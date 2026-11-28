@@ -253,6 +253,10 @@ pub struct UnitType {
     /// True for carrier-capable aircraft (can refuel/rearm/repair at carriers as well as land airfields).
     #[serde(default)]
     pub carrier_capable: bool,
+    /// True for Engineer / Sapper units: ignore enemy entrenchment & Rugged Defense, strip -2 entrenchment,
+    /// +3 vs Fortifications, and act as a pontoon bridge for friendly ground units when standing on a River hex.
+    #[serde(default)]
+    pub is_engineer: bool,
     /// Optional earliest historical year this unit type becomes available for purchase/upgrade.
     #[serde(default)]
     pub available_from_year: Option<i32>,

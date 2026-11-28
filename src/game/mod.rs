@@ -15,6 +15,40 @@ pub enum Side {
     Enemy,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum HeroKind {
+    Attack,
+    Defense,
+    Initiative,
+    Movement,
+    Spotting,
+    Range,
+}
+
+impl HeroKind {
+    pub fn label(self) -> &'static str {
+        match self {
+            HeroKind::Attack => "Mistrz Natarcia (+2 ⚔ )",
+            HeroKind::Defense => "Żelazna Obrona (+2 🛡 )",
+            HeroKind::Initiative => "Błyskawiczny Zmysł (+2 ⚡)",
+            HeroKind::Movement => "Szybki Manewr (+1 🥾)",
+            HeroKind::Spotting => "Sokole Oko (+1 👀)",
+            HeroKind::Range => "Mistrz Ognia (+1 🎯)",
+        }
+    }
+
+    pub fn short_badge(self) -> &'static str {
+        match self {
+            HeroKind::Attack => "+2 ⚔ ",
+            HeroKind::Defense => "+2 🛡 ",
+            HeroKind::Initiative => "+2 ⚡",
+            HeroKind::Movement => "+1 🥾",
+            HeroKind::Spotting => "+1 👀",
+            HeroKind::Range => "+1 🎯",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CoreUnit {
     pub type_id: String,
@@ -23,6 +57,8 @@ pub struct CoreUnit {
     pub experience: i32,
     #[serde(default)]
     pub transport_id: Option<String>,
+    #[serde(default)]
+    pub heroes: Vec<HeroKind>,
 }
 
 impl CoreUnit {
@@ -71,11 +107,39 @@ pub struct Unit {
     pub transport_id: Option<String>,
     #[serde(default)]
     pub embarked: bool,
+    #[serde(default)]
+    pub heroes: Vec<HeroKind>,
+    #[serde(default)]
+    pub has_overrun: bool,
 }
 
 impl Unit {
     pub fn stars(&self) -> i32 {
         (self.experience / 100).clamp(0, 5)
+    }
+
+    pub fn hero_attack_bonus(&self) -> i32 {
+        self.heroes.iter().filter(|&&h| h == HeroKind::Attack).count() as i32 * 2
+    }
+
+    pub fn hero_defense_bonus(&self) -> i32 {
+        self.heroes.iter().filter(|&&h| h == HeroKind::Defense).count() as i32 * 2
+    }
+
+    pub fn hero_initiative_bonus(&self) -> i32 {
+        self.heroes.iter().filter(|&&h| h == HeroKind::Initiative).count() as i32 * 2
+    }
+
+    pub fn hero_movement_bonus(&self) -> i32 {
+        self.heroes.iter().filter(|&&h| h == HeroKind::Movement).count() as i32
+    }
+
+    pub fn hero_spotting_bonus(&self) -> i32 {
+        self.heroes.iter().filter(|&&h| h == HeroKind::Spotting).count() as i32
+    }
+
+    pub fn hero_range_bonus(&self) -> i32 {
+        self.heroes.iter().filter(|&&h| h == HeroKind::Range).count() as i32
     }
 }
 
@@ -106,6 +170,9 @@ pub struct CombatPreview {
     pub defender_trapped: bool,
     pub attacker_aura: i32,
     pub defender_aura: i32,
+    pub rugged_defense_chance: i32,
+    pub can_overrun: bool,
+    pub engineer_assault: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -305,6 +372,8 @@ impl GameState {
                 fuel,
                 transport_id: u.transport.clone(),
                 embarked: u.embarked && u.transport.is_some(),
+                heroes: Vec::new(),
+                has_overrun: false,
             });
             next_unit_id += 1;
         }
@@ -368,6 +437,7 @@ impl GameState {
                         .map(|t| t.fuel)
                         .unwrap_or(0)
                         .max(tr_fuel);
+                    let hero_mov: i32 = cu.heroes.iter().filter(|&&h| h == HeroKind::Movement).count() as i32;
                     units.push(Unit {
                         id: next_unit_id,
                         type_id: cu.type_id.clone(),
@@ -382,10 +452,12 @@ impl GameState {
                         has_attacked: false,
                         suppressed: 0,
                         is_core: true,
-                        movement_left: mov,
+                        movement_left: if mov > 0 { mov + hero_mov } else { 0 },
                         fuel,
                         transport_id: cu.transport_id.clone(),
                         embarked: false,
+                        heroes: cu.heroes.clone(),
+                        has_overrun: false,
                     });
                     next_unit_id += 1;
                 }
@@ -785,6 +857,7 @@ impl GameState {
                     TerrainType::Hill | TerrainType::Mountain
                 );
                 let spotting = (ut.spotting
+                    + u.hero_spotting_bonus()
                     + if on_high { 1 } else { 0 }
                     - self.weather.spotting_penalty())
                 .max(1);

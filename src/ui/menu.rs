@@ -319,15 +319,21 @@ pub(super) fn draw_campaign_hq(frame: &mut Frame, app: &App) {
             } else {
                 Style::default().fg(Color::White)
             };
+            let hero_tag = if cu.heroes.is_empty() {
+                String::new()
+            } else {
+                format!(" 🏅 ×{}", cu.heroes.len())
+            };
             ListItem::new(Line::from(Span::styled(
                 format!(
-                    "{}{} {:<22} [{:<18}] {:>2}/10  {}★",
+                    "{}{} {:<21} [{:<16}] {:>2}/10 {}★{}",
                     prefix,
                     icon,
-                    cu.name.chars().take(22).collect::<String>(),
-                    ut_name.chars().take(18).collect::<String>(),
+                    cu.name.chars().take(21).collect::<String>(),
+                    ut_name.chars().take(16).collect::<String>(),
                     cu.strength,
-                    stars
+                    stars,
+                    hero_tag
                 ),
                 style,
             )))
@@ -370,6 +376,21 @@ pub(super) fn draw_campaign_hq(frame: &mut Frame, app: &App) {
                         ut.movement,
                         ut.range
                     )));
+                    if ut.is_engineer {
+                        lines.push(Line::from(Span::styled(
+                            "⛏ SAPERZY: ignorują okopanie i Twardą Obronę, +3 vs Fort, most pontonowy na rzece",
+                            Style::default().fg(Color::LightCyan),
+                        )));
+                    }
+                    if !cu.heroes.is_empty() {
+                        let htxt: Vec<&str> = cu.heroes.iter().map(|h| h.label()).collect();
+                        lines.push(Line::from(Span::styled(
+                            format!("🏅 Odznaczenia: {}", htxt.join(" • ")),
+                            Style::default()
+                                .fg(Color::Rgb(255, 215, 85))
+                                .add_modifier(Modifier::BOLD),
+                        )));
+                    }
                     lines.push(Line::from(""));
                     lines.push(Line::from(Span::styled(
                         ut.description.clone(),

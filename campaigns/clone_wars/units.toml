@@ -880,3 +880,23 @@ can_capture = true
 is_carrier = true
 aura_bonus = 2
 description = "Okręt flagowy gen. Grievousa z potężnym działem jonowym (zasięg 3) i Aurą +2."
+
+[[units]]
+id = "rep_combat_engineers"
+name = "Inżynierowie Bojowi Klonów"
+short = "SAP"
+faction = "republic"
+class = "infantry"
+sprite = "armored_trooper"
+cost = 170
+movement = 3
+spotting = 2
+range = 1
+ammo = 6
+soft_attack = 10
+hard_attack = 8
+defense = 8
+close_defense = 10
+initiative = 5
+is_engineer = true
+description = "Oddział saperski Republiki (⛏): ignoruje okopanie i Twardą Obronę, wysadza bunkry (+3 vs Fort, -2 🧱) i stawia przeprawy na rzekach."

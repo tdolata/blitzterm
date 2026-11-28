@@ -228,6 +228,12 @@ pub(super) fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("    albo Atak → Ruch: np. rozbicie wroga i wejście na jego pole lub odlot na lotnisko)."),
                 Line::from("  • Zajęcie pola po walce: po szturmie z bliska, gdy wróg się wycofa lub zginie, możesz"),
                 Line::from("    od razu opcjonalnie wejść na zwolniony heks (także po wcześniejszym ruchu!)."),
+                Line::from("  • Przełamanie / Szarża (⚡ Overrun): pancerne (▣) i kawaleria (♞), gdy w szturmie"),
+                Line::from("    całkowicie zniszczą wroga (przy sile ≥4), same zajmują pole i dostają 2. atak (1/turę)!"),
+                Line::from("  • Twarda Obrona (🛡): okopany obrońca ma szansę zaskoczyć szturmującego pierwszym"),
+                Line::from("    ogniem z umocnień (najwyższe ryzyko dla pancerza/jazdy w lesie, mieście i forcie)."),
+                Line::from("  • Odznaczenia / Bohaterowie (🏅): weterani (od 1★, 2.5★, 4★; maks. 3) zdobywają w boju"),
+                Line::from("    trwałe premie (+2 ⚔, +2 🛡, +2 ⚡, +1 🥾, +1 👀 lub +1 🎯) na całą kampanię!"),
                 Line::from("  • Aura dowodzenia/wsparcia (✦ AURA +X): specjalne oddziały dowódcze lub wsparcia"),
                 Line::from("    (cyjanowa ramka / ✦ na żetonie) dają sąsiadom (odl. 1) +X do ataku i obrony."),
             ]);
@@ -277,10 +283,12 @@ pub(super) fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("  • Piechota może zaatakować i wsiąść do transportu, lub dojechać, wysiąść [m] i uderzyć."),
                 Line::from(""),
                 Line::from(vec![
-                    Span::styled("🧱 Okopywanie i redukcja okopania: ", hi),
+                    Span::styled("🧱 Okopywanie i Saperzy (⛏): ", hi),
                     Span::raw("brak ruchu w turze daje +1 🧱 (do limitu terenu)."),
                 ]),
                 Line::from("  • Każdy udany atak zadający straty (lub ostrzał artylerii) zmniejsza okopanie o 1."),
+                Line::from("  • Saperzy / Inżynierowie (⛏): ignorują okopanie i Twardą Obronę, niszczą -2 🧱 okopania,"),
+                Line::from("    mają +3 ⚔ przeciw fortyfikacjom, ignorują karę rzeki i tworzą MOST PONTONOWY na rzece!"),
                 Line::from(""),
                 Line::from(vec![
                     Span::styled("⚠  Zasadzki (Mgła Wojny): ", hi),

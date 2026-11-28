@@ -434,3 +434,23 @@ initiative = 6
 is_hard_target = true
 can_capture = false
 description = "Masywne, wysokoburtowe żaglowce dębowe Wenetów z Zatoki Morbihan."
+
+[[units]]
+id = "rom_fabri"
+name = "Korpus Fabri (Inżynierowie)"
+short = "FAB"
+faction = "rome"
+class = "infantry"
+sprite = "shield_infantry"
+cost = 155
+movement = 3
+spotting = 2
+range = 1
+ammo = 6
+soft_attack = 9
+hard_attack = 7
+defense = 8
+close_defense = 10
+initiative = 5
+is_engineer = true
+description = "Rzymscy inżynierowie legionowi (⛏): ignorują okopanie i Twardą Obronę, zdobywają oppida (+3 vs Fort, -2 🧱) i stawiają mosty przez Ren i Loarę."

@@ -123,6 +123,24 @@ impl GameState {
             .map(|u| u.pos)
             .collect();
 
+        // Friendly dismounted Engineers standing on a River hex act as a pontoon bridge!
+        let friendly_engineer_rivers: HashSet<Hex> = if is_air {
+            HashSet::new()
+        } else {
+            self.units
+                .iter()
+                .filter(|u| {
+                    u.side == side
+                        && u.strength > 0
+                        && u.id != unit.id
+                        && !u.embarked
+                        && self.unit_type(&u.type_id).is_engineer
+                        && self.terrain_at(u.pos) == TerrainType::River
+                })
+                .map(|u| u.pos)
+                .collect()
+        };
+
         reachable_hexes(
             unit.pos,
             budget,
@@ -132,6 +150,9 @@ impl GameState {
                     return None;
                 }
                 if is_air {
+                    return Some(1);
+                }
+                if class != UnitClass::Naval && friendly_engineer_rivers.contains(&h) {
                     return Some(1);
                 }
                 let t = self.terrain_at(h);
@@ -152,7 +173,9 @@ impl GameState {
                 if is_air {
                     h.neighbors().iter().any(|n| enemy_positions.contains(n))
                 } else {
-                    (class != UnitClass::Naval && self.terrain_at(h) == TerrainType::River)
+                    (class != UnitClass::Naval
+                        && self.terrain_at(h) == TerrainType::River
+                        && !friendly_engineer_rivers.contains(&h))
                         || h.neighbors().iter().any(|n| enemy_positions.contains(n))
                 }
             },
@@ -185,9 +208,10 @@ impl GameState {
             return (HashMap::new(), HashMap::new());
         }
 
+        let hero_mov = unit.hero_movement_bonus();
         if unit.embarked {
             if let Some(tr) = self.unit_transport_type(unit) {
-                let mut budget = tr.movement;
+                let mut budget = tr.movement + hero_mov;
                 if tr.fuel > 0 {
                     budget = budget.min(unit.fuel);
                 }
@@ -202,10 +226,11 @@ impl GameState {
             }
         }
 
+        let base_mov = if ut.movement > 0 { ut.movement + hero_mov } else { 0 };
         let mut budget = if ut.has_recon_move() && unit.movement_left > 0 {
             unit.movement_left
         } else {
-            ut.movement
+            base_mov
         };
         if is_air && matches!(self.weather, Weather::Rain | Weather::Snow) {
             budget = (budget - 2).max(1);
@@ -225,7 +250,7 @@ impl GameState {
             && self.terrain_at(unit.pos).move_cost(UnitClass::Transport).is_some()
         {
             if let Some(tr) = self.unit_transport_type(unit) {
-                let mut tr_budget = tr.movement;
+                let mut tr_budget = tr.movement + hero_mov;
                 if tr.fuel > 0 {
                     tr_budget = tr_budget.min(unit.fuel);
                 }
@@ -372,7 +397,8 @@ impl GameState {
             let u = self.unit_by_id(unit_id).ok_or("Nie znaleziono jednostki")?;
             let ut = self.unit_type(&u.type_id);
             let tr = self.unit_transport_type(u);
-            let cur_left = if u.movement_left > 0 { u.movement_left } else { ut.movement };
+            let max_mov = if ut.movement > 0 { ut.movement + u.hero_movement_bonus() } else { 0 };
+            let cur_left = if u.movement_left > 0 { u.movement_left } else { max_mov };
             let moving_embarked = u.embarked || auto_embark;
             let uses_fuel = if moving_embarked {
                 tr.map(|t| t.fuel > 0).unwrap_or(false)
@@ -389,7 +415,7 @@ impl GameState {
                 u.has_moved,
                 u.has_attacked,
                 ut.has_recon_move() && !moving_embarked,
-                ut.movement,
+                max_mov,
                 u.fuel,
                 u.embarked,
                 moving_embarked,
@@ -436,36 +462,7 @@ impl GameState {
 
         // Capture objective if applicable
         if can_capture {
-            if let Some(obj) = self.objectives.get_mut(&dest) {
-                if obj.owner != Some(side) {
-                    obj.owner = Some(side);
-                    let obj_name = obj.name.clone();
-                    let bonus = obj.prestige_bonus;
-                    let award = match side {
-                        Side::Player if !obj.captured_by_player => {
-                            obj.captured_by_player = true;
-                            true
-                        }
-                        Side::Enemy if !obj.captured_by_enemy => {
-                            obj.captured_by_enemy = true;
-                            true
-                        }
-                        _ => false,
-                    };
-                    if award {
-                        match side {
-                            Side::Player => self.player_prestige += bonus,
-                            Side::Enemy => self.enemy_prestige += bonus,
-                        }
-                        self.push_log(format!(
-                            "{} zdobywa {} (+{} prestiżu)!",
-                            unit_name, obj_name, bonus
-                        ));
-                    } else {
-                        self.push_log(format!("{} odbija {}!", unit_name, obj_name));
-                    }
-                }
-            }
+            self.capture_objective_at(side, &unit_name, dest);
         }
 
         self.recompute_visibility();
@@ -532,6 +529,39 @@ impl GameState {
         self.recompute_visibility();
         self.push_log(format!("Cofnięto ruch: {}.", unit_name));
         Ok((undo.unit_id, undo.from))
+    }
+
+    pub(super) fn capture_objective_at(&mut self, side: Side, unit_name: &str, dest: Hex) {
+        if let Some(obj) = self.objectives.get_mut(&dest) {
+            if obj.owner != Some(side) {
+                obj.owner = Some(side);
+                let obj_name = obj.name.clone();
+                let bonus = obj.prestige_bonus;
+                let award = match side {
+                    Side::Player if !obj.captured_by_player => {
+                        obj.captured_by_player = true;
+                        true
+                    }
+                    Side::Enemy if !obj.captured_by_enemy => {
+                        obj.captured_by_enemy = true;
+                        true
+                    }
+                    _ => false,
+                };
+                if award {
+                    match side {
+                        Side::Player => self.player_prestige += bonus,
+                        Side::Enemy => self.enemy_prestige += bonus,
+                    }
+                    self.push_log(format!(
+                        "{} zdobywa {} (+{} prestiżu)!",
+                        unit_name, obj_name, bonus
+                    ));
+                } else {
+                    self.push_log(format!("{} odbija {}!", unit_name, obj_name));
+                }
+            }
+        }
     }
 
 }
