@@ -116,23 +116,25 @@ pub(super) fn draw_unit_counter(
     let num_y = y0 + top_h + (bot_h - 5 * font_scale).max(0) / 2;
     draw_number_3x5(img, x0 + sc(3, zoom), num_y, unit.strength, font_scale, str_col);
 
-    // Action dot for player units (magenta = Recon Move ready, green = move ready, red = attack only, none = done)
-    let dot_r = if zoom >= 1.5 { 4 } else if zoom >= 1.2 { 3 } else { 2 };
+    // Dual action LEDs for player units: left = Move (green / magenta recon), right = Attack (red)
+    let dot_r = if zoom >= 1.5 { 3 } else { 2 };
     let mid_bot_y = y0 + top_h + bot_h / 2;
     if unit.side == Side::Player {
-        let dot_col = if !unit.has_moved {
-            if ut.has_recon_move() {
-                Some([245, 95, 255, 255])
+        let (can_move, can_attack) = game.unit_action_flags(unit);
+        if can_move {
+            let move_col = if ut.has_recon_move() {
+                [245, 95, 255, 255]
             } else {
-                Some([80, 245, 115, 255])
-            }
-        } else if !unit.has_attacked && !game.attackable_targets(unit.id).is_empty() {
-            Some([255, 85, 85, 255])
-        } else {
-            None
-        };
-        if let Some(col) = dot_col {
-            fill_circle(img, x0 + (w * 58) / 100, mid_bot_y, dot_r, col);
+                [80, 245, 115, 255]
+            };
+            let mx = x0 + (w * 48) / 100;
+            fill_circle(img, mx, mid_bot_y, dot_r + 1, [12, 16, 24, 210]);
+            fill_circle(img, mx, mid_bot_y, dot_r, move_col);
+        }
+        if can_attack {
+            let ax = x0 + (w * 64) / 100;
+            fill_circle(img, ax, mid_bot_y, dot_r + 1, [12, 16, 24, 210]);
+            fill_circle(img, ax, mid_bot_y, dot_r, [255, 85, 85, 255]);
         }
     }
 

@@ -579,6 +579,34 @@ fn draw_inspector(
         }
         unit_lines.push(Line::from(str_spans));
 
+        if u.side == Side::Player {
+            let (can_move, can_attack) = game.unit_action_flags(u);
+            unit_lines.push(Line::from(vec![
+                Span::styled("Akcje ", Style::default().fg(Color::Gray)),
+                Span::styled(
+                    if can_move { "● Ruch ✓" } else { "○ Ruch ✗" },
+                    Style::default()
+                        .fg(if can_move {
+                            if ut.has_recon_move() {
+                                Color::Rgb(245, 95, 255)
+                            } else {
+                                Color::LightGreen
+                            }
+                        } else {
+                            Color::DarkGray
+                        })
+                        .add_modifier(if can_move { Modifier::BOLD } else { Modifier::empty() }),
+                ),
+                Span::styled("  │  ", Style::default().fg(Color::DarkGray)),
+                Span::styled(
+                    if can_attack { "● Atak ✓" } else { "○ Atak ✗" },
+                    Style::default()
+                        .fg(if can_attack { Color::LightRed } else { Color::DarkGray })
+                        .add_modifier(if can_attack { Modifier::BOLD } else { Modifier::empty() }),
+                ),
+            ]));
+        }
+
         // Line 4: Ammo bar + Supply status
         let supply = game.supply_level(u.id);
         let mut ammo_spans = vec![

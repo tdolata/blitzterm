@@ -183,7 +183,7 @@ pub(super) fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from(Span::styled("IKONY NA MAPIE I W INSPEKTORZE:", sec)),
                 Line::from("  Klasy:      ♟ Piechota  ♛ Elita  ⌖ Zwiad  ♞ Kawaleria  ✹ Artyleria  ♜ Fort"),
                 Line::from("              ▣ Pancerne  ⚓ Flota  ✛ Plot.  ▲ Myśliwiec  ▼ Bombowiec  ▤ Transport"),
-                Line::from("  Kropka ● :  zielona = ruch │ purpurowa = zwiad │ czerwona = atak │ brak = koniec"),
+                Line::from("  Diody ● ● : lewa = Ruch (zielona / purpurowa zwiad) │ prawa = Atak (czerwona)"),
                 Line::from("  Gwiazda ★ : 1★ brąz  │  2★ srebro  │  3★ złoto  │  4★ cyjan  │  5★ purpura"),
                 Line::from("  Statystyki: 🧱 Okopanie  🥾 Ruch  🎯 Zasięg  👀 Wzrok  ⛽ Paliwo  📦 Zaopatrz."),
                 Line::from("              ⚔  Atak (M/T/L)  🛡  Obrona (O/B/L)  ⚡ Inicjatywa"),

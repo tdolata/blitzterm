@@ -257,19 +257,26 @@ impl GameState {
         normal
     }
 
-    /// Returns true if the unit still has at least one meaningful action this turn
-    /// (hasn't moved yet, OR has moved but still has an attackable enemy in range).
-    pub fn unit_can_act(&self, unit: &Unit) -> bool {
+    /// Returns `(can_move, can_attack)` action availability flags for a unit in the current turn.
+    pub fn unit_action_flags(&self, unit: &Unit) -> (bool, bool) {
         if unit.strength <= 0 {
-            return false;
+            return (false, false);
         }
-        if !unit.has_moved {
-            return true;
-        }
-        if self.pending_advance.map(|(id, _)| id) == Some(unit.id) {
-            return true;
-        }
-        !unit.has_attacked && !self.attackable_targets(unit.id).is_empty()
+        let ut = self.unit_type(&unit.type_id);
+        let has_advance = self.pending_advance.map(|(id, _)| id) == Some(unit.id);
+        let can_move = (ut.movement > 0 && !unit.has_moved) || has_advance;
+        let can_attack = !unit.has_attacked
+            && unit.ammo > 0
+            && !unit.embarked
+            && (can_move || !self.attackable_targets(unit.id).is_empty());
+        (can_move, can_attack)
+    }
+
+    /// Returns true if the unit still has at least one meaningful action this turn
+    /// (can move / advance, OR still has an attackable enemy in range).
+    pub fn unit_can_act(&self, unit: &Unit) -> bool {
+        let (can_move, can_attack) = self.unit_action_flags(unit);
+        can_move || can_attack
     }
 
     /// Returns (ready_units, total_units) for the player side.

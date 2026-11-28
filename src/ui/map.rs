@@ -351,7 +351,7 @@ fn draw_single_hex(
             area,
             x + 2,
             y + 3,
-            &format!("{:>2} ", unit.strength),
+            &format!("{:>2}", unit.strength),
             Style::default()
                 .fg(str_color)
                 .bg(counter_bot_bg)
@@ -359,18 +359,28 @@ fn draw_single_hex(
         );
 
         if unit.side == Side::Player {
-            let dot_color = if !unit.has_moved {
-                if ut.has_recon_move() {
-                    Some(Color::Rgb(245, 95, 255))
+            let (can_move, can_attack) = game.unit_action_flags(unit);
+            if can_move {
+                let mcol = if ut.has_recon_move() {
+                    Color::Rgb(245, 95, 255)
                 } else {
-                    Some(Color::LightGreen)
-                }
-            } else if !unit.has_attacked && !game.attackable_targets(unit.id).is_empty() {
-                Some(Color::LightRed)
+                    Color::LightGreen
+                };
+                put_str(
+                    buf,
+                    area,
+                    x + 4,
+                    y + 3,
+                    "●",
+                    Style::default()
+                        .fg(mcol)
+                        .bg(counter_bot_bg)
+                        .add_modifier(Modifier::BOLD),
+                );
             } else {
-                None
-            };
-            if let Some(col) = dot_color {
+                put_str(buf, area, x + 4, y + 3, " ", Style::default().bg(counter_bot_bg));
+            }
+            if can_attack {
                 put_str(
                     buf,
                     area,
@@ -378,7 +388,7 @@ fn draw_single_hex(
                     y + 3,
                     "●",
                     Style::default()
-                        .fg(col)
+                        .fg(Color::LightRed)
                         .bg(counter_bot_bg)
                         .add_modifier(Modifier::BOLD),
                 );
@@ -386,7 +396,7 @@ fn draw_single_hex(
                 put_str(buf, area, x + 5, y + 3, " ", Style::default().bg(counter_bot_bg));
             }
         } else {
-            put_str(buf, area, x + 5, y + 3, " ", Style::default().bg(counter_bot_bg));
+            put_str(buf, area, x + 4, y + 3, "  ", Style::default().bg(counter_bot_bg));
         }
 
         let stars = unit.stars();
