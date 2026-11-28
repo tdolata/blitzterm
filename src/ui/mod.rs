@@ -238,3 +238,128 @@ pub(super) fn centered_rect(percent_x: u16, percent_y: u16, r: Rect) -> Rect {
         ])
         .split(popup_layout[1])[1]
 }
+
+/// Builds a side-by-side color-coded stat comparison between the current unit type (`from`)
+/// and a candidate upgrade (`to`), used in both the in-battle Upgrade modal and Campaign HQ.
+pub(super) fn build_upgrade_comparison_lines(
+    from: &crate::data::UnitType,
+    to: &crate::data::UnitType,
+    theme: crate::data::CampaignTheme,
+) -> Vec<Line<'static>> {
+    let mut lines = Vec::new();
+    lines.push(Line::from(vec![
+        Span::styled(
+            format!("{} {}", from.class.icon_for(theme), from.name),
+            Style::default().fg(Color::Gray),
+        ),
+        Span::styled("  ▸  ", Style::default().fg(Color::DarkGray)),
+        Span::styled(
+            format!("{} {}", to.class.icon_for(theme), to.name),
+            Style::default()
+                .fg(Color::Rgb(255, 220, 95))
+                .add_modifier(Modifier::BOLD),
+        ),
+    ]));
+    lines.push(Line::from(Span::styled(
+        "────────────────────────────────────────────────────────────",
+        Style::default().fg(Color::DarkGray),
+    )));
+
+    let make_row = |label: &str, a: i32, b: i32| -> Line<'static> {
+        let diff = b - a;
+        let (diff_str, diff_col) = if diff > 0 {
+            (format!(" (+{})", diff), Color::LightGreen)
+        } else if diff < 0 {
+            (format!(" ({})", diff), Color::LightRed)
+        } else {
+            ("  (=)".to_string(), Color::DarkGray)
+        };
+        let b_col = if diff > 0 {
+            Color::LightGreen
+        } else if diff < 0 {
+            Color::LightRed
+        } else {
+            Color::White
+        };
+        Line::from(vec![
+            Span::styled(format!("{:<22} ", label), Style::default().fg(Color::Gray)),
+            Span::styled(format!("{:>3}", a), Style::default().fg(Color::White)),
+            Span::styled("  →  ", Style::default().fg(Color::DarkGray)),
+            Span::styled(
+                format!("{:>3}", b),
+                Style::default().fg(b_col).add_modifier(Modifier::BOLD),
+            ),
+            Span::styled(
+                diff_str,
+                Style::default().fg(diff_col).add_modifier(Modifier::BOLD),
+            ),
+        ])
+    };
+
+    lines.push(make_row("⚔  Atak miękki (M)", from.soft_attack, to.soft_attack));
+    lines.push(make_row("⚔  Atak twardy (T)", from.hard_attack, to.hard_attack));
+    if from.air_attack > 0 || to.air_attack > 0 {
+        lines.push(make_row("⚔  Atak lotniczy (L)", from.air_attack, to.air_attack));
+    }
+    lines.push(make_row("🛡  Obrona otwarta (O)", from.defense, to.defense));
+    lines.push(make_row("🛡  Obrona bliska (B)", from.close_defense, to.close_defense));
+    if from.air_defense.is_some()
+        || to.air_defense.is_some()
+        || from.is_air()
+        || to.is_air()
+        || from.air_attack > 0
+        || to.air_attack > 0
+    {
+        lines.push(make_row(
+            "🛡  Obrona lotnicza (L)",
+            from.effective_air_defense(),
+            to.effective_air_defense(),
+        ));
+    }
+    lines.push(make_row("⚡ Inicjatywa", from.initiative, to.initiative));
+    lines.push(make_row("🥾 Ruch", from.movement, to.movement));
+    lines.push(make_row("🎯 Zasięg", from.range, to.range));
+    lines.push(make_row("👀 Wzrok", from.spotting, to.spotting));
+    lines.push(make_row("●  Amunicja", from.ammo, to.ammo));
+    if from.fuel > 0 || to.fuel > 0 {
+        lines.push(make_row("⛽ Paliwo", from.fuel, to.fuel));
+    }
+
+    // Special traits / armor class changes
+    let mut traits = Vec::new();
+    let from_armor = if from.is_hard_target { "CIĘŻKA" } else { "LEKKA" };
+    let to_armor = if to.is_hard_target { "CIĘŻKA" } else { "LEKKA" };
+    if from_armor != to_armor {
+        traits.push(format!("Pancerz: {} → {}", from_armor, to_armor));
+    } else {
+        traits.push(format!("Klasa celu: {}", to_armor));
+    }
+    if to.aura_bonus > 0 {
+        traits.push(format!("✦ AURA +{}", to.aura_bonus));
+    }
+    if to.is_engineer {
+        traits.push("⛏ SAPERZY".to_string());
+    }
+    if to.has_recon_move() {
+        traits.push("⌖ ZWIAD".to_string());
+    }
+    if to.is_carrier {
+        traits.push("LOTNISKOWIEC".to_string());
+    } else if to.carrier_capable {
+        traits.push("POKŁADOWY".to_string());
+    }
+    if !traits.is_empty() {
+        lines.push(Line::from(""));
+        lines.push(Line::from(Span::styled(
+            format!("Cechy: {}", traits.join("  │  ")),
+            Style::default().fg(Color::Cyan),
+        )));
+    }
+    if !to.description.is_empty() {
+        lines.push(Line::from(Span::styled(
+            to.description.clone(),
+            Style::default().fg(Color::Gray),
+        )));
+    }
+    lines
+}

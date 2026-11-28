@@ -510,6 +510,12 @@ pub(super) fn draw_campaign_hq(frame: &mut Frame, app: &App) {
         }
         HqMode::Upgrade => {
             let opts = app.hq_current_upgrade_options();
+            let list_h = (opts.len() as u16 + 2).clamp(5, 9);
+            let sub = Layout::default()
+                .direction(Direction::Vertical)
+                .constraints([Constraint::Length(list_h), Constraint::Min(10)])
+                .split(body[1]);
+
             let items: Vec<ListItem> = opts
                 .iter()
                 .enumerate()
@@ -544,10 +550,30 @@ pub(super) fn draw_campaign_hq(frame: &mut Frame, app: &App) {
                 .collect();
             frame.render_widget(
                 List::new(items).block(rounded_block(
-                    " Wybierz ulepszenie (Enter: Zatwierdź, Esc: Anuluj) ",
+                    " Wybierz ulepszenie (↑/↓: Porównaj, Enter: Zatwierdź, Esc: Anuluj) ",
                     Color::LightGreen,
                 )),
-                body[1],
+                sub[0],
+            );
+
+            let comp_lines = if let (Some(cu), Some((tid, _, _))) =
+                (prog.core_army.get(app.hq_unit_idx), opts.get(app.hq_sub_idx))
+            {
+                if let (Some(from_ut), Some(to_ut)) =
+                    (camp.unit_types.get(&cu.type_id), camp.unit_types.get(tid))
+                {
+                    build_upgrade_comparison_lines(from_ut, to_ut, camp.meta.theme)
+                } else {
+                    vec![]
+                }
+            } else {
+                vec![]
+            };
+            frame.render_widget(
+                Paragraph::new(comp_lines)
+                    .wrap(Wrap { trim: true })
+                    .block(rounded_block(" Porównanie parametrów ", Color::Cyan)),
+                sub[1],
             );
         }
         HqMode::Purchase => {

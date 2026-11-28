@@ -61,13 +61,23 @@ pub(super) fn draw_purchase_modal(frame: &mut Frame, app: &App) {
 }
 
 pub(super) fn draw_upgrade_modal(frame: &mut Frame, app: &App) {
-    let area = centered_rect(66, 50, frame.area());
+    let area = centered_rect(76, 74, frame.area());
     frame.render_widget(Clear, area);
 
     let (Some(g), Some(uid)) = (&app.game, app.upgrade_unit_id) else {
         return;
     };
+    let Some(unit) = g.unit_by_id(uid) else {
+        return;
+    };
+    let cur_ut = g.unit_type(&unit.type_id);
     let opts = g.upgrade_options(uid);
+
+    let list_h = (opts.len() as u16 + 2).clamp(5, 10);
+    let chunks = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([Constraint::Length(list_h), Constraint::Min(10)])
+        .split(area);
 
     let items: Vec<ListItem> = opts
         .iter()
@@ -87,15 +97,11 @@ pub(super) fn draw_upgrade_modal(frame: &mut Frame, app: &App) {
             };
             ListItem::new(Line::from(Span::styled(
                 format!(
-                    "{}▸ {} {:<23} {:>4}P │ Ruch:{} At:{}/{} Obr:{}",
+                    "{}▸ {} {:<26} {:>4}P",
                     if selected { "◆ " } else { "  " },
                     ut.class.icon_for(g.active_theme()),
                     ut.name,
-                    cost,
-                    ut.movement,
-                    ut.soft_attack,
-                    ut.hard_attack,
-                    ut.defense
+                    cost
                 ),
                 style,
             )))
@@ -103,12 +109,28 @@ pub(super) fn draw_upgrade_modal(frame: &mut Frame, app: &App) {
         .collect();
 
     let title = format!(
-        " Ulepszenie jednostki — Prestiż: {} (Enter: Ulepsz, Esc: Zamknij) ",
-        g.player_prestige
+        " Ulepszenie: {} — Prestiż: {} (↑/↓: Porównaj, Enter: Ulepsz, Esc: Zamknij) ",
+        unit.name, g.player_prestige
     );
     frame.render_widget(
         List::new(items).block(rounded_block(title, Color::LightGreen)),
-        area,
+        chunks[0],
+    );
+
+    let comp_lines = if let Some((tid, _)) = opts.get(app.upgrade_index) {
+        let target_ut = g.unit_type(tid);
+        build_upgrade_comparison_lines(cur_ut, target_ut, g.active_theme())
+    } else {
+        vec![Line::from(Span::styled(
+            "Brak dostępnych ulepszeń.",
+            Style::default().fg(Color::DarkGray),
+        ))]
+    };
+    frame.render_widget(
+        Paragraph::new(comp_lines)
+            .wrap(Wrap { trim: true })
+            .block(rounded_block(" Porównanie parametrów ", Color::Cyan)),
+        chunks[1],
     );
 }
 
