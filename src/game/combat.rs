@@ -542,11 +542,14 @@ impl GameState {
 
         // Retreat & Surrender in encirclement (classic Panzer General rule on close assault)
         let mut retreat_note: Option<String> = None;
+        let mut did_retreat = false;
         let def_remaining = self.unit_by_id(defender_id).map(|u| u.strength).unwrap_or(0);
         let att_remaining = self.unit_by_id(attacker_id).map(|u| u.strength).unwrap_or(0);
         let is_close_assault = att_pos.distance(def_pos) == 1;
         let force_retreat = !is_ambush
             && is_close_assault
+            && !att_class.is_air()
+            && !def_class.is_air()
             && def_remaining > 0
             && def_class != UnitClass::Fortification
             && ((def_loss >= 3 && def_loss > att_loss)
@@ -559,6 +562,7 @@ impl GameState {
                     d.entrenchment = 0;
                     d.suppressed = (d.suppressed + 1).min(4);
                 }
+                did_retreat = true;
                 retreat_note = Some(format!("↩ {} wycofuje się!", def_name));
             } else {
                 // Encircled with no escape route -> Surrender + prestige bonus!
@@ -629,29 +633,39 @@ impl GameState {
         }
 
         // Classic Panzer General Advance After Combat:
-        // ONLY close-combat ground units (range == 1, non-artillery/non-naval/non-air) that already moved
-        // before attacking get an immediate, optional 1-hex advance into the vacated hex `def_pos`.
+        // Close-combat ground units (range == 1, non-artillery/non-AA/non-fort/non-naval/non-air)
+        // that force the defender out of `def_pos` (retreat or destruction without Overrun)
+        // consume their remaining normal movement and get ONLY an optional 1-hex advance into `def_pos`.
+        let is_close_combat_ground = !matches!(
+            att_class,
+            UnitClass::Artillery
+                | UnitClass::AntiAir
+                | UnitClass::Fortification
+                | UnitClass::Naval
+                | UnitClass::AirFighter
+                | UnitClass::AirBomber
+        );
+        let def_vacated = did_retreat || def_destroyed;
         if !did_overrun
             && !is_ambush
             && is_close_assault
             && att_range == 1
             && !att_destroyed
-            && !matches!(
-                att_class,
-                UnitClass::Artillery
-                    | UnitClass::AntiAir
-                    | UnitClass::Fortification
-                    | UnitClass::Naval
-                    | UnitClass::AirFighter
-                    | UnitClass::AirBomber
-            )
-            && self.terrain_at(def_pos).move_cost(att_class).is_some()
-            && self.unit_at_exact_layer(def_pos, false).is_none()
+            && is_close_combat_ground
+            && def_vacated
         {
-            if let Some(a) = self.unit_by_id(attacker_id) {
-                if a.strength > 0 && a.has_moved {
-                    self.pending_advance = Some((attacker_id, def_pos));
+            let can_enter_vacated = self.terrain_at(def_pos).move_cost(att_class).is_some()
+                && self.unit_at_exact_layer(def_pos, false).is_none();
+            let mut offer_advance = false;
+            if let Some(a) = self.unit_by_id_mut(attacker_id) {
+                if a.strength > 0 {
+                    a.has_moved = true;
+                    a.movement_left = 0;
+                    offer_advance = can_enter_vacated;
                 }
+            }
+            if offer_advance {
+                self.pending_advance = Some((attacker_id, def_pos));
             }
         }
 

@@ -329,6 +329,7 @@ impl GameState {
 
     /// Moves a unit to `dest` (must be reachable). Handles auto-embark (Variant A), fuel, ambushes & objective capture.
     pub fn move_unit(&mut self, unit_id: u32, dest: Hex) -> Result<(), String> {
+        let is_pending_advance = self.pending_advance == Some((unit_id, dest));
         let (normal_map, tr_only_map) = self.reachable_split_for_unit(unit_id);
         let (move_cost, auto_embark) = if let Some(&c) = normal_map.get(&dest) {
             (c, false)
@@ -434,7 +435,8 @@ impl GameState {
         });
         let entered_river = !is_air && self.terrain_at(dest) == TerrainType::River;
         let new_mov_left = (prev_mov_left - move_cost).max(0);
-        let can_continue_recon = has_recon
+        let can_continue_recon = !is_pending_advance
+            && has_recon
             && max_mov > 0
             && new_mov_left > 0
             && !entered_zoc
@@ -468,7 +470,7 @@ impl GameState {
         self.recompute_visibility();
         self.check_outcome();
 
-        if side == Side::Player && self.outcome == ScenarioOutcome::Ongoing {
+        if side == Side::Player && self.outcome == ScenarioOutcome::Ongoing && !is_pending_advance {
             self.last_move = Some(UndoMove {
                 unit_id,
                 from: from_pos,

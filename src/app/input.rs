@@ -944,6 +944,7 @@ impl App {
             .map(|u| (u.id, u.pos))
             .collect();
         if ready.is_empty() {
+            self.clear_selection();
             self.status_message = Some(
                 "Wszystkie jednostki wykonały już akcje. Naciśnij [t], aby zakończyć turę."
                     .to_string(),

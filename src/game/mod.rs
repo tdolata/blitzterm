@@ -650,14 +650,14 @@ impl GameState {
         };
         let mut best: Option<(Hex, i32)> = None;
         for nb in def.pos.neighbors() {
-            if !self.in_bounds(nb) || self.unit_at(nb).is_some() {
+            if !self.in_bounds(nb) || self.unit_at_ground(nb).is_some() {
                 continue;
             }
             if self.terrain_at(nb).move_cost(def_class).is_none() {
                 continue;
             }
             let in_enemy_zoc = nb.neighbors().iter().any(|&nn| {
-                self.unit_at(nn)
+                self.unit_at_ground(nn)
                     .map(|u| u.side == enemy_side)
                     .unwrap_or(false)
             });

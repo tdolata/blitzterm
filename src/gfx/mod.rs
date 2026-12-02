@@ -250,6 +250,15 @@ fn compute_render_hash(area: Rect, app: &App, game: &GameState) -> u64 {
     app.air_layer.hash(&mut h);
     app.selected_unit_id.hash(&mut h);
     app.reachable.len().hash(&mut h);
+    let mut reach_xor: u64 = 0;
+    for (&k, &v) in &app.reachable {
+        let mut kh = DefaultHasher::new();
+        k.hash(&mut kh);
+        v.hash(&mut kh);
+        reach_xor ^= kh.finish();
+    }
+    reach_xor.hash(&mut h);
+    game.pending_advance.hash(&mut h);
     app.transport_reachable.len().hash(&mut h);
     app.attackable_hexes.len().hash(&mut h);
     app.ai_highlight_actor.hash(&mut h);
