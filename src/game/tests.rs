@@ -2230,4 +2230,23 @@
         let preview = gs.preview_combat(weak_tank, victim).expect("adjacent attack");
         assert!(preview.expected_defender_loss >= 1);
         assert!(!preview.can_overrun, "preview must match resolve_combat's >= 4 strength requirement");
+
+        // 4. Undo [z] is blocked after a move that revealed a previously hidden enemy (Fog of War),
+        //    but still works for a move that revealed nothing new.
+        gs.units.clear();
+        gs.fow_enabled = true;
+        let scout = push_u(&mut gs, "p_inf", Side::Player, Hex::new(0, 2), 10, None);
+        let hidden = push_u(&mut gs, "e_inf", Side::Enemy, Hex::new(6, 2), 10, None);
+        gs.recompute_visibility();
+        assert!(!gs.is_visible_to_player(Hex::new(6, 2)), "enemy must start hidden");
+
+        gs.move_unit(scout, Hex::new(1, 2)).expect("short move");
+        assert!(!gs.is_visible_to_player(Hex::new(6, 2)));
+        gs.undo_last_move().expect("a move that revealed nothing can be undone");
+
+        gs.move_unit(scout, Hex::new(3, 2)).expect("scouting move");
+        assert!(gs.is_visible_to_player(gs.unit_by_id(hidden).unwrap().pos), "enemy now spotted");
+        assert!(gs.last_move.is_none());
+        assert!(gs.undo_last_move().is_err(), "undo after revealing an enemy must be impossible");
+        assert_eq!(gs.unit_by_id(scout).unwrap().pos, Hex::new(3, 2));
     }

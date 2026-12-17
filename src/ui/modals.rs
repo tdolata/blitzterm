@@ -190,7 +190,7 @@ pub(super) fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("  Strzałki / hjkl  — przesuwanie kursora po mapie"),
                 Line::from("  Enter / Spacja   — wybór jednostki / ruch (cyjan) / atak (czerwony)"),
                 Line::from("  n / Tab          — przejście do kolejnej jednostki z wolną akcją"),
-                Line::from("  z / Backspace    — cofnij ostatni ruch (niemożliwe po zasadzce lub ataku)"),
+                Line::from("  z / Backspace    — cofnij ostatni ruch (niemożliwe po zasadzce, ataku lub wykryciu wroga)"),
                 Line::from("  r / e            — uzupełnienia regularne / elitarne (za prestiż)"),
                 Line::from("  u                — ulepszenie jednostki lub zakup/ulepszenie transportu przy bazie"),
                 Line::from("  s                — uzupełnienie amunicji i paliwa (darmowe, zużywa turę)"),
@@ -320,6 +320,7 @@ pub(super) fn draw_help_modal(frame: &mut Frame, page: usize) {
                 ]),
                 Line::from("  • Ukryty wróg wykonuje darmowy atak z zaskoczenia BEZ kontrataku z Twojej strony."),
                 Line::from("  • Ruchu zakończonego zasadzką NIE MOŻNA cofnąć klawiszem [z]. Wysyłaj zwiad przodem!"),
+                Line::from("  • Ruchu, który odkrył wcześniej niewidocznego wroga, również NIE MOŻNA cofnąć [z]."),
             ]);
         }
         3 => {

@@ -184,3 +184,4 @@
 - [x] **Zasadzka:** jednostka zatrzymuje się wyłącznie na heksie, który faktycznie mogła osiągnąć (brak „teleportacji” na nieprzejezdny teren).
 - [x] **Rozstawienie Armii Rdzeniowej:** slot ze scenariusza nieprzejezdny dla danej klasy (np. rzeka dla artylerii) → najbliższe poprawne pole; fortyfikacje wymagają tylko suchego lądu.
 - [x] **UI:** `[r]/[e]/[s]/[u]` bez zaznaczenia biorą jednostkę z aktywnej warstwy (`air_layer`); wyjście z ekranu końca bitwy odświeża podsumowanie zapisu w Menu Głównym.
+- [x] **Cofanie ruchu `[z]` po wykryciu wroga zablokowane:** `move_unit` porównuje zbiór widocznych jednostek wroga przed i po ruchu (`visible_enemy_ids`); jeśli ruch odkrył wcześniej niewidocznego wroga, `last_move = None` i w dzienniku pojawia się komunikat. Zapobiega to „zwiadowi za darmo” przez ruch i cofnięcie. Opisane w Pomocy (`?`).

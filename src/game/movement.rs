@@ -431,6 +431,9 @@ impl GameState {
         };
         let prev_objective = self.objectives.get(&dest).cloned();
         let prev_player_prestige = self.player_prestige;
+        // Enemy units the player could already see before this move (Fog of War):
+        // a move that reveals new enemies gave the player information, so it cannot be undone.
+        let seen_enemies_before: HashSet<u32> = self.visible_enemy_ids();
 
         // Recon Move (Skirmishers & light recon cavalry): can move in multiple hops per turn until movement_left == 0 or entering ZoC/River
         let entered_zoc = dest.neighbors().iter().any(|&nb| {
@@ -475,7 +478,23 @@ impl GameState {
         self.recompute_visibility();
         self.check_outcome();
 
-        if side == Side::Player && self.outcome == ScenarioOutcome::Ongoing && !is_pending_advance {
+        let revealed_enemies = side == Side::Player
+            && self
+                .visible_enemy_ids()
+                .iter()
+                .any(|id| !seen_enemies_before.contains(id));
+        if revealed_enemies {
+            self.push_log(format!(
+                "👀 {} wykrywa wroga — tego ruchu nie można cofnąć.",
+                unit_name
+            ));
+        }
+
+        if side == Side::Player
+            && self.outcome == ScenarioOutcome::Ongoing
+            && !is_pending_advance
+            && !revealed_enemies
+        {
             self.last_move = Some(UndoMove {
                 unit_id,
                 from: from_pos,
@@ -536,6 +555,15 @@ impl GameState {
         self.recompute_visibility();
         self.push_log(format!("Cofnięto ruch: {}.", unit_name));
         Ok((undo.unit_id, undo.from))
+    }
+
+    /// IDs of living Enemy units currently visible to the player (all of them when Fog of War is off).
+    fn visible_enemy_ids(&self) -> HashSet<u32> {
+        self.units
+            .iter()
+            .filter(|u| u.side == Side::Enemy && u.strength > 0 && self.is_visible_to_player(u.pos))
+            .map(|u| u.id)
+            .collect()
     }
 
     pub(super) fn capture_objective_at(&mut self, side: Side, unit_name: &str, dest: Hex) {
