@@ -522,10 +522,10 @@ pub(super) fn draw_terrain_art(
         }
         TerrainType::Clear => {
             // Subtle organic micro-landscape details (grass tufts / desert sand ripples & pebbles)
-            let ox1 = ((seed % 15) - 7) as i32;
-            let oy1 = (((seed / 7) % 11) - 5) as i32;
-            let ox2 = (((seed / 13) % 15) - 7) as i32;
-            let oy2 = (((seed / 19) % 11) - 5) as i32;
+            let ox1 = (seed % 15) - 7;
+            let oy1 = ((seed / 7) % 11) - 5;
+            let ox2 = ((seed / 13) % 15) - 7;
+            let oy2 = ((seed / 19) % 11) - 5;
             if is_desert {
                 draw_line(
                     img,

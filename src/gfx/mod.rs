@@ -177,6 +177,7 @@ impl GfxRenderer {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn pixel_screen_to_hex(
     mx: u16,
     my: u16,

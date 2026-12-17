@@ -259,7 +259,7 @@ pub(super) fn star_tier_color(tier: i32) -> Color {
 
 fn make_bar(cur: i32, max: i32, filled: char, empty: char) -> String {
     let m = max.max(1) as usize;
-    let c = cur.clamp(0, max) as usize;
+    let c = cur.clamp(0, max.max(0)) as usize;
     let mut s = String::with_capacity(m * 3);
     for _ in 0..c {
         s.push(filled);

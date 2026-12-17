@@ -173,9 +173,7 @@ impl GameState {
         let def_is_engineer = !def.embarked && def_t.is_engineer;
         let engineer_assault = att_is_engineer && !att_air && !def_air && dist == 1;
         let eff_def_entrenchment = if engineer_assault { 0 } else { def_entrenchment };
-        let att_terrain_bonus = if att_air {
-            0
-        } else if att_is_engineer && att_terrain == TerrainType::River {
+        let att_terrain_bonus = if att_air || (att_is_engineer && att_terrain == TerrainType::River) {
             0
         } else {
             att_terrain.defense_bonus()
@@ -223,9 +221,7 @@ impl GameState {
             && def.strength > 0
             && if att_air {
                 def_t.air_attack > 0 && dist <= def_range.max(1)
-            } else if def_air {
-                dist <= def_range.max(1) && (def_t.soft_attack > 0 || def_t.hard_attack > 0)
-            } else if def.embarked {
+            } else if def_air || def.embarked {
                 dist <= def_range.max(1) && (def_t.soft_attack > 0 || def_t.hard_attack > 0)
             } else {
                 dist <= def_range
@@ -255,9 +251,7 @@ impl GameState {
             - air_weather_penalty)
         .max(1);
 
-        let terrain_bonus = if def_air {
-            0
-        } else if def_is_engineer && def_terrain == TerrainType::River {
+        let terrain_bonus = if def_air || (def_is_engineer && def_terrain == TerrainType::River) {
             0
         } else {
             def_terrain.defense_bonus()
@@ -376,6 +370,7 @@ impl GameState {
             && matches!(att_t.class, UnitClass::Armor | UnitClass::Cavalry)
             && def_terrain != TerrainType::River
             && def_terrain.move_cost(att_t.class).is_some()
+            && att_after_support >= 4
             && exp_def_loss >= def.strength;
 
         Some(CombatPreview {

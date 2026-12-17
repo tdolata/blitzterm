@@ -207,13 +207,9 @@ impl App {
                     }
                     true
                 }
-                MouseEventKind::Down(MouseButton::Right) => {
-                    if self.hq_mode != HqMode::Roster {
-                        self.hq_mode = HqMode::Roster;
-                        true
-                    } else {
-                        false
-                    }
+                MouseEventKind::Down(MouseButton::Right) if self.hq_mode != HqMode::Roster => {
+                    self.hq_mode = HqMode::Roster;
+                    true
                 }
                 _ => false,
             },
@@ -686,7 +682,7 @@ impl App {
     fn handle_end_key(&mut self, key: KeyEvent) {
         match key.code {
             KeyCode::Esc | KeyCode::Char('q') => {
-                self.screen = Screen::MainMenu;
+                self.go_to_main_menu();
             }
             KeyCode::Char('r') => {
                 self.launch_current_battle();
@@ -728,7 +724,7 @@ impl App {
             self.screen = Screen::CampaignHQ;
             self.save_current_game();
         } else {
-            self.screen = Screen::MainMenu;
+            self.go_to_main_menu();
         }
     }
 
@@ -975,7 +971,7 @@ impl App {
         let Some(uid) = self.selected_unit_id.or_else(|| {
             self.game
                 .as_ref()
-                .and_then(|g| g.unit_at(self.cursor))
+                .and_then(|g| g.unit_at_layer(self.cursor, self.air_layer))
                 .filter(|u| u.side == Side::Player)
                 .map(|u| u.id)
         }) else {
@@ -994,7 +990,7 @@ impl App {
         let Some(uid) = self.selected_unit_id.or_else(|| {
             self.game
                 .as_ref()
-                .and_then(|g| g.unit_at(self.cursor))
+                .and_then(|g| g.unit_at_layer(self.cursor, self.air_layer))
                 .filter(|u| u.side == Side::Player)
                 .map(|u| u.id)
         }) else {
@@ -1029,7 +1025,7 @@ impl App {
         let Some(uid) = self.selected_unit_id.or_else(|| {
             self.game
                 .as_ref()
-                .and_then(|g| g.unit_at(self.cursor))
+                .and_then(|g| g.unit_at_layer(self.cursor, self.air_layer))
                 .filter(|u| u.side == Side::Player)
                 .map(|u| u.id)
         }) else {

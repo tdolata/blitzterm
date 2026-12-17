@@ -174,3 +174,13 @@
   - **Zasady walki i holowania:** załadowana jednostka (`embarked = true`) nie atakuje, ma `0` okopania i broni się słabszym pancerzem/statystykami transportu (śmiertelne zasadzki w ciężarówkach!). Piechota po wyładowaniu może jeszcze zaatakować, natomiast holowana artyleria/plot. po ruchu w transporcie nie strzela w tej samej turze.
   - **Paliwo pojazdów lądowych (`fuel > 0`):** czołgi i transporty zużywają paliwo w ruchu; przy `0` stają w miejscu (nie rozbijają się jak samoloty) i tankują klawiszem `[s]` (zależnie od zaopatrzenia 100%/50%/0%).
   - **2 nowe sprajty `28×16` (łącznie 38):** `TruckTransport` (ciężarówka z plandeką) oraz `HalftrackTransport` (transporter opancerzony / półgąsienicowy).
+
+## Code review (2026-12-18) — naprawione błędy
+- [x] **Przywracanie terminala przy panice:** `main.rs` instaluje panic hook (wyłącza raw mode, opuszcza alternate screen, wyłącza przechwytywanie myszy) — panika nie zostawia już zepsutej powłoki.
+- [x] **Walidacja kampanii przy wczytywaniu (`data::validate_scenario`):** nieznane `unit_type`/`transport` w jednostkach i posiłkach, nieznane cele `upgrades_to`, pusta mapa oraz cele/jednostki poza mapą dają czytelny błąd zamiast paniki `unit type must exist` w trakcie bitwy.
+- [x] **Uzupełnienia lotnictwa `[r]/[e]`:** tylko nad własnym Lotniskiem (lub przy Lotniskowcu dla pokładowych) — spójnie z `[s]`; opisane w Pomocy (`?`).
+- [x] **Ulepszenie do klasy bez transportu (bitwa i Sztab HQ):** usuwa `transport_id` (i `embarked`), a w bitwie ustawia paliwo na pojemność nowego typu.
+- [x] **Podgląd Przełamania (`can_overrun`):** wymaga tej samej siły ≥ 4 po ogniu wsparcia co rzeczywiste rozstrzygnięcie.
+- [x] **Zasadzka:** jednostka zatrzymuje się wyłącznie na heksie, który faktycznie mogła osiągnąć (brak „teleportacji” na nieprzejezdny teren).
+- [x] **Rozstawienie Armii Rdzeniowej:** slot ze scenariusza nieprzejezdny dla danej klasy (np. rzeka dla artylerii) → najbliższe poprawne pole; fortyfikacje wymagają tylko suchego lądu.
+- [x] **UI:** `[r]/[e]/[s]/[u]` bez zaznaczenia biorą jednostkę z aktywnej warstwy (`air_layer`); wyjście z ekranu końca bitwy odświeża podsumowanie zapisu w Menu Głównym.

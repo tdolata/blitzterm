@@ -399,7 +399,20 @@ impl GameState {
                     let mov = ut.map(|t| t.movement).unwrap_or(3);
                     let class = ut.map(|t| t.class).unwrap_or(UnitClass::Infantry);
 
-                    let pos = if i < player_slots.len() && !occupied.contains(&player_slots[i]) {
+                    // A slot designed for another class may be impassable for this core unit
+                    // (e.g. a river slot for an artillery piece) — fall back to the nearest valid hex.
+                    // (Immobile fortifications have no move cost anywhere; they just need dry land.)
+                    let can_stand = |t: TerrainType| {
+                        if class == UnitClass::Fortification {
+                            t != TerrainType::Water
+                        } else {
+                            t.move_cost(class).is_some()
+                        }
+                    };
+                    let slot_ok = i < player_slots.len()
+                        && !occupied.contains(&player_slots[i])
+                        && can_stand(terrain[player_slots[i].row as usize][player_slots[i].col as usize]);
+                    let pos = if slot_ok {
                         player_slots[i]
                     } else {
                         // Find nearest free passable hex to anchor
@@ -412,9 +425,7 @@ impl GameState {
                                     && (h.row as usize) < height
                             }) {
                                 if !occupied.contains(&h)
-                                    && terrain[h.row as usize][h.col as usize]
-                                        .move_cost(class)
-                                        .is_some()
+                                    && can_stand(terrain[h.row as usize][h.col as usize])
                                 {
                                     found = h;
                                     break 'search;

@@ -290,6 +290,8 @@ pub(super) fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("    lotnictwo, Obrona Plot. (✛) i wybrane okręty mogą aktywnie atakować samoloty!"),
                 Line::from("  • Paliwo (⛽): samoloty zużywają paliwo w locie (brak = rozbicie!). Samoloty naziemne"),
                 Line::from("    tankują na Lotnisku (A), a pokładowe [POKŁAD.] także nad/obok Lotniskowca [LOTNISK.]!"),
+                Line::from("  • Uzupełnienia siły samolotów [r]/[e] są możliwe wyłącznie w tych samych miejscach"),
+                Line::from("    (nad własnym Lotniskiem, a dla pokładowych także przy Lotniskowcu)."),
                 Line::from("  • Pojazdy lądowe i transporty z paliwem (⛽) stają w miejscu przy 0 (nie rozbijają się)"),
                 Line::from("    — uzupełnisz ich paliwo i amunicję klawiszem [s] (zależnie od zaopatrzenia)."),
                 Line::from(""),

@@ -320,9 +320,18 @@ impl App {
             self.status_message = Some(format!("Za mało prestiżu (wymagane: {}).", cost));
             return;
         }
+        let keeps_transport = self
+            .campaigns
+            .get(prog.campaign_idx)
+            .and_then(|c| c.unit_types.get(&target_id))
+            .map(|t| t.can_have_transport())
+            .unwrap_or(false);
         if let Some(cu) = prog.core_army.get_mut(self.hq_unit_idx) {
             prog.prestige -= cost;
             cu.type_id = target_id;
+            if !keeps_transport {
+                cu.transport_id = None;
+            }
             self.status_message = Some(format!(
                 "{} przezbrojono na {} (-{} prestiżu)!",
                 cu.name, target_name, cost

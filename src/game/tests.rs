@@ -2070,3 +2070,164 @@
         assert_eq!(redeployed_art.heroes, vec![HeroKind::Range, HeroKind::Attack, HeroKind::Movement]);
         assert_eq!(redeployed_art.movement_left, 4, "Movement Hero (+1) must increase initial movement_left from 3 to 4");
     }
+
+    /// Regression tests for code-review fixes: aircraft reinforcement only over a friendly airfield,
+    /// battlefield upgrade to a non-transportable class drops the organic transport and re-bases fuel,
+    /// and the Overrun preview requires the same >= 4 surviving strength as the real resolution.
+    #[test]
+    fn test_review_fixes_air_reinforce_upgrade_transport_and_overrun_preview() {
+        use crate::data::{
+            CampaignMeta, FactionInfo, LoadedCampaign, ObjectiveDef, ScenarioDef, SpriteKind,
+            UnitClass, UnitType, Weather,
+        };
+        use std::collections::HashMap;
+        use std::path::PathBuf;
+
+        let make_ut = |id: &str, faction: &str, class: UnitClass, mov: i32, fuel: i32, sprite: SpriteKind| UnitType {
+            id: id.to_string(),
+            name: id.to_string(),
+            short: id.chars().take(3).collect(),
+            faction: faction.to_string(),
+            class,
+            cost: 100,
+            soft_attack: 10,
+            hard_attack: 8,
+            air_attack: 0,
+            defense: 6,
+            close_defense: 6,
+            air_defense: None,
+            initiative: 5,
+            movement: mov,
+            range: 1,
+            spotting: 3,
+            ammo: 6,
+            fuel,
+            is_hard_target: class == UnitClass::Armor,
+            can_capture: true,
+            aura_bonus: 0,
+            is_carrier: false,
+            carrier_capable: false,
+            is_engineer: false,
+            available_from_year: None,
+            sprite: Some(sprite),
+            upgrades_to: if id == "p_inf" { vec!["p_tank".to_string()] } else { Vec::new() },
+            description: String::new(),
+        };
+        let unit_list = vec![
+            make_ut("p_inf", "p", UnitClass::Infantry, 3, 0, SpriteKind::LineInfantry),
+            make_ut("p_tank", "p", UnitClass::Armor, 4, 20, SpriteKind::Tank),
+            make_ut("p_truck", "p", UnitClass::Transport, 6, 10, SpriteKind::TruckTransport),
+            make_ut("p_fighter", "p", UnitClass::AirFighter, 6, 30, SpriteKind::FighterPlane),
+            make_ut("e_inf", "e", UnitClass::Infantry, 3, 0, SpriteKind::LineInfantry),
+        ];
+        let unit_types: HashMap<String, UnitType> =
+            unit_list.iter().map(|u| (u.id.clone(), u.clone())).collect();
+        let faction = |id: &str| FactionInfo {
+            id: id.to_string(),
+            name: id.to_string(),
+            short: id.to_string(),
+            color: "blue".to_string(),
+        };
+        let scenario = ScenarioDef {
+            id: "review".to_string(),
+            name: "Review".to_string(),
+            date: "1941".to_string(),
+            location: "Test".to_string(),
+            briefing: String::new(),
+            historical_note: String::new(),
+            max_turns: 10,
+            major_victory_turns: 6,
+            player_prestige: 2000,
+            enemy_prestige: 0,
+            prestige_per_turn: 0,
+            weather: Weather::Clear,
+            weather_changes: false,
+            weather_events: Vec::new(),
+            next_on_major: None,
+            next_on_minor: None,
+            theme: None,
+            deploy_core_army: true,
+            map: vec!["A.......".to_string(), "........".to_string(), "........".to_string()],
+            objectives: vec![ObjectiveDef {
+                col: 3,
+                row: 1,
+                name: "HQ".to_string(),
+                owner: "p".to_string(),
+                is_victory_hex: false,
+                is_deploy_hex: true,
+                prestige_bonus: 0,
+            }],
+            units: Vec::new(),
+            reinforcements: Vec::new(),
+        };
+        let camp = LoadedCampaign {
+            dir: PathBuf::from("."),
+            meta: CampaignMeta {
+                id: "review".to_string(),
+                name: "Review".to_string(),
+                era: String::new(),
+                years: "1941".to_string(),
+                description: String::new(),
+                theme: crate::data::CampaignTheme::Land,
+                player_faction: faction("p"),
+                enemy_faction: faction("e"),
+                scenarios: vec!["review".to_string()],
+            },
+            unit_types,
+            unit_list,
+            scenarios: vec![scenario],
+        };
+        let mut gs = GameState::new_with_core(camp, 0, None, Some(2000));
+        gs.fow_enabled = false;
+
+        let push_u = |gs: &mut GameState, type_id: &str, side: Side, pos: Hex, strength: i32, tr: Option<&str>| -> u32 {
+            let id = gs.next_unit_id;
+            gs.next_unit_id += 1;
+            let ut = gs.unit_type(type_id).clone();
+            gs.units.push(Unit {
+                id,
+                type_id: type_id.to_string(),
+                side,
+                name: type_id.to_string(),
+                pos,
+                strength,
+                ammo: ut.ammo,
+                experience: 0,
+                entrenchment: 0,
+                has_moved: false,
+                has_attacked: false,
+                suppressed: 0,
+                is_core: side == Side::Player,
+                movement_left: ut.movement,
+                fuel: 5,
+                transport_id: tr.map(|s| s.to_string()),
+                embarked: false,
+                heroes: Vec::new(),
+                has_overrun: false,
+            });
+            id
+        };
+
+        // 1. Aircraft cannot be reinforced in mid-air, but can over a friendly (uncontested) airfield.
+        let fighter_away = push_u(&mut gs, "p_fighter", Side::Player, Hex::new(6, 2), 5, None);
+        assert!(gs.reinforce_unit(fighter_away, false).is_err());
+        let fighter_home = push_u(&mut gs, "p_fighter", Side::Player, Hex::new(0, 0), 5, None);
+        assert!(gs.reinforce_unit(fighter_home, false).is_ok());
+        assert_eq!(gs.unit_by_id(fighter_home).unwrap().strength, 10);
+
+        // 2. Upgrading truck-borne infantry into armor drops the trucks and re-bases fuel to the tank's tank.
+        let inf = push_u(&mut gs, "p_inf", Side::Player, Hex::new(3, 2), 10, Some("p_truck"));
+        gs.upgrade_unit(inf, "p_tank").expect("upgrade next to own deploy hex");
+        let u = gs.unit_by_id(inf).unwrap();
+        assert_eq!(u.type_id, "p_tank");
+        assert_eq!(u.transport_id, None);
+        assert!(!u.embarked);
+        assert_eq!(u.fuel, 20);
+
+        // 3. Overrun preview must not be offered to a tank that would be left with < 4 strength steps.
+        let weak_tank = push_u(&mut gs, "p_tank", Side::Player, Hex::new(5, 0), 3, None);
+        let victim = push_u(&mut gs, "e_inf", Side::Enemy, Hex::new(6, 0), 1, None);
+        let preview = gs.preview_combat(weak_tank, victim).expect("adjacent attack");
+        assert!(preview.expected_defender_loss >= 1);
+        assert!(!preview.can_overrun, "preview must match resolve_combat's >= 4 strength requirement");
+    }

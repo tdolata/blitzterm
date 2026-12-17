@@ -573,13 +573,7 @@ impl TerrainType {
             TerrainType::Road | TerrainType::Bridge | TerrainType::Airfield => Some(1),
             TerrainType::Clear => Some(1),
             TerrainType::Town | TerrainType::City | TerrainType::Fort => Some(1),
-            TerrainType::Hill => {
-                if class == UnitClass::Artillery || class == UnitClass::AntiAir {
-                    Some(2)
-                } else {
-                    Some(2)
-                }
-            }
+            TerrainType::Hill => Some(2),
             TerrainType::Forest => {
                 if class == UnitClass::Skirmisher {
                     Some(1)
@@ -753,9 +747,8 @@ impl Weather {
                 if matches!(
                     class,
                     UnitClass::Artillery | UnitClass::Armor | UnitClass::Cavalry | UnitClass::Transport
-                ) {
-                    1
-                } else if terrain == TerrainType::Swamp {
+                ) || terrain == TerrainType::Swamp
+                {
                     1
                 } else {
                     0
@@ -1002,6 +995,50 @@ pub fn load_all_campaigns(root: &Path) -> Result<Vec<LoadedCampaign>> {
     Ok(campaigns)
 }
 
+/// Rejects scenarios that reference unknown unit/transport types, which would otherwise
+/// panic deep inside the engine (`GameState::unit_type`) in the middle of a battle.
+fn validate_scenario(sc: &ScenarioDef, unit_types: &HashMap<String, UnitType>) -> Result<()> {
+    if sc.map.is_empty() {
+        anyhow::bail!("scenariusz '{}' ma pustą mapę", sc.id);
+    }
+    let check = |kind: &str, id: &str| -> Result<()> {
+        if unit_types.contains_key(id) {
+            Ok(())
+        } else {
+            anyhow::bail!("scenariusz '{}': nieznany typ {} '{}'", sc.id, kind, id)
+        }
+    };
+    let height = sc.map.len() as i32;
+    let width = sc.map.iter().map(|r| r.chars().count()).max().unwrap_or(0) as i32;
+    let in_map = |what: &str, col: i32, row: i32| -> Result<()> {
+        if col >= 0 && row >= 0 && col < width && row < height {
+            Ok(())
+        } else {
+            anyhow::bail!(
+                "scenariusz '{}': {} poza mapą ({}, {}) — mapa ma {}×{}",
+                sc.id, what, col, row, width, height
+            )
+        }
+    };
+    for o in &sc.objectives {
+        in_map(&format!("cel '{}'", o.name), o.col, o.row)?;
+    }
+    for u in &sc.units {
+        in_map(&format!("jednostka '{}'", u.unit_type), u.col, u.row)?;
+        check("jednostki", &u.unit_type)?;
+        if let Some(tr) = &u.transport {
+            check("transportu", tr)?;
+        }
+    }
+    for r in &sc.reinforcements {
+        check("jednostki (posiłki)", &r.unit_type)?;
+        if let Some(tr) = &r.transport {
+            check("transportu (posiłki)", tr)?;
+        }
+    }
+    Ok(())
+}
+
 pub fn load_campaign(dir: &Path) -> Result<LoadedCampaign> {
     let meta_str = fs::read_to_string(dir.join("campaign.toml"))
         .with_context(|| format!("Błąd odczytu campaign.toml w {}", dir.display()))?;
@@ -1025,7 +1062,22 @@ pub fn load_campaign(dir: &Path) -> Result<LoadedCampaign> {
             .with_context(|| format!("Błąd odczytu scenariusza {}", sc_path.display()))?;
         let sc: ScenarioDef = toml::from_str(&sc_str)
             .with_context(|| format!("Błąd parsowania scenariusza {}", sc_path.display()))?;
+        validate_scenario(&sc, &unit_types)
+            .with_context(|| format!("Błędny scenariusz {}", sc_path.display()))?;
         scenarios.push(sc);
+    }
+
+    for u in &units_file.units {
+        for target in &u.upgrades_to {
+            if !unit_types.contains_key(target) {
+                anyhow::bail!(
+                    "units.toml w {}: jednostka '{}' ma nieznany cel ulepszenia '{}'",
+                    dir.display(),
+                    u.id,
+                    target
+                );
+            }
+        }
     }
 
     Ok(LoadedCampaign {

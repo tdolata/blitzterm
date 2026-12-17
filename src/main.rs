@@ -82,6 +82,15 @@ fn main() -> Result<()> {
     // Query terminal graphics capabilities BEFORE entering alternate screen
     let mut gfx = GfxRenderer::init(gfx_arg);
 
+    // Restore the terminal before printing a panic message, otherwise a panic leaves the
+    // user's shell stuck in raw mode / alternate screen with mouse capture enabled.
+    let default_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let _ = disable_raw_mode();
+        let _ = execute!(io::stdout(), LeaveAlternateScreen, DisableMouseCapture);
+        default_hook(info);
+    }));
+
     enable_raw_mode()?;
     let mut stdout = io::stdout();
     execute!(stdout, EnterAlternateScreen, EnableMouseCapture)?;

@@ -350,13 +350,18 @@ impl GameState {
             if let Some(unit) = self.unit_by_id(unit_id).cloned() {
                 if enemy.side != unit.side {
                     self.last_move = None;
-                    // Find an adjacent empty hex along the line from unit.pos to dest
+                    // Stop on the last hex along the line from unit.pos to dest that the unit could
+                    // actually have reached (never teleport onto impassable terrain or past blockers).
                     let line = unit.pos.line_to(dest);
                     let stop_hex = line
                         .iter()
                         .rev()
                         .skip(1)
-                        .find(|&&h| h == unit.pos || self.unit_at_exact_layer(h, is_air).is_none())
+                        .find(|&&h| {
+                            h == unit.pos
+                                || ((normal_map.contains_key(&h) || tr_only_map.contains_key(&h))
+                                    && self.unit_at_exact_layer(h, is_air).is_none())
+                        })
                         .copied()
                         .unwrap_or(unit.pos);
 

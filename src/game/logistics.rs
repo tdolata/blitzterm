@@ -23,7 +23,7 @@ impl GameState {
     }
 
     pub fn reinforce_unit(&mut self, unit_id: u32, elite: bool) -> Result<(), String> {
-        let (side, has_acted, max_ammo, max_fuel, cur_str, name) = {
+        let (side, has_acted, max_ammo, max_fuel, cur_str, name, is_air, can_air_sup) = {
             let u = self.unit_by_id(unit_id).ok_or("Brak jednostki")?;
             let ut = self.unit_type(&u.type_id);
             (
@@ -33,10 +33,20 @@ impl GameState {
                 self.unit_max_fuel(u),
                 u.strength,
                 u.name.clone(),
+                ut.is_air(),
+                self.can_air_resupply(u),
             )
         };
         if has_acted {
             return Err("Jednostka już działała w tej turze.".to_string());
+        }
+        // Aircraft can only be rebuilt over a friendly Airfield (or Carrier, if carrier-capable),
+        // exactly like ammo/fuel resupply — not in mid-air over enemy territory.
+        if is_air && !can_air_sup {
+            return Err(
+                "Samolot można uzupełnić wyłącznie nad własnym Lotniskiem (lub Lotniskowcem, jeśli pokładowy)!"
+                    .to_string(),
+            );
         }
         let supply = self.supply_level(unit_id);
         if supply == 0 {
@@ -498,11 +508,22 @@ impl GameState {
         }
 
         self.player_prestige -= cost;
+        let keeps_transport = to.can_have_transport();
         if let Some(u) = self.unit_by_id_mut(unit_id) {
             u.type_id = to.id.clone();
             u.ammo = to.ammo;
             u.has_moved = true;
             u.has_attacked = true;
+            // A class that cannot use organic transport (e.g. infantry -> armor) loses its trucks.
+            if !keeps_transport {
+                u.transport_id = None;
+                u.embarked = false;
+            }
+        }
+        // Re-base fuel on the new type's capacity (otherwise fuel from the old type leaks over).
+        let new_max_fuel = self.unit_by_id(unit_id).map(|u| self.unit_max_fuel(u)).unwrap_or(0);
+        if let Some(u) = self.unit_by_id_mut(unit_id) {
+            u.fuel = new_max_fuel;
         }
         self.push_log(format!(
             "{} ulepszono do {} (-{} prestiżu)!",
