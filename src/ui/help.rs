@@ -173,6 +173,12 @@ const CAMPAIGN: &[It] = &[
     B("Rozwój techniki:", "w długich kampaniach nowocześniejszy sprzęt odblokowuje się wraz z upływem lat."),
     B("Bitwy bez rdzenia:", "gdy bitwa toczy się innymi siłami, armia rdzeniowa odpoczywa i wraca w pełnym składzie, z całym prestiżem."),
     B("Zapis:", "*F5* lub *Shift+S* zapisuje bitwę albo Sztab; *F9* lub *Shift+L* wczytuje."),
+    H("Przeciwnik"),
+    P("Rodzaj przeciwnika wybierasz w Menu Głównym klawiszem *a* (wybór jest zapamiętywany) albo przy starcie: --ai=prosty, taktyczny lub llm. Odprawa i baner tury przeciwnika pokazują, kto dowodzi."),
+    B("Prosty:", "każdy oddział działa sam i zachłannie; dobry na początek."),
+    B("Taktyczny (domyślny):", "planuje całą turę: artyleria strzela przed szturmem, ogień skupia się na osłabionych oddziałach, ruch uwzględnia zagrożenie, cele zwycięstwa mają obsadę, a wyczerpane oddziały wycofują się i uzupełniają. Obrońca trzyma cele, atakujący spieszy się, gdy kończą się tury."),
+    B("Dowódca LLM:", "co turę model Claude ocenia sytuację i wydaje rozkazy, a AI taktyczne je wykonuje, więc ruchy zawsze są zgodne z zasadami. Wymaga dostępu do API Claude (logowanie *ant auth login* albo zmienna ANTHROPIC_API_KEY) i nalicza opłaty za użycie API. Podczas namysłu baner pokazuje upływający czas; gdy model nie odpowie lub nie ma połączenia, turę rozgrywa AI taktyczne, a dziennik podaje przyczynę. Model wybierasz przełącznikiem --ai-model, głębokość namysłu --ai-effort."),
+    N("Komputerowy przeciwnik zna położenie wszystkich oddziałów gracza (nie obowiązuje go mgła wojny)."),
 ];
 
 const TACTICS: &[It] = &[

@@ -47,6 +47,9 @@ fn main() -> Result<()> {
     let mut window_arg: Option<String> = None;
     let mut campaign_arg: Option<String> = None;
     let mut battle_arg: Option<usize> = None;
+    let mut ai_arg: Option<ai::AiKind> = None;
+    let mut ai_model: Option<String> = None;
+    let mut ai_effort: Option<String> = None;
 
     for arg in std::env::args().skip(1) {
         match arg.as_str() {
@@ -62,6 +65,25 @@ fn main() -> Result<()> {
             }
             "--text" | "--ascii" => gfx_arg = GraphicsArg::ForceText,
             "--debug" => debug = true,
+            a if a.starts_with("--ai=") || a.starts_with("--przeciwnik=") => {
+                let v = a.split_once('=').map(|(_, v)| v).unwrap_or("");
+                match ai::AiKind::from_id(v) {
+                    Some(k) => ai_arg = Some(k),
+                    None => {
+                        eprintln!("Nieznany przeciwnik „{}”. Dostępne: prosty, taktyczny, llm.", v);
+                        std::process::exit(1);
+                    }
+                }
+            }
+            a if a.starts_with("--ai-model=") => ai_model = a.split_once('=').map(|(_, v)| v.to_string()),
+            a if a.starts_with("--ai-effort=") => {
+                let v = a.split_once('=').map(|(_, v)| v).unwrap_or("");
+                if !["low", "medium", "high"].contains(&v) {
+                    eprintln!("--ai-effort przyjmuje low, medium albo high.");
+                    std::process::exit(1);
+                }
+                ai_effort = Some(v.to_string());
+            }
             // Without a name (`--okno` or `--okno=`) the preview opens the Main Menu.
             "--okno" | "--window" => window_arg = Some("menu".to_string()),
             a if a.starts_with("--okno=") || a.starts_with("--window=") => {
@@ -105,6 +127,10 @@ fn main() -> Result<()> {
                 println!("      --text, --ascii    Wymuś tryb tekstowy UTF-8");
                 println!("      --zestaw=NAZWA     Zestaw żetonów i terenu w trybie graficznym: sztabowy, bajkowy, realistyczny");
                 println!("                         (zapamiętywany; w grze przełącza go klawisz v)");
+                println!("      --ai=RODZAJ        Przeciwnik: prosty, taktyczny (domyślny) albo llm (Claude wydaje rozkazy);");
+                println!("                         zapamiętywany, w menu zmienia go klawisz a");
+                println!("      --ai-model=ID      Model Claude dla przeciwnika llm (domyślnie {})", ai::llm::DEFAULT_MODEL);
+                println!("      --ai-effort=POZIOM Namysł modelu: low, medium (domyślnie), high");
                 println!("      --debug            Tryb debugowania; razem z --okno otwiera od razu wskazane okno");
                 println!("      --okno[=NAZWA]     (z --debug lub -d) okno do podglądu z przykładowymi danymi (bez nazwy: menu);");
                 println!("                         F12 przechodzi do następnego okna. --okno=lista wypisuje wszystkie okna");
@@ -172,6 +198,15 @@ fn main() -> Result<()> {
         let mut app = App::new(campaigns, dev_mode, gfx.pixel_mode, gfx.font_size(), gfx.protocol_label);
         if let Some(t) = tileset_arg {
             app.set_tileset(t);
+        }
+        if let Some(k) = ai_arg {
+            app.set_ai_kind(k);
+        }
+        if let Some(m) = ai_model {
+            app.llm_cfg.model = m;
+        }
+        if let Some(e) = ai_effort {
+            app.llm_cfg.effort = e;
         }
         if let Some(window) = debug_window {
             let idx = match &campaign_arg {

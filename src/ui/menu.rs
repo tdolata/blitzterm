@@ -414,6 +414,7 @@ pub(super) fn draw_main_menu(frame: &mut Frame, app: &mut App, gfx: &mut GfxRend
             ("←→ / 1–9", "scenariusz (tryb deweloperski)"),
             ("Enter", "start"),
             ("w", "wczytaj"),
+            ("a", "przeciwnik"),
             ("Ctrl+Q", "wyjście"),
             ("?", "pomoc"),
         ]
@@ -422,6 +423,7 @@ pub(super) fn draw_main_menu(frame: &mut Frame, app: &mut App, gfx: &mut GfxRend
             ("↑↓", "kampania"),
             ("Enter", "nowa kampania"),
             ("w", "wczytaj zapis"),
+            ("a", "przeciwnik"),
             ("Ctrl+Q", "wyjście"),
             ("?", "pomoc"),
         ]
@@ -1538,6 +1540,7 @@ pub(super) fn draw_briefing(frame: &mut Frame, app: &App, gfx: &mut GfxRenderer)
             Span::styled(" wroga", st(pal::FADED)),
         ]));
     }
+    side_lines.push(cond("Wróg", vec![Span::styled(format!("dowodzi AI {}", app.ai_kind.label()), st(pal::PAPER))]));
     side_lines.push(cond("Prestiż", vec![
         Span::styled(prestige.to_string(), bold(pal::BRASS)),
         Span::styled(format!(", +{} na turę", sc.prestige_per_turn), st(pal::FADED)),

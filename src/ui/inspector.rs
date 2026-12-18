@@ -111,7 +111,7 @@ fn battle_ledger_with(app: &App, g: &GameState, gap: usize, with_index: bool, wi
     let label = |s: &str| Span::styled(format!("{}{} ", " ".repeat(gap), s), st(pal::FADED));
     if let Some(banner) = &app.ai_banner {
         return Line::from(vec![
-            Span::styled(" Tura przeciwnika ", bold(pal::RED)),
+            Span::styled(format!(" Tura przeciwnika ({}) ", app.ai_kind.label()), bold(pal::RED)),
             Span::styled(format!("  {}", banner), st(pal::PAPER)),
         ]);
     }

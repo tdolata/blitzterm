@@ -1,36 +1,30 @@
+//! The original AI, kept as the "prosty" (simple) opponent and as the baseline the tactical AI is
+//! measured against: every unit acts on its own, greedily, in a fixed order.
+
+use super::{opponent, sorted_hexes, AiStepResult};
 use crate::game::{GameState, ScenarioOutcome, Side};
 use crate::hex::Hex;
 use std::collections::VecDeque;
 
-#[derive(Debug, Clone)]
-pub enum AiStepResult {
-    Action {
-        actor_hex: Hex,
-        target_hex: Option<Hex>,
-        is_attack: bool,
-        visible: bool,
-        banner: String,
-    },
-    Done,
-}
-
-/// Drives the Enemy AI turn one tactical action at a time so the UI can animate it.
-pub struct AiTurnRunner {
+/// One turn of the simple AI for `side`, one action at a time so the UI can animate it.
+pub struct BasicTurn {
+    side: Side,
     recruited: bool,
     queue: VecDeque<u32>,
     /// Optional follow-up attack for a unit that just moved into attack position.
     pending_attack: Option<(u32, u32)>,
 }
 
-impl AiTurnRunner {
-    pub fn new(game: &GameState) -> Self {
+impl BasicTurn {
+    pub fn new(game: &GameState, side: Side) -> Self {
         let queue: VecDeque<u32> = game
             .units
             .iter()
-            .filter(|u| u.side == Side::Enemy && u.strength > 0)
+            .filter(|u| u.side == side && u.strength > 0)
             .map(|u| u.id)
             .collect();
         Self {
+            side,
             recruited: false,
             queue,
             pending_attack: None,
@@ -39,6 +33,7 @@ impl AiTurnRunner {
 
     /// Advances the AI by one visible or logical action.
     pub fn step(&mut self, game: &mut GameState) -> AiStepResult {
+        let (own, foe) = (self.side, opponent(self.side));
         if game.outcome != ScenarioOutcome::Ongoing {
             return AiStepResult::Done;
         }
@@ -46,7 +41,7 @@ impl AiTurnRunner {
         // 1. Recruitment step at start of AI turn
         if !self.recruited {
             self.recruited = true;
-            if let Some((hex, name)) = ai_recruit(game) {
+            if let Some((hex, name)) = ai_recruit(game, own) {
                 let visible = game.is_visible_to_player(hex);
                 return AiStepResult::Action {
                     actor_hex: hex,
@@ -118,7 +113,7 @@ impl AiTurnRunner {
                 let near_player = game
                     .units
                     .iter()
-                    .any(|p| p.side == Side::Player && p.strength > 0 && p.pos.distance(unit.pos) <= 2);
+                    .any(|p| p.side == foe && p.strength > 0 && p.pos.distance(unit.pos) <= 2);
                 if near_player {
                     let _ = game.toggle_embark(uid);
                 }
@@ -174,9 +169,9 @@ impl AiTurnRunner {
                 && !game.can_air_resupply(&unit)
             {
                 let refuel_hex = sorted_hexes(&reachable).into_iter().find(|&h| {
-                    game.is_friendly_airfield(h, Side::Enemy)
+                    game.is_friendly_airfield(h, own)
                         || (ut_info.carrier_capable
-                            && game.is_friendly_carrier_nearby(h, Side::Enemy))
+                            && game.is_friendly_carrier_nearby(h, own))
                 });
                 if let Some(dest) = refuel_hex {
                     let from_pos = unit.pos;
@@ -203,7 +198,7 @@ impl AiTurnRunner {
                 if let Some(cap_hex) = sorted_hexes(&reachable).into_iter().find(|&h| {
                     game.objectives
                         .get(&h)
-                        .map(|o| o.owner != Some(Side::Enemy))
+                        .map(|o| o.owner != Some(own))
                         .unwrap_or(false)
                 }) {
                     let from_pos = unit.pos;
@@ -234,7 +229,7 @@ impl AiTurnRunner {
             let player_units: Vec<(u32, Hex)> = game
                 .units
                 .iter()
-                .filter(|u| u.side == Side::Player && u.strength > 0)
+                .filter(|u| u.side == foe && u.strength > 0)
                 .map(|u| (u.id, u.pos))
                 .collect();
 
@@ -279,7 +274,7 @@ impl AiTurnRunner {
             }
 
             // Advance toward nearest objective or threat
-            if let Some(goal_hex) = find_ai_goal(game, unit.pos) {
+            if let Some(goal_hex) = find_ai_goal(game, unit.pos, foe) {
                 let cur_dist = unit.pos.distance(goal_hex);
                 let best_hex = sorted_hexes(&reachable)
                     .into_iter()
@@ -291,7 +286,7 @@ impl AiTurnRunner {
                             // Dismount immediately if an embarked AI unit ended close to player forces
                             if game.unit_by_id(uid).map(|u| u.embarked).unwrap_or(false) {
                                 let near_player = game.units.iter().any(|p| {
-                                    p.side == Side::Player && p.strength > 0 && p.pos.distance(dest) <= 2
+                                    p.side == foe && p.strength > 0 && p.pos.distance(dest) <= 2
                                 });
                                 if near_player {
                                     let _ = game.toggle_embark(uid);
@@ -316,14 +311,6 @@ impl AiTurnRunner {
     }
 }
 
-/// Executes the entire Enemy AI turn synchronously (used by tests and instant skip).
-#[allow(dead_code)]
-pub fn run_enemy_turn(game: &mut GameState) {
-    let mut runner = AiTurnRunner::new(game);
-    while !matches!(runner.step(game), AiStepResult::Done) {}
-    game.end_enemy_turn();
-}
-
 fn best_attack_from_current(game: &GameState, uid: u32) -> Option<(u32, i32)> {
     let targets = game.attackable_targets(uid);
     let mut best: Option<(u32, i32)> = None;
@@ -344,11 +331,11 @@ fn best_attack_from_current(game: &GameState, uid: u32) -> Option<(u32, i32)> {
     best
 }
 
-fn find_ai_goal(game: &GameState, from: Hex) -> Option<Hex> {
+fn find_ai_goal(game: &GameState, from: Hex, foe: Side) -> Option<Hex> {
     let mut targets: Vec<Hex> = game
         .objectives
         .values()
-        .filter(|o| o.is_victory_hex && o.owner == Some(Side::Player))
+        .filter(|o| o.is_victory_hex && o.owner == Some(foe))
         .map(|o| o.pos)
         .collect();
 
@@ -356,7 +343,7 @@ fn find_ai_goal(game: &GameState, from: Hex) -> Option<Hex> {
         targets = game
             .units
             .iter()
-            .filter(|u| u.side == Side::Player && u.strength > 0)
+            .filter(|u| u.side == foe && u.strength > 0)
             .map(|u| u.pos)
             .collect();
     }
@@ -365,21 +352,13 @@ fn find_ai_goal(game: &GameState, from: Hex) -> Option<Hex> {
     targets.into_iter().min_by_key(|&h| (from.distance(h), h.row, h.col))
 }
 
-/// Reachable hexes in map order: the AI's choices must not depend on hash-map iteration order,
-/// otherwise a loaded game (or the same game replayed) would go differently.
-fn sorted_hexes<V>(reachable: &std::collections::HashMap<Hex, V>) -> Vec<Hex> {
-    let mut hexes: Vec<Hex> = reachable.keys().copied().collect();
-    hexes.sort_by_key(|h| (h.row, h.col));
-    hexes
-}
-
-fn ai_recruit(game: &mut GameState) -> Option<(Hex, String)> {
-    let deploy_hexes = game.available_deploy_hexes(Side::Enemy);
+fn ai_recruit(game: &mut GameState, side: Side) -> Option<(Hex, String)> {
+    let deploy_hexes = game.available_deploy_hexes(side);
     if deploy_hexes.is_empty() {
         return None;
     }
     let affordable: Vec<(String, String, i32)> = game
-        .purchasable_units(Side::Enemy)
+        .purchasable_units(side)
         .into_iter()
         .filter(|ut| ut.cost <= game.enemy_prestige)
         .map(|ut| (ut.id.clone(), ut.name.clone(), ut.cost))
@@ -387,7 +366,7 @@ fn ai_recruit(game: &mut GameState) -> Option<(Hex, String)> {
 
     if let Some((type_id, name, _)) = affordable.into_iter().max_by_key(|(_, _, cost)| *cost) {
         let hex = deploy_hexes[0];
-        if game.purchase_unit(Side::Enemy, &type_id, hex).is_ok() {
+        if game.purchase_unit(side, &type_id, hex).is_ok() {
             return Some((hex, name));
         }
     }

@@ -7,7 +7,8 @@ mod save_tests;
 pub use debug::DebugWindow;
 use debug::DebugPreview;
 
-use crate::ai::{AiStepResult, AiTurnRunner};
+use crate::ai::llm::LlmConfig;
+use crate::ai::{AiKind, AiStepResult, AiTurnRunner};
 use crate::data::LoadedCampaign;
 use crate::game::{overstrength_step_cost, upgrade_cost, CoreUnit, GameState, ScenarioOutcome, Side};
 use crate::gfx::{
@@ -152,6 +153,12 @@ pub struct App {
     pub ai_highlight_target: Option<Hex>,
     pub ai_highlight_is_attack: bool,
     pub ai_banner: Option<String>,
+    /// The player asked to skip the enemy's animation: play its remaining actions at once.
+    ai_skip: bool,
+    /// Which AI commands the enemy.
+    pub ai_kind: AiKind,
+    /// How to reach the language model (for `AiKind::Llm`).
+    pub llm_cfg: LlmConfig,
 }
 
 impl App {
@@ -218,6 +225,12 @@ impl App {
             ai_highlight_target: None,
             ai_highlight_is_attack: false,
             ai_banner: None,
+            ai_skip: false,
+            ai_kind: crate::settings::Settings::load()
+                .ai
+                .and_then(|id| AiKind::from_id(&id))
+                .unwrap_or_default(),
+            llm_cfg: LlmConfig::default(),
         }
     }
 
@@ -264,6 +277,23 @@ impl App {
         }
     }
 
+    /// Chooses the computer opponent and remembers it for the next run.
+    pub fn set_ai_kind(&mut self, kind: AiKind) {
+        self.ai_kind = kind;
+        let mut s = crate::settings::Settings::load();
+        s.ai = Some(kind.id().to_string());
+        if let Err(e) = s.save() {
+            self.status_message = Some(format!("Nie udało się zapisać ustawień: {}", e));
+        }
+    }
+
+    /// Main Menu `a`: the next kind of computer opponent.
+    pub fn cycle_ai_kind(&mut self) {
+        let i = AiKind::ALL.iter().position(|k| *k == self.ai_kind).unwrap_or(0);
+        self.set_ai_kind(AiKind::ALL[(i + 1) % AiKind::ALL.len()]);
+        self.status_message = Some(format!("Przeciwnik: {}. {}", self.ai_kind.label(), self.ai_kind.describe()));
+    }
+
     pub fn gfx_zoom(&self) -> f32 {
         ZOOM_LEVELS[self.gfx_zoom_idx.min(ZOOM_LEVELS.len() - 1)]
     }
@@ -274,6 +304,7 @@ impl App {
 
     fn clear_ai_animation(&mut self) {
         self.ai_runner = None;
+        self.ai_skip = false;
         self.ai_next_step_at = None;
         self.ai_highlight_actor = None;
         self.ai_highlight_target = None;
@@ -281,7 +312,9 @@ impl App {
         self.ai_banner = None;
     }
 
-    /// Advances animated AI turn when its timer fires. Returns true if state changed and needs redraw.
+    /// Advances the animated enemy turn when its timer fires. Returns true if state changed and
+    /// needs a redraw. While the AI is thinking (a language model has not answered yet) the banner
+    /// says so and the runner is polled again shortly.
     pub fn tick(&mut self) -> bool {
         if self.ai_runner.is_none() {
             return false;
@@ -291,55 +324,48 @@ impl App {
                 return false;
             }
         }
-
         let Some(mut runner) = self.ai_runner.take() else {
             return false;
         };
-
-        if let Some(g) = self.game.as_mut() {
-            // Skip invisible Fog-of-War actions immediately; animate every visible enemy action
-            loop {
-                match runner.step(g) {
-                    AiStepResult::Action {
-                        actor_hex,
-                        target_hex,
-                        is_attack,
-                        visible,
-                        banner,
-                    } => {
-                        if visible {
-                            self.ai_highlight_actor = Some(actor_hex);
-                            self.ai_highlight_target = target_hex;
-                            self.ai_highlight_is_attack = is_attack;
-                            self.ai_banner = Some(banner);
-                            self.cursor = actor_hex;
-                            let delay_ms = if is_attack { 2320 } else { 1440 };
-                            self.ai_next_step_at =
-                                Some(Instant::now() + Duration::from_millis(delay_ms));
-                            self.ai_runner = Some(runner);
-                            return true;
-                        }
-                    }
-                    AiStepResult::Done => {
-                        g.end_enemy_turn();
-                        break;
+        let Some(g) = self.game.as_mut() else {
+            return false;
+        };
+        // Skip invisible fog-of-war actions immediately; animate every visible one (unless skipping).
+        loop {
+            match runner.step(g) {
+                AiStepResult::Action { actor_hex, target_hex, is_attack, visible, banner } => {
+                    if visible && !self.ai_skip {
+                        self.ai_highlight_actor = Some(actor_hex);
+                        self.ai_highlight_target = target_hex;
+                        self.ai_highlight_is_attack = is_attack;
+                        self.ai_banner = Some(banner);
+                        self.cursor = actor_hex;
+                        let delay_ms = if is_attack { 2320 } else { 1440 };
+                        self.ai_next_step_at = Some(Instant::now() + Duration::from_millis(delay_ms));
+                        self.ai_runner = Some(runner);
+                        return true;
                     }
                 }
+                AiStepResult::Waiting { banner } => {
+                    let changed = self.ai_banner.as_deref() != Some(banner.as_str());
+                    self.ai_banner = Some(banner);
+                    self.ai_next_step_at = Some(Instant::now() + Duration::from_millis(150));
+                    self.ai_runner = Some(runner);
+                    return changed;
+                }
+                AiStepResult::Done => break,
             }
         }
-
-        self.clear_ai_animation();
-        if let Some(g) = &self.game {
-            if g.outcome != ScenarioOutcome::Ongoing {
-                self.screen = Screen::ScenarioEnd;
-            }
-        }
+        self.finish_enemy_turn(runner);
         true
     }
 
-    fn skip_ai_animation(&mut self) {
-        if let (Some(mut runner), Some(g)) = (self.ai_runner.take(), self.game.as_mut()) {
-            while !matches!(runner.step(g), AiStepResult::Done) {}
+    /// Ends the enemy's turn once its AI is done: its notes go to the battle log.
+    fn finish_enemy_turn(&mut self, mut runner: AiTurnRunner) {
+        if let Some(g) = self.game.as_mut() {
+            for note in runner.take_notes() {
+                g.push_log(note);
+            }
             g.end_enemy_turn();
         }
         self.clear_ai_animation();
@@ -348,6 +374,16 @@ impl App {
                 self.screen = Screen::ScenarioEnd;
             }
         }
+    }
+
+    /// Space / click during the enemy's turn: play the rest without animation. If the AI is still
+    /// thinking, the rest is played as soon as it answers.
+    fn skip_ai_animation(&mut self) {
+        self.ai_skip = true;
+        self.ai_next_step_at = None;
+        self.ai_highlight_actor = None;
+        self.ai_highlight_target = None;
+        self.tick();
     }
 
     pub fn refresh_save_summary(&mut self) {
@@ -518,6 +554,8 @@ impl App {
         };
         let mut state =
             GameState::new_with_core(camp, prog.scenario_idx, core_opt, Some(prog.prestige));
+        // A new battle: the language-model commander starts without plans from the previous one.
+        self.llm_cfg.forget();
         state.enter_deployment_phase();
 
         let start_hex = state

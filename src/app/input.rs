@@ -531,6 +531,7 @@ impl App {
                 }
             }
             KeyCode::Char('?') => self.open_help(),
+            KeyCode::Char('a') => self.cycle_ai_kind(),
             KeyCode::Char('w') | KeyCode::Char('L') | KeyCode::F(9) => {
                 // A damaged file has no summary but still exists: loading it reports why it fails.
                 if self.save_summary.is_some() || self.save_path.exists() {
@@ -1157,7 +1158,7 @@ impl App {
         self.clear_selection();
         if let Some(g) = self.game.as_mut() {
             g.end_player_turn();
-            let runner = AiTurnRunner::new(g);
+            let runner = AiTurnRunner::new(g, Side::Enemy, self.ai_kind, &self.llm_cfg);
             self.ai_runner = Some(runner);
             self.ai_banner = Some("Przeciwnik planuje manewry...".to_string());
             self.ai_next_step_at = Some(Instant::now() + Duration::from_millis(480));

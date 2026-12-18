@@ -5,12 +5,15 @@ edition = "2021"
 description = "Terminal hex-based operational wargame inspired by Panzer General"
 
 [dependencies]
+anthropic = { version = "0.2.0", features = ["schemars"] }
 anyhow = "1.0"
 crossterm = "0.28"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 ratatui = "0.29"
 ratatui-image = { version = "8.0", default-features = false, features = ["crossterm"] }
+schemars = "1.2.3"
 serde = { version = "1.0", features = ["derive"] }
+tokio = { version = "1.54.2", features = ["rt"] }
 toml = "0.8"
 unicode-width = "0.2"
 

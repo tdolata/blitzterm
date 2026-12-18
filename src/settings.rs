@@ -9,6 +9,9 @@ pub struct Settings {
     /// Visual set of the graphics-mode board (`sztabowy`, `bajkowy`, `realistyczny`).
     #[serde(default)]
     pub tileset: Option<String>,
+    /// Computer opponent (`prosty`, `taktyczny`, `llm`).
+    #[serde(default)]
+    pub ai: Option<String>,
 }
 
 fn path() -> PathBuf {
