@@ -635,170 +635,423 @@
         }
     }
 
-    #[test]
-    #[ignore]
-    fn playtest_full_campaigns() {
-        for camp_id in [
-            "napoleonic",
-            "civil_war",
-            "punic_wars",
-            "middle_earth",
-            "crimean",
-            "solar_expanse",
-            "ww1_west",
-            "ww1_east",
-            "ww1_desert",
-            "galactic_civil_war",
-            "clone_wars",
-            "gallic_wars",
-        ] {
-            let camp = campaign_by_id(camp_id);
-            println!("\n============================================================");
-            println!("  SYMULACJA PEŁNEJ KAMPANII: {} ({})", camp.meta.name, camp.meta.years);
-            println!("============================================================");
+    /// One battle of a simulated campaign.
+    struct SimBattle {
+        name: String,
+        outcome: ScenarioOutcome,
+        turn: u32,
+        max_turns: u32,
+        major_turns: u32,
+        objectives: (usize, usize),
+        core: usize,
+        avg_stars: f64,
+        heroes: usize,
+        prestige: i32,
+        hq: Vec<String>,
+    }
 
-            let mut sc_idx = 0usize;
-            let mut prestige = camp.scenarios[0].player_prestige;
-            let mut core_army: Vec<CoreUnit> = Vec::new();
-            let mut battle_num = 1usize;
+    /// Who commands the player's side in a simulated campaign.
+    #[derive(Clone, Copy)]
+    enum SimPlayer {
+        /// The simple test bot (`play_tactical_player_turn`).
+        Bot,
+        /// One of the game's AIs.
+        Ai(crate::ai::AiKind),
+    }
 
-            loop {
-                let core_opt = if core_army.is_empty() {
-                    None
-                } else {
-                    Some(core_army.as_slice())
-                };
-                let mut st = GameState::new_with_core(camp.clone(), sc_idx, core_opt, Some(prestige));
-                st.fow_enabled = false;
+    /// Plays a whole campaign the way the game does (battle by battle, core army carried over,
+    /// prestige and victory bonus), with a simulated HQ between battles: replacements (elite for
+    /// veterans), recruiting back to 8 core units, upgrades and veteran overstrength.
+    fn simulate_campaign(camp: &LoadedCampaign, player: SimPlayer, enemy: crate::ai::AiKind, fog: bool) -> (Vec<SimBattle>, bool) {
+        simulate_campaign_with(camp, player, enemy, fog, &crate::ai::llm::LlmConfig::default())
+    }
 
-                while st.outcome == ScenarioOutcome::Ongoing && st.turn <= st.max_turns + 1 {
-                    play_tactical_player_turn(&mut st);
-                    if st.outcome == ScenarioOutcome::Ongoing {
-                        st.end_player_turn();
-                        run_enemy_turn(&mut st);
+    fn simulate_campaign_with(
+        camp: &LoadedCampaign,
+        player: SimPlayer,
+        enemy: crate::ai::AiKind,
+        fog: bool,
+        cfg: &crate::ai::llm::LlmConfig,
+    ) -> (Vec<SimBattle>, bool) {
+        let mut sc_idx = 0usize;
+        let mut prestige = camp.scenarios[0].player_prestige;
+        let mut core_army: Vec<CoreUnit> = Vec::new();
+        let mut battles = Vec::new();
+        loop {
+            let core_opt = if core_army.is_empty() { None } else { Some(core_army.as_slice()) };
+            let mut st = GameState::new_with_core(camp.clone(), sc_idx, core_opt, Some(prestige));
+            st.fow_enabled = fog;
+            st.recompute_visibility();
+            cfg.forget();
+            st.enter_deployment_phase();
+            st.finish_deployment();
+            while st.outcome == ScenarioOutcome::Ongoing && st.turn <= st.max_turns + 1 {
+                match player {
+                    SimPlayer::Bot => play_tactical_player_turn(&mut st),
+                    SimPlayer::Ai(kind) => {
+                        crate::ai::run_side_turn(&mut st, Side::Player, kind, cfg);
                     }
                 }
-
-                let (own, tot) = st.victory_hex_counts();
-                let survivors = st.extract_core_army();
-                let avg_stars = if survivors.is_empty() {
+                if st.outcome == ScenarioOutcome::Ongoing {
+                    st.end_player_turn();
+                    crate::ai::run_side_turn(&mut st, Side::Enemy, enemy, cfg);
+                    st.end_enemy_turn();
+                }
+            }
+            let survivors = st.extract_core_army();
+            let bonus = match st.outcome {
+                ScenarioOutcome::MajorVictory => 150,
+                ScenarioOutcome::MinorVictory => 80,
+                _ => 0,
+            };
+            prestige = st.player_prestige + bonus;
+            let mut battle = SimBattle {
+                name: st.scenario.name.clone(),
+                outcome: st.outcome,
+                turn: st.turn.min(st.max_turns),
+                max_turns: st.max_turns,
+                major_turns: st.major_victory_turns,
+                objectives: st.victory_hex_counts(),
+                core: survivors.len(),
+                avg_stars: if survivors.is_empty() {
                     0.0
                 } else {
                     survivors.iter().map(|c| c.stars() as f64).sum::<f64>() / survivors.len() as f64
-                };
-                let max_str = survivors.iter().map(|c| c.strength).max().unwrap_or(0);
-                let bonus = match st.outcome {
-                    ScenarioOutcome::MajorVictory => 150,
-                    ScenarioOutcome::MinorVictory => 80,
-                    _ => 0,
-                };
-                prestige = st.player_prestige + bonus;
-
-                let total_heroes: usize = survivors.iter().map(|u| u.heroes.len()).sum();
-                println!(
-                    "  Bitwa #{}: {:<26} | {:<12?} | Tura {:>2}/{:<2} | Cele {}/{} | Rdzeń: {:>2} (śr. {:.1}★, 🏅 {}, max siła {}) | P:{}",
-                    battle_num,
-                    st.scenario.name,
-                    st.outcome,
-                    st.turn.min(st.max_turns),
-                    st.max_turns,
-                    own,
-                    tot,
-                    survivors.len(),
-                    avg_stars,
-                    total_heroes,
-                    max_str,
-                    prestige
-                );
-
-                if !matches!(st.outcome, ScenarioOutcome::MajorVictory | ScenarioOutcome::MinorVictory) {
-                    println!("  >>> KAMPANIA ZATRZYMANA NA BITWIE: {}", st.scenario.name);
-                    break;
-                }
-
-                let Some(next_idx) = st.next_scenario_index() else {
-                    println!("  >>> TRIUMF! UKOŃCZONO CAŁĄ KAMPANIĘ ({} bitew)!", battle_num);
-                    break;
-                };
-
-                // Simulate Campaign HQ between battles:
-                // 1. Reinforce wounded core units (elite if >= 1 star, regular otherwise)
+                },
+                heroes: survivors.iter().map(|u| u.heroes.len()).sum(),
+                prestige,
+                hq: Vec::new(),
+            };
+            let won = matches!(st.outcome, ScenarioOutcome::MajorVictory | ScenarioOutcome::MinorVictory);
+            let next = if won { st.next_scenario_index() } else { None };
+            if let Some(next_idx) = next {
                 core_army = survivors;
-                let mut hq_actions = Vec::new();
-                for cu in &mut core_army {
-                    if cu.strength < 10 {
-                        let ut_cost = camp.unit_types.get(&cu.type_id).map(|u| u.cost).unwrap_or(100);
-                        let missing = 10 - cu.strength;
-                        let elite = cu.stars() >= 1;
-                        let base = ((ut_cost * missing) as f64 / 10.0).ceil() as i32;
-                        let cost = if elite { (base * 3) / 2 } else { base }.max(10);
-                        if prestige >= cost {
-                            prestige -= cost;
-                            if !elite {
-                                cu.experience = (cu.experience * cu.strength) / 10;
-                            }
-                            cu.strength = 10;
-                        }
-                    }
-                }
-                // 2. First rebuild core army size up to at least 8 units so we don't enter big battles outnumbered
-                let fid = camp.meta.player_faction.id.clone();
-                if core_army.len() < 8 {
-                    if let Some(inf) = camp
-                        .unit_list
-                        .iter()
-                        .find(|u| u.faction == fid && u.class == UnitClass::Infantry && u.cost >= 100)
-                    {
-                        while core_army.len() < 8 && prestige >= inf.cost {
-                            prestige -= inf.cost;
-                            core_army.push(CoreUnit {
-                                type_id: inf.id.clone(),
-                                name: format!("Nowy {}", inf.name),
-                                strength: 10,
-                                experience: 0,
-                                transport_id: None,
-                                heroes: Vec::new(),
-                            });
-                            hq_actions.push(format!("Werbunek:{}", inf.short));
-                        }
-                    }
-                }
-                // 3. Upgrade core units along upgrades_to when affordable
-                for cu in &mut core_army {
-                    if let Some(from) = camp.unit_types.get(&cu.type_id).cloned() {
-                        if let Some(target_id) = from.upgrades_to.first() {
-                            if let Some(to) = camp.unit_types.get(target_id) {
-                                let cost = upgrade_cost(&from, to);
-                                if prestige >= cost + 80 {
-                                    prestige -= cost;
-                                    cu.type_id = to.id.clone();
-                                    hq_actions.push(format!("Ulepszono→{}", to.short));
-                                }
-                            }
-                        }
-                    }
-                }
-                // 4. Overstrength veteran core units (up to +2 above 10 when affordable)
-                for cu in &mut core_army {
-                    if cu.strength >= 10 && cu.strength < cu.max_overstrength().min(13) {
-                        if let Some(ut) = camp.unit_types.get(&cu.type_id) {
-                            let cost = overstrength_step_cost(ut);
-                            if prestige >= cost + 120 {
-                                prestige -= cost;
-                                cu.strength += 1;
-                                hq_actions.push(format!("OS:{}/{}", cu.strength, cu.max_overstrength()));
-                            }
-                        }
-                    }
-                }
-
-                if !hq_actions.is_empty() {
-                    println!("      [Sztab HQ] {} | Prestiż po HQ: {}", hq_actions.join(", "), prestige);
-                }
-
+                battle.hq = simulate_hq(camp, &mut core_army, &mut prestige);
+                battle.prestige = prestige;
+                battles.push(battle);
                 sc_idx = next_idx;
-                battle_num += 1;
+            } else {
+                battles.push(battle);
+                return (battles, won);
             }
+        }
+    }
+
+    /// The HQ between battles in a simulated campaign; returns what it did.
+    fn simulate_hq(camp: &LoadedCampaign, core_army: &mut Vec<CoreUnit>, prestige: &mut i32) -> Vec<String> {
+        let mut hq_actions = Vec::new();
+        // 1. Reinforce wounded core units (elite if >= 1 star, regular otherwise)
+        for cu in core_army.iter_mut() {
+            if cu.strength < 10 {
+                let ut_cost = camp.unit_types.get(&cu.type_id).map(|u| u.cost).unwrap_or(100);
+                let missing = 10 - cu.strength;
+                let elite = cu.stars() >= 1;
+                let base = ((ut_cost * missing) as f64 / 10.0).ceil() as i32;
+                let cost = if elite { (base * 3) / 2 } else { base }.max(10);
+                if *prestige >= cost {
+                    *prestige -= cost;
+                    if !elite {
+                        cu.experience = (cu.experience * cu.strength) / 10;
+                    }
+                    cu.strength = 10;
+                }
+            }
+        }
+        // 2. Rebuild the core army up to 8 units so big battles are not entered outnumbered
+        let fid = camp.meta.player_faction.id.clone();
+        if core_army.len() < 8 {
+            if let Some(inf) = camp
+                .unit_list
+                .iter()
+                .find(|u| u.faction == fid && u.class == UnitClass::Infantry && u.cost >= 100)
+            {
+                while core_army.len() < 8 && *prestige >= inf.cost {
+                    *prestige -= inf.cost;
+                    core_army.push(CoreUnit {
+                        type_id: inf.id.clone(),
+                        name: format!("Nowy {}", inf.name),
+                        strength: 10,
+                        experience: 0,
+                        transport_id: None,
+                        heroes: Vec::new(),
+                    });
+                    hq_actions.push(format!("Werbunek:{}", inf.short));
+                }
+            }
+        }
+        // 3. Upgrade core units along upgrades_to when affordable
+        for cu in core_army.iter_mut() {
+            if let Some(from) = camp.unit_types.get(&cu.type_id).cloned() {
+                if let Some(target_id) = from.upgrades_to.first() {
+                    if let Some(to) = camp.unit_types.get(target_id) {
+                        let cost = upgrade_cost(&from, to);
+                        if *prestige >= cost + 80 {
+                            *prestige -= cost;
+                            cu.type_id = to.id.clone();
+                            hq_actions.push(format!("Ulepszono→{}", to.short));
+                        }
+                    }
+                }
+            }
+        }
+        // 4. Overstrength veteran core units (up to +2 above 10 when affordable)
+        for cu in core_army.iter_mut() {
+            if cu.strength >= 10 && cu.strength < cu.max_overstrength().min(13) {
+                if let Some(ut) = camp.unit_types.get(&cu.type_id) {
+                    let cost = overstrength_step_cost(ut);
+                    if *prestige >= cost + 120 {
+                        *prestige -= cost;
+                        cu.strength += 1;
+                        hq_actions.push(format!("OS:{}/{}", cu.strength, cu.max_overstrength()));
+                    }
+                }
+            }
+        }
+        hq_actions
+    }
+
+    fn print_campaign(camp: &LoadedCampaign, battles: &[SimBattle], completed: bool) {
+        for (i, b) in battles.iter().enumerate() {
+            println!(
+                "  Bitwa #{}: {:<34} | {:<12?} | Tura {:>2}/{:<2} (wielkie do {:<2}) | Cele {}/{} | Rdzeń: {:>2} (śr. {:.1}★, 🏅 {}) | P:{}",
+                i + 1,
+                b.name,
+                b.outcome,
+                b.turn,
+                b.max_turns,
+                b.major_turns,
+                b.objectives.0,
+                b.objectives.1,
+                b.core,
+                b.avg_stars,
+                b.heroes,
+                b.prestige
+            );
+            if !b.hq.is_empty() {
+                println!("      [Sztab] {}", b.hq.join(", "));
+            }
+        }
+        if completed {
+            println!("  >>> UKOŃCZONO CAŁĄ KAMPANIĘ ({} bitew)", battles.len());
+        } else if let Some(last) = battles.last() {
+            println!(
+                "  >>> KAMPANIA ZATRZYMANA NA BITWIE {} z {}: {}",
+                battles.len(),
+                camp.scenarios.len(),
+                last.name
+            );
+        }
+    }
+
+    #[test]
+    #[ignore]
+    fn playtest_full_campaigns() {
+        for camp in load_all_campaigns(Path::new("campaigns")).unwrap() {
+            println!("\n============================================================");
+            println!("  SYMULACJA PEŁNEJ KAMPANII: {} ({})", camp.meta.name, camp.meta.years);
+            println!("============================================================");
+            let (battles, completed) = simulate_campaign(&camp, SimPlayer::Bot, crate::ai::AiKind::default(), false);
+            print_campaign(&camp, &battles, completed);
+        }
+    }
+
+    /// Every campaign played twice by the tactical AI on the player's side: against the simple
+    /// and against the tactical enemy, with the fog of war on as in the game.
+    /// `cargo test --release playtest_campaigns_vs_ai -- --ignored --nocapture`
+    /// Every campaign played by the language-model commander on the player's side against the
+    /// simple and the tactical enemy, compared with the tactical AI on the player's side.
+    /// **Sends paid requests to the Claude API**, so it runs only when asked:
+    /// `BLITZ_LLM_PLAYTEST=1 cargo test --release playtest_campaigns_llm_player -- --ignored --nocapture`
+    /// Optional: `BLITZ_LLM_CAMPAIGNS=napoleonic,punic_wars`, `BLITZ_LLM_MODEL`, `BLITZ_LLM_EFFORT`
+    /// (low/medium/high), `BLITZ_LLM_PARALLEL` (campaign runs at once, default 4).
+    #[test]
+    #[ignore]
+    fn playtest_campaigns_llm_player() {
+        use crate::ai::llm::LlmConfig;
+        use crate::ai::AiKind;
+        use std::sync::{Arc, Mutex};
+        if std::env::var("BLITZ_LLM_PLAYTEST").as_deref() != Ok("1") {
+            println!("Ta symulacja wysyła płatne zapytania do API Claude. Uruchom z BLITZ_LLM_PLAYTEST=1.");
+            return;
+        }
+        let only: Option<Vec<String>> = std::env::var("BLITZ_LLM_CAMPAIGNS").ok().map(|v| v.split(',').map(|s| s.trim().to_string()).collect());
+        let mut cfg = LlmConfig::default();
+        if let Ok(m) = std::env::var("BLITZ_LLM_MODEL") {
+            cfg.model = m;
+        }
+        if let Ok(e) = std::env::var("BLITZ_LLM_EFFORT") {
+            cfg.effort = e;
+        }
+        let parallel: usize = std::env::var("BLITZ_LLM_PARALLEL").ok().and_then(|v| v.parse().ok()).unwrap_or(4).max(1);
+        let campaigns: Vec<LoadedCampaign> = load_all_campaigns(Path::new("campaigns"))
+            .unwrap()
+            .into_iter()
+            .filter(|c| only.as_ref().map(|o| o.contains(&c.meta.id)).unwrap_or(true))
+            .collect();
+        let enemies = [AiKind::Basic, AiKind::Tactical];
+        println!("Model {}, namysł {}, {} kampanii, równolegle {}", cfg.model, cfg.effort, campaigns.len(), parallel);
+
+        // Jobs: every campaign against both enemies, run `parallel` at a time.
+        let jobs: Vec<(usize, AiKind)> = (0..campaigns.len()).flat_map(|c| enemies.map(|e| (c, e))).collect();
+        let queue = Arc::new(Mutex::new(jobs.clone()));
+        type Run = (usize, AiKind, Vec<SimBattle>, bool);
+        let results: Arc<Mutex<Vec<Run>>> = Arc::default();
+        let started = std::time::Instant::now();
+        std::thread::scope(|scope| {
+            for _ in 0..parallel {
+                let (queue, results, campaigns, cfg) = (queue.clone(), results.clone(), &campaigns, &cfg);
+                scope.spawn(move || loop {
+                    let Some((ci, enemy)) = queue.lock().unwrap().pop() else { break };
+                    let camp = &campaigns[ci];
+                    let (battles, done) =
+                        simulate_campaign_with(camp, SimPlayer::Ai(AiKind::Llm), enemy, true, &cfg.with_own_memory());
+                    let u = *cfg.usage.lock().unwrap();
+                    println!(
+                        "[{:>5.1} min] {} kontra {}: doszła do {} z {}{} | zapytania {} (nieudane {})",
+                        started.elapsed().as_secs_f64() / 60.0,
+                        camp.meta.id,
+                        enemy.id(),
+                        battles.len(),
+                        camp.scenarios.len(),
+                        if done { ", UKOŃCZONA" } else { "" },
+                        u.calls,
+                        u.failures
+                    );
+                    results.lock().unwrap().push((ci, enemy, battles, done));
+                });
+            }
+        });
+
+        let results = results.lock().unwrap();
+        let stats = |battles: &[SimBattle]| {
+            let major = battles.iter().filter(|b| b.outcome == ScenarioOutcome::MajorVictory).count();
+            let minor = battles.iter().filter(|b| b.outcome == ScenarioOutcome::MinorVictory).count();
+            (battles.len(), major, minor)
+        };
+        for (ci, camp) in campaigns.iter().enumerate() {
+            for enemy in enemies {
+                if let Some((_, _, battles, done)) = results.iter().find(|r| r.0 == ci && r.1 == enemy) {
+                    println!("\n=== {} — gracz: dowódca LLM, wróg: AI {} ===", camp.meta.name, enemy.label());
+                    print_campaign(camp, battles, *done);
+                }
+            }
+        }
+        println!("\n=== PORÓWNANIE: gracz LLM kontra gracz AI taktyczne (doszła do / wielkie / zwykłe) ===");
+        println!("{:<44} {:<10} {:>18} {:>18}", "Kampania", "Wróg", "Gracz LLM", "Gracz taktyczny");
+        let mut totals = std::collections::HashMap::new();
+        for (ci, camp) in campaigns.iter().enumerate() {
+            for enemy in enemies {
+                let Some((_, _, battles, done)) = results.iter().find(|r| r.0 == ci && r.1 == enemy) else { continue };
+                let (base, base_done) = simulate_campaign(camp, SimPlayer::Ai(AiKind::Tactical), enemy, true);
+                let (l, lm, ln) = stats(battles);
+                let (b, bm, bn) = stats(&base);
+                println!(
+                    "{:<44} {:<10} {:>6} z {:<2} {:>2}/{:<2}{} {:>6} z {:<2} {:>2}/{:<2}{}",
+                    camp.meta.name.chars().take(44).collect::<String>(),
+                    enemy.id(),
+                    l,
+                    camp.scenarios.len(),
+                    lm,
+                    ln,
+                    if *done { "✓" } else { " " },
+                    b,
+                    camp.scenarios.len(),
+                    bm,
+                    bn,
+                    if base_done { "✓" } else { " " }
+                );
+                let t = totals.entry(enemy.id()).or_insert([0usize; 6]);
+                let won = |bs: &[SimBattle]| bs.iter().filter(|x| x.outcome != ScenarioOutcome::Defeat).count();
+                t[0] += won(battles);
+                t[1] += battles.len();
+                t[2] += *done as usize;
+                t[3] += won(&base);
+                t[4] += base.len();
+                t[5] += base_done as usize;
+            }
+        }
+        for enemy in enemies {
+            if let Some(t) = totals.get(enemy.id()) {
+                println!(
+                    "Razem, wróg {:<10}: gracz LLM wygrał {} z {} bitew, ukończył {} kampanii | gracz taktyczny wygrał {} z {}, ukończył {}",
+                    enemy.id(),
+                    t[0],
+                    t[1],
+                    t[2],
+                    t[3],
+                    t[4],
+                    t[5]
+                );
+            }
+        }
+        let u = *cfg.usage.lock().unwrap();
+        // Prices per million tokens: input, output (cache reads 5%, cache writes 125% of input).
+        let (pin, pout) = match cfg.model.as_str() {
+            "claude-opus-5-5" => (4.0, 20.0),
+            "claude-sonnet-5-5" => (2.0, 10.0),
+            "claude-haiku-5-5" => (0.10, 0.50),
+            _ => (0.0, 0.0),
+        };
+        let cost = (u.input_tokens as f64 * pin + u.output_tokens as f64 * pout + u.cache_read_tokens as f64 * pin * 0.05
+            + u.cache_write_tokens as f64 * pin * 1.25)
+            / 1_000_000.0;
+        println!(
+            "\nZapytania: {} (nieudane {}), tokeny: wejście {}, wyjście {}, z cache {}, zapis cache {}; koszt około ${:.2}; czas {:.0} min",
+            u.calls,
+            u.failures,
+            u.input_tokens,
+            u.output_tokens,
+            u.cache_read_tokens,
+            u.cache_write_tokens,
+            cost,
+            started.elapsed().as_secs_f64() / 60.0
+        );
+    }
+
+    #[test]
+    #[ignore]
+    fn playtest_campaigns_vs_ai() {
+        use crate::ai::AiKind;
+        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
+        let enemies = [AiKind::Basic, AiKind::Tactical];
+        let mut summary = Vec::new();
+        for camp in &campaigns {
+            for enemy in enemies {
+                println!("\n=== {} — gracz: AI taktyczne, wróg: AI {} ===", camp.meta.name, enemy.label());
+                let (battles, completed) = simulate_campaign(camp, SimPlayer::Ai(AiKind::Tactical), enemy, true);
+                print_campaign(camp, &battles, completed);
+                summary.push((camp.meta.name.clone(), camp.scenarios.len(), enemy, battles, completed));
+            }
+        }
+        println!("\n=== PODSUMOWANIE (gracz: AI taktyczne) ===");
+        println!("{:<44} {:<10} {:>13} {:>8} {:>7} {:>9}", "Kampania", "Wróg", "Doszła do", "Wielkie", "Zwykłe", "Ukończona");
+        for (name, total, enemy, battles, completed) in &summary {
+            let major = battles.iter().filter(|b| b.outcome == ScenarioOutcome::MajorVictory).count();
+            let minor = battles.iter().filter(|b| b.outcome == ScenarioOutcome::MinorVictory).count();
+            println!(
+                "{:<44} {:<10} {:>8} z {:<2} {:>8} {:>7} {:>9}",
+                name.chars().take(44).collect::<String>(),
+                enemy.id(),
+                battles.len(),
+                total,
+                major,
+                minor,
+                if *completed { "tak" } else { "nie" }
+            );
+        }
+        for enemy in enemies {
+            let runs: Vec<_> = summary.iter().filter(|r| r.2 == enemy).collect();
+            let won: usize = runs.iter().map(|r| r.3.iter().filter(|b| b.outcome != ScenarioOutcome::Defeat).count()).sum();
+            let played: usize = runs.iter().map(|r| r.3.len()).sum();
+            let done = runs.iter().filter(|r| r.4).count();
+            println!(
+                "Razem, wróg {:<10}: wygrane bitwy {} z {} rozegranych, ukończone kampanie {} z {}",
+                enemy.id(),
+                won,
+                played,
+                done,
+                runs.len()
+            );
         }
     }
 

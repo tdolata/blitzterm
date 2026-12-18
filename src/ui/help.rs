@@ -179,6 +179,15 @@ const CAMPAIGN: &[It] = &[
     B("Taktyczny (domyślny):", "planuje całą turę: artyleria strzela przed szturmem, ogień skupia się na osłabionych oddziałach, ruch uwzględnia zagrożenie, cele zwycięstwa mają obsadę, a wyczerpane oddziały wycofują się i uzupełniają. Obrońca trzyma cele, atakujący spieszy się, gdy kończą się tury."),
     B("Dowódca LLM:", "co turę model Claude ocenia sytuację i wydaje rozkazy, a AI taktyczne je wykonuje, więc ruchy zawsze są zgodne z zasadami. Wymaga dostępu do API Claude (logowanie *ant auth login* albo zmienna ANTHROPIC_API_KEY) i nalicza opłaty za użycie API. Podczas namysłu baner pokazuje upływający czas; gdy model nie odpowie lub nie ma połączenia, turę rozgrywa AI taktyczne, a dziennik podaje przyczynę. Model wybierasz przełącznikiem --ai-model, głębokość namysłu --ai-effort."),
     N("Komputerowy przeciwnik zna położenie wszystkich oddziałów gracza (nie obowiązuje go mgła wojny)."),
+    H(LLM_SETUP_HEADING),
+    P("Ten opis pokazuje też w terminalu polecenie *blitzterm --help-ai*. Dowódca LLM łączy się z API Claude firmy Anthropic. Potrzebne jest konto w Claude Console (platform.claude.com) — to inne konto niż czat claude.ai — z wykupionymi środkami; za każdą turę wroga naliczana jest opłata za użyte tokeny, zwykle kilka centów."),
+    B("1. Logowanie przez przeglądarkę (zalecane):", "zainstaluj narzędzie *ant* (z zainstalowanym Go: *go install github.com/anthropics/anthropic-cli/v2/cmd/ant@latest*; dla innych systemów instrukcja instalacji jest w dokumentacji CLI na platform.claude.com) i wykonaj w terminalu *ant auth login*. Otworzy się przeglądarka: zaloguj się do Claude Console i wybierz obszar roboczy. Nie trzeba tworzyć klucza, a gra sama odczyta zapisane logowanie."),
+    B("2. Albo klucz API:", "utwórz klucz w Claude Console (API Keys) i przed uruchomieniem gry ustaw go w zmiennej środowiskowej, np. *export ANTHROPIC_API_KEY=…* w powłoce. Klucza nie zapisuj w plikach projektu."),
+    B("3. Wybór przeciwnika:", "w Menu Głównym naciskaj *a*, aż pojawi się „dowódca LLM”, albo uruchom grę z *--ai=llm*. Wybór jest zapamiętywany. Odprawa pokaże „dowodzi AI dowódca LLM”."),
+    B("4. Opcjonalnie:", "*--ai-model=ID* wybiera model Claude (domyślnie claude-opus-5-5), *--ai-effort=low*, *medium* lub *high* ustala głębokość namysłu: niższa to szybsza i tańsza tura, wyższa to staranniejsze rozkazy."),
+    B("Sprawdzenie:", "rozpocznij bitwę i zakończ turę. Baner „Sztab przeciwnika (Claude) planuje turę…” odlicza sekundy, a po turze dziennik podaje, ile rozkazów wydał dowódca. Spację możesz nacisnąć w trakcie namysłu: reszta tury rozegra się bez animacji."),
+    B("Gdy coś nie działa:", "dziennik pisze „Dowódca LLM niedostępny (…)” z przyczyną, a turę gra AI taktyczne. „brak danych logowania” oznacza, że nie wykonano *ant auth login* ani nie ustawiono klucza; komunikat o zbyt niskim saldzie (credit balance) — że trzeba dokupić środki w Claude Console (Billing); błąd uwierzytelnienia po dłuższym czasie — że logowanie wygasło i trzeba je powtórzyć. Bez połączenia z internetem tura po 150 s przechodzi na AI taktyczne."),
+    N("Do Claude trafia tylko opis bitwy: mapa, cele, oddziały obu stron i typy jednostek. Plan wroga nie pojawia się w dzienniku."),
 ];
 
 const TACTICS: &[It] = &[
@@ -208,6 +217,34 @@ const TACTICS: &[It] = &[
     ]),
 ];
 
+/// Heading of the Handbook section printed by `--help-ai`.
+const LLM_SETUP_HEADING: &str = "Jak podłączyć dowódcę LLM";
+
+/// The Handbook's section on connecting the language-model commander, as plain text wrapped to
+/// `width` columns (for `blitzterm --help-ai`). Generated from the Handbook itself, so the two
+/// never disagree.
+pub fn llm_setup_plain(width: usize) -> String {
+    let start = CAMPAIGN
+        .iter()
+        .position(|i| matches!(i, H(t) if *t == LLM_SETUP_HEADING))
+        .expect("the Handbook has the LLM setup section");
+    let end = CAMPAIGN[start + 1..]
+        .iter()
+        .position(|i| matches!(i, H(_)))
+        .map(|e| start + 1 + e)
+        .unwrap_or(CAMPAIGN.len());
+    let plain = |l: &Line| l.spans.iter().map(|s| s.content.as_ref()).collect::<String>().trim_end().to_string();
+    let mut out = format!("BlitzTerm — {}\n{}\n", LLM_SETUP_HEADING, "=".repeat(cols(LLM_SETUP_HEADING) + 12));
+    for item in &CAMPAIGN[start + 1..end] {
+        out.push('\n');
+        for line in chapter_lines(std::slice::from_ref(item), width) {
+            out.push_str(&plain(&line));
+            out.push('\n');
+        }
+    }
+    out
+}
+
 /// Splits `text` into words, each with its style and whether a space precedes it; `*…*` is bold.
 fn words(text: &str, base: Style, strong: Style) -> Vec<(String, Style, bool)> {
     let mut out = Vec::new();
@@ -235,6 +272,30 @@ fn flow(prefix: Vec<Span<'static>>, ws: Vec<(String, Style, bool)>, width: usize
     let mut cur_w: usize = prefix.iter().map(|s| s.width()).sum();
     let mut cur = prefix;
     let mut has_word = false;
+    // A word longer than a whole line (a long command or address) is cut into line-sized pieces.
+    let room = width.saturating_sub(indent).max(8);
+    let ws: Vec<(String, Style, bool)> = ws
+        .into_iter()
+        .flat_map(|(word, style, space)| {
+            if cols(&word) <= room {
+                return vec![(word, style, space)];
+            }
+            let mut pieces = Vec::new();
+            let mut cur = String::new();
+            for c in word.chars() {
+                if cols(&cur) + cols(&c.to_string()) > room {
+                    pieces.push(std::mem::take(&mut cur));
+                }
+                cur.push(c);
+            }
+            pieces.push(cur);
+            pieces
+                .into_iter()
+                .enumerate()
+                .map(|(i, w)| (w, style, if i == 0 { space } else { true }))
+                .collect()
+        })
+        .collect();
     for (word, style, space) in ws {
         let ww = cols(&word);
         let gap = usize::from(space && has_word);
@@ -419,6 +480,16 @@ pub(super) fn draw_help_modal(frame: &mut Frame, app: &App) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// `--help-ai` prints the Handbook's LLM setup section, every line within the terminal width.
+    #[test]
+    fn help_ai_text() {
+        let text = llm_setup_plain(78);
+        assert!(text.contains("ant auth login") && text.contains("ANTHROPIC_API_KEY") && text.contains("--ai=llm"));
+        assert!(!text.contains('*'), "no markup left");
+        assert!(text.lines().all(|l| cols(l) <= 78), "{}", text);
+        assert!(!text.contains("Przeciwnik zna"), "only the setup section");
+    }
 
     /// No chapter line may run past the text column, whatever its width.
     #[test]

@@ -56,6 +56,8 @@ cargo run --release -- --text
 
 Dostępne flagi CLI: `--gfx` / `--pixel`, `--gfx=sixel|kitty|iterm2|halfblocks`, `--text` / `--ascii`, `--dev` / `-d`, `--help` / `-h`.
 
+Jak podłączyć przeciwnika dowodzonego przez Claude (logowanie, klucz API, koszty, rozwiązywanie problemów): `blitzterm --help-ai` (ten sam opis jest w Podręczniku, rozdział 6).
+
 Podgląd okien dla twórców: `--debug --okno=NAZWA` (albo `-d --okno=NAZWA`) otwiera od razu wskazane okno z przykładowymi danymi (w pełni działające; F12 przechodzi do następnego okna). Samo `--okno` (bez nazwy) otwiera menu. `--okno=lista` wypisuje wszystkie okna, `--kampania=ID` i `--bitwa=N` wybierają kampanię i bitwę, np.:
 
 ```bash

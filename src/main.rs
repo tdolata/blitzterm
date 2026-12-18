@@ -114,6 +114,10 @@ fn main() -> Result<()> {
                     }
                 }
             }
+            "--help-ai" => {
+                print!("{}", ui::llm_setup_plain(78));
+                return Ok(());
+            }
             "--help" | "-h" => {
                 println!("BlitzTerm — turowa strategia operacyjna na mapie heksagonalnej\n");
                 println!("Użycie: blitzterm [OPCJE]\n");
@@ -136,6 +140,7 @@ fn main() -> Result<()> {
                 println!("                         F12 przechodzi do następnego okna. --okno=lista wypisuje wszystkie okna");
                 println!("      --kampania=ID      (z --okno) kampania podglądu, np. napoleonic (domyślnie pierwsza)");
                 println!("      --bitwa=N          (z --okno) numer bitwy w kampanii, od 1 (domyślnie 2)");
+                println!("      --help-ai          Jak podłączyć dowódcę LLM (Claude): logowanie, klucz, koszty, problemy");
                 println!("  -h, --help             Wyświetla tę pomoc");
                 return Ok(());
             }

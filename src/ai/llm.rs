@@ -33,15 +33,39 @@ pub struct LlmConfig {
     /// Reasoning effort: `low`, `medium`, `high`.
     pub effort: String,
     memory: Arc<Mutex<Vec<String>>>,
+    /// Requests made and tokens used so far (shared by every clone of this config).
+    pub usage: Arc<Mutex<LlmUsage>>,
+}
+
+/// Running totals of the commander's requests.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct LlmUsage {
+    pub calls: u64,
+    pub failures: u64,
+    pub input_tokens: i64,
+    pub output_tokens: i64,
+    pub cache_read_tokens: i64,
+    pub cache_write_tokens: i64,
 }
 
 impl Default for LlmConfig {
     fn default() -> Self {
-        Self { model: DEFAULT_MODEL.to_string(), effort: "medium".to_string(), memory: Arc::default() }
+        Self {
+            model: DEFAULT_MODEL.to_string(),
+            effort: "medium".to_string(),
+            memory: Arc::default(),
+            usage: Arc::default(),
+        }
     }
 }
 
 impl LlmConfig {
+    /// The same model, effort and usage counter, with a memory of its own (a separate game).
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub fn with_own_memory(&self) -> Self {
+        Self { memory: Arc::default(), ..self.clone() }
+    }
+
     /// Forgets earlier plans (a new battle).
     pub fn forget(&self) {
         if let Ok(mut m) = self.memory.lock() {
@@ -101,8 +125,15 @@ impl LlmTurn {
         let (tx, rx) = mpsc::channel();
         let model = cfg.model.clone();
         let effort = cfg.effort.clone();
+        let usage = cfg.usage.clone();
         std::thread::spawn(move || {
-            let _ = tx.send(ask(&model, &effort, system, situation));
+            let answer = ask(&model, &effort, system, situation, &usage);
+            if answer.is_err() {
+                if let Ok(mut u) = usage.lock() {
+                    u.failures += 1;
+                }
+            }
+            let _ = tx.send(answer);
         });
         Self {
             side,
@@ -193,7 +224,7 @@ fn intents_from(game: &GameState, side: Side, orders: &Orders) -> (HashMap<u32, 
 }
 
 /// Asks Claude for this turn's orders (runs on a worker thread).
-fn ask(model: &str, effort: &str, system: String, situation: String) -> Result<Orders, String> {
+fn ask(model: &str, effort: &str, system: String, situation: String, usage: &Mutex<LlmUsage>) -> Result<Orders, String> {
     use anthropic::types::beta::messages::{
         BetaCacheControlEphemeral, BetaEffortLevel, BetaFallbacksParam, BetaJsonOutputFormat, BetaMessageParam,
         BetaOutputConfig, BetaTextBlockParam, MessageCreateParams,
@@ -209,14 +240,30 @@ fn ask(model: &str, effort: &str, system: String, situation: String) -> Result<O
             "high" => BetaEffortLevel::High,
             _ => BetaEffortLevel::Medium,
         };
-        let params = MessageCreateParams::new(model, [BetaMessageParam::user(situation)], 16000)
+        let mut params = MessageCreateParams::new(model, [BetaMessageParam::user(situation)], 16000)
             .system([BetaTextBlockParam::new(system).cache_control(BetaCacheControlEphemeral::new())])
-            .output_config(BetaOutputConfig::new().format(BetaJsonOutputFormat::for_type::<Orders>()).effort(effort))
-            .add_beta("server-side-fallback-2026-07-01")
-            .fallbacks(BetaFallbacksParam::Default);
+            .output_config(BetaOutputConfig::new().format(BetaJsonOutputFormat::for_type::<Orders>()).effort(effort));
+        // A refused request is retried on a fallback model by the server, where the model supports it.
+        if supports_server_fallbacks(model) {
+            params = params.add_beta("server-side-fallback-2026-07-01").fallbacks(BetaFallbacksParam::Default);
+        }
         let message = client.beta().messages().create(params).await.map_err(|e| e.to_string())?;
+        if let Ok(mut u) = usage.lock() {
+            u.calls += 1;
+            u.input_tokens += message.usage.input_tokens;
+            u.output_tokens += message.usage.output_tokens;
+            u.cache_read_tokens += message.usage.cache_read_input_tokens.unwrap_or(0);
+            u.cache_write_tokens += message.usage.cache_creation_input_tokens.unwrap_or(0);
+        }
         message.parse_output::<Orders>().map_err(|e| e.to_string())
     })
+}
+
+/// Models that accept the server-side refusal fallback (`fallbacks`); Haiku does not.
+fn supports_server_fallbacks(model: &str) -> bool {
+    ["claude-opus-5", "claude-fable-5", "claude-mythos-5", "claude-sonnet-5-5"]
+        .iter()
+        .any(|p| model.starts_with(p))
 }
 
 /// Builds the prompt: a stable part (rules, map, unit types — cached between turns) and the
@@ -345,7 +392,15 @@ pub fn prompt(game: &GameState, side: Side, cfg: &LlmConfig) -> (String, String)
     s.push_str("\nTwoje oddziały:\n");
     let mut own: Vec<_> = game.units.iter().filter(|u| u.side == side && u.strength > 0).collect();
     own.sort_by_key(|u| u.id);
-    let foes: Vec<_> = game.units.iter().filter(|u| u.side == foe && u.strength > 0).collect();
+    // The player's commander sees only what the player sees (fog of war); the enemy's commander
+    // knows every position, like the other computer opponents.
+    let fog = side == Side::Player && game.fow_enabled;
+    let foes: Vec<_> = game
+        .units
+        .iter()
+        .filter(|u| u.side == foe && u.strength > 0)
+        .filter(|u| !fog || game.visible_hexes.contains(&u.pos))
+        .collect();
     for u in &own {
         let in_range: Vec<String> = game.attackable_targets(u.id).iter().map(|id| id.to_string()).collect();
         let nearest = foes
@@ -360,7 +415,7 @@ pub fn prompt(game: &GameState, side: Side, cfg: &LlmConfig) -> (String, String)
             nearest
         ));
     }
-    s.push_str("\nOddziały wroga:\n");
+    s.push_str(if fog { "\nOddziały wroga widoczne teraz (reszta kryje się we mgle wojny):\n" } else { "\nOddziały wroga:\n" });
     let mut foes_sorted = foes.clone();
     foes_sorted.sort_by_key(|u| u.id);
     for u in foes_sorted {
@@ -414,6 +469,27 @@ mod tests {
         }
     }
 
+    /// The player's commander only learns about enemies the player can see.
+    #[test]
+    fn player_prompt_respects_fog() {
+        let mut g = battle();
+        g.fow_enabled = true;
+        g.recompute_visibility();
+        let hidden: Vec<u32> = g
+            .units
+            .iter()
+            .filter(|u| u.side == Side::Enemy && u.strength > 0 && !g.visible_hexes.contains(&u.pos))
+            .map(|u| u.id)
+            .collect();
+        assert!(!hidden.is_empty(), "the test battle starts with hidden enemies");
+        let (_, situation) = prompt(&g, Side::Player, &LlmConfig::default());
+        for id in hidden {
+            assert!(!situation.contains(&format!("id {} ", id)), "hidden enemy {} leaked", id);
+        }
+        let (_, enemy_view) = prompt(&g, Side::Enemy, &LlmConfig::default());
+        assert!(g.units.iter().filter(|u| u.strength > 0).all(|u| enemy_view.contains(&format!("id {} ", u.id))));
+    }
+
     /// Orders become intents; orders for the wrong side, unknown targets or hexes are dropped.
     #[test]
     fn orders_map_to_intents_safely() {
@@ -465,6 +541,27 @@ mod tests {
         assert_eq!(cfg.memory.lock().unwrap().len(), 1, "the plan is remembered");
         cfg.forget();
         assert!(cfg.memory.lock().unwrap().is_empty());
+    }
+
+    /// One real request (paid): `BLITZ_LLM_PLAYTEST=1 BLITZ_LLM_MODEL=… cargo test llm_smoke -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn llm_smoke() {
+        if std::env::var("BLITZ_LLM_PLAYTEST").as_deref() != Ok("1") {
+            println!("Wysyła płatne zapytanie. Uruchom z BLITZ_LLM_PLAYTEST=1.");
+            return;
+        }
+        let mut cfg = LlmConfig::default();
+        if let Ok(m) = std::env::var("BLITZ_LLM_MODEL") {
+            cfg.model = m;
+        }
+        let mut g = battle();
+        let started = Instant::now();
+        let mut turn = LlmTurn::start(&g, Side::Player, &cfg);
+        while !matches!(turn.step(&mut g), AiStepResult::Done) {
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        println!("{}: {:?} w {:.1} s; {:?}", cfg.model, turn.take_notes(), started.elapsed().as_secs_f64(), cfg.usage.lock().unwrap());
     }
 
     /// The JSON schema the API receives can be built for the reply type.
