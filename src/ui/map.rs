@@ -1,11 +1,50 @@
 use super::*;
-use super::inspector::star_tier_color;
+
+// Pencil colours of the staff-table palette (`menu::pal`) as RGB tuples for blending.
+const P_TABLE: (u8, u8, u8) = (0x17, 0x20, 0x1D);
+const P_PAPER: (u8, u8, u8) = (0xDA, 0xD3, 0xC0);
+const P_BLUE: (u8, u8, u8) = (0x79, 0xA6, 0xCF);
+const P_RED: (u8, u8, u8) = (0xCC, 0x6B, 0x5E);
+const P_BRASS: (u8, u8, u8) = (0xC9, 0xA6, 0x4E);
+
+fn rgb(c: (u8, u8, u8)) -> Color {
+    Color::Rgb(c.0, c.1, c.2)
+}
+
+fn desaturate(c: (u8, u8, u8), t: f32) -> (u8, u8, u8) {
+    let g = ((c.0 as u32 + c.1 as u32 + c.2 as u32) / 3) as u8;
+    blend_rgb(c, (g, g, g), t)
+}
+
+/// Printed-map terrain tone: the campaign's terrain colour, desaturated and settled toward the table.
+fn map_terrain_bg(t: TerrainType, theme: CampaignTheme) -> (u8, u8, u8) {
+    brighten_rgb(blend_rgb(desaturate(terrain_bg_rgb(t, theme), 0.25), P_TABLE, 0.08), 6)
+}
+
+/// Terrain glyph ink: the old bright symbol colour, desaturated and dimmed so symbols read as print.
+fn map_ink(c: Color) -> Color {
+    match c {
+        Color::Rgb(r, g, b) => rgb(blend_rgb(desaturate((r, g, b), 0.4), P_TABLE, 0.12)),
+        other => other,
+    }
+}
+
+/// Counter colours: muted steel blue for own forces, brick red for the enemy; spent units sink
+/// toward the table.
+fn counter_bg(side: Side, is_core: bool, can_act: bool) -> ((u8, u8, u8), (u8, u8, u8)) {
+    let base = match side {
+        Side::Player => blend_rgb(P_BLUE, P_TABLE, if is_core { 0.52 } else { 0.62 }),
+        Side::Enemy => blend_rgb(P_RED, P_TABLE, 0.5),
+    };
+    let top = if side == Side::Player && !can_act { blend_rgb(base, P_TABLE, 0.45) } else { base };
+    (top, darken_rgb(top, 14))
+}
 
 /// Renders a seamless 10x5 odd-q hex map with subtle RGB terrain texture, auto-tiled rivers/roads,
 /// full-color tabletop unit counters, and crisp highlight overlays.
 pub(super) fn render_hex_map(buf: &mut Buffer, area: Rect, app: &App, game: &GameState) {
-    let player_color = parse_color(&game.campaign.meta.player_faction.color);
-    let enemy_color = parse_color(&game.campaign.meta.enemy_faction.color);
+    let player_color = rgb(P_BLUE);
+    let enemy_color = rgb(P_RED);
 
     let max_vis_cols = ((area.width as i32) / 8 + 2).min(game.width as i32);
     let max_vis_rows = ((area.height as i32) / 4 + 2).min(game.height as i32);
@@ -44,44 +83,37 @@ pub(super) fn render_hex_map(buf: &mut Buffer, area: Rect, app: &App, game: &Gam
             let terrain = game.terrain_at(hex);
 
             let mut bg_rgb = if !explored {
-                (16, 18, 22)
+                darken_rgb(P_TABLE, 6)
             } else {
-                let textured = hex_texture_rgb(terrain_bg_rgb(terrain, game.active_theme()), hex);
-                if visible { textured } else { dim_rgb(textured) }
+                let textured = hex_texture_rgb(map_terrain_bg(terrain, game.active_theme()), hex);
+                if visible { textured } else { blend_rgb(dim_rgb(textured), P_TABLE, 0.3) }
             };
 
             let is_transport_reachable = app.transport_reachable.contains_key(&hex);
+            // Highlights are pencil washes over the printed terrain.
             if is_deploy_zone {
-                bg_rgb = blend_rgb(bg_rgb, (150, 75, 195), 0.34);
+                bg_rgb = blend_rgb(bg_rgb, P_BLUE, 0.22);
             }
             if is_transport_reachable {
-                bg_rgb = blend_rgb(bg_rgb, (185, 138, 38), 0.36);
+                bg_rgb = blend_rgb(bg_rgb, P_BRASS, 0.2);
             }
             if is_reachable {
-                bg_rgb = blend_rgb(bg_rgb, (28, 130, 168), 0.36);
+                bg_rgb = blend_rgb(bg_rgb, P_BLUE, 0.24);
             }
             if is_attackable {
-                bg_rgb = blend_rgb(bg_rgb, (190, 34, 42), 0.48);
+                bg_rgb = blend_rgb(bg_rgb, P_RED, 0.34);
             }
             if is_selected {
-                bg_rgb = blend_rgb(bg_rgb, (30, 150, 80), 0.42);
+                bg_rgb = blend_rgb(bg_rgb, P_PAPER, 0.16);
             }
             if is_ai_target {
-                if app.ai_highlight_is_attack {
-                    bg_rgb = blend_rgb(bg_rgb, (220, 45, 45), 0.58);
-                } else {
-                    bg_rgb = blend_rgb(bg_rgb, (170, 110, 35), 0.32);
-                }
+                bg_rgb = blend_rgb(bg_rgb, if app.ai_highlight_is_attack { P_RED } else { P_BRASS }, 0.34);
             }
             if is_ai_actor {
-                if app.ai_highlight_is_attack {
-                    bg_rgb = blend_rgb(bg_rgb, (225, 95, 30), 0.52);
-                } else {
-                    bg_rgb = blend_rgb(bg_rgb, (210, 125, 35), 0.45);
-                }
+                bg_rgb = blend_rgb(bg_rgb, P_BRASS, 0.3);
             }
             if is_cursor {
-                bg_rgb = brighten_rgb(bg_rgb, 32);
+                bg_rgb = blend_rgb(bg_rgb, P_PAPER, 0.12);
             }
 
             let bg_color = Color::Rgb(bg_rgb.0, bg_rgb.1, bg_rgb.2);
@@ -101,38 +133,28 @@ pub(super) fn render_hex_map(buf: &mut Buffer, area: Rect, app: &App, game: &Gam
             );
 
             if is_deploy_zone {
-                border_overlays.push((hex, Color::Rgb(205, 125, 245), false));
+                border_overlays.push((hex, rgb(blend_rgb(P_BLUE, P_TABLE, 0.25)), false));
             }
             if is_transport_reachable {
-                border_overlays.push((hex, Color::Rgb(250, 195, 75), false));
+                border_overlays.push((hex, rgb(blend_rgb(P_BRASS, P_TABLE, 0.25)), false));
             }
             if is_reachable {
-                border_overlays.push((hex, Color::Rgb(75, 215, 240), false));
+                border_overlays.push((hex, rgb(blend_rgb(P_BLUE, P_TABLE, 0.2)), false));
             }
             if is_attackable {
-                border_overlays.push((hex, Color::Rgb(255, 85, 85), true));
+                border_overlays.push((hex, rgb(P_RED), true));
             }
             if is_selected {
-                border_overlays.push((hex, Color::Rgb(95, 245, 135), true));
+                border_overlays.push((hex, rgb(P_PAPER), true));
             }
             if is_ai_target {
-                let col = if app.ai_highlight_is_attack {
-                    Color::Rgb(255, 75, 75)
-                } else {
-                    Color::Rgb(200, 145, 65)
-                };
-                border_overlays.push((hex, col, app.ai_highlight_is_attack));
+                border_overlays.push((hex, rgb(if app.ai_highlight_is_attack { P_RED } else { P_BRASS }), app.ai_highlight_is_attack));
             }
             if is_ai_actor {
-                let col = if app.ai_highlight_is_attack {
-                    Color::Rgb(255, 130, 50)
-                } else {
-                    Color::Rgb(255, 175, 65)
-                };
-                border_overlays.push((hex, col, true));
+                border_overlays.push((hex, rgb(P_BRASS), true));
             }
             if is_cursor {
-                border_overlays.push((hex, Color::Rgb(255, 232, 105), true));
+                border_overlays.push((hex, rgb(P_PAPER), true));
             }
         }
     }
@@ -175,7 +197,7 @@ fn draw_single_hex(
     let explored = game.is_explored_by_player(hex);
 
     if !explored {
-        let fog = Style::default().fg(Color::Rgb(36, 40, 50)).bg(bg);
+        let fog = Style::default().fg(rgb(blend_rgb(P_TABLE, P_PAPER, 0.07))).bg(bg);
         put_str(buf, area, x + 2, y + 1, "░░░░░░", fog);
         put_str(buf, area, x + 1, y + 2, "░░░░░░░░", fog);
         put_str(buf, area, x + 1, y + 3, "░░░░░░░░", fog);
@@ -193,7 +215,7 @@ fn draw_single_hex(
         let owner_color = match obj.owner {
             Some(Side::Player) => player_color,
             Some(Side::Enemy) => enemy_color,
-            None => Color::White,
+            None => rgb(P_PAPER),
         };
         let badge = match (obj.is_victory_hex, obj.is_deploy_hex) {
             (true, true) => " ★ ✚  ",
@@ -214,19 +236,19 @@ fn draw_single_hex(
         );
     } else {
         let top_glyph = match terrain {
-            TerrainType::Clear => " ·  · ",
-            TerrainType::Forest => " ♣♠♣  ",
-            TerrainType::Hill => " ▲△▲  ",
-            TerrainType::Mountain => " ▲█▲  ",
-            TerrainType::Town => " ⌂▪⌂  ",
-            TerrainType::City => " ▓⌂▓  ",
-            TerrainType::Fort => " ╬█╬  ",
-            TerrainType::River => " ≈≈≈≈ ",
+            TerrainType::Clear => "      ",
+            TerrainType::Forest => " ♣  ♣ ",
+            TerrainType::Hill => "  ⌒   ",
+            TerrainType::Mountain => " ▲ ▲  ",
+            TerrainType::Town => "  ⌂   ",
+            TerrainType::City => " ⌂▪⌂  ",
+            TerrainType::Fort => "  ╬   ",
+            TerrainType::River => " ≈  ≈ ",
             TerrainType::Bridge => " ╞══╡ ",
-            TerrainType::Swamp => " ░≈░  ",
-            TerrainType::Road => " ─══─ ",
-            TerrainType::Water => " ~~~~ ",
-            TerrainType::Airfield => "═✈ ══ ",
+            TerrainType::Swamp => " ⁓  ⁓ ",
+            TerrainType::Road => "      ",
+            TerrainType::Water => " ~  ~ ",
+            TerrainType::Airfield => "  ✈   ",
         };
         put_str(
             buf,
@@ -235,7 +257,7 @@ fn draw_single_hex(
             y + 1,
             top_glyph,
             Style::default()
-                .fg(terrain_fg(terrain))
+                .fg(map_ink(terrain_fg(terrain)))
                 .bg(bg)
                 .add_modifier(dim_mod),
         );
@@ -252,17 +274,7 @@ fn draw_single_hex(
     if let Some(unit) = shown_unit {
         let ut = game.unit_type(&unit.type_id);
         let can_act = unit.side == Side::Player && game.unit_can_act(unit);
-        let faction_color_name = if unit.side == Side::Player {
-            &game.campaign.meta.player_faction.color
-        } else {
-            &game.campaign.meta.enemy_faction.color
-        };
-        let (top_rgb, bot_rgb) = faction_counter_bg(
-            faction_color_name,
-            unit.is_core,
-            can_act,
-            unit.side == Side::Player,
-        );
+        let (top_rgb, bot_rgb) = counter_bg(unit.side, unit.is_core, can_act);
         let counter_top_bg = Color::Rgb(top_rgb.0, top_rgb.1, top_rgb.2);
         let counter_bot_bg = Color::Rgb(bot_rgb.0, bot_rgb.1, bot_rgb.2);
 
@@ -277,9 +289,9 @@ fn draw_single_hex(
         let short3: String = eff_ut.short.chars().take(3).collect();
         let line2 = format!("{} {:<3} ", icon, short3);
         let text_fg = if unit.side == Side::Player && !can_act {
-            Color::Rgb(195, 205, 220)
+            rgb(blend_rgb(P_PAPER, P_TABLE, 0.35))
         } else {
-            Color::White
+            rgb(P_PAPER)
         };
         let bold = if can_act || unit.side == Side::Enemy {
             Modifier::BOLD
@@ -305,7 +317,7 @@ fn draw_single_hex(
                 y + 2,
                 if air_layer { "▾" } else { "▴" },
                 Style::default()
-                    .fg(Color::Rgb(255, 220, 95))
+                    .fg(rgb(P_BRASS))
                     .bg(bg)
                     .add_modifier(Modifier::BOLD),
             );
@@ -318,7 +330,7 @@ fn draw_single_hex(
                 y + 2,
                 "✦",
                 Style::default()
-                    .fg(Color::Rgb(115, 245, 255))
+                    .fg(rgb(P_BLUE))
                     .bg(bg)
                     .add_modifier(Modifier::BOLD),
             );
@@ -330,21 +342,19 @@ fn draw_single_hex(
                 y + 2,
                 "+",
                 Style::default()
-                    .fg(Color::Rgb(85, 215, 240))
+                    .fg(rgb(P_BLUE))
                     .bg(bg)
                     .add_modifier(Modifier::BOLD),
             );
         }
 
         // Counter bottom strip: Strength (Gold=Core, Silver=Aux) + Action dot + Veteran Star
-        let str_color = if unit.strength <= 3 {
-            Color::Rgb(255, 110, 110)
+        let str_color = if unit.side == Side::Player && unit.strength <= 3 {
+            rgb(blend_rgb(P_RED, P_PAPER, 0.25))
         } else if unit.side == Side::Player && unit.is_core {
-            Color::Rgb(255, 222, 95)
-        } else if unit.side == Side::Player {
-            Color::Rgb(205, 215, 225)
+            rgb(P_BRASS)
         } else {
-            Color::White
+            rgb(P_PAPER)
         };
         put_str(
             buf,
@@ -361,11 +371,8 @@ fn draw_single_hex(
         if unit.side == Side::Player {
             let (can_move, can_attack) = game.unit_action_flags(unit);
             if can_move {
-                let mcol = if ut.has_recon_move() {
-                    Color::Rgb(245, 95, 255)
-                } else {
-                    Color::LightGreen
-                };
+                // Move = paper dot (brass for multi-hop recon), attack = red dot.
+                let mcol = if ut.has_recon_move() { rgb(P_BRASS) } else { rgb(P_PAPER) };
                 put_str(
                     buf,
                     area,
@@ -388,7 +395,7 @@ fn draw_single_hex(
                     y + 3,
                     "●",
                     Style::default()
-                        .fg(Color::LightRed)
+                        .fg(rgb(blend_rgb(P_RED, P_PAPER, 0.2)))
                         .bg(counter_bot_bg)
                         .add_modifier(Modifier::BOLD),
                 );
@@ -401,7 +408,7 @@ fn draw_single_hex(
 
         let stars = unit.stars();
         let (star_mark, star_color) = if stars > 0 {
-            ("★ ", star_tier_color(stars))
+            ("★ ", rgb(P_BRASS))
         } else {
             ("  ", Color::Reset)
         };
@@ -439,19 +446,19 @@ fn draw_single_hex(
             }
         } else {
             match terrain {
-                TerrainType::Clear => ("  ·   · ", "    ·   "),
-                TerrainType::Forest => (" ♠ ♣ ♠  ", "  ♣ ♠ ♣ "),
-                TerrainType::Hill => ("  ╱▲╲   ", " ╱   ╲  "),
-                TerrainType::Mountain => (" ╱█╲╱▲╲ ", " ▓▓▓▓▓▓ "),
-                TerrainType::Town => ("  ⌂▪▪⌂  ", "  ▪⌂⌂▪  "),
-                TerrainType::City => (" ▓⌂██⌂▓ ", "  ▓⌂⌂▓  "),
-                TerrainType::Fort => (" ╬▓▓▓▓╬ ", "  ╬══╬  "),
-                TerrainType::River => (" ≈≈≈≈≈≈ ", "  ≈≈≈≈  "),
-                TerrainType::Bridge => (" ≈╞══╡≈ ", "  ≈≈≈≈  "),
-                TerrainType::Swamp => (" ░≈░≈░  ", "  ≈░≈░  "),
-                TerrainType::Road => (" ──══── ", "        "),
-                TerrainType::Water => (" ~~~~~~ ", "  ~~~~  "),
-                TerrainType::Airfield => (" ═✈ ═══ ", "  ─ ─ ─ "),
+                TerrainType::Clear => ("   ·    ", "      · "),
+                TerrainType::Forest => ("  ♣  ♣  ", " ♣  ♣   "),
+                TerrainType::Hill => ("  ⌒  ⌒  ", "    ⌒   "),
+                TerrainType::Mountain => (" ▲  ▲   ", "   ▲  ▲ "),
+                TerrainType::Town => ("  ⌂  ⌂  ", "    ⌂   "),
+                TerrainType::City => (" ⌂▪⌂▪⌂  ", "  ▪⌂▪⌂  "),
+                TerrainType::Fort => ("  ╔══╗  ", "  ╚══╝  "),
+                TerrainType::River => ("  ≈  ≈  ", "   ≈  ≈ "),
+                TerrainType::Bridge => (" ≈╞══╡≈ ", "   ≈≈   "),
+                TerrainType::Swamp => ("  ⁓  ⁓  ", " ⁓   ⁓  "),
+                TerrainType::Road => (" ─────  ", "        "),
+                TerrainType::Water => ("  ~  ~  ", "   ~  ~ "),
+                TerrainType::Airfield => (" ═══✈═  ", "        "),
             }
         };
         let fg_col = if theme == CampaignTheme::Space {
@@ -470,6 +477,7 @@ fn draw_single_hex(
         } else {
             terrain_fg(terrain)
         };
+        let fg_col = map_ink(fg_col);
         put_str(
             buf,
             area,
@@ -515,18 +523,12 @@ fn draw_terrain_connections(
         return;
     }
 
-    let river_bg = if visible {
-        Color::Rgb(16, 52, 96)
-    } else {
-        Color::Rgb(8, 26, 48)
-    };
-    let river_fg = Color::Rgb(105, 195, 255);
-    let road_bg = if visible {
-        Color::Rgb(62, 52, 36)
-    } else {
-        Color::Rgb(31, 26, 18)
-    };
-    let road_fg = Color::Rgb(210, 185, 135);
+    let water = map_terrain_bg(TerrainType::River, game.active_theme());
+    let road = map_terrain_bg(TerrainType::Road, game.active_theme());
+    let river_bg = rgb(if visible { water } else { dim_rgb(water) });
+    let river_fg = map_ink(terrain_fg(TerrainType::River));
+    let road_bg = rgb(if visible { road } else { dim_rgb(road) });
+    let road_fg = map_ink(terrain_fg(TerrainType::Road));
 
     for (dir, &nb) in neighbors.iter().enumerate() {
         if !game.in_bounds(nb) || !game.is_explored_by_player(nb) {
@@ -637,19 +639,15 @@ fn minimap_pixel_rgb(
 
     // Cursor pixel stands out brightly
     if hex == app.cursor {
-        return (255, 240, 110);
+        return P_PAPER;
     }
 
     // Visible / friendly units
     if let Some(u) = game.unit_at(hex) {
         if u.side == Side::Player {
-            return if u.is_core {
-                (80, 180, 255)
-            } else {
-                (145, 215, 240)
-            };
+            return if u.is_core { P_BLUE } else { blend_rgb(P_BLUE, P_PAPER, 0.35) };
         } else if visible {
-            return (255, 75, 75);
+            return P_RED;
         }
     }
 
@@ -658,33 +656,20 @@ fn minimap_pixel_rgb(
         if let Some(obj) = game.objectives.get(&hex) {
             if obj.is_victory_hex {
                 return match obj.owner {
-                    Some(Side::Player) => (90, 235, 130),
-                    Some(Side::Enemy) => (255, 195, 55),
-                    None => (240, 240, 240),
+                    Some(Side::Player) => blend_rgb(P_BRASS, P_BLUE, 0.35),
+                    Some(Side::Enemy) => P_BRASS,
+                    None => P_PAPER,
                 };
             }
         }
     }
 
     // Base terrain / FoW color
-    let mut rgb = if !explored {
-        (16, 18, 24)
+    let mut px = if !explored {
+        darken_rgb(P_TABLE, 6)
     } else {
-        let base = match game.terrain_at(hex) {
-            TerrainType::Clear => (46, 74, 46),
-            TerrainType::Forest => (24, 92, 38),
-            TerrainType::Hill => (118, 98, 54),
-            TerrainType::Mountain => (108, 108, 120),
-            TerrainType::Town => (135, 104, 74),
-            TerrainType::City => (165, 128, 88),
-            TerrainType::Fort => (150, 82, 125),
-            TerrainType::River => (35, 105, 185),
-            TerrainType::Bridge => (175, 140, 75),
-            TerrainType::Swamp => (38, 88, 82),
-            TerrainType::Road => (108, 94, 68),
-            TerrainType::Water => (22, 68, 138),
-            TerrainType::Airfield => (142, 152, 168),
-        };
+        // Same printed-map tones as the main map, a touch brighter so the small minimap stays legible.
+        let base = brighten_rgb(map_terrain_bg(game.terrain_at(hex), game.active_theme()), 18);
         if visible { base } else { dim_rgb(base) }
     };
 
@@ -696,10 +681,10 @@ fn minimap_pixel_rgb(
     let on_vp_edge = ((hex.col == c0 || hex.col == c1) && hex.row >= r0 && hex.row <= r1)
         || ((hex.row == r0 || hex.row == r1) && hex.col >= c0 && hex.col <= c1);
     if on_vp_edge {
-        rgb = blend_rgb(rgb, (235, 240, 250), 0.35);
+        px = blend_rgb(px, P_PAPER, 0.35);
     }
 
-    rgb
+    px
 }
 
 pub(super) fn render_minimap(
@@ -742,7 +727,7 @@ pub(super) fn render_minimap(
                     vis_rows,
                 )
             } else {
-                (12, 14, 18)
+                darken_rgb(P_TABLE, 6)
             };
 
             let x = area.x + (off_x + cx) as u16;

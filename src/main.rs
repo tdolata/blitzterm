@@ -77,7 +77,6 @@ fn main() -> Result<()> {
     }
 
     let campaigns_dir = find_campaigns_dir();
-    let campaigns = data::load_all_campaigns(&campaigns_dir)?;
 
     // Query terminal graphics capabilities BEFORE entering alternate screen
     let mut gfx = GfxRenderer::init(gfx_arg);
@@ -97,8 +96,10 @@ fn main() -> Result<()> {
     let backend = CrosstermBackend::new(stdout);
     let mut terminal = Terminal::new(backend)?;
 
-    let mut app = App::new(campaigns, dev_mode, gfx.pixel_mode, gfx.font_size(), gfx.protocol_label);
-    let res = run_loop(&mut terminal, &mut app, &mut gfx);
+    let res = run_splash(&mut terminal, campaigns_dir).and_then(|campaigns| {
+        let mut app = App::new(campaigns, dev_mode, gfx.pixel_mode, gfx.font_size(), gfx.protocol_label);
+        run_loop(&mut terminal, &mut app, &mut gfx)
+    });
 
     disable_raw_mode()?;
     execute!(
@@ -109,6 +110,48 @@ fn main() -> Result<()> {
     terminal.show_cursor()?;
 
     res
+}
+
+/// Shows the emblem splash while campaigns are read and their illustrations decoded on a worker thread.
+fn run_splash(
+    terminal: &mut Terminal<CrosstermBackend<io::Stdout>>,
+    campaigns_dir: PathBuf,
+) -> Result<Vec<data::LoadedCampaign>> {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::Arc;
+
+    let loaded = Arc::new(AtomicUsize::new(0));
+    let total = Arc::new(AtomicUsize::new(0));
+    let (l, t) = (Arc::clone(&loaded), Arc::clone(&total));
+    let worker = std::thread::spawn(move || -> Result<Vec<data::LoadedCampaign>> {
+        let campaigns = data::load_all_campaigns(&campaigns_dir)?;
+        t.store(campaigns.len(), Ordering::Relaxed);
+        for c in &campaigns {
+            gfx::warm_illustration(&c.meta.id);
+            l.fetch_add(1, Ordering::Relaxed);
+        }
+        Ok(campaigns)
+    });
+
+    // Keep the emblem up for at least a moment so a fast start doesn't just flicker.
+    let shown_at = std::time::Instant::now();
+    let min_show = Duration::from_millis(450);
+    loop {
+        let finished = worker.is_finished();
+        let (done, all) = (loaded.load(Ordering::Relaxed), total.load(Ordering::Relaxed));
+        terminal.draw(|f| ui::draw_splash(f, done, all))?;
+        if finished && shown_at.elapsed() >= min_show {
+            break;
+        }
+        // Swallow input during loading (keys pressed now must not leak into the Main Menu).
+        if event::poll(Duration::from_millis(40))? {
+            let _ = event::read()?;
+        }
+    }
+    match worker.join() {
+        Ok(res) => res,
+        Err(_) => anyhow::bail!("Wątek wczytywania kampanii zakończył się błędem."),
+    }
 }
 
 fn run_loop(

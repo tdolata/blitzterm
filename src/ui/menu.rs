@@ -1,682 +1,1113 @@
 use super::*;
 
+/// Palette of the "staff map table" look shared by the Main Menu and Campaign HQ:
+/// a slate map-table background, map-paper text, and the classic staff-officer grease
+/// pencils — blue for own forces / selection, red for shortages and warnings — plus brass
+/// reserved strictly for prestige and veteran stars.
+pub(super) mod pal {
+    use ratatui::style::Color;
+    pub const TABLE: Color = Color::Rgb(0x17, 0x20, 0x1D);
+    pub const ROW_SEL: Color = Color::Rgb(0x22, 0x2E, 0x2A);
+    pub const PAPER: Color = Color::Rgb(0xDA, 0xD3, 0xC0);
+    pub const FADED: Color = Color::Rgb(0x8C, 0x94, 0x8A);
+    pub const RULE: Color = Color::Rgb(0x3A, 0x4A, 0x43);
+    pub const BLUE: Color = Color::Rgb(0x79, 0xA6, 0xCF);
+    pub const RED: Color = Color::Rgb(0xCC, 0x6B, 0x5E);
+    pub const BRASS: Color = Color::Rgb(0xC9, 0xA6, 0x4E);
+    /// Raised sheets (popups, the briefing order) — a step lighter than the table.
+    pub const SHEET: Color = Color::Rgb(0x23, 0x2D, 0x29);
+    pub const SHEET_SEL: Color = Color::Rgb(0x2E, 0x3A, 0x35);
+    /// Bevel: light catches the top/left edges, the bottom/right edges fall into shade.
+    pub const BEVEL_LIGHT: Color = Color::Rgb(0x52, 0x63, 0x5B);
+    pub const BEVEL_DARK: Color = Color::Rgb(0x0C, 0x12, 0x0F);
+    pub const SHADOW: Color = Color::Rgb(0x0A, 0x0E, 0x0C);
+}
+
+/// Scales an RGB colour's brightness (`f < 1` darkens, `f > 1` lightens).
+pub(super) fn shade(c: Color, f: f32) -> Color {
+    match c {
+        Color::Rgb(r, g, b) => {
+            let m = |v: u8| (v as f32 * f).round().clamp(0.0, 255.0) as u8;
+            Color::Rgb(m(r), m(g), m(b))
+        }
+        other => other,
+    }
+}
+
+fn is_box_glyph(sym: &str) -> bool {
+    matches!(sym, "─" | "│" | "┌" | "┐" | "└" | "┘" | "├" | "┤" | "┬" | "┴" | "┼")
+}
+
+/// Leaves one column on the right and one row below free for a raised sheet's shadow.
+pub(super) fn sheet_rect(r: Rect) -> Rect {
+    Rect { width: r.width.saturating_sub(1), height: r.height.saturating_sub(1), ..r }
+}
+
+/// Gives a bordered panel a raised, bevelled look: border glyphs on the top and left edges are lit,
+/// those on the bottom and right edges are shaded (text in the title is left untouched).
+pub(super) fn bevel(buf: &mut Buffer, area: Rect) {
+    if area.width < 2 || area.height < 2 {
+        return;
+    }
+    let bounds = buf.area;
+    for y in area.top()..area.bottom().min(bounds.bottom()) {
+        for x in area.left()..area.right().min(bounds.right()) {
+            let on_edge = y == area.top() || x == area.left() || y == area.bottom() - 1 || x == area.right() - 1;
+            if !on_edge {
+                continue;
+            }
+            let cell = &mut buf[(x, y)];
+            if !is_box_glyph(cell.symbol()) {
+                continue;
+            }
+            // Corners shared by both edges: top-right is lit (light from the top), bottom-left shaded.
+            let lit = y == area.top() || (x == area.left() && y != area.bottom() - 1);
+            let fg = cell.fg;
+            cell.set_fg(if lit { shade(fg, 1.2) } else { shade(fg, 0.55) });
+        }
+    }
+}
+
+pub(super) fn st(fg: Color) -> Style {
+    Style::default().fg(fg)
+}
+
+pub(super) fn bold(fg: Color) -> Style {
+    Style::default().fg(fg).add_modifier(Modifier::BOLD)
+}
+
+/// Thin plain-ruled panel on the map table with a quiet sentence-case title.
+pub(super) fn panel(title: &str, active: bool) -> Block<'static> {
+    Block::default()
+        .title(Span::styled(
+            format!(" {} ", title),
+            if active { bold(pal::PAPER) } else { st(pal::FADED) },
+        ))
+        .borders(Borders::ALL)
+        .border_type(BorderType::Plain)
+        .border_style(st(if active { pal::BLUE } else { pal::RULE }))
+        .style(Style::default().bg(pal::TABLE))
+}
+
+/// Truncates (with an ellipsis) or right-pads `s` to exactly `w` terminal columns.
+pub(super) fn fit(s: &str, w: usize) -> String {
+    let n = s.chars().count();
+    if n <= w {
+        format!("{}{}", s, " ".repeat(w - n))
+    } else if w == 0 {
+        String::new()
+    } else {
+        let mut out: String = s.chars().take(w - 1).collect();
+        out.push('…');
+        out
+    }
+}
+
+/// Key-hint footer: keys in paper, descriptions faded, generous gaps instead of separators.
+pub(super) fn key_hints(hints: &[(&str, &str)]) -> Line<'static> {
+    let mut spans = vec![Span::raw(" ")];
+    for (i, (key, what)) in hints.iter().enumerate() {
+        if i > 0 {
+            spans.push(Span::raw("   "));
+        }
+        spans.push(Span::styled(key.to_string(), bold(pal::PAPER)));
+        spans.push(Span::styled(format!(" {}", what), st(pal::FADED)));
+    }
+    Line::from(spans)
+}
+
+pub(super) fn status_or_hints(msg: &Option<String>, hints: &[(&str, &str)]) -> Line<'static> {
+    match msg {
+        Some(m) => Line::from(vec![
+            Span::styled(" ▌ ", st(pal::BRASS)),
+            Span::styled(m.clone(), bold(pal::PAPER)),
+        ]),
+        None => key_hints(hints),
+    }
+}
+
+/// Left-margin year mark for the campaign timeline, derived from the campaign's `years` field:
+/// "58–51 p.n.e." → "58 p.n.e.", "3018–3019 TE" → "3018 TE", "2378–2381 (22–19 BBY)" → "2378".
+fn year_mark(years: &str) -> String {
+    let first: String = years
+        .chars()
+        .skip_while(|c| !c.is_ascii_digit())
+        .take_while(|c| c.is_ascii_digit())
+        .collect();
+    let suffix = if years.contains('(') {
+        String::new()
+    } else {
+        let after_last_digit = years
+            .rfind(|c: char| c.is_ascii_digit())
+            .map(|i| years[i + 1..].trim())
+            .unwrap_or("");
+        if after_last_digit.chars().any(|c| c.is_alphabetic()) {
+            after_last_digit.to_string()
+        } else {
+            String::new()
+        }
+    };
+    if suffix.is_empty() {
+        first
+    } else {
+        format!("{} {}", first, suffix)
+    }
+}
+
+/// Honeycomb strip of flat-top hexes with the wordmark set into it (text mode banner).
+fn honeycomb_banner(width: u16) -> Vec<Line<'static>> {
+    let w = width as usize;
+    let tile = |a: &str, offset: usize| -> String {
+        a.chars().cycle().skip(offset).take(w).collect()
+    };
+    let top = tile("/  \\__", 0);
+    let mid = tile("\\__/  ", 0);
+    let bot = tile("/  \\__", 0);
+
+    let word = " BlitzTerm ";
+    let wl = word.chars().count();
+    let start = w.saturating_sub(wl) / 2;
+    let mid_chars: Vec<char> = mid.chars().collect();
+    let left: String = mid_chars.iter().take(start).collect();
+    let right: String = mid_chars.iter().skip(start + wl).collect();
+
+    // Two "counters" on the honeycomb: own forces left in blue pencil, the enemy right in red.
+    let place = |line: &str, at: usize, glyph: char| -> Vec<Span<'static>> {
+        let chars: Vec<char> = line.chars().collect();
+        if at + 2 >= chars.len() {
+            return vec![Span::styled(line.to_string(), st(pal::RULE))];
+        }
+        vec![
+            Span::styled(chars[..at].iter().collect::<String>(), st(pal::RULE)),
+            Span::styled(format!("{} ", glyph), bold(if glyph == '♞' { pal::RED } else { pal::BLUE })),
+            Span::styled(chars[at + 2..].iter().collect::<String>(), st(pal::RULE)),
+        ]
+    };
+    // Cell interiors on the top/bottom rows sit at offsets 1..=2 of every 6-column tile.
+    let blue_at = (start / 2 / 6) * 6 + 1;
+    let red_at = ((start + wl + (w - start - wl) / 2) / 6) * 6 + 1;
+
+    vec![
+        Line::from(place(&top, blue_at, '♟')),
+        Line::from(vec![
+            Span::styled(left, st(pal::RULE)),
+            Span::styled(word, bold(pal::PAPER)),
+            Span::styled(right, st(pal::RULE)),
+        ]),
+        Line::from(place(&bot, red_at, '♞')),
+        Line::from(Span::styled(
+            "Turowa strategia operacyjna na mapie heksagonalnej",
+            st(pal::FADED),
+        ))
+        .alignment(Alignment::Center),
+    ]
+}
+
 pub(super) fn draw_main_menu(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer) {
     let area = frame.area();
+    frame.render_widget(Block::default().style(Style::default().bg(pal::TABLE)), area);
+
     let header_h = if app.pixel_mode {
         (area.height / 4).clamp(8, 12)
     } else {
-        7
+        5
     };
     let chunks = Layout::default()
         .direction(Direction::Vertical)
         .constraints([
             Constraint::Length(header_h),
             Constraint::Min(10),
-            Constraint::Length(4),
-            Constraint::Length(2),
+            Constraint::Length(3),
+            Constraint::Length(1),
         ])
         .split(area);
 
     if app.pixel_mode {
-        gfx.ensure_menu_banner(chunks[0]);
+        let banner_rect = gfx.ensure_menu_banner(chunks[0]);
         if let Some(proto) = gfx.menu_banner_proto.as_mut() {
-            frame.render_stateful_widget(StatefulImage::default(), chunks[0], proto);
+            frame.render_stateful_widget(StatefulImage::default(), banner_rect, proto);
         }
     } else {
-        let title_lines = vec![
-            Line::from(Span::styled(
-                " ██████╗ ██╗     ██╗████████╗███████╗████████╗███████╗██████╗ ███╗   ███╗",
-                Style::default().fg(Color::Rgb(255, 215, 85)).add_modifier(Modifier::BOLD),
-            )),
-            Line::from(Span::styled(
-                " ██╔══██╗██║     ██║╚══██╔══╝╚══███╔╝╚══██╔══╝██╔════╝██╔══██╗████╗ ████║",
-                Style::default().fg(Color::Rgb(255, 195, 70)).add_modifier(Modifier::BOLD),
-            )),
-            Line::from(Span::styled(
-                " ██████╔╝██║     ██║   ██║     ███╔╝    ██║   █████╗  ██████╔╝██╔████╔██║",
-                Style::default().fg(Color::Rgb(245, 130, 80)).add_modifier(Modifier::BOLD),
-            )),
-            Line::from(Span::styled(
-                " ██╔══██╗██║     ██║   ██║    ███╔╝     ██║   ██╔══╝  ██╔══██╗██║╚██╔╝██║",
-                Style::default().fg(Color::Rgb(235, 95, 75)),
-            )),
-            Line::from(Span::styled(
-                " ██████╔╝███████╗██║   ██║   ███████╗   ██║   ███████╗██║  ██║██║ ╚═╝ ██║",
-                Style::default().fg(Color::Rgb(210, 65, 65)),
-            )),
-            Line::from(Span::styled(
-                "   ♟ ♞ ✹ ♛  Turowa strategia operacyjna na mapie heksagonalnej  ♛ ✹ ♞ ♟",
-                Style::default().fg(Color::Gray),
-            )),
-        ];
-        let header = Paragraph::new(title_lines).alignment(Alignment::Center);
-        frame.render_widget(header, chunks[0]);
+        let banner_area = Rect { y: chunks[0].y + 1, height: chunks[0].height.saturating_sub(1), ..chunks[0] };
+        frame.render_widget(Paragraph::new(honeycomb_banner(banner_area.width)), banner_area);
     }
 
     let body = Layout::default()
         .direction(Direction::Horizontal)
-        .constraints([Constraint::Percentage(42), Constraint::Percentage(58)])
-        .split(chunks[1]);
+        .constraints([Constraint::Percentage(44), Constraint::Percentage(56)])
+        .spacing(1)
+        .split(Rect { x: chunks[1].x + 1, width: chunks[1].width.saturating_sub(2), ..chunks[1] });
 
-    let items: Vec<ListItem> = if app.campaigns.is_empty() {
-        vec![ListItem::new("Brak kampanii w katalogu ./campaigns/")]
+    // Both panels are sheets raised off the table (bevel + shadow); the active list carries the blue stroke.
+    let (left, right) = (sheet_rect(body[0]), sheet_rect(body[1]));
+    draw_campaign_timeline(frame, app, left);
+    raise_sheet(frame.buffer_mut(), left, pal::BLUE);
+    draw_campaign_file(frame, app, gfx, right);
+    raise_sheet(frame.buffer_mut(), right, pal::RULE);
+
+    // Load-game strip (clickable): the whole rect is the hit area used by `handle_mouse`.
+    app.menu_load_rect = chunks[2];
+    let load_lines = if let Some(summary) = &app.save_summary {
+        let what = format!("Wczytaj zapis: {}", summary);
+        keycaps(&[("w", what.as_str(), pal::BLUE)])
     } else {
-        app.campaigns
-            .iter()
-            .enumerate()
-            .map(|(i, c)| {
-                let marker = if i == app.selected_campaign { "◆ " } else { "  " };
-                let style = if i == app.selected_campaign {
-                    Style::default()
-                        .fg(Color::Rgb(255, 220, 95))
-                        .add_modifier(Modifier::BOLD)
-                } else {
-                    Style::default().fg(Color::White)
-                };
-                ListItem::new(vec![
-                    Line::from(Span::styled(
-                        format!("{}{} ({})", marker, c.meta.name, c.meta.years),
-                        style,
-                    )),
-                    Line::from(Span::styled(
-                        format!("    {} • {} bitew po kolei", c.meta.era, c.scenarios.len()),
-                        Style::default().fg(Color::Gray),
-                    )),
-                ])
-            })
-            .collect()
+        vec![Line::from(Span::styled(
+            "  Brak zapisu. Grę zapiszesz klawiszem F5 lub Shift+S w bitwie albo w Sztabie.",
+            st(pal::FADED),
+        ))]
     };
-    let list = List::new(items).block(rounded_block(" ⚑ Kampanie ", Color::Cyan));
-    frame.render_widget(list, body[0]);
+    frame.render_widget(
+        Paragraph::new(load_lines),
+        Rect { y: chunks[2].y + 1, height: chunks[2].height.saturating_sub(1), ..chunks[2] },
+    );
 
-    let mut detail_lines = Vec::new();
-    if let Some(camp) = app.campaigns.get(app.selected_campaign) {
-        detail_lines.push(Line::from(Span::styled(
-            format!("{} ({})", camp.meta.name, camp.meta.years),
-            Style::default()
-                .fg(Color::Rgb(255, 220, 95))
-                .add_modifier(Modifier::BOLD),
-        )));
-        detail_lines.push(Line::from(""));
-        detail_lines.push(Line::from(camp.meta.description.clone()));
-        detail_lines.push(Line::from(""));
-        detail_lines.push(Line::from(vec![
-            Span::styled("Strona gracza: ", Style::default().fg(Color::Gray)),
-            Span::styled(
-                camp.meta.player_faction.name.clone(),
-                Style::default()
-                    .fg(parse_color(&camp.meta.player_faction.color))
-                    .add_modifier(Modifier::BOLD),
-            ),
-            Span::raw("   ⚔   "),
-            Span::styled(
-                camp.meta.enemy_faction.name.clone(),
-                Style::default()
-                    .fg(parse_color(&camp.meta.enemy_faction.color))
-                    .add_modifier(Modifier::BOLD),
-            ),
-        ]));
-        detail_lines.push(Line::from(format!(
-            "Historycznych typów jednostek: {}",
-            camp.unit_list.len()
-        )));
-        detail_lines.push(Line::from(""));
-        detail_lines.push(Line::from(Span::styled(
-            if app.dev_mode {
-                "Szlak bojowy kampanii [DEV — wybierz scenariusz: ←/→ lub 1–9]:"
-            } else {
-                "Szlak bojowy kampanii (rozgrywany po kolei):"
-            },
-            Style::default()
-                .fg(if app.dev_mode { Color::LightMagenta } else { Color::Cyan })
-                .add_modifier(Modifier::BOLD),
-        )));
-        let active_sc = if app.dev_mode { app.selected_scenario } else { 0 };
-        for (i, sc) in camp.scenarios.iter().enumerate() {
-            let is_active = i == active_sc;
-            let prefix = if is_active { "  ★ " } else { "  ▸ " };
-            detail_lines.push(Line::from(Span::styled(
-                format!("{}{}. {} ({}) — {} tur", prefix, i + 1, sc.name, sc.date, sc.max_turns),
-                if is_active {
-                    Style::default()
-                        .fg(Color::LightGreen)
-                        .add_modifier(Modifier::BOLD)
-                } else {
-                    Style::default().fg(Color::Gray)
-                },
-            )));
-        }
+    let hints: Vec<(&str, &str)> = if app.dev_mode {
+        vec![
+            ("↑↓", "kampania"),
+            ("←→ / 1–9", "scenariusz (tryb deweloperski)"),
+            ("Enter", "start"),
+            ("w", "wczytaj"),
+            ("Ctrl+Q", "wyjście"),
+        ]
+    } else {
+        vec![
+            ("↑↓", "kampania"),
+            ("Enter", "nowa kampania"),
+            ("w", "wczytaj zapis"),
+            ("Ctrl+Q", "wyjście"),
+        ]
+    };
+    frame.render_widget(Paragraph::new(status_or_hints(&app.status_message, &hints)), chunks[3]);
+}
+
+/// Left panel: all campaigns as one chronological timeline (year marks in the margin, a rail of nodes).
+fn draw_campaign_timeline(frame: &mut Frame, app: &App, area: Rect) {
+    let block = panel("Kampanie", true);
+    let inner = block.inner(area);
+    frame.render_widget(block, area);
+    bevel(frame.buffer_mut(), area);
+
+    if app.campaigns.is_empty() {
+        frame.render_widget(
+            Paragraph::new(vec![
+                Line::from(""),
+                Line::from(Span::styled(" Nie znaleziono żadnej kampanii.", bold(pal::PAPER))),
+                Line::from(Span::styled(
+                    " Umieść katalogi kampanii w ./campaigns/ i uruchom grę ponownie.",
+                    st(pal::FADED),
+                )),
+            ])
+            .wrap(Wrap { trim: false }),
+            inner,
+        );
+        return;
     }
 
-    let details_title = if app.dev_mode {
-        " ✦ Szczegóły kampanii [TRYB DEWELOPERSKI] "
-    } else {
-        " ✦ Szczegóły kampanii "
+    let gutter = app
+        .campaigns
+        .iter()
+        .map(|c| year_mark(&c.meta.years).chars().count())
+        .max()
+        .unwrap_or(4)
+        .min(12);
+    let name_w = (inner.width as usize).saturating_sub(gutter + 5);
+
+    // Two rows per campaign; scroll so the selected campaign always stays in view.
+    let per_page = ((inner.height as usize) / 2).max(1);
+    let sel = app.selected_campaign.min(app.campaigns.len() - 1);
+    let start = if sel >= per_page { sel + 1 - per_page } else { 0 };
+
+    let mut lines = Vec::new();
+    let mut prev_mark = String::new();
+    for (i, c) in app.campaigns.iter().enumerate() {
+        let mark = year_mark(&c.meta.years);
+        if i >= start && i < start + per_page {
+            let is_sel = i == sel;
+            // Campaigns starting in the same year share one mark; the rail just continues.
+            let shown_mark = if mark == prev_mark && i != start { String::new() } else { mark.clone() };
+            lines.push(Line::from(vec![
+                Span::styled(
+                    format!(" {:>w$} ", shown_mark, w = gutter),
+                    if is_sel { bold(pal::PAPER) } else { st(pal::FADED) },
+                ),
+                Span::styled(
+                    if is_sel { "◉ " } else { "● " },
+                    st(if is_sel { pal::BLUE } else { pal::RULE }),
+                ),
+                Span::styled(
+                    fit(&c.meta.name, name_w),
+                    if is_sel { bold(pal::PAPER) } else { st(pal::PAPER) },
+                ),
+            ]));
+            let is_last = i + 1 == app.campaigns.len();
+            let rail = if is_last { "  " } else { "│ " };
+            let detail = if is_sel {
+                fit(
+                    &format!("{} bitew, {}", c.scenarios.len(), c.meta.era),
+                    name_w,
+                )
+            } else {
+                String::new()
+            };
+            lines.push(Line::from(vec![
+                Span::raw(format!(" {:>w$} ", "", w = gutter)),
+                Span::styled(rail, st(pal::RULE)),
+                Span::styled(detail, st(pal::BLUE)),
+            ]));
+        }
+        prev_mark = mark;
+    }
+    frame.render_widget(Paragraph::new(lines), inner);
+}
+
+/// Right panel: the selected campaign's file — description, belligerents and the battle route.
+fn draw_campaign_file(frame: &mut Frame, app: &App, gfx: &mut GfxRenderer, area: Rect) {
+    let title = if app.dev_mode { "Teczka kampanii (tryb deweloperski)" } else { "Teczka kampanii" };
+    let block = panel(title, false);
+    let mut inner = block.inner(area);
+    frame.render_widget(block, area);
+    bevel(frame.buffer_mut(), area);
+    let Some(camp) = app.campaigns.get(app.selected_campaign) else {
+        return;
     };
-    let details_block = rounded_block(
-        details_title,
-        if app.dev_mode { Color::LightMagenta } else { Color::Gray },
-    );
-    if app.pixel_mode && body[1].height >= 16 {
-        let inner = details_block.inner(body[1]);
-        frame.render_widget(details_block, body[1]);
-        let preview_h = (inner.height / 2).clamp(7, 13);
-        let right_split = Layout::default()
+
+    if app.pixel_mode && inner.height >= 16 {
+        // Show the illustration close to its native 16:9 framing (capped at half the panel).
+        let (fw, fh) = gfx.font_size();
+        let native_rows = (inner.width as u32 * fw.max(1) as u32 * 9 / 16 / fh.max(1) as u32) as u16;
+        let preview_h = native_rows.clamp(6, inner.height / 2);
+        let split = Layout::default()
             .direction(Direction::Vertical)
             .constraints([Constraint::Length(preview_h), Constraint::Min(6)])
             .split(inner);
-        if let Some(camp) = app.campaigns.get(app.selected_campaign) {
-            gfx.ensure_campaign_preview(right_split[0], &camp.meta.id, &camp.meta.era);
-            if let Some(proto) = gfx.camp_preview_proto.as_mut() {
-                frame.render_stateful_widget(StatefulImage::default(), right_split[0], proto);
-            }
+        gfx.ensure_campaign_preview(split[0], &camp.meta.id, &camp.meta.era);
+        if let Some(proto) = gfx.camp_preview_proto.as_mut() {
+            frame.render_stateful_widget(StatefulImage::default(), split[0], proto);
         }
-        frame.render_widget(Paragraph::new(detail_lines).wrap(Wrap { trim: true }), right_split[1]);
-    } else {
-        let details = Paragraph::new(detail_lines)
-            .wrap(Wrap { trim: true })
-            .block(details_block);
-        frame.render_widget(details, body[1]);
+        inner = split[1];
+    }
+    let mut inner = Rect {
+        x: inner.x + 1,
+        width: inner.width.saturating_sub(2),
+        ..inner
+    };
+
+    // Text mode gets the same situation map, drawn with half-block characters (2 pixels per cell).
+    if !app.pixel_mode && inner.height >= 18 && inner.width >= 24 {
+        // Half-block pixels are square, so 16:9 needs width × 9/16 pixels = width × 9/32 rows.
+        let map_h = (inner.width * 9 / 32).clamp(5, inner.height * 2 / 5);
+        let area = Rect { height: map_h, ..inner };
+        if let Some(lines) = halfblock_illustration(&camp.meta.id, area.width, area.height) {
+            frame.render_widget(Paragraph::new(lines), area);
+        }
+        inner = Rect {
+            y: inner.y + map_h + 1,
+            height: inner.height.saturating_sub(map_h + 1),
+            ..inner
+        };
     }
 
-    // Prominent, always-visible Load Game panel (clickable!)
-    app.menu_load_rect = chunks[2];
-    let (load_border, load_lines) = if let Some(summary) = &app.save_summary {
-        (
-            Color::LightGreen,
-            vec![Line::from(vec![
-                Span::styled(
-                    " [w / F9 / Klik] WCZYTAJ ZAPISANĄ GRĘ ",
-                    Style::default()
-                        .fg(Color::Black)
-                        .bg(Color::LightGreen)
-                        .add_modifier(Modifier::BOLD),
-                ),
-                Span::raw("   "),
-                Span::styled(
-                    summary.clone(),
-                    Style::default()
-                        .fg(Color::Rgb(255, 225, 110))
-                        .add_modifier(Modifier::BOLD),
-                ),
-            ])],
-        )
-    } else {
-        (
-            Color::DarkGray,
-            vec![Line::from(vec![
-                Span::styled(
-                    " [w / F9] Wczytaj zapisaną grę ",
-                    Style::default().fg(Color::DarkGray),
-                ),
-                Span::styled(
-                    "  —  Brak pliku zapisu (w trakcie gry lub w Sztabie użyj F5 lub Shift+S)",
-                    Style::default().fg(Color::DarkGray),
-                ),
-            ])],
-        )
-    };
-    let load_box = Paragraph::new(load_lines)
-        .alignment(Alignment::Center)
-        .block(rounded_block(" 💾 Odczyt stanu gry ", load_border));
-    frame.render_widget(load_box, chunks[2]);
+    let n = camp.scenarios.len();
+    let route_h = (n as u16 + 2).min(inner.height / 2 + 2);
+    let parts = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([
+            Constraint::Length(3),
+            Constraint::Min(2),
+            Constraint::Length(2),
+            Constraint::Length(route_h),
+        ])
+        .split(inner);
 
-    let footer_line = if let Some(msg) = &app.status_message {
-        Line::from(Span::styled(
-            format!(" ! {} ", msg),
-            Style::default()
-                .fg(Color::Black)
-                .bg(Color::Yellow)
-                .add_modifier(Modifier::BOLD),
-        ))
-    } else {
-        let footer_str = if app.dev_mode {
-            " [DEV] [↑/↓] Kampania  [←/→ lub 1-9] Scenariusz  [Enter/Klik] Start  [w/F9] Wczytaj  [Ctrl+Q] Wyjście "
+    frame.render_widget(
+        Paragraph::new(vec![
+            Line::from(Span::styled(camp.meta.name.clone(), bold(pal::PAPER))),
+            Line::from(Span::styled(
+                format!("{}, {}", camp.meta.era, camp.meta.years),
+                st(pal::FADED),
+            )),
+        ]),
+        parts[0],
+    );
+    frame.render_widget(
+        Paragraph::new(Span::styled(camp.meta.description.clone(), st(pal::PAPER)))
+            .wrap(Wrap { trim: true }),
+        parts[1],
+    );
+    frame.render_widget(
+        Paragraph::new(Line::from(vec![
+            Span::styled(
+                camp.meta.player_faction.name.clone(),
+                bold(parse_color(&camp.meta.player_faction.color)),
+            ),
+            Span::styled("  przeciw  ", st(pal::FADED)),
+            Span::styled(
+                camp.meta.enemy_faction.name.clone(),
+                bold(parse_color(&camp.meta.enemy_faction.color)),
+            ),
+        ])),
+        parts[2],
+    );
+
+    // Battle route: a real sequence, so it gets numbers and a connecting rail.
+    let active = if app.dev_mode { app.selected_scenario.min(n.saturating_sub(1)) } else { 0 };
+    let rows = (parts[3].height as usize).saturating_sub(1).max(1);
+    let start = if active >= rows { active + 1 - rows } else { 0 };
+    let w = parts[3].width as usize;
+    // Row: "nn " + joint + marker + name + "  " + date + "  nn tur" = 17 fixed columns.
+    let date_w = camp
+        .scenarios
+        .iter()
+        .map(|s| s.date.chars().count())
+        .max()
+        .unwrap_or(0)
+        .min(w / 4);
+    let name_w = w.saturating_sub(17 + date_w);
+
+    let mut route = vec![Line::from(Span::styled(
+        if app.dev_mode { "Szlak bojowy  (←→ wybór bitwy)" } else { "Szlak bojowy" },
+        bold(pal::PAPER),
+    ))];
+    for (i, sc) in camp.scenarios.iter().enumerate().skip(start).take(rows) {
+        let is_active = i == active;
+        let joint = if n == 1 {
+            "─"
+        } else if i == 0 {
+            "┌"
+        } else if i + 1 == n {
+            "└"
         } else {
-            " [↑/↓] Kampania   [Enter / Klik] Nowa kampania   [w / F9] Wczytaj zapis   [Ctrl+Q] Wyjście "
+            "├"
         };
-        Line::from(Span::styled(
-            footer_str,
-            Style::default().fg(Color::Black).bg(Color::Gray),
-        ))
+        route.push(Line::from(vec![
+            Span::styled(format!("{:>2} ", i + 1), st(pal::FADED)),
+            Span::styled(format!("{} ", joint), st(pal::RULE)),
+            Span::styled(
+                if is_active { "● " } else { "  " },
+                st(pal::BLUE),
+            ),
+            Span::styled(
+                fit(&sc.name, name_w),
+                if is_active { bold(pal::PAPER) } else { st(pal::PAPER) },
+            ),
+            Span::styled(format!("  {:>w$}", fit(&sc.date, date_w).trim_end(), w = date_w), st(pal::FADED)),
+            Span::styled(format!("  {:>2} tur", sc.max_turns), st(pal::FADED)),
+        ]));
+    }
+    frame.render_widget(Paragraph::new(route), parts[3]);
+}
+
+/// Renders the campaign illustration as `cols × rows` half-block cells: each cell shows two
+/// vertically stacked pixels (`▀` with foreground = upper pixel, background = lower pixel).
+pub(super) fn halfblock_illustration(campaign_id: &str, cols: u16, rows: u16) -> Option<Vec<Line<'static>>> {
+    let (pw, ph) = (cols as u32, rows as u32 * 2);
+    let img = crate::gfx::campaign_illustration_thumb(campaign_id, pw, ph)?;
+    let px = |x: u32, y: u32| {
+        let p = img.get_pixel(x, y);
+        Color::Rgb(p[0], p[1], p[2])
     };
-    let footer = Paragraph::new(footer_line).alignment(Alignment::Center);
-    frame.render_widget(footer, chunks[3]);
+    Some(
+        (0..rows as u32)
+            .map(|row| {
+                Line::from(
+                    (0..pw)
+                        .map(|x| Span::styled("▀", Style::default().fg(px(x, row * 2)).bg(px(x, row * 2 + 1))))
+                        .collect::<Vec<_>>(),
+                )
+            })
+            .collect(),
+    )
+}
+
+/// Strength as pips: one per step up to 10 (red when ≤ 3), veteran overstrength steps in brass.
+/// In `compact` mode (narrow panels) overstrength is shown only by the brass number, not extra pips.
+pub(super) fn strength_pips(strength: i32, compact: bool) -> Vec<Span<'static>> {
+    let s = strength.max(0);
+    let base = s.min(10) as usize;
+    let over = (s - 10).max(0) as usize;
+    let col = if s <= 3 { pal::RED } else { pal::PAPER };
+    if compact {
+        return vec![
+            Span::styled(format!("{:>2} ", s), bold(if over > 0 { pal::BRASS } else { col })),
+            Span::styled("▮".repeat(base), st(col)),
+            Span::styled("▯".repeat(10 - base), st(pal::RULE)),
+        ];
+    }
+    let mut spans = vec![
+        Span::styled(format!("{:>2} ", s), bold(col)),
+        Span::styled("▮".repeat(base), st(col)),
+        Span::styled("▯".repeat(10 - base), st(pal::RULE)),
+    ];
+    if over > 0 {
+        spans.push(Span::styled("▮".repeat(over), st(pal::BRASS)));
+    }
+    spans.push(Span::raw(" ".repeat(5 - over.min(5))));
+    spans
+}
+
+pub(super) fn star_spans(stars: i32) -> Vec<Span<'static>> {
+    let s = stars.clamp(0, 5) as usize;
+    vec![
+        Span::styled("★".repeat(s), st(pal::BRASS)),
+        Span::styled("☆".repeat(5 - s), st(pal::RULE)),
+    ]
+}
+
+/// One line of the HQ price list: key, action, and a right-aligned cost (red when unaffordable).
+fn ledger_row(key: &str, what: String, cost: Option<i32>, prestige: i32, width: usize) -> Line<'static> {
+    let cost_str = match cost {
+        Some(c) if c < 0 => format!("+{}", -c),
+        Some(c) => c.to_string(),
+        None => String::new(),
+    };
+    let affordable = cost.map(|c| c <= prestige).unwrap_or(true);
+    let what_w = width.saturating_sub(3 + cost_str.chars().count() + 1);
+    Line::from(vec![
+        Span::styled(format!("{:<3}", key), bold(pal::BLUE)),
+        Span::styled(fit(&what, what_w), st(pal::PAPER)),
+        Span::styled(
+            format!(" {}", cost_str),
+            if affordable { st(pal::BRASS) } else { bold(pal::RED) },
+        ),
+    ])
 }
 
 pub(super) fn draw_campaign_hq(frame: &mut Frame, app: &App) {
     let area = frame.area();
+    frame.render_widget(Block::default().style(Style::default().bg(pal::TABLE)), area);
     let Some(prog) = &app.progress else { return };
     let Some(camp) = app.current_campaign() else { return };
     let next_sc = camp.scenarios.get(prog.scenario_idx);
+    let theme = camp.meta.theme;
 
     let chunks = Layout::default()
         .direction(Direction::Vertical)
         .constraints([
-            Constraint::Length(3),
-            Constraint::Min(10),
             Constraint::Length(2),
+            Constraint::Min(10),
+            Constraint::Length(1),
         ])
         .split(area);
 
+    // Header ledger: where we are, what we can spend, and what comes next.
     let next_name = next_sc
-        .map(|s| format!("{}. {} ({})", prog.scenario_idx + 1, s.name, s.date))
-        .unwrap_or_else(|| "Koniec kampanii".to_string());
-
-    let header = Paragraph::new(Line::from(vec![
-        Span::styled(
-            format!(" 🏛  SZTAB KAMPANII — {} ", camp.meta.name.to_uppercase()),
-            Style::default()
-                .fg(Color::Black)
-                .bg(Color::Rgb(255, 215, 85))
-                .add_modifier(Modifier::BOLD),
-        ),
-        Span::raw("   "),
-        Span::styled(
-            format!("💰 {} ", prog.prestige),
-            Style::default()
-                .fg(Color::Rgb(255, 220, 95))
-                .add_modifier(Modifier::BOLD),
-        ),
-        Span::raw(" │ "),
-        Span::styled(
-            format!("👑 {}/{} ", prog.core_army.len(), MAX_CORE_UNITS),
-            Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD),
-        ),
-        Span::raw(" │ Następna bitwa: "),
-        Span::styled(
-            next_name,
-            Style::default()
-                .fg(Color::LightGreen)
-                .add_modifier(Modifier::BOLD),
-        ),
-    ]))
-    .block(rounded_block("", Color::DarkGray));
-    frame.render_widget(header, chunks[0]);
+        .map(|s| format!("{}/{} {}", prog.scenario_idx + 1, camp.scenarios.len(), s.name))
+        .unwrap_or_else(|| "koniec kampanii".to_string());
+    frame.render_widget(
+        Paragraph::new(Line::from(vec![
+            Span::styled(" Sztab kampanii  ", bold(pal::PAPER)),
+            Span::styled(camp.meta.name.clone(), st(pal::FADED)),
+            Span::raw("     "),
+            Span::styled("Prestiż ", st(pal::FADED)),
+            Span::styled(prog.prestige.to_string(), bold(pal::BRASS)),
+            Span::raw("     "),
+            Span::styled("Rdzeń ", st(pal::FADED)),
+            Span::styled(format!("{}/{}", prog.core_army.len(), MAX_CORE_UNITS), bold(pal::PAPER)),
+            Span::raw("     "),
+            Span::styled("Następna bitwa ", st(pal::FADED)),
+            Span::styled(next_name.clone(), bold(pal::BLUE)),
+        ]))
+        .block(Block::default().borders(Borders::BOTTOM).border_style(st(pal::RULE))),
+        chunks[0],
+    );
 
     let body = Layout::default()
         .direction(Direction::Horizontal)
-        .constraints([Constraint::Percentage(56), Constraint::Percentage(44)])
-        .split(chunks[1]);
+        .constraints([Constraint::Percentage(57), Constraint::Percentage(43)])
+        .spacing(1)
+        .split(Rect { x: chunks[1].x + 1, width: chunks[1].width.saturating_sub(2), ..chunks[1] });
+    let body = [sheet_rect(body[0]), sheet_rect(body[1])];
 
-    let roster_items: Vec<ListItem> = prog
-        .core_army
-        .iter()
-        .enumerate()
-        .map(|(i, cu)| {
-            let selected = i == app.hq_unit_idx;
-            let (icon, ut_name) = camp
-                .unit_types
-                .get(&cu.type_id)
-                .map(|u| (u.class.icon_for(camp.meta.theme), u.name.as_str()))
-                .unwrap_or(('♟', cu.type_id.as_str()));
-            let stars = (cu.experience / 100).clamp(0, 5);
-            let prefix = if selected { "◆ " } else { "  " };
-            let style = if selected {
-                Style::default()
-                    .fg(Color::Rgb(255, 220, 95))
-                    .add_modifier(Modifier::BOLD)
-            } else {
-                Style::default().fg(Color::White)
-            };
-            let hero_tag = if cu.heroes.is_empty() {
-                String::new()
-            } else {
-                format!(" 🏅 ×{}", cu.heroes.len())
-            };
-            ListItem::new(Line::from(Span::styled(
-                format!(
-                    "{}{} {:<21} [{:<16}] {:>2}/10 {}★{}",
-                    prefix,
-                    icon,
-                    cu.name.chars().take(21).collect::<String>(),
-                    ut_name.chars().take(16).collect::<String>(),
-                    cu.strength,
-                    stars,
-                    hero_tag
-                ),
-                style,
-            )))
-        })
-        .collect();
+    draw_hq_roster(frame, app, body[0]);
 
-    let roster_list = List::new(roster_items).block(rounded_block(
-        " Twoja Armia Rdzeniowa (przechodzi do kolejnej bitwy) ",
-        if app.hq_mode == HqMode::Roster {
-            Color::Rgb(255, 215, 85)
-        } else {
-            Color::DarkGray
-        },
-    ));
-    frame.render_widget(roster_list, body[0]);
-
+    let right_active = app.hq_mode != HqMode::Roster;
     match app.hq_mode {
         HqMode::Roster => {
-            let mut lines = Vec::new();
+            let block = panel("Karta oddziału", false);
+            let inner = block.inner(body[1]);
+            frame.render_widget(block, body[1]);
+            bevel(frame.buffer_mut(), body[1]);
+            let inner = Rect { x: inner.x + 1, width: inner.width.saturating_sub(2), ..inner };
+            let w = inner.width as usize;
+            let mut lines: Vec<Line> = Vec::new();
             if let Some(cu) = prog.core_army.get(app.hq_unit_idx) {
                 if let Some(ut) = camp.unit_types.get(&cu.type_id) {
+                    lines.push(Line::from(vec![
+                        Span::styled(format!("{} ", ut.class.icon_for(theme)), bold(pal::BLUE)),
+                        Span::styled(cu.name.clone(), bold(pal::PAPER)),
+                    ]));
                     lines.push(Line::from(Span::styled(
-                        format!("{} {} ({})", ut.class.icon_for(camp.meta.theme), cu.name, ut.name),
-                        Style::default()
-                            .fg(Color::Cyan)
-                            .add_modifier(Modifier::BOLD),
+                        format!("  {}, {}", ut.name, ut.class.label_for(theme).to_lowercase()),
+                        st(pal::FADED),
                     )));
-                    lines.push(Line::from(format!(
-                        "Klasa: {}  •  Siła: {}/10  •  Doświadczenie: {}",
-                        ut.class.label_for(camp.meta.theme),
-                        cu.strength,
-                        cu.experience
-                    )));
-                    lines.push(Line::from(format!(
-                        "Atak(M/T): {}/{}  Obr(O/B): {}/{}  Ruch: {}  Zas: {}",
-                        ut.soft_attack,
-                        ut.hard_attack,
-                        ut.defense,
-                        ut.close_defense,
-                        ut.movement,
-                        ut.range
-                    )));
+                    lines.push(Line::from(""));
+                    let label = |s: &str| Span::styled(format!("{:<10}", s), st(pal::FADED));
+                    let mut s_line = vec![label("Siła")];
+                    s_line.extend(strength_pips(cu.strength, false));
+                    lines.push(Line::from(s_line));
+                    let mut x_line = vec![label("Dośw.")];
+                    x_line.extend(star_spans(cu.stars()));
+                    x_line.push(Span::styled(format!("  {} PD", cu.experience), st(pal::FADED)));
+                    lines.push(Line::from(x_line));
+                    let num = |v: i32| Span::styled(format!("{:<4}", v), st(pal::PAPER));
+                    let small = |s: &str| Span::styled(s.to_string(), st(pal::FADED));
+                    lines.push(Line::from(vec![
+                        label("Atak"),
+                        small("M "),
+                        num(ut.soft_attack),
+                        small("T "),
+                        num(ut.hard_attack),
+                    ]));
+                    lines.push(Line::from(vec![
+                        label("Obrona"),
+                        small("O "),
+                        num(ut.defense),
+                        small("B "),
+                        num(ut.close_defense),
+                    ]));
+                    lines.push(Line::from(vec![
+                        label("Ruch"),
+                        num(ut.movement),
+                        small("  Zasięg "),
+                        num(ut.range),
+                    ]));
+                    if let Some(tr) = cu.transport_id.as_deref() {
+                        let tr_name = camp.unit_types.get(tr).map(|t| t.name.as_str()).unwrap_or(tr);
+                        lines.push(Line::from(vec![
+                            label("Transport"),
+                            Span::styled(format!("▤ {}", tr_name), st(pal::PAPER)),
+                        ]));
+                    }
                     if ut.is_engineer {
+                        lines.push(Line::from(vec![
+                            label("Saperzy"),
+                            Span::styled(
+                                "ignorują okopanie, +3 przeciw fortom, most pontonowy",
+                                st(pal::PAPER),
+                            ),
+                        ]));
+                    }
+                    for (hi, h) in cu.heroes.iter().enumerate() {
+                        lines.push(Line::from(vec![
+                            label(if hi == 0 { "Odznacz." } else { "" }),
+                            Span::styled(format!("🏅 {}", h.label()), st(pal::BRASS)),
+                        ]));
+                    }
+                    if !ut.description.is_empty() {
+                        lines.push(Line::from(""));
                         lines.push(Line::from(Span::styled(
-                            "⛏ SAPERZY: ignorują okopanie i Twardą Obronę, +3 vs Fort, most pontonowy na rzece",
-                            Style::default().fg(Color::LightCyan),
+                            ut.description.clone(),
+                            st(pal::FADED),
                         )));
                     }
-                    if !cu.heroes.is_empty() {
-                        let htxt: Vec<&str> = cu.heroes.iter().map(|h| h.label()).collect();
-                        lines.push(Line::from(Span::styled(
-                            format!("🏅 Odznaczenia: {}", htxt.join(" • ")),
-                            Style::default()
-                                .fg(Color::Rgb(255, 215, 85))
-                                .add_modifier(Modifier::BOLD),
-                        )));
-                    }
-                    lines.push(Line::from(""));
-                    lines.push(Line::from(Span::styled(
-                        ut.description.clone(),
-                        Style::default().fg(Color::Gray),
-                    )));
-                    lines.push(Line::from(""));
 
+                    // Price list of everything the staff can do for this unit.
+                    lines.push(Line::from(""));
+                    lines.push(Line::from(vec![
+                        Span::styled(fit("Działania", w.saturating_sub(6)), bold(pal::PAPER)),
+                        Span::styled(" koszt", st(pal::FADED)),
+                    ]));
                     let missing = 10 - cu.strength;
                     if missing > 0 {
                         let base = ((ut.cost * missing) as f64 / 10.0).ceil() as i32;
-                        let reg = base.max(10);
-                        let elite = ((base * 3) / 2).max(10);
-                        lines.push(Line::from(Span::styled(
-                            format!(
-                                "[r] Uzupełnienia regularne: {}P   [e] Elitarne: {}P",
-                                reg, elite
-                            ),
-                            Style::default().fg(Color::Rgb(255, 220, 95)),
-                        )));
+                        lines.push(ledger_row(
+                            "r",
+                            format!("Uzupełnienia regularne (+{})", missing),
+                            Some(base.max(10)),
+                            prog.prestige,
+                            w,
+                        ));
+                        lines.push(ledger_row(
+                            "e",
+                            "Uzupełnienia elitarne (bez utraty PD)".to_string(),
+                            Some(((base * 3) / 2).max(10)),
+                            prog.prestige,
+                            w,
+                        ));
                     } else {
                         let max_os = cu.max_overstrength();
-                        if cu.strength < max_os {
-                            let os_cost = overstrength_step_cost(ut);
+                        if cu.stars() == 0 {
                             lines.push(Line::from(Span::styled(
-                                format!(
-                                    "[o] Przepełnienie weterana (+1 siły, max {}): {}P",
-                                    max_os, os_cost
-                                ),
-                                Style::default()
-                                    .fg(Color::LightCyan)
-                                    .add_modifier(Modifier::BOLD),
+                                "   Pełny stan. Przepełnienie (o) wymaga 1 ★ doświadczenia.",
+                                st(pal::FADED),
                             )));
-                        } else if cu.strength > 10 {
-                            lines.push(Line::from(Span::styled(
-                                format!(
-                                    "✓ Maksymalne przepełnienie weterana ({}/{})!",
-                                    cu.strength, max_os
-                                ),
-                                Style::default().fg(Color::LightCyan),
-                            )));
+                        } else if cu.strength < max_os {
+                            lines.push(ledger_row(
+                                "o",
+                                format!("Przepełnienie weterana do {}/{}", cu.strength + 1, max_os),
+                                Some(overstrength_step_cost(ut)),
+                                prog.prestige,
+                                w,
+                            ));
                         } else {
                             lines.push(Line::from(Span::styled(
-                                "✓ Pełny stan (10/10). Zdobądź 1★, aby użyć [o] Przepełnienia.",
-                                Style::default().fg(Color::LightGreen),
+                                format!("   Maksymalne przepełnienie ({}/{}).", cu.strength, max_os),
+                                st(pal::FADED),
                             )));
                         }
                     }
-
                     let upgs = app.hq_current_upgrade_options();
-                    if !upgs.is_empty() {
-                        lines.push(Line::from(Span::styled(
-                            format!("[u] Dostępne ulepszenia ({}):", upgs.len()),
-                            Style::default()
-                                .fg(Color::LightGreen)
-                                .add_modifier(Modifier::BOLD),
-                        )));
-                        for (tid, uname, cost) in upgs {
-                            let icon = camp
-                                .unit_types
-                                .get(&tid)
-                                .map(|u| u.class.icon_for(camp.meta.theme))
-                                .unwrap_or('▸');
-                            lines.push(Line::from(format!("    ▸ {} {} ({}P)", icon, uname, cost)));
-                        }
-                    } else {
-                        lines.push(Line::from(Span::styled(
-                            "Najwyższy poziom wyposażenia w tej linii.",
-                            Style::default().fg(Color::DarkGray),
-                        )));
-                    }
-                    if let Some(tr_id) = cu.transport_id.as_deref() {
-                        let tr_name = camp
-                            .unit_types
-                            .get(tr_id)
-                            .map(|t| t.name.as_str())
-                            .unwrap_or(tr_id);
-                        lines.push(Line::from(Span::styled(
-                            format!("▤ Transport organiczny: {}", tr_name),
-                            Style::default().fg(Color::Rgb(255, 205, 85)),
-                        )));
+                    if let Some(cheapest) = upgs.iter().map(|u| u.2).min() {
+                        lines.push(ledger_row(
+                            "u",
+                            format!("Ulepszenie ({} do wyboru, od)", upgs.len()),
+                            Some(cheapest),
+                            prog.prestige,
+                            w,
+                        ));
                     }
                     let tr_opts = app.hq_transport_options();
-                    if !tr_opts.is_empty() {
-                        lines.push(Line::from(Span::styled(
-                            format!("[m] Transport organiczny ({} opcji)", tr_opts.len()),
-                            Style::default()
-                                .fg(Color::Rgb(255, 205, 85))
-                                .add_modifier(Modifier::BOLD),
-                        )));
+                    if let Some(cheapest) = tr_opts.iter().map(|t| t.2).min() {
+                        lines.push(ledger_row(
+                            "m",
+                            format!("Transport organiczny ({} do wyboru, od)", tr_opts.len()),
+                            Some(cheapest),
+                            prog.prestige,
+                            w,
+                        ));
                     }
+                    let refund = (ut.cost * 3) / 10;
+                    lines.push(ledger_row(
+                        "x",
+                        "Rozwiązanie oddziału (zwrot)".to_string(),
+                        Some(-refund),
+                        prog.prestige,
+                        w,
+                    ));
                 }
             }
-            lines.push(Line::from(""));
-            lines.push(Line::from(Span::styled(
-                "[p] Kup nową jednostkę do armii",
-                Style::default().fg(Color::Cyan),
-            )));
-            lines.push(Line::from(Span::styled(
-                "[x] Rozwiąż wybraną jednostkę (+30% prestiżu)",
-                Style::default().fg(Color::DarkGray),
-            )));
-            lines.push(Line::from(""));
-            lines.push(Line::from(Span::styled(
-                " [Enter] Przejdź do odprawy kolejnej bitwy ▸ ",
-                Style::default()
-                    .fg(Color::Black)
-                    .bg(Color::LightGreen)
-                    .add_modifier(Modifier::BOLD),
-            )));
+            lines.push(ledger_row(
+                "p",
+                "Werbunek nowego oddziału".to_string(),
+                None,
+                prog.prestige,
+                w,
+            ));
 
+            // Primary action pinned to the bottom of the card.
+            let parts = Layout::default()
+                .direction(Direction::Vertical)
+                .constraints([Constraint::Min(1), Constraint::Length(4)])
+                .split(inner);
+            frame.render_widget(Paragraph::new(lines).wrap(Wrap { trim: false }), parts[0]);
+            let brief = format!("Odprawa: {}", next_sc.map(|s| s.name.as_str()).unwrap_or("koniec kampanii"));
+            let mut keys = vec![Line::from("")];
+            keys.extend(keycaps(&[("Enter", brief.as_str(), pal::BLUE)]));
             frame.render_widget(
-                Paragraph::new(lines)
-                    .wrap(Wrap { trim: true })
-                    .block(rounded_block(" Akcje Sztabowe ", Color::Gray)),
-                body[1],
+                Paragraph::new(keys)
+                .block(Block::default().borders(Borders::TOP).border_style(st(pal::RULE))),
+                parts[1],
             );
         }
         HqMode::Upgrade => {
             let opts = app.hq_current_upgrade_options();
-            let list_h = (opts.len() as u16 + 2).clamp(5, 9);
+            let list_h = (opts.len() as u16 + 2).clamp(4, 9);
             let sub = Layout::default()
                 .direction(Direction::Vertical)
-                .constraints([Constraint::Length(list_h), Constraint::Min(10)])
+                .constraints([Constraint::Length(list_h), Constraint::Min(8)])
                 .split(body[1]);
-
-            let items: Vec<ListItem> = opts
+            let rows: Vec<(String, String, i32, char)> = opts
                 .iter()
-                .enumerate()
-                .map(|(i, (tid, name, cost))| {
-                    let sel = i == app.hq_sub_idx;
-                    let afford = prog.prestige >= *cost;
-                    let icon = camp
-                        .unit_types
-                        .get(tid)
-                        .map(|u| u.class.icon_for(camp.meta.theme))
-                        .unwrap_or('▸');
-                    let style = if sel {
-                        Style::default()
-                            .fg(if afford { Color::Yellow } else { Color::LightRed })
-                            .add_modifier(Modifier::BOLD)
-                    } else if afford {
-                        Style::default().fg(Color::White)
-                    } else {
-                        Style::default().fg(Color::DarkGray)
-                    };
-                    ListItem::new(Line::from(Span::styled(
-                        format!(
-                            "{}{} {:<25} {:>4}P",
-                            if sel { "◆ " } else { "  " },
-                            icon,
-                            name,
-                            cost
-                        ),
-                        style,
-                    )))
+                .map(|(tid, name, cost)| {
+                    let icon = camp.unit_types.get(tid).map(|u| u.class.icon_for(theme)).unwrap_or('▸');
+                    (tid.clone(), name.clone(), *cost, icon)
                 })
                 .collect();
-            frame.render_widget(
-                List::new(items).block(rounded_block(
-                    " Wybierz ulepszenie (↑/↓: Porównaj, Enter: Zatwierdź, Esc: Anuluj) ",
-                    Color::LightGreen,
-                )),
-                sub[0],
-            );
-
-            let comp_lines = if let (Some(cu), Some((tid, _, _))) =
-                (prog.core_army.get(app.hq_unit_idx), opts.get(app.hq_sub_idx))
-            {
-                if let (Some(from_ut), Some(to_ut)) =
-                    (camp.unit_types.get(&cu.type_id), camp.unit_types.get(tid))
-                {
-                    build_upgrade_comparison_lines(from_ut, to_ut, camp.meta.theme)
-                } else {
-                    vec![]
-                }
-            } else {
-                vec![]
+            draw_hq_choice_list(frame, sub[0], "Ulepszenie", &rows, app.hq_sub_idx, prog.prestige, right_active);
+            let comp_lines = match (prog.core_army.get(app.hq_unit_idx), opts.get(app.hq_sub_idx)) {
+                (Some(cu), Some((tid, _, _))) => match (camp.unit_types.get(&cu.type_id), camp.unit_types.get(tid)) {
+                    (Some(from_ut), Some(to_ut)) => build_upgrade_comparison_lines(from_ut, to_ut, theme),
+                    _ => vec![],
+                },
+                _ => vec![],
             };
             frame.render_widget(
                 Paragraph::new(comp_lines)
                     .wrap(Wrap { trim: true })
-                    .block(rounded_block(" Porównanie parametrów ", Color::Cyan)),
+                    .block(panel("Porównanie parametrów", false)),
                 sub[1],
             );
+            bevel(frame.buffer_mut(), sub[1]);
         }
         HqMode::Purchase => {
-            let list = app.hq_purchasable_units();
-            let items: Vec<ListItem> = list
-                .iter()
-                .enumerate()
-                .map(|(i, (tid, name, cost))| {
-                    let sel = i == app.hq_sub_idx;
-                    let afford = prog.prestige >= *cost;
-                    let icon = camp
-                        .unit_types
-                        .get(tid)
-                        .map(|u| u.class.icon_for(camp.meta.theme))
-                        .unwrap_or('♟');
-                    let style = if sel {
-                        Style::default()
-                            .fg(if afford { Color::Yellow } else { Color::LightRed })
-                            .add_modifier(Modifier::BOLD)
-                    } else if afford {
-                        Style::default().fg(Color::White)
-                    } else {
-                        Style::default().fg(Color::DarkGray)
-                    };
-                    ListItem::new(Line::from(Span::styled(
-                        format!(
-                            "{}{} {:<26} {:>4}P",
-                            if sel { "◆ " } else { "  " },
-                            icon,
-                            name,
-                            cost
-                        ),
-                        style,
-                    )))
+            let rows: Vec<(String, String, i32, char)> = app
+                .hq_purchasable_units()
+                .into_iter()
+                .map(|(tid, name, cost)| {
+                    let icon = camp.unit_types.get(&tid).map(|u| u.class.icon_for(theme)).unwrap_or('♟');
+                    (tid, name, cost, icon)
                 })
                 .collect();
-            frame.render_widget(
-                List::new(items).block(rounded_block(
-                    " Werbunek do Armii Rdzeniowej (Enter: Kup, Esc: Anuluj) ",
-                    Color::Cyan,
-                )),
-                body[1],
-            );
+            draw_hq_choice_list(frame, body[1], "Werbunek do Armii Rdzeniowej", &rows, app.hq_sub_idx, prog.prestige, right_active);
         }
         HqMode::Transport => {
-            let opts = app.hq_transport_options();
-            let items: Vec<ListItem> = opts
-                .iter()
-                .enumerate()
-                .map(|(i, (tid, name, cost))| {
-                    let sel = i == app.hq_sub_idx;
-                    let afford = prog.prestige >= *cost;
-                    let mov = camp.unit_types.get(tid).map(|t| t.movement).unwrap_or(5);
-                    let style = if sel {
-                        Style::default()
-                            .fg(if afford { Color::Yellow } else { Color::LightRed })
-                            .add_modifier(Modifier::BOLD)
-                    } else if afford {
-                        Style::default().fg(Color::White)
-                    } else {
-                        Style::default().fg(Color::DarkGray)
-                    };
-                    ListItem::new(Line::from(Span::styled(
-                        format!(
-                            "{}▤ {:<22} 🥾 {}  {:>4}P",
-                            if sel { "◆ " } else { "  " },
-                            name,
-                            mov,
-                            cost
-                        ),
-                        style,
-                    )))
+            let rows: Vec<(String, String, i32, char)> = app
+                .hq_transport_options()
+                .into_iter()
+                .map(|(tid, name, cost)| {
+                    let mov = camp.unit_types.get(&tid).map(|t| t.movement).unwrap_or(0);
+                    (tid, format!("{}  (ruch {})", name, mov), cost, '▤')
                 })
                 .collect();
-            frame.render_widget(
-                List::new(items).block(rounded_block(
-                    " Wybierz transport organiczny (Enter: Kup, Esc: Anuluj) ",
-                    Color::Rgb(255, 205, 85),
-                )),
-                body[1],
-            );
+            draw_hq_choice_list(frame, body[1], "Transport organiczny", &rows, app.hq_sub_idx, prog.prestige, right_active);
         }
     }
 
-    let status_line = if let Some(msg) = &app.status_message {
-        Line::from(Span::styled(
-            format!(" {} ", msg),
-            Style::default()
-                .fg(Color::Black)
-                .bg(Color::Yellow)
-                .add_modifier(Modifier::BOLD),
-        ))
-    } else {
-        Line::from(Span::styled(
-            " [↑/↓] Oddział  [r/e] Uzupełnij  [o] Przepełn.  [u] Ulepsz  [p] Kup  [x] Rozwiąż  [F5/S] Zapisz  [Enter] Następna bitwa",
-            Style::default().fg(Color::Gray),
-        ))
+    // Raise both panels off the table; the blue stroke marks the panel that has focus.
+    let roster_focus = app.hq_mode == HqMode::Roster;
+    raise_sheet(frame.buffer_mut(), body[0], if roster_focus { pal::BLUE } else { pal::RULE });
+    raise_sheet(frame.buffer_mut(), body[1], if roster_focus { pal::RULE } else { pal::BLUE });
+
+    let hints: Vec<(&str, &str)> = match app.hq_mode {
+        HqMode::Roster => vec![
+            ("↑↓", "oddział"),
+            ("r/e", "uzupełnij"),
+            ("o", "przepełnij"),
+            ("u", "ulepsz"),
+            ("m", "transport"),
+            ("p", "werbuj"),
+            ("x", "rozwiąż"),
+            ("F5", "zapisz"),
+            ("Enter", "odprawa"),
+        ],
+        _ => vec![("↑↓", "wybór"), ("Enter", "zatwierdź"), ("Esc", "wróć do ewidencji")],
     };
-    frame.render_widget(Paragraph::new(status_line), chunks[2]);
+    frame.render_widget(Paragraph::new(status_or_hints(&app.status_message, &hints)), chunks[2]);
 }
 
-pub(super) fn draw_briefing(frame: &mut Frame, app: &App) {
-    let area = centered_rect(76, 78, frame.area());
+/// Left panel of the HQ: the core army as an order-of-battle table.
+fn draw_hq_roster(frame: &mut Frame, app: &App, area: Rect) {
+    let (Some(prog), Some(camp)) = (&app.progress, app.current_campaign()) else {
+        return;
+    };
+    let block = panel("Armia rdzeniowa", app.hq_mode == HqMode::Roster);
+    let inner = block.inner(area);
+    frame.render_widget(block, area);
+    bevel(frame.buffer_mut(), area);
+
+    // Columns: marker+icon (4) | name | " " type | " " strength "nn " + 15 pips | " " stars (5) | extras (6).
+    // Narrow panels switch to a compact form: "nn " + 10 pips and "n★".
+    let compact = inner.width < 70;
+    let (str_w, star_w) = if compact { (13, 2) } else { (18, 5) };
+    let fixed = 4 + 1 + 1 + str_w + 1 + star_w + 6;
+    let flex = (inner.width as usize).saturating_sub(fixed);
+    let name_w = (flex * 58 / 100).max(8);
+    let type_w = flex.saturating_sub(name_w);
+
+    let mut lines = vec![Line::from(Span::styled(
+        format!(
+            "    {} {} {} {}",
+            fit("Oddział", name_w),
+            fit("Typ", type_w),
+            fit("Siła", str_w),
+            "Dośw."
+        ),
+        st(pal::FADED),
+    ))];
+
+    let rows = (inner.height as usize).saturating_sub(1).max(1);
+    let sel = app.hq_unit_idx;
+    let start = if sel >= rows { sel + 1 - rows } else { 0 };
+    for (i, cu) in prog.core_army.iter().enumerate().skip(start).take(rows) {
+        let is_sel = i == sel;
+        let ut = camp.unit_types.get(&cu.type_id);
+        let icon = ut.map(|u| u.class.icon_for(camp.meta.theme)).unwrap_or('♟');
+        let ut_name = ut.map(|u| u.name.as_str()).unwrap_or(cu.type_id.as_str());
+        let row_bg = if is_sel { pal::ROW_SEL } else { pal::TABLE };
+        let mut spans = vec![
+            Span::styled(if is_sel { "▌" } else { " " }, st(pal::BLUE)),
+            Span::styled(format!(" {} ", icon), st(if is_sel { pal::BLUE } else { pal::FADED })),
+            Span::styled(
+                fit(&cu.name, name_w),
+                if is_sel { bold(pal::PAPER) } else { st(pal::PAPER) },
+            ),
+            Span::styled(format!(" {}", fit(ut_name, type_w)), st(pal::FADED)),
+            Span::raw(" "),
+        ];
+        spans.extend(strength_pips(cu.strength, compact));
+        spans.push(Span::raw(" "));
+        if compact {
+            spans.push(Span::styled(format!("{}★", cu.stars()), st(pal::BRASS)));
+        } else {
+            spans.extend(star_spans(cu.stars()));
+        }
+        let mut extras = String::new();
+        if !cu.heroes.is_empty() {
+            extras.push_str(&format!(" 🏅 {}", cu.heroes.len()));
+        }
+        if cu.transport_id.is_some() {
+            extras.push_str(" ▤ ");
+        }
+        spans.push(Span::styled(extras, st(pal::BRASS)));
+        lines.push(Line::from(spans).style(Style::default().bg(row_bg)));
+    }
+    if prog.core_army.is_empty() {
+        lines.push(Line::from(Span::styled(
+            "    Brak oddziałów. Zwerbuj pierwszy klawiszem p.",
+            st(pal::FADED),
+        )));
+    }
+    frame.render_widget(Paragraph::new(lines), inner);
+}
+
+/// Right-panel picker used by the HQ Upgrade / Purchase / Transport modes.
+fn draw_hq_choice_list(
+    frame: &mut Frame,
+    area: Rect,
+    title: &str,
+    rows: &[(String, String, i32, char)],
+    sel: usize,
+    prestige: i32,
+    active: bool,
+) {
+    let block = panel(title, active);
+    let inner = block.inner(area);
+    frame.render_widget(block, area);
+    bevel(frame.buffer_mut(), area);
+    let w = inner.width as usize;
+    let visible = (inner.height as usize).max(1);
+    let start = if sel >= visible { sel + 1 - visible } else { 0 };
+    let lines: Vec<Line> = rows
+        .iter()
+        .enumerate()
+        .skip(start)
+        .take(visible)
+        .map(|(i, (_, name, cost, icon))| {
+            let is_sel = i == sel;
+            let afford = prestige >= *cost;
+            let cost_str = cost.to_string();
+            let name_w = w.saturating_sub(5 + cost_str.len() + 1);
+            Line::from(vec![
+                Span::styled(if is_sel { "▌" } else { " " }, st(pal::BLUE)),
+                Span::styled(format!(" {} ", icon), st(if is_sel { pal::BLUE } else { pal::FADED })),
+                Span::styled(
+                    fit(name, name_w),
+                    if !afford {
+                        st(pal::FADED)
+                    } else if is_sel {
+                        bold(pal::PAPER)
+                    } else {
+                        st(pal::PAPER)
+                    },
+                ),
+                Span::styled(
+                    format!(" {}", cost_str),
+                    if afford { st(pal::BRASS) } else { bold(pal::RED) },
+                ),
+            ])
+            .style(Style::default().bg(if is_sel { pal::ROW_SEL } else { pal::TABLE }))
+        })
+        .collect();
+    frame.render_widget(Paragraph::new(lines), inner);
+}
+
+/// Popup frame: a bordered sheet; `raise_sheet` then lifts it off the table.
+pub(super) fn modal_block(title: &str) -> Block<'static> {
+    Block::default()
+        .title(Span::styled(format!(" {} ", title), bold(pal::PAPER)))
+        .borders(Borders::ALL)
+        .border_type(BorderType::Plain)
+        .border_style(st(pal::BEVEL_LIGHT))
+        .style(Style::default().bg(pal::TABLE))
+        .padding(ratatui::widgets::Padding::new(2, 2, 1, 1))
+}
+
+/// Lifts the already-drawn `area` off the map table: its background becomes the slightly lighter
+/// sheet tone, the border is bevelled (lit top edge, shaded bottom/right), the left edge carries a
+/// pencil stroke in the `accent` colour that says what kind of message this is, and the sheet casts
+/// a shadow onto the table.
+pub(super) fn raise_sheet(buf: &mut Buffer, area: Rect, accent: Color) {
+    let bounds = buf.area;
+    let area = area.intersection(bounds);
+    if area.width < 2 || area.height < 2 {
+        return;
+    }
+    for y in area.top()..area.bottom() {
+        for x in area.left()..area.right() {
+            let cell = &mut buf[(x, y)];
+            let bg = cell.bg;
+            if bg == pal::TABLE || bg == Color::Reset {
+                cell.set_bg(pal::SHEET);
+            } else if bg == pal::ROW_SEL {
+                cell.set_bg(pal::SHEET_SEL);
+            }
+        }
+    }
+    for y in area.top()..area.bottom() {
+        for x in area.left()..area.right() {
+            let on_edge = y == area.top() || y == area.bottom() - 1 || x == area.left() || x == area.right() - 1;
+            if !on_edge {
+                continue;
+            }
+            let cell = &mut buf[(x, y)];
+            if !is_box_glyph(cell.symbol()) {
+                continue;
+            }
+            if x == area.left() && y != area.top() && y != area.bottom() - 1 {
+                cell.set_symbol("▌");
+                cell.set_fg(shade(accent, 0.85));
+            } else if y == area.top() {
+                cell.set_fg(pal::BEVEL_LIGHT);
+            } else {
+                cell.set_fg(pal::BEVEL_DARK);
+            }
+        }
+    }
+    // Shadow on the table: one column to the right, one row below, offset by one cell.
+    let mut shadow = |x: u16, y: u16| {
+        if x < bounds.right() && y < bounds.bottom() {
+            let cell = &mut buf[(x, y)];
+            cell.set_bg(pal::SHADOW);
+            cell.set_fg(pal::RULE);
+        }
+    };
+    for y in area.top() + 1..=area.bottom() {
+        shadow(area.right(), y);
+    }
+    for x in area.left() + 1..=area.right() {
+        shadow(x, area.bottom());
+    }
+}
+
+/// A `w × h` rect centred in `area` (shrunk to fit small terminals).
+pub(super) fn centered_fixed(w: u16, h: u16, area: Rect) -> Rect {
+    let w = w.min(area.width);
+    let h = h.min(area.height);
+    Rect {
+        x: area.x + (area.width - w) / 2,
+        y: area.y + (area.height - h) / 2,
+        width: w,
+        height: h,
+    }
+}
+
+/// A row of keyboard keys rendered as raised keycaps: the key face (solid chip) on the first line
+/// and its darker side wall (`▀` half blocks) on the second, followed by what the key does.
+pub(super) fn keycaps(keys: &[(&str, &str, Color)]) -> Vec<Line<'static>> {
+    let mut face: Vec<Span<'static>> = vec![Span::raw(" ")];
+    let mut side: Vec<Span<'static>> = vec![Span::raw(" ")];
+    for (i, (key, what, col)) in keys.iter().enumerate() {
+        if i > 0 {
+            face.push(Span::raw("      "));
+            side.push(Span::raw("      "));
+        }
+        let cap = format!(" {} ", key);
+        let n = cap.chars().count();
+        face.push(Span::styled(cap, bold(pal::TABLE).bg(*col)));
+        side.push(Span::styled("▀".repeat(n), Style::default().fg(shade(*col, 0.5))));
+        let label = format!("  {}", what);
+        side.push(Span::raw(" ".repeat(label.chars().count())));
+        face.push(Span::styled(label, bold(pal::PAPER)));
+    }
+    vec![Line::from(face), Line::from(side)]
+}
+
+/// Pre-battle briefing: an operations order sheet lying on the map table. Numbered paragraphs
+/// (situation, task, conditions, background) follow the order format; in graphics mode the campaign
+/// illustration is pinned to the sheet beside the text.
+pub(super) fn draw_briefing(frame: &mut Frame, app: &App, gfx: &mut GfxRenderer) {
+    let screen = frame.area();
+    frame.render_widget(Block::default().style(Style::default().bg(pal::TABLE)), screen);
     let Some(camp) = app.current_campaign() else {
         return;
     };
@@ -684,165 +1115,438 @@ pub(super) fn draw_briefing(frame: &mut Frame, app: &App) {
     let Some(sc) = camp.scenarios.get(sc_idx) else {
         return;
     };
-    let prestige = app
-        .progress
-        .as_ref()
-        .map(|p| p.prestige)
-        .unwrap_or(sc.player_prestige);
+    let theme = sc.theme.unwrap_or(camp.meta.theme);
+    let prog = app.progress.as_ref();
+    let prestige = prog.map(|p| p.prestige).unwrap_or(sc.player_prestige);
 
-    let mut lines = vec![
-        Line::from(Span::styled(
-            format!(
-                "📜 ODPRAWA SZTABOWA ({}/{}) — {}",
-                sc_idx + 1,
-                camp.scenarios.len(),
-                sc.name.to_uppercase()
-            ),
-            Style::default()
-                .fg(Color::Rgb(255, 220, 95))
-                .add_modifier(Modifier::BOLD),
-        )),
-        Line::from(Span::styled(
-            format!("Data: {}  •  Miejsce: {}", sc.date, sc.location),
-            Style::default().fg(Color::Cyan),
-        )),
-        Line::from(""),
-        Line::from(sc.briefing.clone()),
-        Line::from(""),
-        Line::from(vec![
-            Span::styled("Limit tur: ", Style::default().fg(Color::Gray)),
-            Span::styled(
-                format!(
-                    "{} (Wielkie Zwycięstwo do tury {})",
-                    sc.max_turns, sc.major_victory_turns
-                ),
-                Style::default()
-                    .fg(Color::White)
-                    .add_modifier(Modifier::BOLD),
-            ),
-        ]),
-        Line::from(vec![
-            Span::styled("Dostępny prestiż: ", Style::default().fg(Color::Gray)),
-            Span::styled(
-                format!("{} (+{}/turę)", prestige, sc.prestige_per_turn),
-                Style::default()
-                    .fg(Color::Rgb(255, 220, 95))
-                    .add_modifier(Modifier::BOLD),
-            ),
-        ]),
-        Line::from(""),
-        Line::from(Span::styled(
-            "Cele strategiczne (★):",
-            Style::default()
-                .fg(Color::LightGreen)
-                .add_modifier(Modifier::BOLD),
-        )),
-    ];
-
-    for obj in sc.objectives.iter().filter(|o| o.is_victory_hex) {
-        lines.push(Line::from(format!(
-            "  ★ {} ({},{}) — premia +{} prestiżu",
-            obj.name, obj.col, obj.row, obj.prestige_bonus
-        )));
-    }
-
-    if !sc.historical_note.is_empty() {
-        lines.push(Line::from(""));
-        lines.push(Line::from(Span::styled(
-            "Tło historyczne:",
-            Style::default()
-                .fg(Color::Magenta)
-                .add_modifier(Modifier::BOLD),
-        )));
-        lines.push(Line::from(Span::styled(
-            sc.historical_note.clone(),
-            Style::default().fg(Color::Gray),
-        )));
-    }
-
-    lines.push(Line::from(""));
-    lines.push(Line::from(Span::styled(
-        " [Enter / Spacja / Klik] Rozpocznij bitwę     [Esc] Wróć ",
-        Style::default()
-            .fg(Color::Black)
-            .bg(Color::Rgb(255, 220, 95))
-            .add_modifier(Modifier::BOLD),
-    )));
-
-    let p = Paragraph::new(lines)
-        .wrap(Wrap { trim: true })
-        .block(rounded_block(
-            format!(" {} ", camp.meta.name),
-            Color::Rgb(255, 215, 85),
-        ));
-    frame.render_widget(p, area);
-}
-
-
-pub(super) fn draw_scenario_end(frame: &mut Frame, app: &App) {
-    let area = centered_rect(64, 58, frame.area());
-    frame.render_widget(Clear, area);
-
-    let Some(g) = &app.game else { return };
-    let (headline, color, bonus) = match g.outcome {
-        ScenarioOutcome::MajorVictory => ("🏆 WIELKIE ZWYCIĘSTWO! 🏆", Color::Rgb(255, 220, 95), 150),
-        ScenarioOutcome::MinorVictory => ("⭐ ZWYCIĘSTWO! ⭐", Color::LightGreen, 80),
-        ScenarioOutcome::Defeat => ("💀 PORAŻKA", Color::LightRed, 0),
-        ScenarioOutcome::Ongoing => ("", Color::White, 0),
+    // The sheet: centred, leaving the table visible around it (and room for its shadow).
+    let sheet = centered_fixed(screen.width.saturating_sub(6).min(116), screen.height.saturating_sub(3), screen);
+    frame.render_widget(Clear, sheet);
+    frame.render_widget(modal_block(""), sheet);
+    let inner = Rect {
+        x: sheet.x + 3,
+        y: sheet.y + 1,
+        width: sheet.width.saturating_sub(6),
+        height: sheet.height.saturating_sub(3),
     };
+    let rows = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([Constraint::Length(4), Constraint::Min(6), Constraint::Length(4)])
+        .split(inner);
 
-    let has_next = g.next_scenario_index().is_some();
-    let won = matches!(
-        g.outcome,
-        ScenarioOutcome::MajorVictory | ScenarioOutcome::MinorVictory
+    // Order heading.
+    let w = rows[0].width as usize;
+    let right = format!("Odprawa {} z {}", sc_idx + 1, camp.scenarios.len());
+    let left = fit(&format!("Sztab kampanii: {}", camp.meta.name), w.saturating_sub(right.len() + 2));
+    frame.render_widget(
+        Paragraph::new(vec![
+            Line::from(vec![
+                Span::styled(left, st(pal::FADED)),
+                Span::styled(format!("  {}", right), st(pal::FADED)),
+            ]),
+            Line::from(Span::styled(format!("Rozkaz operacyjny: {}", sc.name), bold(pal::PAPER))),
+            Line::from(Span::styled(fit(&format!("{}, {}", sc.date, sc.location), w).trim_end().to_string(), st(pal::FADED))),
+        ])
+        .block(Block::default().borders(Borders::BOTTOM).border_style(st(pal::RULE))),
+        rows[0],
     );
 
-    let mut lines = vec![
-        Line::from(Span::styled(
-            headline,
-            Style::default().fg(color).add_modifier(Modifier::BOLD),
-        )),
-        Line::from(""),
-        Line::from(format!("Bitwa: {} ({})", g.scenario.name, g.scenario.date)),
-        Line::from(format!(
-            "Ukończono w turze: {} / {}",
-            g.turn.min(g.max_turns),
-            g.max_turns
-        )),
-        Line::from(format!(
-            "Prestiż po bitwie: {} (+{} premii za zwycięstwo)",
-            g.player_prestige, bonus
-        )),
-        Line::from(""),
-    ];
-
-    if !g.scenario.historical_note.is_empty() {
-        lines.push(Line::from(Span::styled(
-            g.scenario.historical_note.clone(),
-            Style::default().fg(Color::Gray),
-        )));
-        lines.push(Line::from(""));
-    }
-
-    let action_hint = if won && has_next {
-        " [Enter / Klik] Przejdź do Sztabu Kampanii (ulepszenia i zakupy)   [r] Powtórz "
-    } else if won {
-        " GRATULACJE! Ukończono całą kampanię!  [Enter / Esc] Powrót do menu "
-    } else {
-        " [r] Powtórz bitwę   [Enter / Esc] Powrót do menu "
+    // Body: text column (≤ 78 characters for comfortable reading) and a side column.
+    let body = Rect { y: rows[1].y + 1, height: rows[1].height.saturating_sub(1), ..rows[1] };
+    let text_w = (body.width * 58 / 100).min(80);
+    let side = Rect {
+        x: body.x + text_w + 3,
+        width: body.width.saturating_sub(text_w + 3),
+        ..body
     };
-    lines.push(Line::from(Span::styled(
-        action_hint,
-        Style::default()
-            .fg(Color::Black)
-            .bg(color)
-            .add_modifier(Modifier::BOLD),
-    )));
+    let text = Rect { width: text_w, ..body };
+    let para = |n: u8, title: &str| Line::from(Span::styled(format!("{}. {}", n, title), bold(pal::PAPER)));
 
-    let p = Paragraph::new(lines)
-        .alignment(Alignment::Center)
-        .wrap(Wrap { trim: true })
-        .block(rounded_block(" Podsumowanie Bitwy ", color));
-    frame.render_widget(p, area);
+    let mut left_lines = vec![para(1, "Sytuacja"), Line::from(Span::styled(sc.briefing.clone(), st(pal::PAPER))), Line::from("")];
+    left_lines.push(para(2, "Zadanie"));
+    let victory: Vec<_> = sc.objectives.iter().filter(|o| o.is_victory_hex).collect();
+    if victory.is_empty() {
+        left_lines.push(Line::from(Span::styled("Rozbić siły przeciwnika.", st(pal::PAPER))));
+    } else {
+        left_lines.push(Line::from(Span::styled("Zdobyć i utrzymać:", st(pal::PAPER))));
+    }
+    for o in &victory {
+        let bonus = format!("+{} prestiżu", o.prestige_bonus);
+        let name_w = (text_w as usize).saturating_sub(4 + bonus.len() + 1);
+        left_lines.push(Line::from(vec![
+            Span::styled("  ★ ", st(pal::BRASS)),
+            Span::styled(fit(&o.name, name_w), st(pal::PAPER)),
+            Span::styled(format!(" {}", bonus), st(pal::BRASS)),
+        ]));
+    }
+    frame.render_widget(Paragraph::new(left_lines).wrap(Wrap { trim: false }), text);
+
+    // Side column: pinned illustration (graphics mode), then conditions and background.
+    let mut side_rest = side;
+    let mut picture: Option<Rect> = None;
+    if app.pixel_mode && side.width >= 24 && side.height >= 18 {
+        let (fw, fh) = gfx.font_size();
+        let pic_h = ((side.width as u32 * fw.max(1) as u32 * 9 / 16) / fh.max(1) as u32) as u16;
+        let pic_h = pic_h.clamp(6, side.height / 2);
+        picture = Some(Rect { height: pic_h, ..side });
+        side_rest = Rect { y: side.y + pic_h + 1, height: side.height.saturating_sub(pic_h + 1), ..side };
+    }
+    let cond = |label: &str, value: Vec<Span<'static>>| {
+        let mut spans = vec![Span::styled(format!("{:<10}", label), st(pal::FADED))];
+        spans.extend(value);
+        Line::from(spans)
+    };
+    let pid = &camp.meta.player_faction.id;
+    let core_n = prog.map(|p| p.core_army.len()).unwrap_or(0);
+    let own = if sc.deploy_core_army && core_n > 0 {
+        core_n + sc.units.iter().filter(|u| u.faction == *pid && !u.is_core).count()
+    } else {
+        sc.units.iter().filter(|u| u.faction == *pid).count()
+    };
+    let enemy = sc.units.iter().filter(|u| u.faction != *pid).count();
+    let own_r = sc.reinforcements.iter().filter(|r| r.faction == *pid).count();
+    let enemy_r = sc.reinforcements.len() - own_r;
+    let mut side_lines = vec![
+        para(3, "Warunki"),
+        cond("Czas", vec![
+            Span::styled(format!("{} tur", sc.max_turns), bold(pal::PAPER)),
+            Span::styled(format!(", wielkie zwycięstwo do tury {}", sc.major_victory_turns), st(pal::FADED)),
+        ]),
+        cond("Pogoda", vec![Span::styled(format!("{}{}", sc.weather.icon_for(theme), sc.weather.label_for(theme)), st(pal::PAPER))]),
+        cond("Siły", vec![
+            Span::styled(own.to_string(), bold(pal::BLUE)),
+            Span::styled(" własnych, ", st(pal::FADED)),
+            Span::styled(enemy.to_string(), bold(pal::RED)),
+            Span::styled(" wroga", st(pal::FADED)),
+        ]),
+    ];
+    if own_r + enemy_r > 0 {
+        side_lines.push(cond("Posiłki", vec![
+            Span::styled(own_r.to_string(), bold(pal::BLUE)),
+            Span::styled(" własnych, ", st(pal::FADED)),
+            Span::styled(enemy_r.to_string(), bold(pal::RED)),
+            Span::styled(" wroga", st(pal::FADED)),
+        ]));
+    }
+    side_lines.push(cond("Prestiż", vec![
+        Span::styled(prestige.to_string(), bold(pal::BRASS)),
+        Span::styled(format!(", +{} na turę", sc.prestige_per_turn), st(pal::FADED)),
+    ]));
+    if !sc.deploy_core_army {
+        side_lines.push(Line::from(Span::styled("Armia rdzeniowa zostaje w odwodzie.", st(pal::FADED))));
+    }
+    if !sc.historical_note.is_empty() {
+        side_lines.push(Line::from(""));
+        side_lines.push(para(4, "Tło historyczne"));
+        side_lines.push(Line::from(Span::styled(sc.historical_note.clone(), st(pal::FADED))));
+    }
+    frame.render_widget(Paragraph::new(side_lines).wrap(Wrap { trim: false }), side_rest);
+
+    // Signature line with the one action that matters, as raised keys.
+    let back = if prog.map(|p| p.scenario_idx > 0).unwrap_or(false) { "Wróć do Sztabu" } else { "Wróć do menu" };
+    let mut act = vec![Line::from("")];
+    act.extend(keycaps(&[("Enter", "Rozpocznij bitwę", pal::BLUE), ("Esc", back, pal::FADED)]));
+    frame.render_widget(
+        Paragraph::new(act).block(Block::default().borders(Borders::TOP).border_style(st(pal::RULE))),
+        rows[2],
+    );
+
+    raise_sheet(frame.buffer_mut(), sheet, pal::BLUE);
+
+    // The picture goes on last so re-inking the sheet never touches the image cells.
+    if let Some(pic) = picture {
+        if gfx.ensure_briefing_picture(pic, &camp.meta.id) {
+            if let Some(proto) = gfx.brief_picture_proto.as_mut() {
+                frame.render_stateful_widget(StatefulImage::default(), pic, proto);
+            }
+        }
+    }
 }
 
+/// Battle result dispatch shown over the final map.
+pub(super) fn draw_scenario_end(frame: &mut Frame, app: &App) {
+    let Some(g) = &app.game else { return };
+    let (headline, accent, bonus) = match g.outcome {
+        ScenarioOutcome::MajorVictory => ("Wielkie zwycięstwo", pal::BRASS, 150),
+        ScenarioOutcome::MinorVictory => ("Zwycięstwo", pal::BLUE, 80),
+        ScenarioOutcome::Defeat => ("Porażka", pal::RED, 0),
+        ScenarioOutcome::Ongoing => ("", pal::RULE, 0),
+    };
+    let has_next = g.next_scenario_index().is_some();
+    let won = matches!(g.outcome, ScenarioOutcome::MajorVictory | ScenarioOutcome::MinorVictory);
+    let verdict = match g.outcome {
+        ScenarioOutcome::MajorVictory => "Zadanie wykonane przed terminem wielkiego zwycięstwa.",
+        ScenarioOutcome::MinorVictory => "Zadanie wykonane po terminie wielkiego zwycięstwa.",
+        _ if g.units.iter().any(|u| u.side == Side::Player && u.strength > 0) => {
+            "Nie zdobyto celów w wyznaczonym czasie."
+        }
+        _ => "Wszystkie oddziały zostały rozbite.",
+    };
+
+    let area = centered_fixed(70, 20, frame.area());
+    frame.render_widget(Clear, area);
+    let block = modal_block("Meldunek po bitwie");
+    let inner = block.inner(area);
+    frame.render_widget(block, area);
+    bevel(frame.buffer_mut(), area);
+
+    let row = |label: &str, value: String, col: Color| {
+        Line::from(vec![
+            Span::styled(format!("{:<18}", label), st(pal::FADED)),
+            Span::styled(value, bold(col)),
+        ])
+    };
+    let mut lines = vec![
+        Line::from(""),
+        Line::from(Span::styled(headline, bold(accent))),
+        Line::from(Span::styled(verdict, st(pal::PAPER))),
+        Line::from(""),
+        row("Bitwa", format!("{}, {}", g.scenario.name, g.scenario.date), pal::PAPER),
+        row("Tura", format!("{} z {}", g.turn.min(g.max_turns), g.max_turns), pal::PAPER),
+        row(
+            "Prestiż",
+            if bonus > 0 {
+                format!("{} + {} premii = {}", g.player_prestige, bonus, g.player_prestige + bonus)
+            } else {
+                g.player_prestige.to_string()
+            },
+            pal::BRASS,
+        ),
+        row("Ocalały rdzeń", format!("{} oddziałów", g.player_core_count()), pal::PAPER),
+    ];
+    if !g.scenario.historical_note.is_empty() && inner.height > 14 {
+        lines.push(Line::from(""));
+        lines.push(Line::from(Span::styled(g.scenario.historical_note.clone(), st(pal::FADED))));
+    }
+    let parts = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([Constraint::Min(4), Constraint::Length(4)])
+        .split(inner);
+    frame.render_widget(Paragraph::new(lines).wrap(Wrap { trim: true }), parts[0]);
+
+    let keys: Vec<(&str, &str, Color)> = if won && has_next {
+        vec![("Enter", "Do Sztabu", accent), ("r", "Powtórz bitwę", pal::FADED)]
+    } else if won {
+        vec![("Enter", "Kampania ukończona, wróć do menu", accent)]
+    } else {
+        vec![("r", "Powtórz bitwę", pal::BLUE), ("Enter", "Wróć do menu", pal::FADED)]
+    };
+    let mut act = vec![Line::from("")];
+    act.extend(keycaps(&keys));
+    frame.render_widget(
+        Paragraph::new(act).block(Block::default().borders(Borders::TOP).border_style(st(pal::RULE))),
+        parts[1],
+    );
+    raise_sheet(frame.buffer_mut(), area, accent);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app::App;
+    use crate::data::load_all_campaigns;
+    use crate::game::CoreUnit;
+    use crate::gfx::{GfxRenderer, GraphicsArg};
+    use ratatui::backend::TestBackend;
+    use ratatui::Terminal;
+    use std::path::Path;
+
+    fn make_app() -> App {
+        let campaigns = load_all_campaigns(Path::new("campaigns")).expect("campaigns load");
+        App::new(campaigns, false, false, (8, 16), "Halfblocks")
+    }
+
+    fn render(app: &mut App, w: u16, h: u16) -> String {
+        let mut gfx = GfxRenderer::init(GraphicsArg::ForceText);
+        let mut term = Terminal::new(TestBackend::new(w, h)).unwrap();
+        term.draw(|f| crate::ui::draw(f, app, &mut gfx)).unwrap();
+        let buf = term.backend().buffer().clone();
+        let mut out = String::new();
+        for y in 0..h {
+            for x in 0..w {
+                out.push_str(buf[(x, y)].symbol());
+            }
+            out.push('\n');
+        }
+        out
+    }
+
+    fn hq_app() -> App {
+        let mut app = make_app();
+        let idx = app.campaigns.iter().position(|c| c.meta.id == "napoleonic").unwrap_or(0);
+        app.selected_campaign = idx;
+        app.start_new_campaign(idx);
+        let camp = app.campaigns[idx].clone();
+        let gs = crate::game::GameState::new(camp, 0, None);
+        let mut core: Vec<CoreUnit> = gs.extract_core_army();
+        if let Some(first) = core.first_mut() {
+            first.strength = 12;
+            first.experience = 320;
+            first.heroes = vec![crate::game::HeroKind::Attack];
+        }
+        if let Some(u) = core.get_mut(1) {
+            u.strength = 3;
+        }
+        let p = app.progress.as_mut().unwrap();
+        p.core_army = core;
+        p.scenario_idx = 1;
+        app.screen = crate::app::Screen::CampaignHQ;
+        app.hq_unit_idx = 1;
+        app
+    }
+
+    /// Main Menu and Campaign HQ must render without panicking at small and large terminal sizes.
+    #[test]
+    fn menu_and_hq_render_at_various_sizes() {
+        for &(w, h) in &[(60, 18), (80, 24), (120, 40), (200, 60)] {
+            let mut app = make_app();
+            for sel in 0..app.campaigns.len() {
+                app.selected_campaign = sel;
+                render(&mut app, w, h);
+            }
+            let mut hq = hq_app();
+            for mode in [HqMode::Roster, HqMode::Upgrade, HqMode::Purchase, HqMode::Transport] {
+                hq.hq_mode = mode;
+                render(&mut hq, w, h);
+            }
+            hq.screen = crate::app::Screen::Briefing;
+            render(&mut hq, w, h);
+            hq.launch_current_battle();
+            hq.confirm_dialog = Some(crate::app::ConfirmAction::LeaveScenario);
+            render(&mut hq, w, h);
+            hq.confirm_dialog = None;
+            for outcome in [ScenarioOutcome::MajorVictory, ScenarioOutcome::MinorVictory, ScenarioOutcome::Defeat] {
+                hq.game.as_mut().unwrap().outcome = outcome;
+                hq.screen = crate::app::Screen::ScenarioEnd;
+                render(&mut hq, w, h);
+            }
+            for screen in [crate::app::Screen::PurchaseModal, crate::app::Screen::HelpModal] {
+                hq.screen = screen;
+                render(&mut hq, w, h);
+            }
+        }
+    }
+
+    /// Renders `app` in text mode and saves it as a PNG (one cell = 8×16 px; glyphs drawn as small blocks).
+    fn save_screen_png(app: &mut App, w: u16, h: u16, path: &str) {
+        let mut gfx = GfxRenderer::init(GraphicsArg::ForceText);
+        let mut term = Terminal::new(TestBackend::new(w, h)).unwrap();
+        term.draw(|f| crate::ui::draw(f, app, &mut gfx)).unwrap();
+        let buf = term.backend().buffer().clone();
+        let rgb = |c: Color, dflt: [u8; 3]| match c {
+            Color::Rgb(r, g, b) => image::Rgba([r, g, b, 255]),
+            _ => image::Rgba([dflt[0], dflt[1], dflt[2], 255]),
+        };
+        let mut img = image::RgbaImage::new(w as u32 * 8, h as u32 * 16);
+        for y in 0..h {
+            for x in 0..w {
+                let cell = &buf[(x, y)];
+                let bg = rgb(cell.bg, [0, 0, 0]);
+                let fg = rgb(cell.fg, [200, 200, 200]);
+                let sym = cell.symbol();
+                for py in 0..16 {
+                    for px in 0..8 {
+                        let c = if sym == "▀" {
+                            if py < 8 { fg } else { bg }
+                        } else if !sym.trim().is_empty() && (3..13).contains(&py) && (1..7).contains(&px) {
+                            fg
+                        } else {
+                            bg
+                        };
+                        img.put_pixel(x as u32 * 8 + px, y as u32 * 16 + py, c);
+                    }
+                }
+            }
+        }
+        img.save(path).unwrap();
+    }
+
+    /// Saves the redesigned screens and popups as PNGs for visual review:
+    /// `BLITZ_PREVIEW_DIR=/tmp/x cargo test screens_png -- --ignored`.
+    #[test]
+    #[ignore]
+    fn screens_png() {
+        use crate::app::{ConfirmAction, Screen};
+        let dir = std::env::var("BLITZ_PREVIEW_DIR").unwrap_or_else(|_| ".".to_string());
+        let mut app = hq_app();
+        app.screen = Screen::Briefing;
+        // Graphics-mode layout with the pinned picture (rendered by the half-block protocol here).
+        app.pixel_mode = true;
+        save_screen_png(&mut app, 120, 40, &format!("{}/briefing_gfx.png", dir));
+        app.pixel_mode = false;
+        save_screen_png(&mut app, 120, 40, &format!("{}/briefing.png", dir));
+        println!("{}", render(&mut app, 120, 40));
+        save_screen_png(&mut app, 80, 24, &format!("{}/briefing_small.png", dir));
+
+        let mut menu = make_app();
+        menu.selected_campaign = 2;
+        save_screen_png(&mut menu, 120, 40, &format!("{}/main_menu.png", dir));
+        let mut hq = hq_app();
+        save_screen_png(&mut hq, 120, 40, &format!("{}/hq.png", dir));
+        menu.confirm_dialog = Some(ConfirmAction::QuitApp);
+        save_screen_png(&mut menu, 120, 40, &format!("{}/confirm_quit.png", dir));
+
+        app.launch_current_battle();
+        if let Some(g) = app.game.as_mut() {
+            g.deployment_phase = false;
+        }
+        // Battle screen with a selected player unit under the cursor.
+        app.screen = Screen::Playing;
+        if let Some(u) = app.game.as_ref().unwrap().units.iter().find(|u| u.side == Side::Player) {
+            app.cursor = u.pos;
+            app.selected_unit_id = Some(u.id);
+        }
+        save_screen_png(&mut app, 140, 44, &format!("{}/battle.png", dir));
+        println!("{}", render(&mut app, 140, 44));
+        app.selected_unit_id = None;
+        app.confirm_dialog = Some(ConfirmAction::LeaveScenario);
+        save_screen_png(&mut app, 120, 40, &format!("{}/confirm_leave.png", dir));
+        println!("{}", render(&mut app, 120, 40));
+        app.confirm_dialog = None;
+
+        let g = app.game.as_ref().unwrap();
+        app.purchase_deploy_hex = g.available_deploy_hexes(Side::Player).first().copied();
+        app.screen = Screen::PurchaseModal;
+        save_screen_png(&mut app, 120, 40, &format!("{}/purchase.png", dir));
+        println!("{}", render(&mut app, 120, 40));
+
+        let g = app.game.as_ref().unwrap();
+        app.upgrade_unit_id = g
+            .units
+            .iter()
+            .filter(|u| u.side == Side::Player)
+            .map(|u| u.id)
+            .find(|&id| !g.upgrade_options(id).is_empty());
+        app.screen = Screen::UpgradeModal;
+        save_screen_png(&mut app, 120, 40, &format!("{}/upgrade.png", dir));
+        println!("{}", render(&mut app, 120, 40));
+
+        app.screen = Screen::HelpModal;
+        app.help_page = 1;
+        save_screen_png(&mut app, 120, 40, &format!("{}/help.png", dir));
+
+        app.game.as_mut().unwrap().outcome = ScenarioOutcome::MajorVictory;
+        app.screen = Screen::ScenarioEnd;
+        save_screen_png(&mut app, 120, 40, &format!("{}/end_major.png", dir));
+        println!("{}", render(&mut app, 120, 40));
+        app.game.as_mut().unwrap().outcome = ScenarioOutcome::Defeat;
+        save_screen_png(&mut app, 120, 40, &format!("{}/end_defeat.png", dir));
+    }
+
+    /// Prints the screens as plain text for visual review: `cargo test print_menu_preview -- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn print_menu_preview() {
+        let mut app = make_app();
+        app.selected_campaign = 4;
+        println!("{}", render(&mut app, 120, 40));
+        let mut hq = hq_app();
+        println!("{}", render(&mut hq, 120, 36));
+        hq.hq_mode = HqMode::Upgrade;
+        println!("{}", render(&mut hq, 120, 36));
+        app.selected_campaign = 9;
+        println!("{}", render(&mut app, 80, 24));
+        hq.hq_mode = HqMode::Roster;
+        println!("{}", render(&mut hq, 80, 24));
+    }
+}

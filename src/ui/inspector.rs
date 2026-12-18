@@ -1,178 +1,46 @@
 use super::*;
 use super::map::{render_hex_map, render_minimap};
+use super::menu::{
+    bold, fit, key_hints, pal, panel, raise_sheet, sheet_rect, star_spans, st, status_or_hints, strength_pips,
+};
 
+/// Battle screen, built on the Main Menu / briefing pattern: a ledger heading on the map table,
+/// raised sheets (minimap, field report, operational map) and a key-hint line with room below it.
 pub(super) fn draw_playing(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer) {
     let area = frame.area();
+    frame.render_widget(Block::default().style(Style::default().bg(pal::TABLE)), area);
     let root = Layout::default()
         .direction(Direction::Vertical)
-        .constraints([
-            Constraint::Length(1),
-            Constraint::Min(10),
-            Constraint::Length(2),
-        ])
+        .constraints([Constraint::Length(2), Constraint::Min(10), Constraint::Length(2)])
         .split(area);
 
     if let Some(g) = &app.game {
-        if let Some(banner) = &app.ai_banner {
-            let hud = Line::from(vec![
-                Span::styled(
-                    " ⚔ TURA PRZECIWNIKA ",
-                    Style::default()
-                        .fg(Color::White)
-                        .bg(Color::Rgb(190, 40, 45))
-                        .add_modifier(Modifier::BOLD),
-                ),
-                Span::raw("  "),
-                Span::styled(
-                    banner.clone(),
-                    Style::default()
-                        .fg(Color::Rgb(255, 195, 105))
-                        .add_modifier(Modifier::BOLD),
-                ),
-                Span::styled(
-                    "   [Spacja / Klik: Pomiń animację]",
-                    Style::default().fg(Color::Gray),
-                ),
-            ]);
-            frame.render_widget(Paragraph::new(hud), root[0]);
-        } else if g.deployment_phase {
-            let hud = Line::from(vec![
-                Span::styled(
-                    " 🎯 FAZA ROZSTAWIENIA ",
-                    Style::default()
-                        .fg(Color::Black)
-                        .bg(Color::Rgb(215, 145, 255))
-                        .add_modifier(Modifier::BOLD),
-                ),
-                Span::raw("  "),
-                Span::styled(
-                    "Kliknij jednostkę i przestaw/zamień na fioletowym polu rozstawienia",
-                    Style::default().fg(Color::White),
-                ),
-                Span::raw("   "),
-                Span::styled(
-                    " [t] ROZPOCZNIJ BITWĘ ▸ ",
-                    Style::default()
-                        .fg(Color::Black)
-                        .bg(Color::LightGreen)
-                        .add_modifier(Modifier::BOLD),
-                ),
-            ]);
-            frame.render_widget(Paragraph::new(hud), root[0]);
-        } else {
-            let (owned, total) = g.victory_hex_counts();
-            let (ready_u, total_u) = g.player_action_counts();
-            let core_u = g.player_core_count();
-            let fow_tag = if g.fow_enabled { "🌫  ON" } else { "☀  OFF" };
-            let ready_icon = if ready_u > 0 { "🟢 " } else { "⚫ " };
-            let ready_color = if ready_u > 0 {
-                Color::LightGreen
-            } else {
-                Color::DarkGray
-            };
-            let hud = Line::from(vec![
-                Span::styled(
-                    format!(
-                        " 🚩 [{}/{}] {} ",
-                        g.scenario_index + 1,
-                        g.campaign.scenarios.len(),
-                        g.scenario.name
-                    ),
-                    Style::default()
-                        .fg(Color::Black)
-                        .bg(Color::Rgb(255, 215, 85))
-                        .add_modifier(Modifier::BOLD),
-                ),
-                Span::raw(format!("  ⏳ {}/{} │ ", g.turn, g.max_turns)),
-                Span::styled(
-                    format!("⭐ {}/{} │ ", owned, total),
-                    Style::default()
-                        .fg(Color::LightGreen)
-                        .add_modifier(Modifier::BOLD),
-                ),
-                Span::styled(
-                    format!("{}{}/{} │ ", ready_icon, ready_u, total_u),
-                    Style::default()
-                        .fg(ready_color)
-                        .add_modifier(Modifier::BOLD),
-                ),
-                Span::styled(
-                    format!("👑 {}/{} │ ", core_u, MAX_CORE_UNITS),
-                    Style::default()
-                        .fg(Color::Rgb(255, 220, 95))
-                        .add_modifier(Modifier::BOLD),
-                ),
-                Span::styled(
-                    format!("💰 {} (+{}/t) │ ", g.player_prestige, g.prestige_per_turn),
-                    Style::default()
-                        .fg(Color::Rgb(255, 220, 95))
-                        .add_modifier(Modifier::BOLD),
-                ),
-                Span::styled(
-                    if g.next_weather != g.weather {
-                        format!(
-                            "{}{}→ {}│ ",
-                            g.weather.icon_for(g.active_theme()),
-                            g.weather.label_for(g.active_theme()),
-                            g.next_weather.icon_for(g.active_theme())
-                        )
-                    } else {
-                        format!(
-                            "{}{} │ ",
-                            g.weather.icon_for(g.active_theme()),
-                            g.weather.label_for(g.active_theme())
-                        )
-                    },
-                    Style::default().fg(Color::Rgb(170, 215, 255)),
-                ),
-                Span::styled(format!("[{}]", fow_tag), Style::default().fg(Color::Cyan)),
-                if g.has_air_units() {
-                    Span::styled(
-                        if app.air_layer {
-                            " │ [✈  POWIETRZE: a]"
-                        } else {
-                            " │ [🗺  ZIEMIA: a]"
-                        },
-                        Style::default()
-                            .fg(if app.air_layer {
-                                Color::Rgb(115, 245, 255)
-                            } else {
-                                Color::Gray
-                            })
-                            .add_modifier(Modifier::BOLD),
-                    )
-                } else {
-                    Span::raw("")
-                },
-            ]);
-            frame.render_widget(Paragraph::new(hud), root[0]);
-        }
+        frame.render_widget(
+            Paragraph::new(battle_ledger(app, g))
+                .block(Block::default().borders(Borders::BOTTOM).border_style(st(pal::RULE))),
+            root[0],
+        );
     }
 
-    let main_cols = Layout::default()
+    let body = Rect { x: root[1].x + 1, y: root[1].y + 1, width: root[1].width.saturating_sub(2), height: root[1].height.saturating_sub(1) };
+    let cols = Layout::default()
         .direction(Direction::Horizontal)
-        .constraints([Constraint::Length(37), Constraint::Min(44)])
-        .split(root[1]);
+        .constraints([Constraint::Length(42), Constraint::Min(44)])
+        .spacing(1)
+        .split(body);
 
-    let mode_tag = if app.pixel_mode {
-        format!(
-            "GFX: {} {}% │ +/- zoom",
-            app.gfx_protocol_label,
-            (app.gfx_zoom() * 100.0).round() as i32
-        )
+    // Operational map sheet.
+    let map_sheet = sheet_rect(cols[1]);
+    let mode = if app.pixel_mode {
+        format!("grafika {} {}%", app.gfx_protocol_label, (app.gfx_zoom() * 100.0).round() as i32)
     } else {
-        "TEXT".to_string()
+        "tekst".to_string()
     };
-    let map_block = rounded_block(
-        format!(
-            " ⬡ Mapa Operacyjna [{} │ g: tryb] (LPM: akcja │ PPM: odznacz) ",
-            mode_tag
-        ),
-        Color::Rgb(110, 125, 140),
-    );
-    let map_inner = map_block.inner(main_cols[1]);
+    let map_block = panel(&format!("Mapa operacyjna  ({}, g zmienia)", mode), false);
+    let map_inner = map_block.inner(map_sheet);
     app.map_rect = map_inner;
-    frame.render_widget(map_block, main_cols[1]);
+    frame.render_widget(map_block, map_sheet);
+    raise_sheet(frame.buffer_mut(), map_sheet, pal::RULE);
 
     let (vis_cols, vis_rows) = if app.pixel_mode {
         gfx.visible_hex_grid(map_inner, app.gfx_zoom())
@@ -186,7 +54,7 @@ pub(super) fn draw_playing(frame: &mut Frame, app: &mut App, gfx: &mut GfxRender
 
     let mut new_minimap_rect = Rect::default();
     if let Some(g) = &app.game {
-        new_minimap_rect = draw_inspector(frame, main_cols[0], app, g, vis_cols, vis_rows);
+        new_minimap_rect = draw_inspector(frame, cols[0], app, g, vis_cols, vis_rows);
         if app.pixel_mode {
             gfx.ensure_frame(map_inner, app, g);
             if let Some(proto) = gfx.cached_protocol.as_mut() {
@@ -198,76 +66,85 @@ pub(super) fn draw_playing(frame: &mut Frame, app: &mut App, gfx: &mut GfxRender
     }
     app.minimap_rect = new_minimap_rect;
 
-    let status_line = if let Some(msg) = &app.status_message {
-        Line::from(Span::styled(
-            format!(" ✦ {} ", msg),
-            Style::default()
-                .fg(Color::Black)
-                .bg(Color::Rgb(255, 200, 90))
-                .add_modifier(Modifier::BOLD),
-        ))
-    } else if let Some((icon, full_name, type_name, side_col)) = app.game.as_ref().and_then(|g| {
-        let h = app.cursor;
-        let vis = g.is_visible_to_player(h);
-        let u = g
-            .unit_at_layer(h, app.air_layer)
-            .filter(|u| u.side == Side::Player || vis)
-            .or_else(|| app.selected_unit_id.and_then(|id| g.unit_by_id(id)))?;
-        let ut = g.unit_type(&u.type_id);
-        let col = if u.side == Side::Player {
-            parse_color(&g.campaign.meta.player_faction.color)
-        } else {
-            parse_color(&g.campaign.meta.enemy_faction.color)
-        };
-        Some((ut.class.icon_for(g.active_theme()), u.name.clone(), ut.name.clone(), col))
-    }) {
-        Line::from(vec![
-            Span::styled(
-                format!(" {} {} ", icon, full_name),
-                Style::default().fg(side_col).add_modifier(Modifier::BOLD),
-            ),
-            Span::styled(
-                format!("({})", type_name),
-                Style::default().fg(Color::Rgb(175, 190, 205)),
-            ),
-            Span::styled("  │  ", Style::default().fg(Color::DarkGray)),
-            Span::styled(
-                "[LPM/Enter] Akcja  [z] Cofnij  [n] Nast.  [r/e] Uzupeł.  [u] Ulepsz  [t] Tura  [?] Pomoc",
-                Style::default().fg(Color::Gray),
-            ),
-        ])
+    // Key hints (or the latest status message), with an empty row below them.
+    let hints: Vec<(&str, &str)> = if app.is_ai_animating() {
+        vec![("Spacja", "pomiń animację tury przeciwnika")]
+    } else if app.game.as_ref().map(|g| g.deployment_phase).unwrap_or(false) {
+        vec![("klik", "wybierz i przestaw oddział"), ("t", "rozpocznij bitwę"), ("?", "pomoc"), ("Ctrl+Q", "menu")]
     } else {
-        Line::from(Span::styled(
-            " [LPM/Enter] Akcja  [z] Cofnij ruch  [n] Nast.  [r/e] Uzupeł.  [u] Ulepsz  [s] Amun.  [p] Werbunek  [t] Koniec tury  [F5/S] Zapisz  [?] Pomoc",
-            Style::default().fg(Color::Gray),
-        ))
+        vec![
+            ("Enter", "akcja"),
+            ("n", "następny"),
+            ("z", "cofnij"),
+            ("r/e", "uzupełnij"),
+            ("s", "zaopatrz"),
+            ("u", "ulepsz"),
+            ("p", "werbuj"),
+            ("t", "koniec tury"),
+            ("F5", "zapisz"),
+            ("?", "pomoc"),
+        ]
     };
-    frame.render_widget(Paragraph::new(status_line).wrap(Wrap { trim: true }), root[2]);
+    frame.render_widget(
+        Paragraph::new(status_or_hints(&app.status_message, &hints)),
+        Rect { height: 1, ..root[2] },
+    );
 }
 
-
-pub(super) fn star_tier_color(tier: i32) -> Color {
-    match tier {
-        1 => Color::Rgb(205, 135, 75),  // Miedziana / brązowa (1★)
-        2 => Color::Rgb(215, 225, 235), // Srebrna (2★)
-        3 => Color::Rgb(255, 215, 65),  // Złota (3★)
-        4 => Color::Rgb(85, 235, 245),  // Cyjanowa / platynowa (4★)
-        5 => Color::Rgb(235, 115, 255), // Purpurowa elita (5★)
-        _ => Color::Reset,
+/// Heading ledger: battle, turn, objectives, readiness, prestige, weather and map state —
+/// or, during the enemy's turn / deployment, what is happening right now.
+fn battle_ledger(app: &App, g: &GameState) -> Line<'static> {
+    let label = |s: &str| Span::styled(format!("     {} ", s), st(pal::FADED));
+    if let Some(banner) = &app.ai_banner {
+        return Line::from(vec![
+            Span::styled(" Tura przeciwnika ", bold(pal::RED)),
+            Span::styled(format!("  {}", banner), st(pal::PAPER)),
+        ]);
     }
-}
-
-fn make_bar(cur: i32, max: i32, filled: char, empty: char) -> String {
-    let m = max.max(1) as usize;
-    let c = cur.clamp(0, max.max(0)) as usize;
-    let mut s = String::with_capacity(m * 3);
-    for _ in 0..c {
-        s.push(filled);
+    let mut spans = vec![
+        Span::styled(format!(" {}", g.scenario.name), bold(pal::PAPER)),
+        Span::styled(format!("  {} z {}", g.scenario_index + 1, g.campaign.scenarios.len()), st(pal::FADED)),
+    ];
+    if g.deployment_phase {
+        spans.push(Span::styled("     Faza rozstawienia", bold(pal::BLUE)));
+        spans.push(Span::styled(
+            ": przestaw oddziały w obrębie niebieskich pól, potem t rozpoczyna bitwę",
+            st(pal::FADED),
+        ));
+        return Line::from(spans);
     }
-    for _ in c..m {
-        s.push(empty);
+    let (owned, total) = g.victory_hex_counts();
+    let (ready, units) = g.player_action_counts();
+    let theme = g.active_theme();
+    spans.extend([
+        label("Tura"),
+        Span::styled(format!("{} z {}", g.turn, g.max_turns), bold(pal::PAPER)),
+        label("Cele"),
+        Span::styled(format!("{}/{}", owned, total), bold(pal::BRASS)),
+        label("Gotowe"),
+        Span::styled(format!("{}/{}", ready, units), bold(if ready > 0 { pal::BLUE } else { pal::FADED })),
+        label("Rdzeń"),
+        Span::styled(format!("{}/{}", g.player_core_count(), MAX_CORE_UNITS), bold(pal::PAPER)),
+        label("Prestiż"),
+        Span::styled(g.player_prestige.to_string(), bold(pal::BRASS)),
+        Span::styled(format!(" +{}", g.prestige_per_turn), st(pal::FADED)),
+        label("Pogoda"),
+        Span::styled(format!("{}{}", g.weather.icon_for(theme), g.weather.label_for(theme)), st(pal::PAPER)),
+    ]);
+    if g.next_weather != g.weather {
+        spans.push(Span::styled(format!(" potem {}", g.next_weather.label_for(theme).to_lowercase()), st(pal::FADED)));
     }
-    s
+    if !g.fow_enabled {
+        spans.push(Span::styled("     mgła wojny wyłączona", st(pal::FADED)));
+    }
+    if g.has_air_units() {
+        spans.push(label("Warstwa"));
+        spans.push(Span::styled(
+            if app.air_layer { "powietrze" } else { "ziemia" },
+            bold(if app.air_layer { pal::BLUE } else { pal::PAPER }),
+        ));
+    }
+    Line::from(spans)
 }
 
 fn wrap_unit_name_two_lines(name: &str, max_first: usize, max_second: usize) -> (String, Option<String>) {
@@ -308,6 +185,16 @@ fn wrap_unit_name_two_lines(name: &str, max_first: usize, max_second: usize) -> 
     (first.trim_end().to_string(), Some(ellipsize(&rest, max_second)))
 }
 
+/// Section title inside the field report sheet.
+fn section(title: &str) -> Line<'static> {
+    Line::from(Span::styled(title.to_string(), bold(pal::PAPER)))
+}
+
+fn rule(w: u16) -> Line<'static> {
+    Line::from(Span::styled("─".repeat(w as usize), st(pal::RULE)))
+}
+
+/// Left column: the minimap sheet and the "field report" sheet (terrain, unit, combat forecast, log).
 fn draw_inspector(
     frame: &mut Frame,
     area: Rect,
@@ -317,660 +204,333 @@ fn draw_inspector(
     vis_rows: i32,
 ) -> Rect {
     let minimap_rows = ((game.height.div_ceil(2) as u16) + 2).clamp(6, 11);
-    let chunks = Layout::default()
+    let split = Layout::default()
         .direction(Direction::Vertical)
-        .constraints([
-            Constraint::Length(minimap_rows),
-            Constraint::Length(8),
-            Constraint::Length(12),
-            Constraint::Length(6),
-            Constraint::Min(4),
-        ])
+        .constraints([Constraint::Length(minimap_rows + 1), Constraint::Min(10)])
         .split(area);
 
-    // 0. Interactive Half-Block UTF-8 Minimap (click/drag to jump camera!)
-    let mm_block = rounded_block(" 🧭 Minimapa (LPM: skocz) ", Color::Rgb(110, 125, 140));
-    let mm_inner = mm_block.inner(chunks[0]);
-    frame.render_widget(mm_block, chunks[0]);
+    // Minimap sheet (click / drag to jump the camera).
+    let mm_sheet = sheet_rect(split[0]);
+    let mm_block = panel("Minimapa", false);
+    let mm_inner = mm_block.inner(mm_sheet);
+    frame.render_widget(mm_block, mm_sheet);
+    raise_sheet(frame.buffer_mut(), mm_sheet, pal::RULE);
     render_minimap(frame.buffer_mut(), mm_inner, app, game, vis_cols, vis_rows);
 
+    // Field report sheet.
+    let rep_sheet = sheet_rect(split[1]);
+    let rep_block = panel("Meldunek polowy", false);
+    let inner = rep_block.inner(rep_sheet);
+    frame.render_widget(rep_block, rep_sheet);
+    let attack_hover = app.attackable_hexes.contains(&app.cursor);
+    raise_sheet(frame.buffer_mut(), rep_sheet, if attack_hover { pal::RED } else { pal::BLUE });
+    let inner = Rect { x: inner.x + 1, width: inner.width.saturating_sub(2), ..inner };
+    let w = inner.width;
+
+    let terrain = terrain_lines(app, game);
+    let unit = unit_lines(app, game, w);
+    let forecast = forecast_lines(app, game);
+
+    let mut lines: Vec<Line> = Vec::new();
+    lines.extend(terrain);
+    lines.push(rule(w));
+    lines.extend(unit);
+    lines.push(rule(w));
+    lines.extend(forecast);
+    lines.push(rule(w));
+    lines.push(section("Dziennik"));
+    let used = lines.len() as u16;
+    let log_rows = inner.height.saturating_sub(used) as usize;
+    let start = game.log.len().saturating_sub(log_rows.max(1));
+    let n = game.log.len();
+    for (i, entry) in game.log[start..].iter().enumerate() {
+        let latest = start + i + 1 == n;
+        lines.push(Line::from(Span::styled(
+            fit(entry, w as usize).trim_end().to_string(),
+            if latest { st(pal::PAPER) } else { st(pal::FADED) },
+        )));
+    }
+    frame.render_widget(Paragraph::new(lines), inner);
+    mm_inner
+}
+
+fn terrain_lines(app: &App, game: &GameState) -> Vec<Line<'static>> {
+    let h = app.cursor;
+    let mut out = vec![Line::from(vec![
+        Span::styled("Teren", bold(pal::PAPER)),
+        Span::styled(format!("  pole {}, {}", h.col, h.row), st(pal::FADED)),
+    ])];
+    if !game.is_explored_by_player(h) {
+        out.push(Line::from(Span::styled("Niezbadany (mgła wojny).", st(pal::FADED))));
+        return out;
+    }
+    let t = game.terrain_at(h);
+    let theme = game.active_theme();
+    out.push(Line::from(vec![
+        Span::raw(t.inspector_icon_for(theme)),
+        Span::styled(t.name_for(theme), bold(pal::PAPER)),
+        Span::styled(format!("  obrona {:+}, okopanie do {}", t.defense_bonus(), t.max_entrenchment()), st(pal::FADED)),
+    ]));
+    let cost = |c: UnitClass| t.move_cost(c).map(|v| v.to_string()).unwrap_or_else(|| "×".to_string());
+    let mut mv = vec![
+        Span::styled("Ruch  ", st(pal::FADED)),
+        Span::styled(
+            format!(
+                "{} {}  {} {}  {} {}  {} {}",
+                UnitClass::Infantry.icon_for(theme),
+                cost(UnitClass::Infantry),
+                UnitClass::Skirmisher.icon_for(theme),
+                cost(UnitClass::Skirmisher),
+                UnitClass::Cavalry.icon_for(theme),
+                cost(UnitClass::Cavalry),
+                UnitClass::Artillery.icon_for(theme),
+                cost(UnitClass::Artillery),
+            ),
+            st(pal::PAPER),
+        ),
+    ];
+    if t == TerrainType::River {
+        mv.push(Span::styled("  zatrzymuje", st(pal::RED)));
+    }
+    if let Some(c) = app.reachable.get(&h) {
+        mv.push(Span::styled(format!("  koszt tu {}", c), st(pal::BLUE)));
+    }
+    out.push(Line::from(mv));
+    if let Some(obj) = game.objectives.get(&h) {
+        let owner = match obj.owner {
+            Some(Side::Player) => game.campaign.meta.player_faction.short.clone(),
+            Some(Side::Enemy) => game.campaign.meta.enemy_faction.short.clone(),
+            None => "neutralny".to_string(),
+        };
+        let mut sp = vec![];
+        if obj.is_victory_hex {
+            sp.push(Span::styled("★ ", st(pal::BRASS)));
+        }
+        sp.push(Span::styled(obj.name.clone(), st(pal::PAPER)));
+        sp.push(Span::styled(format!("  {}", owner), st(pal::FADED)));
+        if obj.is_deploy_hex {
+            sp.push(Span::styled(", punkt mobilizacji", st(pal::FADED)));
+        }
+        out.push(Line::from(sp));
+    }
+    out
+}
+
+fn unit_lines(app: &App, game: &GameState, w: u16) -> Vec<Line<'static>> {
     let h = app.cursor;
     let visible = game.is_visible_to_player(h);
-    let explored = game.is_explored_by_player(h);
-    let mut hex_lines = vec![Line::from(Span::styled(
-        format!("⬡ Heks ({}, {})", h.col, h.row),
-        Style::default()
-            .fg(Color::Rgb(255, 220, 95))
-            .add_modifier(Modifier::BOLD),
-    ))];
-    if !explored {
-        hex_lines.push(Line::from(Span::styled(
-            "Teren niezbadany (Mgła wojny)",
-            Style::default().fg(Color::DarkGray),
-        )));
-    } else {
-        let t = game.terrain_at(h);
-        let theme = game.active_theme();
-        hex_lines.push(Line::from(vec![
-            Span::raw(t.inspector_icon_for(theme)),
-            Span::styled(
-                t.name_for(theme),
-                Style::default()
-                    .fg(terrain_fg(t))
-                    .add_modifier(Modifier::BOLD),
-            ),
-            Span::raw(format!("  (🛡  {:+})", t.defense_bonus())),
-        ]));
-        let fmt_cost = |c: UnitClass| -> String {
-            match t.move_cost(c) {
-                Some(v) => v.to_string(),
-                None => "×".to_string(),
-            }
-        };
-        let stop_note = if t == TerrainType::River { " STOP" } else { "" };
-        hex_lines.push(Line::from(vec![
-            Span::styled("Ruch: ", Style::default().fg(Color::Gray)),
-            Span::styled(
-                format!(
-                    "{} {}  {} {}  {} {}  {} {}{}",
-                    UnitClass::Infantry.icon_for(theme),
-                    fmt_cost(UnitClass::Infantry),
-                    UnitClass::Skirmisher.icon_for(theme),
-                    fmt_cost(UnitClass::Skirmisher),
-                    UnitClass::Cavalry.icon_for(theme),
-                    fmt_cost(UnitClass::Cavalry),
-                    UnitClass::Artillery.icon_for(theme),
-                    fmt_cost(UnitClass::Artillery),
-                    stop_note
-                ),
-                Style::default().fg(Color::Cyan),
-            ),
-        ]));
-        let path_note = app
-            .reachable
-            .get(&h)
-            .map(|c| format!(" │ Koszt tu: {}", c))
-            .unwrap_or_default();
-        hex_lines.push(Line::from(format!(
-            "Okop. maks: {}{}{}",
-            t.max_entrenchment(),
-            path_note,
-            if visible { "" } else { " [FoW]" }
-        )));
-        if let Some(obj) = game.objectives.get(&h) {
-            let owner_txt = match obj.owner {
-                Some(Side::Player) => game.campaign.meta.player_faction.short.as_str(),
-                Some(Side::Enemy) => game.campaign.meta.enemy_faction.short.as_str(),
-                None => "Neutralny",
-            };
-            let tags = format!(
-                "{}{}",
-                if obj.is_victory_hex { "⭐ Cel  " } else { "" },
-                if obj.is_deploy_hex { "⛺ Mobiliz." } else { "" }
-            );
-            hex_lines.push(Line::from(Span::styled(
-                format!("{} [{}] {}", obj.name, owner_txt, tags),
-                Style::default().fg(Color::Cyan),
-            )));
-        }
-    }
-    frame.render_widget(
-        Paragraph::new(hex_lines)
-            .wrap(Wrap { trim: true })
-            .block(rounded_block(" 🗺  Teren ", Color::Rgb(110, 125, 140))),
-        chunks[1],
-    );
-
     let inspected = game
         .unit_at_layer(h, app.air_layer)
         .filter(|u| u.side == Side::Player || visible)
         .or_else(|| app.selected_unit_id.and_then(|id| game.unit_by_id(id)));
-
-    let mut unit_lines = Vec::new();
-    if let Some(u) = inspected {
-        let ut = game.unit_type(&u.type_id);
-        let side_color = if u.side == Side::Player {
-            parse_color(&game.campaign.meta.player_faction.color)
-        } else {
-            parse_color(&game.campaign.meta.enemy_faction.color)
-        };
-        let str_color = if u.strength >= 7 {
-            Color::LightGreen
-        } else if u.strength >= 4 {
-            Color::Rgb(255, 220, 95)
-        } else {
-            Color::LightRed
-        };
-
-        // Line 1 (and optional Line 1b): Icon + unit name, cleanly wrapped to up to 2 lines
-        let inner_w = chunks[2].width.saturating_sub(2) as usize;
-        let max_first = inner_w.saturating_sub(3).max(12);
-        let max_second = inner_w.saturating_sub(2).max(12);
-        let (name_line1, name_line2) = wrap_unit_name_two_lines(&u.name, max_first, max_second);
-        let theme = game.active_theme();
-        unit_lines.push(Line::from(Span::styled(
-            format!("{} {}", ut.class.icon_for(theme), name_line1),
-            Style::default().fg(side_color).add_modifier(Modifier::BOLD),
-        )));
-        if let Some(sub) = name_line2 {
-            unit_lines.push(Line::from(Span::styled(
-                format!("  {}", sub),
-                Style::default().fg(side_color),
-            )));
-        }
-
-        // Line 2: Class · Heavy/Light │ Core/Aux
-        let mut meta_spans = vec![
-            Span::styled(ut.class.label_for(theme), Style::default().fg(Color::White)),
-            Span::styled(" · ", Style::default().fg(Color::DarkGray)),
-            if ut.is_hard_target {
-                Span::styled(
-                    "CIĘŻKA",
-                    Style::default()
-                        .fg(Color::Rgb(245, 165, 85))
-                        .add_modifier(Modifier::BOLD),
-                )
-            } else {
-                Span::styled("LEKKA", Style::default().fg(Color::Gray))
-            },
-        ];
-        if ut.has_recon_move() {
-            meta_spans.push(Span::styled(
-                " [ZWIAD]",
-                Style::default()
-                    .fg(Color::Rgb(245, 95, 255))
-                    .add_modifier(Modifier::BOLD),
-            ));
-        }
-        if let Some(tr) = game.unit_transport_type(u) {
-            if u.embarked {
-                meta_spans.push(Span::styled(
-                    format!(" [▤ W TRANSP.: {}]", tr.short),
-                    Style::default()
-                        .fg(Color::Rgb(255, 195, 75))
-                        .add_modifier(Modifier::BOLD),
-                ));
-            } else {
-                meta_spans.push(Span::styled(
-                    format!(" [▤ {}]", tr.short),
-                    Style::default().fg(Color::Rgb(220, 185, 95)),
-                ));
-            }
-        }
-        if ut.is_engineer {
-            meta_spans.push(Span::styled(
-                " [⛏ SAPERZY]",
-                Style::default()
-                    .fg(Color::Rgb(120, 235, 255))
-                    .add_modifier(Modifier::BOLD),
-            ));
-        }
-        if ut.is_carrier {
-            meta_spans.push(Span::styled(
-                " [LOTNISK.]",
-                Style::default()
-                    .fg(Color::Rgb(120, 225, 255))
-                    .add_modifier(Modifier::BOLD),
-            ));
-        } else if ut.carrier_capable {
-            meta_spans.push(Span::styled(
-                " [POKŁAD.]",
-                Style::default().fg(Color::Rgb(120, 225, 255)),
-            ));
-        }
-        if ut.aura_bonus > 0 {
-            meta_spans.push(Span::styled(
-                format!(" ✦ AURA +{}", ut.aura_bonus),
-                Style::default()
-                    .fg(Color::Rgb(115, 245, 255))
-                    .add_modifier(Modifier::BOLD),
-            ));
-        } else {
-            let received_aura = game.aura_bonus_for(u.id);
-            if received_aura > 0 {
-                meta_spans.push(Span::styled(
-                    format!(" ✦ +{} (aura)", received_aura),
-                    Style::default().fg(Color::Rgb(95, 220, 245)),
-                ));
-            }
-        }
-        if u.side == Side::Player {
-            meta_spans.push(Span::styled(" │ ", Style::default().fg(Color::DarkGray)));
-            if u.is_core {
-                meta_spans.push(Span::styled(
-                    "👑 RDZEŃ",
-                    Style::default()
-                        .fg(Color::Rgb(255, 215, 85))
-                        .add_modifier(Modifier::BOLD),
-                ));
-            } else {
-                meta_spans.push(Span::styled(
-                    "🛡  POMOCN.",
-                    Style::default().fg(Color::Rgb(175, 190, 205)),
-                ));
-            }
-        }
-        unit_lines.push(Line::from(meta_spans));
-
-        // Line 3: Strength bar + per-tier color-coded Experience stars (filled & empty)
-        let bar_max = u.strength.max(10);
-        let eff_str_color = if u.strength > 10 {
-            Color::LightCyan
-        } else {
-            str_color
-        };
-        let mut str_spans = vec![
-            Span::styled("Siła ", Style::default().fg(Color::Gray)),
-            Span::styled(
-                make_bar(u.strength.min(10), 10, '█', '░'),
-                Style::default().fg(eff_str_color),
-            ),
-            Span::styled(
-                format!(" {:>2}/{} ", u.strength, bar_max),
-                Style::default().fg(if u.strength > 10 { Color::LightCyan } else { Color::White }),
-            ),
-        ];
-        let u_stars = u.stars();
-        for tier in 1..=5 {
-            let color = star_tier_color(tier);
-            if tier <= u_stars {
-                str_spans.push(Span::styled(
-                    "★",
-                    Style::default().fg(color).add_modifier(Modifier::BOLD),
-                ));
-            } else {
-                str_spans.push(Span::styled(
-                    "☆",
-                    Style::default().fg(color).add_modifier(Modifier::DIM),
-                ));
-            }
-        }
-        unit_lines.push(Line::from(str_spans));
-
-        if u.side == Side::Player {
-            let (can_move, can_attack) = game.unit_action_flags(u);
-            unit_lines.push(Line::from(vec![
-                Span::styled("Akcje ", Style::default().fg(Color::Gray)),
-                Span::styled(
-                    if can_move { "● Ruch ✓" } else { "○ Ruch ✗" },
-                    Style::default()
-                        .fg(if can_move {
-                            if ut.has_recon_move() {
-                                Color::Rgb(245, 95, 255)
-                            } else {
-                                Color::LightGreen
-                            }
-                        } else {
-                            Color::DarkGray
-                        })
-                        .add_modifier(if can_move { Modifier::BOLD } else { Modifier::empty() }),
-                ),
-                Span::styled("  │  ", Style::default().fg(Color::DarkGray)),
-                Span::styled(
-                    if can_attack { "● Atak ✓" } else { "○ Atak ✗" },
-                    Style::default()
-                        .fg(if can_attack { Color::LightRed } else { Color::DarkGray })
-                        .add_modifier(if can_attack { Modifier::BOLD } else { Modifier::empty() }),
-                ),
-            ]));
-        }
-
-        // Line 4: Ammo bar + Supply status
-        let supply = game.supply_level(u.id);
-        let mut ammo_spans = vec![
-            Span::styled("Amun ", Style::default().fg(Color::Gray)),
-            Span::styled(
-                make_bar(u.ammo, ut.ammo, '●', '○'),
-                Style::default().fg(Color::Cyan),
-            ),
-            Span::raw(format!(" {}/{}", u.ammo, ut.ammo)),
-        ];
-        let max_fuel = game.unit_max_fuel(u);
-        if max_fuel > 0 {
-            let low_thresh = if ut.is_air() { ut.movement + 2 } else { 3 };
-            let f_col = if u.fuel <= low_thresh {
-                Color::LightRed
-            } else {
-                Color::Rgb(255, 215, 95)
-            };
-            ammo_spans.push(Span::styled(
-                format!("  ⛽ {}/{}", u.fuel, max_fuel),
-                Style::default().fg(f_col).add_modifier(Modifier::BOLD),
-            ));
-        } else if supply < 100 {
-            let (s_txt, s_col) = if supply == 0 {
-                ("  📦 0%!", Color::LightRed)
-            } else {
-                ("  📦 50%", Color::Rgb(255, 190, 75))
-            };
-            ammo_spans.push(Span::styled(
-                s_txt,
-                Style::default().fg(s_col).add_modifier(Modifier::BOLD),
-            ));
-        }
-        unit_lines.push(Line::from(ammo_spans));
-        // Line 5: Subtle separator
-        unit_lines.push(Line::from(Span::styled(
-            "─────────────────────────────────",
-            Style::default().fg(Color::DarkGray),
-        )));
-
-        // Line 6: Combat stats (Attack M/T/L, Defense O/B/L, Initiative) including Hero bonuses
-        let h_atk = u.hero_attack_bonus();
-        let h_def = u.hero_defense_bonus();
-        let h_ini = u.hero_initiative_bonus();
-        let h_mov = u.hero_movement_bonus();
-        let h_rng = u.hero_range_bonus();
-        let h_spt = u.hero_spotting_bonus();
-        let atk_str = if ut.air_attack > 0 {
-            format!("{}/{}/{}", ut.soft_attack + h_atk, ut.hard_attack + h_atk, ut.air_attack + h_atk)
-        } else {
-            format!("{}/{}", ut.soft_attack + h_atk, ut.hard_attack + h_atk)
-        };
-        let def_str = if ut.air_defense.is_some() || ut.is_air() || ut.air_attack > 0 {
-            format!(
-                "{}/{}/{}",
-                ut.defense + h_def,
-                ut.close_defense + h_def,
-                ut.effective_air_defense() + h_def
-            )
-        } else {
-            format!("{}/{}", ut.defense + h_def, ut.close_defense + h_def)
-        };
-        unit_lines.push(Line::from(vec![
-            Span::styled("⚔  ", Style::default().fg(Color::LightRed)),
-            Span::raw(format!("{:<8} ", atk_str)),
-            Span::styled("🛡  ", Style::default().fg(Color::Rgb(120, 190, 255))),
-            Span::raw(format!("{:<8} ", def_str)),
-            Span::raw("⚡ "),
-            Span::styled(
-                format!("{}", ut.initiative + h_ini),
-                Style::default().fg(Color::Rgb(255, 220, 95)),
-            ),
+    let mut out = vec![section("Jednostka")];
+    let Some(u) = inspected else {
+        out.push(Line::from(Span::styled("Brak oddziału na tym polu.", st(pal::FADED))));
+        out.push(Line::from(vec![
+            Span::styled("Kliknij oddział lub naciśnij ", st(pal::FADED)),
+            Span::styled("n", bold(pal::PAPER)),
+            Span::styled(".", st(pal::FADED)),
         ]));
+        return out;
+    };
+    let theme = game.active_theme();
+    let ut = game.unit_type(&u.type_id);
+    let own = u.side == Side::Player;
+    let side_col = if own { pal::BLUE } else { pal::RED };
 
-        // Line 7: Maneuver & tactical stats (Move/Recon, Range, Spotting, Entrenchment)
-        let eff_mov = if ut.movement > 0 { ut.movement + h_mov } else { 0 };
-        let mov_str = if ut.has_recon_move()
-            && !u.has_moved
-            && u.movement_left > 0
-            && u.movement_left < eff_mov
-        {
-            format!("{}/{}", u.movement_left, eff_mov)
-        } else {
-            format!("{}", eff_mov)
-        };
-        unit_lines.push(Line::from(vec![
-            Span::raw("🥾 "),
-            Span::styled(
-                format!("{:<3} ", mov_str),
-                Style::default().fg(Color::LightGreen),
-            ),
-            Span::raw("🎯 "),
-            Span::styled(
-                format!("{:<3} ", ut.range + h_rng),
-                Style::default().fg(Color::LightRed),
-            ),
-            Span::raw("👀 "),
-            Span::styled(
-                format!("{:<3} ", ut.spotting + h_spt),
-                Style::default().fg(Color::Cyan),
-            ),
-            Span::raw("🧱 "),
-            Span::styled(
-                format!("{}", u.entrenchment),
-                Style::default().fg(Color::Rgb(225, 195, 120)),
-            ),
-        ]));
+    let (n1, n2) = wrap_unit_name_two_lines(&u.name, (w as usize).saturating_sub(2).max(12), (w as usize).saturating_sub(2).max(12));
+    out.push(Line::from(vec![
+        Span::styled(format!("{} ", ut.class.icon_for(theme)), bold(side_col)),
+        Span::styled(n1, bold(pal::PAPER)),
+    ]));
+    if let Some(n2) = n2 {
+        out.push(Line::from(Span::styled(format!("  {}", n2), st(pal::PAPER))));
+    }
 
-        if !u.heroes.is_empty() {
-            let badges: Vec<&str> = u.heroes.iter().map(|h| h.short_badge()).collect();
-            unit_lines.push(Line::from(vec![
-                Span::styled(
-                    "🏅 ",
-                    Style::default()
-                        .fg(Color::Rgb(255, 215, 85))
-                        .add_modifier(Modifier::BOLD),
-                ),
-                Span::styled(
-                    badges.join(" "),
-                    Style::default()
-                        .fg(Color::Rgb(255, 225, 115))
-                        .add_modifier(Modifier::BOLD),
-                ),
-            ]));
-        }
+    // Type line: class, armour, role tags — sentence case, comma separated.
+    let mut tags: Vec<String> = vec![
+        ut.class.label_for(theme).to_lowercase(),
+        if ut.is_hard_target { "ciężka".into() } else { "lekka".into() },
+    ];
+    if ut.has_recon_move() {
+        tags.push("zwiad".into());
+    }
+    if ut.is_engineer {
+        tags.push("saperzy".into());
+    }
+    if ut.is_carrier {
+        tags.push("lotniskowiec".into());
+    } else if ut.carrier_capable {
+        tags.push("pokładowy".into());
+    }
+    if own {
+        tags.push(if u.is_core { "rdzeń".into() } else { "pomocniczy".into() });
+    }
+    let mut type_spans = vec![Span::styled(fit(&tags.join(", "), w as usize).trim_end().to_string(), st(pal::FADED))];
+    if ut.aura_bonus > 0 {
+        type_spans.push(Span::styled(format!("  ✦ aura +{}", ut.aura_bonus), st(pal::BLUE)));
+    } else if game.aura_bonus_for(u.id) > 0 {
+        type_spans.push(Span::styled(format!("  ✦ +{} z aury", game.aura_bonus_for(u.id)), st(pal::BLUE)));
+    }
+    out.push(Line::from(type_spans));
 
-        // Organic transport stats line (always visible when unit has a transport, highlighted when embarked!)
-        if let Some(tr) = game.unit_transport_type(u) {
-            let tr_style = if u.embarked {
-                Style::default()
-                    .fg(Color::Rgb(255, 205, 75))
-                    .add_modifier(Modifier::BOLD)
-            } else {
-                Style::default().fg(Color::Rgb(205, 175, 100))
-            };
-            let tag = if u.embarked { "AKTYW." } else { "got." };
-            let armor = if tr.is_hard_target { "CIĘŻ" } else { "LEK" };
-            let mut tr_spans = vec![
-                Span::styled(format!("▤ {} ({}) ", tr.short, tag), tr_style),
-                Span::styled(
-                    format!("🥾 {} ", tr.movement),
-                    Style::default().fg(Color::LightGreen),
-                ),
-                Span::styled(
-                    format!(
-                        "🛡  {}/{}/{} ",
-                        tr.defense,
-                        tr.close_defense,
-                        tr.effective_air_defense()
-                    ),
-                    Style::default().fg(Color::Rgb(120, 190, 255)),
-                ),
-                Span::styled(
-                    armor,
-                    Style::default().fg(if tr.is_hard_target {
-                        Color::Rgb(245, 165, 85)
-                    } else {
-                        Color::Gray
-                    }),
-                ),
-            ];
-            if tr.soft_attack > 0 || tr.hard_attack > 0 {
-                tr_spans.push(Span::styled(
-                    format!(" ⚔  {}/{}", tr.soft_attack, tr.hard_attack),
-                    Style::default().fg(Color::LightRed),
-                ));
-            }
-            unit_lines.push(Line::from(tr_spans));
-        }
+    let label = |s: &str| Span::styled(format!("{:<9}", s), st(pal::FADED));
+    let mut s_line = vec![label("Siła")];
+    s_line.extend(strength_pips(u.strength, true));
+    s_line.push(Span::raw(" "));
+    s_line.extend(star_spans(u.stars()));
+    out.push(Line::from(s_line));
 
-        // Line 8 & 9: Compact single-line action hints for player units
-        if u.side == Side::Player {
-            let mut action_spans = Vec::new();
-            if let Some(rc) = game.reinforce_cost(u.id, false) {
-                let ec = game.reinforce_cost(u.id, true).unwrap_or(rc);
-                action_spans.push(Span::styled(
-                    format!("[r] {}P  [e] {}P", rc, ec),
-                    Style::default().fg(Color::Rgb(255, 220, 95)),
-                ));
-            }
-            if u.transport_id.is_some() {
-                if !action_spans.is_empty() {
-                    action_spans.push(Span::styled(" │ ", Style::default().fg(Color::DarkGray)));
-                }
-                action_spans.push(Span::styled(
-                    if u.embarked { "[m] Wyładuj" } else { "[m] Załaduj" },
-                    Style::default()
-                        .fg(Color::Rgb(255, 205, 85))
-                        .add_modifier(Modifier::BOLD),
-                ));
-            }
-            if !game.upgrade_options(u.id).is_empty() {
-                if !action_spans.is_empty() {
-                    action_spans.push(Span::styled(" │ ", Style::default().fg(Color::DarkGray)));
-                }
-                action_spans.push(Span::styled(
-                    "[u] Ulepsz",
-                    Style::default().fg(Color::LightGreen),
-                ));
-            }
-            if !action_spans.is_empty() {
-                unit_lines.push(Line::from(Span::styled(
-                    "─────────────────────────────────",
-                    Style::default().fg(Color::DarkGray),
-                )));
-                unit_lines.push(Line::from(action_spans));
-            }
-        }
+    let mut supply_spans = vec![
+        label("Amunicja"),
+        Span::styled(format!("{}/{}", u.ammo, ut.ammo), bold(if u.ammo == 0 { pal::RED } else { pal::PAPER })),
+    ];
+    let max_fuel = game.unit_max_fuel(u);
+    if max_fuel > 0 {
+        let low = if ut.is_air() { ut.movement + 2 } else { 3 };
+        supply_spans.push(Span::styled("   paliwo ", st(pal::FADED)));
+        supply_spans.push(Span::styled(format!("{}/{}", u.fuel, max_fuel), bold(if u.fuel <= low { pal::RED } else { pal::PAPER })));
+    }
+    let supply = game.supply_level(u.id);
+    if supply < 100 {
+        supply_spans.push(Span::styled(
+            if supply == 0 { "   okrążony" } else { "   zaopatrzenie 50%" },
+            bold(pal::RED),
+        ));
+    }
+    out.push(Line::from(supply_spans));
+
+    // Combat and manoeuvre stats (hero bonuses included).
+    let (ha, hd, hi) = (u.hero_attack_bonus(), u.hero_defense_bonus(), u.hero_initiative_bonus());
+    let atk = if ut.air_attack > 0 {
+        format!("{}/{}/{}", ut.soft_attack + ha, ut.hard_attack + ha, ut.air_attack + ha)
     } else {
-        unit_lines.push(Line::from(Span::styled(
-            "Brak jednostki na tym polu.",
-            Style::default().fg(Color::DarkGray),
-        )));
-        unit_lines.push(Line::from(""));
-        unit_lines.push(Line::from("Kliknij jednostkę lub naciśnij [n]."));
+        format!("{}/{}", ut.soft_attack + ha, ut.hard_attack + ha)
+    };
+    let def = if ut.air_defense.is_some() || ut.is_air() || ut.air_attack > 0 {
+        format!("{}/{}/{}", ut.defense + hd, ut.close_defense + hd, ut.effective_air_defense() + hd)
+    } else {
+        format!("{}/{}", ut.defense + hd, ut.close_defense + hd)
+    };
+    let v = |s: String| Span::styled(s, st(pal::PAPER));
+    out.push(Line::from(vec![
+        Span::styled("⚔  ", st(pal::FADED)),
+        v(format!("{:<9}", atk)),
+        Span::styled("🛡  ", st(pal::FADED)),
+        v(format!("{:<9}", def)),
+        Span::styled("⚡ ", st(pal::FADED)),
+        v((ut.initiative + hi).to_string()),
+    ]));
+    let eff_mov = if ut.movement > 0 { ut.movement + u.hero_movement_bonus() } else { 0 };
+    let mov = if ut.has_recon_move() && !u.has_moved && u.movement_left > 0 && u.movement_left < eff_mov {
+        format!("{}/{}", u.movement_left, eff_mov)
+    } else {
+        eff_mov.to_string()
+    };
+    out.push(Line::from(vec![
+        Span::styled("🥾 ", st(pal::FADED)),
+        v(format!("{:<4}", mov)),
+        Span::styled("🎯 ", st(pal::FADED)),
+        v(format!("{:<4}", ut.range + u.hero_range_bonus())),
+        Span::styled("👀 ", st(pal::FADED)),
+        v(format!("{:<4}", ut.spotting + u.hero_spotting_bonus())),
+        Span::styled("🧱 ", st(pal::FADED)),
+        v(u.entrenchment.to_string()),
+    ]));
+    if !u.heroes.is_empty() {
+        let badges: Vec<&str> = u.heroes.iter().map(|h| h.short_badge()).collect();
+        out.push(Line::from(vec![Span::styled("🏅 ", st(pal::BRASS)), Span::styled(badges.join("  "), st(pal::BRASS))]));
     }
-    frame.render_widget(
-        Paragraph::new(unit_lines)
-            .block(rounded_block(" 🎖  Jednostka ", Color::Rgb(110, 125, 140))),
-        chunks[2],
-    );
+    if let Some(tr) = game.unit_transport_type(u) {
+        out.push(Line::from(vec![
+            Span::styled(format!("▤ {}", tr.short), if u.embarked { bold(pal::PAPER) } else { st(pal::FADED) }),
+            Span::styled(
+                if u.embarked { "  w transporcie" } else { "  transport gotowy" },
+                st(pal::FADED),
+            ),
+            Span::styled(format!("  ruch {}", tr.movement), st(pal::FADED)),
+        ]));
+    }
 
-    let mut combat_lines = Vec::new();
-    if let Some(sel_id) = app.selected_unit_id {
-        if app.attackable_hexes.contains(&h) {
-            let preview_opt = game
-                .unit_at_exact_layer(h, app.air_layer)
-                .filter(|u| u.side == Side::Enemy)
-                .and_then(|d| game.preview_combat(sel_id, d.id))
-                .or_else(|| {
-                    game.unit_at_exact_layer(h, !app.air_layer)
-                        .filter(|u| u.side == Side::Enemy)
-                        .and_then(|d| game.preview_combat(sel_id, d.id))
-                });
-            if let Some(p) = preview_opt {
-                combat_lines.push(Line::from(Span::styled(
-                    "⚔  PRZEWIDYWANY WYNIK WALKI",
-                    Style::default()
-                        .fg(Color::LightRed)
-                        .add_modifier(Modifier::BOLD),
-                )));
-                    combat_lines.push(Line::from(vec![
-                        Span::raw("Twoje straty: "),
-                        Span::styled(
-                            format!("-{}", p.expected_attacker_loss),
-                            Style::default()
-                                .fg(Color::LightRed)
-                                .add_modifier(Modifier::BOLD),
-                        ),
-                        Span::raw(" │ Wróg: "),
-                        Span::styled(
-                            format!("-{}", p.expected_defender_loss),
-                            Style::default()
-                                .fg(Color::LightGreen)
-                                .add_modifier(Modifier::BOLD),
-                        ),
-                    ]));
-                    let aura_txt = if p.attacker_aura > 0 || p.defender_aura > 0 {
-                        format!(" │ ✦ +{} / +{}", p.attacker_aura, p.defender_aura)
-                    } else {
-                        String::new()
-                    };
-                    combat_lines.push(Line::from(format!(
-                        "Teren: {:+} │ Okop.: {}{}",
-                        p.terrain_bonus, p.entrenchment, aura_txt
-                    )));
-                    let art_visible = p
-                        .support_artillery_id
-                        .and_then(|aid| game.unit_by_id(aid))
-                        .map(|a| game.is_visible_to_player(a.pos))
-                        .unwrap_or(false);
-                    if art_visible {
-                        combat_lines.push(Line::from(Span::styled(
-                            format!("✹ Wsparcie artylerii obrońcy (-{})!", p.expected_support_loss),
-                            Style::default()
-                                .fg(Color::Rgb(255, 165, 65))
-                                .add_modifier(Modifier::BOLD),
-                        )));
-                    } else if p.engineer_assault {
-                        combat_lines.push(Line::from(Span::styled(
-                            "⛏ Saperzy: ignorują okopanie i Twardą Obronę!",
-                            Style::default()
-                                .fg(Color::LightCyan)
-                                .add_modifier(Modifier::BOLD),
-                        )));
-                    } else if p.rugged_defense_chance > 0 {
-                        combat_lines.push(Line::from(Span::styled(
-                            format!("🛡  Ryzyko Twardej Obrony: {}%", p.rugged_defense_chance),
-                            Style::default()
-                                .fg(Color::Rgb(255, 175, 70))
-                                .add_modifier(Modifier::BOLD),
-                        )));
-                    } else if p.can_overrun {
-                        combat_lines.push(Line::from(Span::styled(
-                            "⚡ Możliwe Przełamanie (Overrun)!",
-                            Style::default()
-                                .fg(Color::Rgb(255, 225, 85))
-                                .add_modifier(Modifier::BOLD),
-                        )));
-                    } else if p.defender_trapped {
-                        combat_lines.push(Line::from(Span::styled(
-                            "🏳 Wróg okrążony — brak drogi odwrotu!",
-                            Style::default()
-                                .fg(Color::Rgb(255, 220, 85))
-                                .add_modifier(Modifier::BOLD),
-                        )));
-                    } else {
-                        combat_lines.push(Line::from(if p.retaliates {
-                            "Wróg odpowie ogniem!"
-                        } else {
-                            "Ostrzał bez kontrataku!"
-                        }));
-                    }
-            }
+    if own {
+        let (can_move, can_attack) = game.unit_action_flags(u);
+        out.push(Line::from(vec![
+            Span::styled(if can_move { "● " } else { "○ " }, st(if can_move { pal::BLUE } else { pal::RULE })),
+            Span::styled("ruch", st(if can_move { pal::PAPER } else { pal::FADED })),
+            Span::styled(if can_attack { "    ● " } else { "    ○ " }, st(if can_attack { pal::RED } else { pal::RULE })),
+            Span::styled("atak", st(if can_attack { pal::PAPER } else { pal::FADED })),
+        ]));
+        let mut hints: Vec<(String, String)> = Vec::new();
+        if let Some(rc) = game.reinforce_cost(u.id, false) {
+            let ec = game.reinforce_cost(u.id, true).unwrap_or(rc);
+            hints.push(("r".into(), format!("{}", rc)));
+            hints.push(("e".into(), format!("{}", ec)));
+        }
+        if u.transport_id.is_some() {
+            hints.push(("m".into(), if u.embarked { "wysiądź".into() } else { "wsiądź".into() }));
+        }
+        if !game.upgrade_options(u.id).is_empty() {
+            hints.push(("u".into(), "ulepsz".into()));
+        }
+        if !hints.is_empty() {
+            let pairs: Vec<(&str, &str)> = hints.iter().map(|(k, d)| (k.as_str(), d.as_str())).collect();
+            let mut line = key_hints(&pairs);
+            line.spans.remove(0);
+            out.push(line);
         }
     }
-    if combat_lines.is_empty() {
-        combat_lines.push(Line::from(Span::styled(
-            "Wybierz jednostkę i najedź na",
-            Style::default().fg(Color::DarkGray),
-        )));
-        combat_lines.push(Line::from(Span::styled(
-            "wroga (czerwone pole), aby",
-            Style::default().fg(Color::DarkGray),
-        )));
-        combat_lines.push(Line::from(Span::styled(
-            "zobaczyć prognozę starcia.",
-            Style::default().fg(Color::DarkGray),
-        )));
-    }
-    frame.render_widget(
-        Paragraph::new(combat_lines)
-            .wrap(Wrap { trim: true })
-            .block(rounded_block(
-                " ⚔  Prognoza Walki ",
-                if app.attackable_hexes.contains(&h) {
-                    Color::LightRed
-                } else {
-                    Color::Rgb(110, 125, 140)
-                },
-            )),
-        chunks[3],
-    );
-
-    let log_height = chunks[4].height.saturating_sub(2) as usize;
-    let start = game.log.len().saturating_sub(log_height.max(1));
-    let log_lines: Vec<Line> = game.log[start..]
-        .iter()
-        .map(|s| Line::from(Span::styled(s.clone(), Style::default().fg(Color::Gray))))
-        .collect();
-    frame.render_widget(
-        Paragraph::new(log_lines)
-            .wrap(Wrap { trim: true })
-            .block(rounded_block(" 📜 Dziennik ", Color::Rgb(110, 125, 140))),
-        chunks[4],
-    );
-    mm_inner
+    out
 }
 
+fn forecast_lines(app: &App, game: &GameState) -> Vec<Line<'static>> {
+    let h = app.cursor;
+    let mut out = vec![section("Prognoza walki")];
+    let preview = app.selected_unit_id.filter(|_| app.attackable_hexes.contains(&h)).and_then(|sel| {
+        game.unit_at_exact_layer(h, app.air_layer)
+            .filter(|u| u.side == Side::Enemy)
+            .and_then(|d| game.preview_combat(sel, d.id))
+            .or_else(|| {
+                game.unit_at_exact_layer(h, !app.air_layer)
+                    .filter(|u| u.side == Side::Enemy)
+                    .and_then(|d| game.preview_combat(sel, d.id))
+            })
+    });
+    let Some(p) = preview else {
+        out.push(Line::from(Span::styled("Wybierz oddział i wskaż wroga na", st(pal::FADED))));
+        out.push(Line::from(Span::styled("czerwonym polu, aby zobaczyć wynik.", st(pal::FADED))));
+        return out;
+    };
+    out.push(Line::from(vec![
+        Span::styled("Twoje straty ", st(pal::FADED)),
+        Span::styled(format!("−{}", p.expected_attacker_loss), bold(pal::RED)),
+        Span::styled("     wroga ", st(pal::FADED)),
+        Span::styled(format!("−{}", p.expected_defender_loss), bold(pal::BLUE)),
+    ]));
+    let mut mods = format!("Teren {:+}, okopanie {}", p.terrain_bonus, p.entrenchment);
+    if p.attacker_aura > 0 || p.defender_aura > 0 {
+        mods.push_str(&format!(", aura +{}/+{}", p.attacker_aura, p.defender_aura));
+    }
+    out.push(Line::from(Span::styled(mods, st(pal::FADED))));
+    let art_visible = p
+        .support_artillery_id
+        .and_then(|aid| game.unit_by_id(aid))
+        .map(|a| game.is_visible_to_player(a.pos))
+        .unwrap_or(false);
+    let (note, col) = if art_visible {
+        (format!("Wsparcie artylerii obrońcy: −{} dla ciebie.", p.expected_support_loss), pal::RED)
+    } else if p.engineer_assault {
+        ("Saperzy ignorują okopanie i twardą obronę.".to_string(), pal::BLUE)
+    } else if p.rugged_defense_chance > 0 {
+        (format!("Ryzyko twardej obrony {}%.", p.rugged_defense_chance), pal::RED)
+    } else if p.can_overrun {
+        ("Możliwe przełamanie i drugi atak.".to_string(), pal::BRASS)
+    } else if p.defender_trapped {
+        ("Wróg okrążony, może się poddać.".to_string(), pal::BRASS)
+    } else if p.retaliates {
+        ("Wróg odpowie ogniem.".to_string(), pal::FADED)
+    } else {
+        ("Ostrzał bez kontrataku.".to_string(), pal::FADED)
+    };
+    out.push(Line::from(Span::styled(note, st(col))));
+    out
+}

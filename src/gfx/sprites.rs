@@ -1399,29 +1399,4 @@ fn draw_number_3x5(img: &mut RgbaImage, x: i32, y: i32, val: i32, scale: i32, co
     }
 }
 
-/// Crisp 5x7 uppercase bitmap font for pixel-art title banner.
-pub(super) fn draw_text_5x7(img: &mut RgbaImage, x: i32, y: i32, text: &str, scale: i32, col: [u8; 4]) {
-    let mut cx = x;
-    for ch in text.chars() {
-        let rows: [u8; 7] = match ch {
-            'B' => [0b11110, 0b10001, 0b10001, 0b11110, 0b10001, 0b10001, 0b11110],
-            'L' => [0b10000, 0b10000, 0b10000, 0b10000, 0b10000, 0b10000, 0b11111],
-            'I' => [0b11111, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b11111],
-            'T' => [0b11111, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100],
-            'Z' => [0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b10000, 0b11111],
-            'E' => [0b11111, 0b10000, 0b10000, 0b11110, 0b10000, 0b10000, 0b11111],
-            'R' => [0b11110, 0b10001, 0b10001, 0b11110, 0b10100, 0b10010, 0b10001],
-            'M' => [0b10001, 0b11011, 0b10101, 0b10101, 0b10001, 0b10001, 0b10001],
-            _ => [0; 7],
-        };
-        for (ry, bits) in rows.iter().enumerate() {
-            for rx in 0..5 {
-                if (bits >> (4 - rx)) & 1 == 1 {
-                    fill_rect(img, cx + rx * scale, y + ry as i32 * scale, scale, scale, col);
-                }
-            }
-        }
-        cx += 6 * scale;
-    }
-}
 

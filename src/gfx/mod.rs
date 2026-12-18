@@ -1,7 +1,10 @@
+mod art;
+
+pub use art::render_emblem;
 mod sprites;
 mod terrain;
 
-use sprites::{draw_text_5x7, draw_unit_counter};
+use sprites::draw_unit_counter;
 use terrain::{
     draw_hex_outline, draw_objective_marker, draw_pixel_connections,
     draw_terrain_art, fill_hex, fill_rect, pixel_terrain_rgb, tint_hex,
@@ -48,6 +51,9 @@ pub struct GfxRenderer {
     pub camp_preview_proto: Option<StatefulProtocol>,
     last_preview_area: Rect,
     last_preview_camp_id: String,
+    /// Illustration pinned to the briefing order (separate cache: different size and framing).
+    pub brief_picture_proto: Option<StatefulProtocol>,
+    last_brief_key: (Rect, String),
 }
 
 impl GfxRenderer {
@@ -91,6 +97,8 @@ impl GfxRenderer {
             camp_preview_proto: None,
             last_preview_area: Rect::default(),
             last_preview_camp_id: String::new(),
+            brief_picture_proto: None,
+            last_brief_key: (Rect::default(), String::new()),
         }
     }
 
@@ -136,22 +144,55 @@ impl GfxRenderer {
         self.last_area = area;
     }
 
-    pub fn ensure_menu_banner(&mut self, area: Rect) {
+    /// Prepares the title banner for `area` and returns the rect to draw it into. The image is
+    /// rendered at the exact pixel size of the area, so it always spans it fully and stays centred
+    /// (an image smaller than the area would be pinned to its left edge by the terminal protocol).
+    pub fn ensure_menu_banner(&mut self, area: Rect) -> Rect {
         if area.width == 0 || area.height == 0 {
-            return;
+            return area;
         }
-        if self.menu_banner_proto.is_some() && self.last_banner_area == area {
-            return;
+        if self.menu_banner_proto.is_none() || self.last_banner_area != area {
+            let (fw, fh) = self.font_size();
+            let img_w = ((area.width as u32) * (fw.max(1) as u32)).min(8192);
+            let img_h = ((area.height as u32) * (fh.max(1) as u32)).min(2048);
+            let img = render_title_banner(img_w, img_h);
+            self.menu_banner_proto = Some(
+                self.picker
+                    .new_resize_protocol(DynamicImage::ImageRgba8(img)),
+            );
+            self.last_banner_area = area;
         }
-        let (fw, fh) = self.font_size();
-        let img_w = ((area.width as u32) * (fw as u32)).clamp(120, 1800);
-        let img_h = ((area.height as u32) * (fh as u32)).clamp(48, 360);
-        let img = render_title_banner(img_w, img_h);
-        self.menu_banner_proto = Some(
-            self.picker
-                .new_resize_protocol(DynamicImage::ImageRgba8(img)),
-        );
-        self.last_banner_area = area;
+        area
+    }
+
+    /// Prepares the campaign illustration pinned to the briefing order: the full picture
+    /// cover-fitted to `area` with a thin ink keyline (no fade — it sits on paper, not on the table).
+    pub fn ensure_briefing_picture(&mut self, area: Rect, campaign_id: &str) -> bool {
+        if area.width == 0 || area.height == 0 {
+            return false;
+        }
+        let key = (area, campaign_id.to_string());
+        if self.brief_picture_proto.is_none() || self.last_brief_key != key {
+            let Some(src) = campaign_illustration(campaign_id) else {
+                self.brief_picture_proto = None;
+                return false;
+            };
+            let (fw, fh) = self.font_size();
+            let w = (area.width as u32 * fw.max(1) as u32).min(4096);
+            let h = (area.height as u32 * fh.max(1) as u32).min(4096);
+            let mut img = DynamicImage::ImageRgba8(src)
+                .resize_to_fill(w, h, image::imageops::FilterType::Lanczos3)
+                .to_rgba8();
+            let ink = [0x1D, 0x23, 0x1F, 255];
+            let (wi, hi) = (w as i32, h as i32);
+            fill_rect(&mut img, 0, 0, wi, 2, ink);
+            fill_rect(&mut img, 0, hi - 2, wi, 2, ink);
+            fill_rect(&mut img, 0, 0, 2, hi, ink);
+            fill_rect(&mut img, wi - 2, 0, 2, hi, ink);
+            self.brief_picture_proto = Some(self.picker.new_resize_protocol(DynamicImage::ImageRgba8(img)));
+            self.last_brief_key = key;
+        }
+        true
     }
 
     pub fn ensure_campaign_preview(&mut self, area: Rect, campaign_id: &str, campaign_era: &str) {
@@ -492,107 +533,97 @@ fn render_pixel_map(img_w: u32, img_h: u32, app: &App, game: &GameState) -> Rgba
     img
 }
 
-const EMBEDDED_TITLE_BANNER: &[u8] = include_bytes!("../../assets/title_banner.jpg");
 const EMBEDDED_NAPOLEONIC_PREVIEW: &[u8] = include_bytes!("../../campaigns/napoleonic/preview.jpg");
 
-/// Renders the Main Menu title banner from the high-craft pixel-art asset, cleanly cropped and
-/// fitted to the terminal banner rectangle so the "BLITZTERM" logo stays centered and crisp.
-fn render_title_banner(w: u32, h: u32) -> RgbaImage {
-    let loaded = image::open("assets/title_banner.jpg")
-        .or_else(|_| image::load_from_memory(EMBEDDED_TITLE_BANNER));
+/// Map-table background of the menu (`ui::menu::pal::TABLE`), used to blend artwork into the UI.
+/// The illustration card sits on a raised sheet (`pal::SHEET`), so its bottom fades into that tone.
+const MENU_TABLE: [u8; 3] = [0x23, 0x2D, 0x29];
+/// Panel rule colour of the menu (`ui::menu::pal::RULE`).
+const MENU_RULE: [u8; 4] = [0x3A, 0x4A, 0x43, 255];
 
-    if let Ok(src) = loaded {
-        let sw = src.width();
-        let sh = src.height();
-        // Crop vertical band keeping the BLITZTERM title, golden sunset, hex ridge, cannons & cavalry
-        let crop_y = (sh as f32 * 0.12) as u32;
-        let crop_h = ((sh as f32 * 0.68) as u32).min(sh.saturating_sub(crop_y)).max(1);
-        let cropped = src.crop_imm(0, crop_y, sw, crop_h);
-
-        // Fit inside target (w, h) preserving aspect ratio if banner is extra wide,
-        // otherwise cover-crop gently so it fills the header without distortion.
-        let mut rgba = if (w as f32 / h.max(1) as f32) > (sw as f32 / crop_h as f32) * 1.15 {
-            // Very wide terminal: scale to match height and center on twilight sky backdrop
-            let scaled = cropped.resize(w, h, image::imageops::FilterType::Lanczos3).to_rgba8();
-            let mut canvas = RgbaImage::new(w, h);
-            for y in 0..h {
-                let k = y as f32 / h.max(1) as f32;
-                let bg = Rgba([
-                    (22.0 + 36.0 * k) as u8,
-                    (18.0 + 20.0 * k) as u8,
-                    (36.0 - 10.0 * k) as u8,
-                    255,
-                ]);
-                for x in 0..w {
-                    canvas.put_pixel(x, y, bg);
-                }
-            }
-            let ox = (w.saturating_sub(scaled.width())) / 2;
-            let oy = (h.saturating_sub(scaled.height())) / 2;
-            image::imageops::overlay(&mut canvas, &scaled, ox as i64, oy as i64);
-            canvas
-        } else {
-            cropped
-                .resize_to_fill(w, h, image::imageops::FilterType::Lanczos3)
-                .to_rgba8()
-        };
-
-        // Subtle golden top/bottom border accent
-        let wi = w as i32;
-        let hi = h as i32;
-        fill_rect(&mut rgba, 0, 0, wi, 1, [210, 170, 72, 220]);
-        fill_rect(&mut rgba, 0, hi - 1, wi, 1, [210, 170, 72, 220]);
-        return rgba;
-    }
-
-    // Fallback if asset decoding fails
-    let mut img = RgbaImage::new(w, h);
-    let wi = w as i32;
-    let hi = h as i32;
-    for y in 0..hi {
-        for x in 0..wi {
-            img.put_pixel(x as u32, y as u32, Rgba([28, 26, 48, 255]));
+/// Darkens the image toward its edges (soft oval vignette) and fades the bottom `fade` fraction
+/// into the menu's table colour, so illustrations sit inside the UI instead of on top of it.
+fn grade_into_menu(img: &mut RgbaImage, vignette: f32, fade: f32) {
+    let (w, h) = (img.width() as f32, img.height() as f32);
+    for (x, y, p) in img.enumerate_pixels_mut() {
+        let nx = (x as f32 + 0.5) / w * 2.0 - 1.0;
+        let ny = (y as f32 + 0.5) / h * 2.0 - 1.0;
+        let d = (nx * nx * 0.55 + ny * ny * 0.45).sqrt();
+        let v = 1.0 - vignette * ((d - 0.55) / 0.6).clamp(0.0, 1.0).powf(1.6);
+        let fy = (y as f32 + 0.5) / h;
+        let f = if fade > 0.0 { ((fy - (1.0 - fade)) / fade).clamp(0.0, 1.0).powf(1.4) } else { 0.0 };
+        for c in 0..3 {
+            let lit = p[c] as f32 * v;
+            p[c] = (lit * (1.0 - f) + MENU_TABLE[c] as f32 * f).round().clamp(0.0, 255.0) as u8;
         }
     }
-    let title = "BLITZTERM";
-    let scale = ((hi / 14).clamp(2, 6)).min((wi / (title.len() as i32 * 7)).max(2));
-    let total_w = title.len() as i32 * 6 * scale - scale;
-    draw_text_5x7(
-        &mut img,
-        (wi - total_w) / 2,
-        (hi - 7 * scale) / 2,
-        title,
-        scale,
-        [255, 218, 82, 255],
-    );
-    img
 }
 
-/// Renders a thematic pixel-art campaign preview card for the Main Menu details panel.
-/// Automatically loads `campaigns/<id>/preview.jpg` (or `.png`) when present.
-fn render_campaign_card(w: u32, h: u32, campaign_id: &str, _era: &str) -> RgbaImage {
-    let jpg_path = format!("campaigns/{}/preview.jpg", campaign_id);
-    let png_path = format!("campaigns/{}/preview.png", campaign_id);
-    let loaded = image::open(&jpg_path)
-        .or_else(|_| image::open(&png_path))
-        .or_else(|e| {
-            if campaign_id == "napoleonic" {
-                image::load_from_memory(EMBEDDED_NAPOLEONIC_PREVIEW)
-            } else {
-                Err(e)
-            }
-        });
+/// Renders the Main Menu title banner (hand-built pixel art, see `art::render_banner`).
+fn render_title_banner(w: u32, h: u32) -> RgbaImage {
+    art::render_banner(w, h)
+}
 
-    if let Ok(src) = loaded {
-        let mut rgba = src
+/// Decodes a campaign's illustration (`campaigns/<id>/preview.jpg|png`) once and keeps a
+/// 640 px-wide working copy in memory, so redraws never re-decode the multi-megabyte JPEG.
+fn campaign_illustration(campaign_id: &str) -> Option<RgbaImage> {
+    use std::collections::HashMap;
+    use std::sync::{Mutex, OnceLock};
+    static CACHE: OnceLock<Mutex<HashMap<String, Option<RgbaImage>>>> = OnceLock::new();
+    let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
+    let mut map = cache.lock().ok()?;
+    map.entry(campaign_id.to_string())
+        .or_insert_with(|| {
+            let jpg_path = format!("campaigns/{}/preview.jpg", campaign_id);
+            let png_path = format!("campaigns/{}/preview.png", campaign_id);
+            image::open(&jpg_path)
+                .or_else(|_| image::open(&png_path))
+                .or_else(|e| {
+                    if campaign_id == "napoleonic" {
+                        image::load_from_memory(EMBEDDED_NAPOLEONIC_PREVIEW)
+                    } else {
+                        Err(e)
+                    }
+                })
+                .ok()
+                .map(|img| {
+                    let w = img.width().min(640);
+                    let h = (img.height() as u64 * w as u64 / img.width().max(1) as u64) as u32;
+                    img.resize_exact(w, h.max(1), image::imageops::FilterType::Lanczos3).to_rgba8()
+                })
+        })
+        .clone()
+}
+
+/// Decodes and caches a campaign's illustration ahead of time (called from the startup splash thread).
+pub fn warm_illustration(campaign_id: &str) {
+    let _ = campaign_illustration(campaign_id);
+}
+
+/// Campaign illustration scaled to exactly `w × h` (cover-cropped), for the half-block text-mode preview.
+pub fn campaign_illustration_thumb(campaign_id: &str, w: u32, h: u32) -> Option<RgbaImage> {
+    let src = campaign_illustration(campaign_id)?;
+    let mut img = DynamicImage::ImageRgba8(src)
+        .resize_to_fill(w.max(1), h.max(1), image::imageops::FilterType::Triangle)
+        .to_rgba8();
+    grade_into_menu(&mut img, 0.45, 0.22);
+    Some(img)
+}
+
+/// Renders the campaign illustration card for the Main Menu details panel: cover-fitted,
+/// softly vignetted, with the bottom edge fading into the panel and a thin rule frame.
+/// Loads `campaigns/<id>/preview.jpg` (or `.png`) when present.
+fn render_campaign_card(w: u32, h: u32, campaign_id: &str, _era: &str) -> RgbaImage {
+    if let Some(src) = campaign_illustration(campaign_id) {
+        let mut rgba = DynamicImage::ImageRgba8(src)
             .resize_to_fill(w, h, image::imageops::FilterType::Lanczos3)
             .to_rgba8();
+        grade_into_menu(&mut rgba, 0.45, 0.22);
         let wi = w as i32;
         let hi = h as i32;
-        fill_rect(&mut rgba, 0, 0, wi, 1, [160, 140, 92, 220]);
-        fill_rect(&mut rgba, 0, hi - 1, wi, 1, [160, 140, 92, 220]);
-        fill_rect(&mut rgba, 0, 0, 1, hi, [160, 140, 92, 220]);
-        fill_rect(&mut rgba, wi - 1, 0, 1, hi, [160, 140, 92, 220]);
+        fill_rect(&mut rgba, 0, 0, wi, 1, MENU_RULE);
+        fill_rect(&mut rgba, 0, 0, 1, hi, MENU_RULE);
+        fill_rect(&mut rgba, wi - 1, 0, 1, hi, MENU_RULE);
         return rgba;
     }
 
@@ -626,6 +657,19 @@ mod tests {
     use super::*;
     use super::sprites::draw_unit_sprite;
     use crate::data::SpriteKind;
+
+    /// Saves campaign cards at typical terminal sizes for visual review:
+    /// `BLITZ_PREVIEW_DIR=/tmp/x cargo test menu_art_preview -- --ignored`
+    /// (the banner itself: `art_preview`).
+    #[test]
+    #[ignore]
+    fn menu_art_preview() {
+        let dir = std::env::var("BLITZ_PREVIEW_DIR").unwrap_or_else(|_| ".".to_string());
+        // 200×11 and 120×9 terminal cells at an 8×16 px font.
+        for id in ["napoleonic", "clone_wars", "solar_expanse"] {
+            render_campaign_card(496, 272, id, "").save(format!("{}/card_{}.png", dir, id)).unwrap();
+        }
+    }
 
     #[test]
     fn test_menu_assets_and_unit_sprites_render() {
@@ -722,3 +766,4 @@ mod tests {
         }
     }
 }
+

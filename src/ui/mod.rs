@@ -2,6 +2,9 @@ mod inspector;
 mod map;
 mod menu;
 mod modals;
+mod splash;
+
+pub use splash::draw_splash;
 
 use inspector::draw_playing;
 use menu::{draw_briefing, draw_campaign_hq, draw_main_menu, draw_scenario_end};
@@ -16,7 +19,8 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::{Alignment, Constraint, Direction, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, BorderType, Borders, Clear, List, ListItem, Paragraph, Wrap};
+use ratatui::widgets::{Block, BorderType, Borders, Clear, Paragraph, Wrap};
+use menu::pal;
 use ratatui::Frame;
 use ratatui_image::StatefulImage;
 
@@ -24,7 +28,7 @@ pub fn draw(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer) {
     match app.screen {
         Screen::MainMenu => draw_main_menu(frame, app, gfx),
         Screen::CampaignHQ => draw_campaign_hq(frame, app),
-        Screen::Briefing => draw_briefing(frame, app),
+        Screen::Briefing => draw_briefing(frame, app, gfx),
         Screen::Playing => draw_playing(frame, app, gfx),
         Screen::PurchaseModal => {
             draw_playing(frame, app, gfx);
@@ -47,14 +51,6 @@ pub fn draw(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer) {
     if let Some(action) = app.confirm_dialog {
         draw_confirm_modal(frame, action);
     }
-}
-
-pub(super) fn rounded_block(title: impl Into<String>, border_color: Color) -> Block<'static> {
-    Block::default()
-        .title(title.into())
-        .borders(Borders::ALL)
-        .border_type(BorderType::Rounded)
-        .border_style(Style::default().fg(border_color))
 }
 
 pub(super) fn parse_color(name: &str) -> Color {
@@ -184,29 +180,6 @@ pub(super) fn hex_texture_rgb(base: (u8, u8, u8), hex: Hex) -> (u8, u8, u8) {
     )
 }
 
-pub(super) fn faction_counter_bg(color_name: &str, is_core: bool, can_act: bool, is_player: bool) -> ((u8, u8, u8), (u8, u8, u8)) {
-    let base = match color_name.to_lowercase().as_str() {
-        "blue" => {
-            if is_core {
-                (22, 62, 142)
-            } else {
-                (40, 82, 118)
-            }
-        }
-        "red" => (144, 28, 36),
-        "green" => (26, 108, 48),
-        "yellow" | "gold" => (142, 112, 22),
-        _ => (72, 76, 86),
-    };
-    let top = if is_player && !can_act {
-        blend_rgb(base, (22, 24, 30), 0.38)
-    } else {
-        base
-    };
-    let bot = darken_rgb(top, 24);
-    (top, bot)
-}
-
 pub(super) fn is_water_connect(t: TerrainType) -> bool {
     matches!(t, TerrainType::River | TerrainType::Water | TerrainType::Bridge)
 }
@@ -250,41 +223,41 @@ pub(super) fn build_upgrade_comparison_lines(
     lines.push(Line::from(vec![
         Span::styled(
             format!("{} {}", from.class.icon_for(theme), from.name),
-            Style::default().fg(Color::Gray),
+            Style::default().fg(pal::FADED),
         ),
-        Span::styled("  ▸  ", Style::default().fg(Color::DarkGray)),
+        Span::styled("  ▸  ", Style::default().fg(pal::RULE)),
         Span::styled(
             format!("{} {}", to.class.icon_for(theme), to.name),
             Style::default()
-                .fg(Color::Rgb(255, 220, 95))
+                .fg(pal::PAPER)
                 .add_modifier(Modifier::BOLD),
         ),
     ]));
     lines.push(Line::from(Span::styled(
-        "────────────────────────────────────────────────────────────",
-        Style::default().fg(Color::DarkGray),
+        "─".repeat(40),
+        Style::default().fg(pal::RULE),
     )));
 
     let make_row = |label: &str, a: i32, b: i32| -> Line<'static> {
         let diff = b - a;
         let (diff_str, diff_col) = if diff > 0 {
-            (format!(" (+{})", diff), Color::LightGreen)
+            (format!(" (+{})", diff), pal::BLUE)
         } else if diff < 0 {
-            (format!(" ({})", diff), Color::LightRed)
+            (format!(" ({})", diff), pal::RED)
         } else {
-            ("  (=)".to_string(), Color::DarkGray)
+            ("  (=)".to_string(), pal::FADED)
         };
         let b_col = if diff > 0 {
-            Color::LightGreen
+            pal::BLUE
         } else if diff < 0 {
-            Color::LightRed
+            pal::RED
         } else {
-            Color::White
+            pal::PAPER
         };
         Line::from(vec![
-            Span::styled(format!("{:<22} ", label), Style::default().fg(Color::Gray)),
-            Span::styled(format!("{:>3}", a), Style::default().fg(Color::White)),
-            Span::styled("  →  ", Style::default().fg(Color::DarkGray)),
+            Span::styled(format!("{:<22} ", label), Style::default().fg(pal::FADED)),
+            Span::styled(format!("{:>3}", a), Style::default().fg(pal::PAPER)),
+            Span::styled("  →  ", Style::default().fg(pal::RULE)),
             Span::styled(
                 format!("{:>3}", b),
                 Style::default().fg(b_col).add_modifier(Modifier::BOLD),
@@ -352,13 +325,13 @@ pub(super) fn build_upgrade_comparison_lines(
         lines.push(Line::from(""));
         lines.push(Line::from(Span::styled(
             format!("Cechy: {}", traits.join("  │  ")),
-            Style::default().fg(Color::Cyan),
+            Style::default().fg(pal::PAPER),
         )));
     }
     if !to.description.is_empty() {
         lines.push(Line::from(Span::styled(
             to.description.clone(),
-            Style::default().fg(Color::Gray),
+            Style::default().fg(pal::FADED),
         )));
     }
     lines
