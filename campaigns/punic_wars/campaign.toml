@@ -20,9 +20,11 @@ id = "carthage"
 name = "Kartagina (Hannibal)"
 short = "KAR"
 color = "blue"
+uniform = { coat = "#d8cfba", trousers = "#c89a78", trim = "#3a5a8a", headgear = "crested", headgear_color = "#a8823e", coat_style = "tunic", legs = "bare", armour = "#d6caa8", shield = "round", shield_color = "#3a5a8a" }
 
 [enemy_faction]
 id = "rome"
 name = "Republika Rzymska"
 short = "RZY"
 color = "red"
+uniform = { coat = "#9a2b25", trousers = "#d0a07e", trim = "#5a4632", headgear = "pot", headgear_color = "#a8823e", coat_style = "tunic", legs = "bare", armour = "#7f8284", shield = "scutum", shield_color = "#9a2b25" }

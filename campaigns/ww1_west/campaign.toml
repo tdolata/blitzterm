@@ -27,9 +27,11 @@ id = "entente"
 name = "Ententa (Francja / Wlk. Brytania)"
 short = "ENT"
 color = "blue"
+uniform = { coat = "#7e91a6", trousers = "#74869a", trim = "#5e4e3a", headgear = "steel_crested", headgear_color = "#6c7c8e", coat_style = "greatcoat", legs = "puttees" }
 
 [enemy_faction]
 id = "central"
 name = "Cesarstwo Niemieckie"
 short = "GER"
 color = "red"
+uniform = { coat = "#6b6d5b", trousers = "#5d5e54", trim = "#2a2622", headgear = "steel_flared", headgear_color = "#5c6152", coat_style = "jacket", legs = "boots" }

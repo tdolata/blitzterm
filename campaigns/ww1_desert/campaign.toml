@@ -23,9 +23,11 @@ id = "empire"
 name = "Imperium Brytyjskie i Sojusznicy"
 short = "EMP"
 color = "blue"
+uniform = { coat = "#b19c70", trousers = "#a59268", trim = "#7a6446", headgear = "steel_brim", headgear_color = "#86795a", coat_style = "jacket", legs = "puttees" }
 
 [enemy_faction]
 id = "ottoman"
 name = "Imperium Osmańskie / Schutztruppe"
 short = "OSM"
 color = "red"
+uniform = { coat = "#8d7f59", trousers = "#7d7150", trim = "#5a4632", headgear = "wrapped", headgear_color = "#9c8d66", coat_style = "jacket", legs = "puttees" }

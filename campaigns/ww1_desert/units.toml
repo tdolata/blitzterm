@@ -171,6 +171,7 @@ short = "WHP"
 faction = "empire"
 class = "armor"
 sprite = "tank"
+figure = { kind = "tank_cab" }
 cost = 255
 movement = 6
 spotting = 3

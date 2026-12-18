@@ -23,9 +23,11 @@ id = "union"
 name = "Unia (Stany Zjednoczone)"
 short = "USA"
 color = "blue"
+uniform = { coat = "#28324e", trousers = "#6d84a6", trim = "#26221e", headgear = "kepi", headgear_color = "#28324e", coat_style = "jacket", legs = "trousers" }
 
 [enemy_faction]
 id = "confederacy"
 name = "Konfederacja (CSA)"
 short = "CSA"
 color = "red"
+uniform = { coat = "#8a897f", trousers = "#8c7756", trim = "#26221e", headgear = "slouch_hat", headgear_color = "#6a5e4c", coat_style = "jacket", legs = "trousers" }

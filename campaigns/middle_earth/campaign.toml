@@ -20,9 +20,11 @@ id = "free_peoples"
 name = "Wolne Ludy Zachodu"
 short = "ZACH"
 color = "blue"
+uniform = { coat = "#2e3442", trousers = "#3a3a40", trim = "#c4c8ce", headgear = "conical", headgear_color = "#b4b8be", coat_style = "tunic", legs = "boots", armour = "#8e9296", shield = "kite", shield_color = "#2e3442" }
 
 [enemy_faction]
 id = "shadow"
 name = "Zastępy Ciemności"
 short = "CIEM"
 color = "red"
+uniform = { coat = "#3a332e", trousers = "#2e2a26", trim = "#6a5a48", headgear = "conical", headgear_color = "#4a4642", coat_style = "tunic", legs = "boots", armour = "#4e4a46", shield = "round", shield_color = "#2a2624", skin = "#7a7e5c" }

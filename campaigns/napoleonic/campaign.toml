@@ -20,9 +20,11 @@ id = "france"
 name = "Cesarstwo Francuskie"
 short = "FR"
 color = "blue"
+uniform = { coat = "#25355e", trousers = "#e2ded2", trim = "#ece8de", headgear = "shako", headgear_color = "#1c1d22", coat_style = "tails", legs = "gaiters" }
 
 [enemy_faction]
 id = "coalition"
 name = "Koalicja Antyfrancuska"
 short = "KOA"
 color = "red"
+uniform = { coat = "#a3282a", trousers = "#5a5c63", trim = "#ece8de", headgear = "shako", headgear_color = "#1c1d22", coat_style = "tails", legs = "gaiters" }

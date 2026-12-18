@@ -157,3 +157,38 @@ fn icon_closeups() {
     }
 }
 
+
+#[test]
+#[ignore]
+fn realistic_sheet() {
+    // Large renders of realistic miniatures for visual review.
+    let dir = std::env::var("BLITZ_PREVIEW_DIR").unwrap_or_else(|_| ".".to_string());
+    let r: f32 = std::env::var("BLITZ_SHEET_R").ok().and_then(|v| v.parse().ok()).unwrap_or(120.0);
+    let only: Vec<String> = std::env::var("BLITZ_SHEET_ONLY").map(|v| v.split(',').map(str::to_string).collect()).unwrap_or_default();
+    for camp in ["napoleonic", "ww1_west", "gallic_wars", "punic_wars", "civil_war", "ww1_desert", "crimean", "middle_earth"] {
+        let mut app = battle_app(camp);
+        app.tileset = TileSet::Realistic;
+        let g = app.game.as_ref().unwrap();
+        let mut ids: Vec<&String> = g.campaign.unit_types.keys().filter(|id| only.is_empty() || only.contains(id)).collect();
+        ids.sort();
+        if ids.is_empty() {
+            continue;
+        }
+        let cols = 8.min(ids.len());
+        let rows = ids.len().div_ceil(cols);
+        let (cw, ch) = ((r * 1.92) as u32, (r * 2.1) as u32);
+        let mut img = RgbaImage::from_pixel(cols as u32 * cw, rows as u32 * ch, Rgba([0x5E, 0x74, 0x3A, 255]));
+        for (i, id) in ids.iter().enumerate() {
+            let ut = g.campaign.unit_types.get(*id).unwrap();
+            let mut u = g.units[0].clone();
+            u.type_id = id.to_string();
+            u.side = if ut.faction == g.campaign.meta.player_faction.id { Side::Player } else { Side::Enemy };
+            u.experience = 0;
+            u.embarked = false;
+            u.transport_id = None;
+            let (cx, cy) = ((i % cols) as i32 * cw as i32 + cw as i32 / 2, (i / cols) as i32 * ch as i32 + (r * 1.25) as i32);
+            app.tileset.style().draw_counter(&mut img, cx, cy, r, &u, g, false);
+        }
+        img.save(format!("{}/sheet_{}.png", dir, camp)).unwrap();
+    }
+}

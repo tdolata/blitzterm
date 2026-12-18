@@ -23,9 +23,11 @@ id = "rome"
 name = "Republika Rzymska (Cezar)"
 short = "ROM"
 color = "red"
+uniform = { coat = "#9a2b25", trousers = "#d0a07e", trim = "#5a4632", headgear = "pot", headgear_color = "#a8823e", coat_style = "tunic", legs = "bare", armour = "#7f8284", shield = "scutum", shield_color = "#9a2b25" }
 
 [enemy_faction]
 id = "gaul"
 name = "Plemiona Galii i Germanii"
 short = "GAL"
 color = "green"
+uniform = { coat = "#56703a", trousers = "#8a6a40", trim = "#6a4a2e", headgear = "bare", hair = "#b07a3e", coat_style = "tunic", legs = "trousers", shield = "oval", shield_color = "#6e5a36" }

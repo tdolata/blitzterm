@@ -24,9 +24,11 @@ id = "central"
 name = "Państwa Centralne (Niemcy / Austro-Węgry)"
 short = "CEN"
 color = "blue"
+uniform = { coat = "#6b6d5b", trousers = "#5d5e54", trim = "#2a2622", headgear = "steel_flared", headgear_color = "#5c6152", coat_style = "jacket", legs = "boots" }
 
 [enemy_faction]
 id = "east_allies"
 name = "Koalicja Wschodnia i Południowa"
 short = "KOA"
 color = "red"
+uniform = { coat = "#8b8758", trousers = "#6c684a", trim = "#5a4632", headgear = "cap", headgear_color = "#77724f", coat_style = "jacket", legs = "boots" }

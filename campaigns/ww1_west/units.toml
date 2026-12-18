@@ -266,6 +266,7 @@ short = "FT7"
 faction = "entente"
 class = "armor"
 sprite = "tank"
+figure = { kind = "tank_turret_light" }
 cost = 225
 movement = 5
 spotting = 3
@@ -290,6 +291,7 @@ short = "WHP"
 faction = "entente"
 class = "armor"
 sprite = "tank"
+figure = { kind = "tank_cab" }
 cost = 240
 movement = 6
 spotting = 3
@@ -850,6 +852,7 @@ short = "A7V"
 faction = "central"
 class = "armor"
 sprite = "tank"
+figure = { kind = "tank_box" }
 cost = 265
 movement = 3
 spotting = 2
@@ -964,6 +967,7 @@ short = "FE3"
 faction = "central"
 class = "air_fighter"
 sprite = "fighter_plane"
+figure = { kind = "monoplane" }
 cost = 205
 movement = 11
 spotting = 4
@@ -1060,6 +1064,7 @@ short = "ZEP"
 faction = "central"
 class = "air_bomber"
 sprite = "bomber_plane"
+figure = { kind = "airship" }
 cost = 240
 movement = 10
 spotting = 5

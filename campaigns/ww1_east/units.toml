@@ -217,6 +217,7 @@ short = "A7V"
 faction = "central"
 class = "armor"
 sprite = "tank"
+figure = { kind = "tank_box" }
 cost = 285
 movement = 4
 spotting = 2
@@ -432,6 +433,7 @@ short = "ZEP"
 faction = "central"
 class = "air_bomber"
 sprite = "bomber_plane"
+figure = { kind = "airship" }
 cost = 235
 movement = 10
 spotting = 5

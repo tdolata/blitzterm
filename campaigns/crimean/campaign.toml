@@ -19,9 +19,11 @@ id = "allies"
 name = "Koalicja Sprzymierzonych"
 short = "KOAL"
 color = "blue"
+uniform = { coat = "#a2292a", trousers = "#2c313c", trim = "#ece8de", headgear = "shako", headgear_color = "#1c1d22", coat_style = "jacket", legs = "trousers" }
 
 [enemy_faction]
 id = "russia"
 name = "Imperium Rosyjskie"
 short = "ROS"
 color = "red"
+uniform = { coat = "#6c695e", trousers = "#5e5b52", trim = "#ece8de", headgear = "cap", headgear_color = "#2e3a30", coat_style = "greatcoat", legs = "boots" }

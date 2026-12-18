@@ -10,6 +10,47 @@ pub struct FactionInfo {
     pub name: String,
     pub short: String,
     pub color: String,
+    /// How the faction's soldiers are dressed in the realistic board set (optional; colours `#rrggbb`).
+    #[serde(default)]
+    pub uniform: Option<UniformDef>,
+}
+
+/// Uniform of a faction's rank and file. Every field is optional; missing ones fall back to the
+/// faction colour and the art era's defaults.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct UniformDef {
+    /// Coat, tunic or jacket.
+    #[serde(default)]
+    pub coat: Option<String>,
+    #[serde(default)]
+    pub trousers: Option<String>,
+    /// Belts, facings and other trim.
+    #[serde(default)]
+    pub trim: Option<String>,
+    /// Headgear shape: `shako`, `bearskin`, `bicorne`, `kepi`, `cap`, `slouch_hat`, `steel_brim`,
+    /// `steel_flared`, `steel_crested`, `spiked`, `wrapped`, `crested`, `pot`, `bare`, `conical`, `hood`.
+    #[serde(default)]
+    pub headgear: Option<String>,
+    #[serde(default)]
+    pub headgear_color: Option<String>,
+    /// Cut of the coat: `tails`, `jacket`, `greatcoat`, `tunic`.
+    #[serde(default)]
+    pub coat_style: Option<String>,
+    /// Lower legs: `gaiters`, `puttees`, `boots`, `bare`, `trousers`.
+    #[serde(default)]
+    pub legs: Option<String>,
+    /// Body armour colour (mail or cuirass), if worn.
+    #[serde(default)]
+    pub armour: Option<String>,
+    /// Shield shape: `scutum`, `oval`, `round`, `kite`.
+    #[serde(default)]
+    pub shield: Option<String>,
+    #[serde(default)]
+    pub shield_color: Option<String>,
+    #[serde(default)]
+    pub skin: Option<String>,
+    #[serde(default)]
+    pub hair: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
