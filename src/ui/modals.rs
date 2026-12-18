@@ -215,19 +215,21 @@ pub(super) fn draw_upgrade_modal(frame: &mut Frame, app: &App) {
 }
 
 pub(super) fn draw_confirm_modal(frame: &mut Frame, app: &App, action_kind: ConfirmAction) {
-    let (title, question, consequence, yes) = match action_kind {
+    let disband = disband_text(app);
+    let (title, question, consequence, yes): (&str, String, String, &str) = match action_kind {
         ConfirmAction::QuitApp => (
             "Wyjście z gry",
-            "Zamknąć BlitzTerm?",
-            "Niezapisane postępy przepadną (F5 zapisuje grę w bitwie i w Sztabie).",
+            "Zamknąć BlitzTerm?".into(),
+            "Niezapisane postępy przepadną (F5 zapisuje grę w bitwie i w Sztabie).".into(),
             "Wyjdź z gry",
         ),
         ConfirmAction::LeaveScenario => (
             "Powrót do menu",
-            "Wrócić do Menu Głównego?",
-            "Niezapisane postępy przepadną (F5 zapisuje grę).",
+            "Wrócić do Menu Głównego?".into(),
+            "Niezapisane postępy przepadną (F5 zapisuje grę).".into(),
             "Wróć do menu",
         ),
+        ConfirmAction::DisbandUnit => ("Rozwiązanie oddziału", disband.0, disband.1, "Rozwiąż oddział"),
     };
     let area = centered_fixed(64, 12, frame.area());
     begin_sheet(app);
@@ -243,11 +245,32 @@ pub(super) fn draw_confirm_modal(frame: &mut Frame, app: &App, action_kind: Conf
     frame.render_widget(
         Paragraph::new(vec![
             Line::from(Span::styled(question, bold(pal::PAPER))),
+            Line::from(""),
             Line::from(Span::styled(consequence, st(pal::FADED))),
         ])
         .wrap(Wrap { trim: true }),
         parts[0],
     );
-    action_bar(frame, app, parts[1], &[("Enter", yes, pal::RED), ("Esc", "Zostań", pal::BLUE)]);
+    let stay = if action_kind == ConfirmAction::DisbandUnit { "Zatrzymaj oddział" } else { "Zostań" };
+    action_bar(frame, app, parts[1], &[("Enter", yes, pal::RED), ("Esc", stay, pal::BLUE)]);
     raise_sheet(frame.buffer_mut(), area, pal::RED);
+}
+
+/// Question and consequence for disbanding the HQ's selected unit.
+fn disband_text(app: &App) -> (String, String) {
+    let (Some(prog), Some(camp)) = (&app.progress, app.current_campaign()) else {
+        return (String::new(), String::new());
+    };
+    let Some(cu) = prog.core_army.get(app.hq_unit_idx) else {
+        return (String::new(), String::new());
+    };
+    let refund = camp.unit_types.get(&cu.type_id).map(|u| (u.cost * 3) / 10).unwrap_or(30);
+    (
+        format!("Rozwiązać oddział {}?", cu.name),
+        format!(
+            "Oddział zniknie z armii rdzeniowej na stałe, razem z doświadczeniem ({}★) i odznaczeniami. Wróci {} prestiżu.",
+            cu.stars(),
+            refund
+        ),
+    )
 }

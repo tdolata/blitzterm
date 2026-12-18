@@ -1,5 +1,9 @@
+mod debug;
 mod hq;
 mod input;
+
+pub use debug::DebugWindow;
+use debug::DebugPreview;
 
 use crate::ai::{AiStepResult, AiTurnRunner};
 use crate::data::LoadedCampaign;
@@ -45,6 +49,8 @@ impl ListHit {
 pub enum ConfirmAction {
     QuitApp,
     LeaveScenario,
+    /// Disband the selected core unit in the HQ (permanent: its experience is lost).
+    DisbandUnit,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -121,6 +127,8 @@ pub struct App {
     pub roster_list: std::cell::Cell<Option<ListHit>>,
     /// Keycaps drawn in the last frame (topmost sheet only): a click on one acts like its key.
     pub buttons: std::cell::RefCell<Vec<(Rect, KeyCode)>>,
+    /// Window preview (`--debug --okno=…`): what is shown, so F12 can move on to the next window.
+    pub debug_preview: Option<DebugPreview>,
     pub confirm_dialog: Option<ConfirmAction>,
     pub status_message: Option<String>,
     pub save_summary: Option<String>,
@@ -188,6 +196,7 @@ impl App {
             pick_list: std::cell::Cell::new(None),
             roster_list: std::cell::Cell::new(None),
             buttons: std::cell::RefCell::new(Vec::new()),
+            debug_preview: None,
             confirm_dialog: None,
             status_message: None,
             save_summary,

@@ -118,27 +118,51 @@ pub(super) fn key_hints(hints: &[(&str, &str)]) -> Line<'static> {
 
 /// Key hints trimmed to `width`: when the row is too long, hints are dropped from the end, but the
 /// last one (by convention the way to the Handbook) always stays.
-pub(super) fn key_hints_fit(hints: &[(&str, &str)], width: u16) -> Line<'static> {
+fn hints_fit<'a>(hints: &[(&'a str, &'a str)], width: u16) -> Vec<(&'a str, &'a str)> {
     let mut kept: Vec<(&str, &str)> = hints.to_vec();
     while kept.len() > 1 && key_hints(&kept).width() > width as usize {
         kept.remove(kept.len() - 2);
     }
-    key_hints(&kept)
+    kept
 }
 
-/// The bottom line of a screen: the latest status message, or the key hints fitted to `width`.
-pub(super) fn status_or_hints(msg: &Option<String>, hints: &[(&str, &str)], width: u16) -> Line<'static> {
-    match msg {
+/// Records each hint of a `key_hints` row drawn at (`x`, `y`) as a button pressing its key
+/// (`lead` = columns before the first key). Hints such as "↑↓" or "r/e" are not buttons.
+pub(super) fn register_hints(app: &App, x: u16, y: u16, lead: u16, hints: &[(&str, &str)]) {
+    let mut cx = x + lead;
+    let mut hits = app.buttons.borrow_mut();
+    for (i, (key, what)) in hints.iter().enumerate() {
+        if i > 0 {
+            cx += 3;
+        }
+        let w = (Span::raw(key.to_string()).width() + Span::raw(format!(" {}", what)).width()) as u16;
+        if let Some(code) = keycap_code(key) {
+            hits.push((Rect { x: cx, y, width: w, height: 1 }, code));
+        }
+        cx += w;
+    }
+}
+
+/// The bottom line of a screen: the latest status message, or the key hints fitted to the width
+/// (each hint clickable).
+pub(super) fn hints_bar(frame: &mut Frame, app: &App, area: Rect, hints: &[(&str, &str)]) {
+    let area = Rect { height: 1, ..area };
+    let line = match &app.status_message {
         Some(m) => Line::from(vec![
             Span::styled(" ▌ ", st(pal::BRASS)),
             Span::styled(m.clone(), bold(pal::PAPER)),
         ]),
-        None => key_hints_fit(hints, width),
-    }
+        None => {
+            let kept = hints_fit(hints, area.width);
+            register_hints(app, area.x, area.y, 1, &kept);
+            key_hints(&kept)
+        }
+    };
+    frame.render_widget(Paragraph::new(line), area);
 }
 
 /// The key a keycap label stands for, so clicking the keycap can press it.
-fn keycap_code(label: &str) -> Option<KeyCode> {
+pub(super) fn keycap_code(label: &str) -> Option<KeyCode> {
     match label {
         "Enter" => Some(KeyCode::Enter),
         "Esc" => Some(KeyCode::Esc),
@@ -147,6 +171,7 @@ fn keycap_code(label: &str) -> Option<KeyCode> {
         "↑" => Some(KeyCode::Up),
         "↓" => Some(KeyCode::Down),
         "F5" => Some(KeyCode::F(5)),
+        "Spacja" => Some(KeyCode::Char(' ')),
         _ => {
             let mut chars = label.chars();
             match (chars.next(), chars.next()) {
@@ -354,7 +379,7 @@ pub(super) fn draw_main_menu(frame: &mut Frame, app: &mut App, gfx: &mut GfxRend
             ("?", "pomoc"),
         ]
     };
-    frame.render_widget(Paragraph::new(status_or_hints(&app.status_message, &hints, chunks[3].width)), chunks[3]);
+    hints_bar(frame, app, chunks[3], &hints);
 }
 
 /// Left panel: all campaigns as one chronological timeline (year marks in the margin, a rail of nodes).
@@ -707,6 +732,7 @@ pub(super) fn draw_campaign_hq(frame: &mut Frame, app: &App) {
             let inner = Rect { x: inner.x + 1, width: inner.width.saturating_sub(2), ..inner };
             let w = inner.width as usize;
             let mut lines: Vec<Line> = Vec::new();
+            let mut ledger: Vec<Line> = Vec::new();
             if let Some(cu) = prog.core_army.get(app.hq_unit_idx) {
                 if let Some(ut) = camp.unit_types.get(&cu.type_id) {
                     lines.push(Line::from(vec![
@@ -778,23 +804,18 @@ pub(super) fn draw_campaign_hq(frame: &mut Frame, app: &App) {
                         )));
                     }
 
-                    // Price list of everything the staff can do for this unit.
-                    lines.push(Line::from(""));
-                    lines.push(Line::from(vec![
-                        Span::styled(fit("Działania", w.saturating_sub(6)), bold(pal::PAPER)),
-                        Span::styled(" koszt", st(pal::FADED)),
-                    ]));
+                    // Price list of everything the staff can do for this unit (pinned above the briefing key).
                     let missing = 10 - cu.strength;
                     if missing > 0 {
                         let base = ((ut.cost * missing) as f64 / 10.0).ceil() as i32;
-                        lines.push(ledger_row(
+                        ledger.push(ledger_row(
                             "r",
                             format!("Uzupełnienia regularne (+{})", missing),
                             Some(base.max(10)),
                             prog.prestige,
                             w,
                         ));
-                        lines.push(ledger_row(
+                        ledger.push(ledger_row(
                             "e",
                             "Uzupełnienia elitarne (bez utraty PD)".to_string(),
                             Some(((base * 3) / 2).max(10)),
@@ -804,12 +825,12 @@ pub(super) fn draw_campaign_hq(frame: &mut Frame, app: &App) {
                     } else {
                         let max_os = cu.max_overstrength();
                         if cu.stars() == 0 {
-                            lines.push(Line::from(Span::styled(
+                            ledger.push(Line::from(Span::styled(
                                 "   Pełny stan. Przepełnienie (o) wymaga 1 ★ doświadczenia.",
                                 st(pal::FADED),
                             )));
                         } else if cu.strength < max_os {
-                            lines.push(ledger_row(
+                            ledger.push(ledger_row(
                                 "o",
                                 format!("Przepełnienie weterana do {}/{}", cu.strength + 1, max_os),
                                 Some(overstrength_step_cost(ut)),
@@ -817,7 +838,7 @@ pub(super) fn draw_campaign_hq(frame: &mut Frame, app: &App) {
                                 w,
                             ));
                         } else {
-                            lines.push(Line::from(Span::styled(
+                            ledger.push(Line::from(Span::styled(
                                 format!("   Maksymalne przepełnienie ({}/{}).", cu.strength, max_os),
                                 st(pal::FADED),
                             )));
@@ -825,7 +846,7 @@ pub(super) fn draw_campaign_hq(frame: &mut Frame, app: &App) {
                     }
                     let upgs = app.hq_current_upgrade_options();
                     if let Some(cheapest) = upgs.iter().map(|u| u.2).min() {
-                        lines.push(ledger_row(
+                        ledger.push(ledger_row(
                             "u",
                             format!("Ulepszenie ({} do wyboru, od)", upgs.len()),
                             Some(cheapest),
@@ -835,7 +856,7 @@ pub(super) fn draw_campaign_hq(frame: &mut Frame, app: &App) {
                     }
                     let tr_opts = app.hq_transport_options();
                     if let Some(cheapest) = tr_opts.iter().map(|t| t.2).min() {
-                        lines.push(ledger_row(
+                        ledger.push(ledger_row(
                             "m",
                             format!("Transport organiczny ({} do wyboru, od)", tr_opts.len()),
                             Some(cheapest),
@@ -844,7 +865,7 @@ pub(super) fn draw_campaign_hq(frame: &mut Frame, app: &App) {
                         ));
                     }
                     let refund = (ut.cost * 3) / 10;
-                    lines.push(ledger_row(
+                    ledger.push(ledger_row(
                         "x",
                         "Rozwiązanie oddziału (zwrot)".to_string(),
                         Some(-refund),
@@ -853,7 +874,7 @@ pub(super) fn draw_campaign_hq(frame: &mut Frame, app: &App) {
                     ));
                 }
             }
-            lines.push(ledger_row(
+            ledger.push(ledger_row(
                 "p",
                 "Werbunek nowego oddziału".to_string(),
                 None,
@@ -861,12 +882,34 @@ pub(super) fn draw_campaign_hq(frame: &mut Frame, app: &App) {
                 w,
             ));
 
-            // Primary action pinned to the bottom of the card.
+            // The unit's file on top; the price list and the primary action pinned to the bottom,
+            // always in the same place. Price-list rows with a key are clickable.
+            let ledger_h = ledger.len() as u16 + 2;
             let parts = Layout::default()
                 .direction(Direction::Vertical)
-                .constraints([Constraint::Min(1), Constraint::Length(4)])
+                .constraints([Constraint::Min(1), Constraint::Length(ledger_h), Constraint::Length(4)])
                 .split(inner);
             frame.render_widget(Paragraph::new(lines).wrap(Wrap { trim: false }), parts[0]);
+            let ledger_area = parts[1];
+            let mut price = vec![
+                Line::from(""),
+                Line::from(vec![
+                    Span::styled(fit("Działania", w.saturating_sub(6)), bold(pal::PAPER)),
+                    Span::styled(" koszt", st(pal::FADED)),
+                ]),
+            ];
+            for (i, row) in ledger.iter().enumerate() {
+                let key = row.spans.first().map(|s| s.content.trim().to_string()).unwrap_or_default();
+                let y = ledger_area.y + 2 + i as u16;
+                if let Some(code) = keycap_code(&key) {
+                    if y < ledger_area.bottom() {
+                        app.buttons.borrow_mut().push((Rect { y, height: 1, ..ledger_area }, code));
+                    }
+                }
+            }
+            price.extend(ledger);
+            frame.render_widget(Paragraph::new(price), ledger_area);
+            let parts = [parts[0], parts[2]];
             let brief = format!("Odprawa: {}", next_sc.map(|s| s.name.as_str()).unwrap_or("koniec kampanii"));
             action_bar(frame, app, parts[1], &[("Enter", brief.as_str(), pal::BLUE)]);
         }
@@ -953,20 +996,23 @@ pub(super) fn draw_campaign_hq(frame: &mut Frame, app: &App) {
 
     let hints: Vec<(&str, &str)> = match app.hq_mode {
         HqMode::Roster => vec![
+            // Most important first (narrow rows drop from the end, "?" stays); m, o and x are
+            // also on the unit card's price list.
             ("↑↓", "oddział"),
             ("Enter", "odprawa"),
+            ("Ctrl+Q", "menu"),
+            ("F5", "zapisz"),
             ("r/e", "uzupełnij"),
             ("u", "ulepsz"),
             ("p", "werbuj"),
             ("m", "transport"),
             ("o", "przepełnij"),
             ("x", "rozwiąż"),
-            ("F5", "zapisz"),
             ("?", "pomoc"),
         ],
         _ => vec![("↑↓", "wybór"), ("Enter", "zatwierdź"), ("Esc", "wróć do ewidencji"), ("?", "pomoc")],
     };
-    frame.render_widget(Paragraph::new(status_or_hints(&app.status_message, &hints, chunks[2].width)), chunks[2]);
+    hints_bar(frame, app, chunks[2], &hints);
 }
 
 /// Left panel of the HQ: the core army as an order-of-battle table.
@@ -1787,6 +1833,11 @@ mod tests {
         println!("{}", render(&mut hq, 120, 40));
         hq.hq_mode = HqMode::Roster;
         println!("{}", render(&mut hq, 80, 24));
+        save_screen_png(&mut hq, 120, 40, &format!("{}/hq_roster.png", dir));
+        println!("{}", render(&mut hq, 120, 40));
+        hq.confirm_dialog = Some(ConfirmAction::DisbandUnit);
+        println!("{}", render(&mut hq, 120, 40));
+        hq.confirm_dialog = None;
 
         app.game.as_mut().unwrap().outcome = ScenarioOutcome::MajorVictory;
         app.screen = Screen::ScenarioEnd;

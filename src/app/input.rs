@@ -4,10 +4,17 @@ impl App {
     pub fn handle_key(&mut self, key: KeyEvent) {
         self.status_message = None;
 
+        if self.debug_preview.is_some() && key.code == KeyCode::F(12) {
+            self.debug_next_window();
+            return;
+        }
+
         // Confirmation dialog intercepts all keys first
         if let Some(action) = self.confirm_dialog {
             match key.code {
-                KeyCode::Char('t') | KeyCode::Char('T') | KeyCode::Char('y') | KeyCode::Char('Y') | KeyCode::Enter => {
+                // Only Enter (or a click on its key) confirms: letter keys such as t (end turn) are
+                // pressed out of habit and must never confirm a destructive action by accident.
+                KeyCode::Enter => {
                     self.confirm_dialog = None;
                     match action {
                         ConfirmAction::QuitApp => self.should_quit = true,
@@ -16,6 +23,7 @@ impl App {
                             self.clear_selection();
                             self.go_to_main_menu();
                         }
+                        ConfirmAction::DisbandUnit => self.hq_disband(),
                     }
                 }
                 KeyCode::Char('n') | KeyCode::Char('N') | KeyCode::Esc => {
@@ -1120,7 +1128,7 @@ impl App {
         self.screen = Screen::UpgradeModal;
     }
 
-    fn open_purchase_modal(&mut self) {
+    pub(super) fn open_purchase_modal(&mut self) {
         let Some(g) = &self.game else { return };
         let open_hexes = g.available_deploy_hexes(Side::Player);
         if open_hexes.is_empty() {

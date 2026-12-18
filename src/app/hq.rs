@@ -56,7 +56,13 @@ impl App {
                         self.hq_mode = HqMode::Purchase;
                     }
                 }
-                KeyCode::Char('x') => self.hq_disband(),
+                KeyCode::Char('x') => {
+                    if self.progress.as_ref().map(|p| p.core_army.len() <= 1).unwrap_or(true) {
+                        self.status_message = Some("Nie możesz rozwiązać ostatniego oddziału.".to_string());
+                    } else {
+                        self.confirm_dialog = Some(ConfirmAction::DisbandUnit);
+                    }
+                }
                 KeyCode::Char('?') => self.open_help(),
                 KeyCode::F(5) | KeyCode::Char('S') => self.save_current_game(),
                 KeyCode::F(9) | KeyCode::Char('L') => self.load_saved_game(),
@@ -415,7 +421,7 @@ impl App {
         self.hq_mode = HqMode::Roster;
     }
 
-    fn hq_disband(&mut self) {
+    pub(super) fn hq_disband(&mut self) {
         let Some(camp) = self.current_campaign().cloned() else {
             return;
         };

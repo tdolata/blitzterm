@@ -43,6 +43,10 @@ fn main() -> Result<()> {
     let mut dev_mode = false;
     let mut gfx_arg = GraphicsArg::Auto;
     let mut tileset_arg: Option<gfx::TileSet> = None;
+    let mut debug = false;
+    let mut window_arg: Option<String> = None;
+    let mut campaign_arg: Option<String> = None;
+    let mut battle_arg: Option<usize> = None;
 
     for arg in std::env::args().skip(1) {
         match arg.as_str() {
@@ -57,6 +61,23 @@ fn main() -> Result<()> {
                 gfx_arg = GraphicsArg::ForcePixel(Some(ProtocolType::Halfblocks))
             }
             "--text" | "--ascii" => gfx_arg = GraphicsArg::ForceText,
+            "--debug" => debug = true,
+            a if a.starts_with("--okno=") || a.starts_with("--window=") => {
+                window_arg = a.split_once('=').map(|(_, v)| v.to_string());
+            }
+            a if a.starts_with("--kampania=") || a.starts_with("--campaign=") => {
+                campaign_arg = a.split_once('=').map(|(_, v)| v.to_string());
+            }
+            a if a.starts_with("--bitwa=") || a.starts_with("--battle=") => {
+                let v = a.split_once('=').map(|(_, v)| v).unwrap_or("");
+                match v.parse::<usize>() {
+                    Ok(n) if n >= 1 => battle_arg = Some(n - 1),
+                    _ => {
+                        eprintln!("--bitwa oczekuje numeru bitwy w kampanii (od 1), a nie „{}”.", v);
+                        std::process::exit(1);
+                    }
+                }
+            }
             a if a.starts_with("--zestaw=") || a.starts_with("--tiles=") => {
                 let name = a.split_once('=').map(|(_, v)| v).unwrap_or("");
                 match gfx::TileSet::from_id(name) {
@@ -81,6 +102,11 @@ fn main() -> Result<()> {
                 println!("      --text, --ascii    Wymuś tryb tekstowy UTF-8");
                 println!("      --zestaw=NAZWA     Zestaw żetonów i terenu w trybie graficznym: sztabowy, bajkowy, realistyczny");
                 println!("                         (zapamiętywany; w grze przełącza go klawisz v)");
+                println!("      --debug            Tryb debugowania; razem z --okno otwiera od razu wskazane okno");
+                println!("      --okno=NAZWA       (z --debug) okno do podglądu z przykładowymi danymi; F12 przechodzi do");
+                println!("                         następnego okna. --okno=lista wypisuje wszystkie okna");
+                println!("      --kampania=ID      (z --okno) kampania podglądu, np. napoleonic (domyślnie pierwsza)");
+                println!("      --bitwa=N          (z --okno) numer bitwy w kampanii, od 1 (domyślnie 2)");
                 println!("  -h, --help             Wyświetla tę pomoc");
                 return Ok(());
             }
@@ -90,6 +116,33 @@ fn main() -> Result<()> {
             }
         }
     }
+
+    // Window preview options are development tools: they only work together with --debug.
+    let debug_window = match (&window_arg, debug) {
+        (None, _) => {
+            if campaign_arg.is_some() || battle_arg.is_some() {
+                eprintln!("--kampania i --bitwa działają tylko z --debug --okno=NAZWA.");
+                std::process::exit(1);
+            }
+            None
+        }
+        (Some(_), false) => {
+            eprintln!("--okno działa tylko razem z --debug (np. blitzterm --debug --okno=sztab).");
+            std::process::exit(1);
+        }
+        (Some(name), true) if name == "lista" || name == "list" => {
+            println!("Okna do podglądu (blitzterm --debug --okno=NAZWA [--kampania=ID] [--bitwa=N]):\n");
+            println!("{}", app::DebugWindow::catalogue());
+            return Ok(());
+        }
+        (Some(name), true) => match app::DebugWindow::parse(name) {
+            Some(w) => Some(w),
+            None => {
+                eprintln!("Nieznane okno „{}”. Dostępne:\n{}", name, app::DebugWindow::catalogue());
+                std::process::exit(1);
+            }
+        },
+    };
 
     let campaigns_dir = find_campaigns_dir();
 
@@ -115,6 +168,17 @@ fn main() -> Result<()> {
         let mut app = App::new(campaigns, dev_mode, gfx.pixel_mode, gfx.font_size(), gfx.protocol_label);
         if let Some(t) = tileset_arg {
             app.set_tileset(t);
+        }
+        if let Some(window) = debug_window {
+            let idx = match &campaign_arg {
+                None => 0,
+                Some(id) => app.campaigns.iter().position(|c| &c.meta.id == id).ok_or_else(|| {
+                    let all: Vec<&str> = app.campaigns.iter().map(|c| c.meta.id.as_str()).collect();
+                    anyhow::anyhow!("Nieznana kampania „{}”. Dostępne: {}", id, all.join(", "))
+                })?,
+            };
+            let note = app.open_debug_window(window, idx, battle_arg).map_err(|e| anyhow::anyhow!(e))?;
+            app.status_message = Some(note);
         }
         run_loop(&mut terminal, &mut app, &mut gfx)
     });

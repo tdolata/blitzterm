@@ -1,7 +1,7 @@
 use super::*;
 use super::map::{render_hex_map, render_minimap};
 use super::menu::{
-    bold, fit, key_hints, pal, panel, raise_sheet, sheet_rect, star_spans, st, status_or_hints, strength_pips,
+    bold, fit, hints_bar, key_hints, pal, panel, raise_sheet, register_hints, sheet_rect, star_spans, st, strength_pips,
 };
 
 /// Battle screen, built on the Main Menu / briefing pattern: a ledger heading on the map table,
@@ -86,10 +86,7 @@ pub(super) fn draw_playing(frame: &mut Frame, app: &mut App, gfx: &mut GfxRender
             ("?", "pomoc"),
         ]
     };
-    frame.render_widget(
-        Paragraph::new(status_or_hints(&app.status_message, &hints, root[2].width)),
-        Rect { height: 1, ..root[2] },
-    );
+    hints_bar(frame, app, root[2], &hints);
 }
 
 /// Heading ledger: battle, turn, objectives, readiness, prestige, weather and map state —
@@ -250,7 +247,14 @@ fn draw_inspector(
     let w = inner.width;
 
     let terrain = terrain_lines(app, game);
-    let unit = unit_lines(app, game, w);
+    let (unit, actions) = unit_lines(app, game, w);
+    for (row, hints) in actions.unwrap_or_default() {
+        let y = inner.y + (terrain.len() + 1 + row) as u16;
+        if y < inner.bottom() {
+            let pairs: Vec<(&str, &str)> = hints.iter().map(|(k, d)| (k.as_str(), d.as_str())).collect();
+            register_hints(app, inner.x, y, 0, &pairs);
+        }
+    }
     let forecast = forecast_lines(app, game);
 
     let mut lines: Vec<Line> = Vec::new();
@@ -338,7 +342,9 @@ fn terrain_lines(app: &App, game: &GameState) -> Vec<Line<'static>> {
     out
 }
 
-fn unit_lines(app: &App, game: &GameState, w: u16) -> Vec<Line<'static>> {
+/// Unit section of the field report, plus the row and hints of the unit's order keys (clickable).
+#[allow(clippy::type_complexity)]
+fn unit_lines(app: &App, game: &GameState, w: u16) -> (Vec<Line<'static>>, Option<Vec<(usize, Vec<(String, String)>)>>) {
     let h = app.cursor;
     let visible = game.is_visible_to_player(h);
     let inspected = game
@@ -353,7 +359,7 @@ fn unit_lines(app: &App, game: &GameState, w: u16) -> Vec<Line<'static>> {
             Span::styled("n", bold(pal::PAPER)),
             Span::styled(".", st(pal::FADED)),
         ]));
-        return out;
+        return (out, None);
     };
     let theme = game.active_theme();
     let ut = game.unit_type(&u.type_id);
@@ -474,6 +480,10 @@ fn unit_lines(app: &App, game: &GameState, w: u16) -> Vec<Line<'static>> {
         ]));
     }
 
+    let mut actions: Option<Vec<(usize, Vec<(String, String)>)>> = None;
+    // Order keys act on the selected unit (or, with none selected, the one under the cursor), so
+    // they are offered only when that is the unit shown here.
+    let acted_on = app.selected_unit_id.or(own.then_some(u.id));
     if own {
         let (can_move, can_attack) = game.unit_action_flags(u);
         out.push(Line::from(vec![
@@ -485,8 +495,8 @@ fn unit_lines(app: &App, game: &GameState, w: u16) -> Vec<Line<'static>> {
         let mut hints: Vec<(String, String)> = Vec::new();
         if let Some(rc) = game.reinforce_cost(u.id, false) {
             let ec = game.reinforce_cost(u.id, true).unwrap_or(rc);
-            hints.push(("r".into(), format!("{}", rc)));
-            hints.push(("e".into(), format!("{}", ec)));
+            hints.push(("r".into(), format!("uzupełnij {}", rc)));
+            hints.push(("e".into(), format!("elitarnie {}", ec)));
         }
         if u.transport_id.is_some() {
             hints.push(("m".into(), if u.embarked { "wysiądź".into() } else { "wsiądź".into() }));
@@ -494,14 +504,31 @@ fn unit_lines(app: &App, game: &GameState, w: u16) -> Vec<Line<'static>> {
         if !game.upgrade_options(u.id).is_empty() {
             hints.push(("u".into(), "ulepsz".into()));
         }
-        if !hints.is_empty() {
-            let pairs: Vec<(&str, &str)> = hints.iter().map(|(k, d)| (k.as_str(), d.as_str())).collect();
-            let mut line = key_hints(&pairs);
-            line.spans.remove(0);
-            out.push(line);
+        if !hints.is_empty() && acted_on == Some(u.id) {
+            // As many rows as the narrow column needs; each row's hints are clickable.
+            let mut rows: Vec<Vec<(String, String)>> = vec![vec![]];
+            for h in hints {
+                let mut trial = rows.last().cloned().unwrap_or_default();
+                trial.push(h.clone());
+                let pairs: Vec<(&str, &str)> = trial.iter().map(|(k, d)| (k.as_str(), d.as_str())).collect();
+                if key_hints(&pairs).width() > w as usize + 1 && !rows.last().map(|r| r.is_empty()).unwrap_or(true) {
+                    rows.push(vec![h]);
+                } else if let Some(last) = rows.last_mut() {
+                    last.push(h);
+                }
+            }
+            let mut placed = Vec::new();
+            for row in rows {
+                let pairs: Vec<(&str, &str)> = row.iter().map(|(k, d)| (k.as_str(), d.as_str())).collect();
+                let mut line = key_hints(&pairs);
+                line.spans.remove(0);
+                placed.push((out.len(), row));
+                out.push(line);
+            }
+            actions = Some(placed);
         }
     }
-    out
+    (out, actions)
 }
 
 fn forecast_lines(app: &App, game: &GameState) -> Vec<Line<'static>> {
