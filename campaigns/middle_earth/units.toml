@@ -24,6 +24,7 @@ description = "Lekka piechota Marchii Jeźdźców. Tania do werbunku, dobra do o
 
 [[units]]
 id = "fp_gondor_inf"
+figure = { kind = "winged_guard", main = "#2a2a34", trim = "#c0c6ce" }
 name = "Żołnierze Gondoru"
 short = "GON"
 faction = "free_peoples"
@@ -44,6 +45,7 @@ description = "Zdyscyplinowana piechota liniowa Białego Miasta w stalowych zbro
 
 [[units]]
 id = "fp_citadel_guard"
+figure = { kind = "winged_guard", main = "#1e1e26", trim = "#d8dce2" }
 name = "Straż Cytadeli Minas Tirith"
 short = "CYT"
 faction = "free_peoples"
@@ -63,6 +65,7 @@ description = "Elitarna gwardia Białego Drzewa. Niezachwiana w obronie miast i 
 
 [[units]]
 id = "fp_dwarf_phalanx"
+figure = { kind = "dwarf", main = "#8a6a4a" }
 name = "Tarczownicy z Ereboru"
 short = "KRS"
 faction = "free_peoples"
@@ -83,6 +86,7 @@ description = "Ciężkozbrojni krasnoludzcy wojownicy z toporami. Powolni, lecz 
 
 [[units]]
 id = "fp_ithilien_rangers"
+figure = { kind = "ranger", main = "#4e6a3a" }
 name = "Strażnicy z Ithilien"
 short = "STR"
 faction = "free_peoples"
@@ -102,6 +106,7 @@ description = "Zwiadowcy z wieloetapowym ruchem i łukami (zasięg 2, wsparcie o
 
 [[units]]
 id = "fp_elven_archers"
+figure = { kind = "elf_archer", main = "#5e7e5a", trim = "#9ab88a", hair = "#f2dc8a" }
 name = "Łucznicy z Lothlórien"
 short = "ELF"
 faction = "free_peoples"
@@ -121,6 +126,7 @@ description = "Mistrzowie łuku o zabójczej celności i wsparciu obronnym z dru
 
 [[units]]
 id = "fp_rohirrim"
+figure = { kind = "horse_rider", main = "#4e7a46", hair = "#9a663e" }
 name = "Jeźdźcy Rohanu (Éored)"
 short = "ROH"
 faction = "free_peoples"
@@ -141,6 +147,7 @@ description = "Szybka kawaleria zwiadowcza (Recon Move!) zdolna do błyskawiczny
 
 [[units]]
 id = "fp_royal_guard"
+figure = { kind = "horse_rider", main = "#2e5a3a", hair = "#f4f0e8" }
 name = "Gwardia Królewska Rohanu"
 short = "GWR"
 faction = "free_peoples"
@@ -202,6 +209,7 @@ description = "Szybki okręt wojenny książąt Dol Amroth. Zwalcza Korsarzy i w
 
 [[units]]
 id = "fp_istari"
+figure = { kind = "wizard", main = "#9a9aa0", hair = "#f4f4f2" }
 name = "Mag Światła (Istari)"
 short = "MAG"
 faction = "free_peoples"
@@ -224,6 +232,7 @@ description = "Potężny czarodziej (Aura ✦ +2 dla sąsiadów!). Zasięg 2, za
 
 [[units]]
 id = "sh_orc_mob"
+figure = { kind = "orc", main = "#869a62", trim = "#5a4a3a" }
 name = "Horda Orków z Mordoru"
 short = "ORK"
 faction = "shadow"
@@ -243,6 +252,7 @@ description = "Liczne, zdziczałe zastępy orków rzucane falami na mury Wolnych
 
 [[units]]
 id = "sh_uruk_hai"
+figure = { kind = "brute", main = "#6a5e54", trim = "#262428" }
 name = "Uruk-hai Białej Dłoni"
 short = "URU"
 faction = "shadow"
@@ -262,6 +272,7 @@ description = "Ciężkozbrojni wojownicy Isengardu z tarczami i pikami — trzon
 
 [[units]]
 id = "sh_orc_archers"
+figure = { kind = "brute", main = "#6a5e54", trim = "#262428" }
 name = "Kusznicy Uruk-hai"
 short = "KUS"
 faction = "shadow"
@@ -281,6 +292,7 @@ description = "Strzelcy Ciemności o zasięgu 2 zapewniający wsparcie obronne. 
 
 [[units]]
 id = "sh_warg_riders"
+figure = { kind = "wolf_rider", main = "#7a746e", trim = "#869a62" }
 name = "Jeźdźcy Wargów"
 short = "WRG"
 faction = "shadow"
@@ -320,6 +332,7 @@ description = "Opancerzone olbrzymy z maczugami taranujące bramy i szyki piecho
 
 [[units]]
 id = "sh_mumakil"
+figure = { kind = "war_beast", main = "#9a968e", trim = "#c93a32" }
 name = "Mumakile z Haradu"
 short = "MUM"
 faction = "shadow"
@@ -381,6 +394,7 @@ description = "Szybkie galery korsarskie z Umbaru grasujące na wodach Anduiny."
 
 [[units]]
 id = "sh_dark_tower"
+figure = { kind = "dark_tower", main = "#242228", accent = "#f28a2a" }
 name = "Wieża Ciemności"
 short = "WŻA"
 faction = "shadow"
@@ -402,6 +416,7 @@ description = "Ufortyfikowana kamienna strażnica lub brama broniąca kluczowych
 
 [[units]]
 id = "sh_nazgul"
+figure = { kind = "wraith", main = "#1a1a22", accent = "#c8d8e8" }
 name = "Upiór Pierścienia (Nazgûl)"
 short = "NZG"
 faction = "shadow"
@@ -422,6 +437,7 @@ description = "Sługa Ciemności siejący grozę (Aura ✦ +2 dla sąsiednich za
 
 [[units]]
 id = "fp_dwarf_sappers"
+figure = { kind = "dwarf", main = "#6a5a4a" }
 name = "Krasnoludzcy Saperzy"
 short = "SAP"
 faction = "free_peoples"

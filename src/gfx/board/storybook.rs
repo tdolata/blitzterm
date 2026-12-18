@@ -988,6 +988,11 @@ fn airplane(img: &mut RgbaImage, x: f32, y: f32, s: f32, era: ArtEra, team: C, b
 fn character(img: &mut RgbaImage, x: f32, fy: f32, s: f32, ut: &UnitType, era: ArtEra, space: bool, team: C) {
     let o = (s / 26.0).max(1.0);
     let class = ut.class;
+    if let Some(fig) = &ut.figure {
+        if iconic(img, x, fy, s, fig, team, space) {
+            return;
+        }
+    }
     if space {
         spaceship(img, x, fy, s, class, team);
         return;
@@ -1381,4 +1386,494 @@ impl Style for Storybook {
             polygon(img, &[(tx - r * 0.03, ty + r * 0.1), (tx, ty), (tx + r * 0.03, ty + r * 0.1)], OUT, 1.0);
         }
     }
+}
+
+// ------------------------------------------------------------------ iconic figures
+//
+// Units may carry a `figure` in their campaign data (kind + colours) to look like a recognisable
+// character or machine. Kinds describe a look, not a setting; the campaign decides who wears it.
+
+fn hex_col(v: &Option<String>, default: C) -> C {
+    v.as_deref()
+        .and_then(|s| {
+            let s = s.trim_start_matches('#');
+            if s.len() != 6 {
+                return None;
+            }
+            let n = u32::from_str_radix(s, 16).ok()?;
+            Some([(n >> 16) as u8, (n >> 8) as u8, n as u8])
+        })
+        .unwrap_or(default)
+}
+
+/// Rounded dome above `cy` (helmets, hoods, hats).
+fn dome(cx: f32, cy: f32, rx: f32, ry: f32) -> Vec<(f32, f32)> {
+    (0..=12)
+        .map(|k| {
+            let a = std::f32::consts::PI + k as f32 * std::f32::consts::PI / 12.0;
+            (cx + a.cos() * rx, cy + a.sin() * ry)
+        })
+        .collect()
+}
+
+/// Glowing energy blade from `a` to `b`: coloured halo with a white core.
+fn energy_blade(img: &mut RgbaImage, a: (f32, f32), b: (f32, f32), s: f32, c: C) {
+    stroke(img, a, b, (s * 0.09).max(2.0), c, 0.45);
+    stroke(img, a, b, (s * 0.05).max(1.5), c, 1.0);
+    stroke(img, a, b, (s * 0.02).max(1.0), WHITE, 1.0);
+    stroke(img, (a.0 - (b.0 - a.0) * 0.18, a.1 - (b.1 - a.1) * 0.18), a, (s * 0.05).max(1.5), STEEL, 1.0);
+}
+
+/// Plain chibi body: legs, torso and hands (no head).
+fn chibi_body(img: &mut RgbaImage, x: f32, fy: f32, s: f32, torso: C, legs: C, hands: C, o: f32) {
+    orect(img, x - s * 0.15, fy - s * 0.2, s * 0.12, s * 0.2, legs, o);
+    orect(img, x + s * 0.03, fy - s * 0.2, s * 0.12, s * 0.2, legs, o);
+    orect(img, x - s * 0.19, fy - s * 0.47, s * 0.38, s * 0.3, torso, o);
+    odisc(img, x - s * 0.24, fy - s * 0.32, s * 0.06, hands, o * 0.7);
+    odisc(img, x + s * 0.27, fy - s * 0.32, s * 0.06, hands, o * 0.7);
+}
+
+fn eyes(img: &mut RgbaImage, hx: f32, hy: f32, hr: f32, c: C) {
+    disc(img, hx - hr * 0.35, hy + hr * 0.05, (hr * 0.13).max(1.0), c, 1.0);
+    disc(img, hx + hr * 0.35, hy + hr * 0.05, (hr * 0.13).max(1.0), c, 1.0);
+}
+
+/// Draws the iconic figure described by `fig`; returns false for an unknown kind (fallback art).
+#[allow(clippy::too_many_arguments)]
+fn iconic(img: &mut RgbaImage, x: f32, fy: f32, s: f32, fig: &crate::data::FigureDef, team: C, space: bool) -> bool {
+    let o = (s / 26.0).max(1.0);
+    let main = |d: C| hex_col(&fig.main, d);
+    let trim = |d: C| hex_col(&fig.trim, d);
+    let accent = |d: C| hex_col(&fig.accent, d);
+    let hair = |d: C| hex_col(&fig.hair, d);
+    let (hx, hy, hr) = (x, fy - s * 0.66, s * 0.24);
+    match fig.kind.as_str() {
+        // Grey wizard: long robe, tall pointed hat with a wide brim, long white beard, staff.
+        "wizard" => {
+            let robe = main([0x9A, 0x9A, 0xA0]);
+            oline(img, (x + s * 0.3, fy), (x + s * 0.36, fy - s * 1.0), (s * 0.06).max(1.5), WOOD, o);
+            odisc(img, x + s * 0.36, fy - s * 1.02, s * 0.06, accent(WOOD_L), o * 0.7);
+            opoly(img, &[(x - s * 0.18, fy - s * 0.5), (x + s * 0.18, fy - s * 0.5), (x + s * 0.3, fy), (x - s * 0.3, fy)], robe, o);
+            odisc(img, x + s * 0.3, fy - s * 0.36, s * 0.06, SKIN, o * 0.7);
+            odisc(img, hx, hy, hr, SKIN, o);
+            eyes(img, hx, hy, hr, OUT);
+            let beard = hair([0xF4, 0xF4, 0xF2]);
+            opoly(img, &[(hx - hr * 0.85, hy + hr * 0.15), (hx + hr * 0.85, hy + hr * 0.15), (hx + hr * 0.3, fy - s * 0.2), (hx, fy - s * 0.12), (hx - hr * 0.3, fy - s * 0.2)], beard, o * 0.8);
+            stroke(img, (hx - hr * 0.5, hy + hr * 0.3), (hx + hr * 0.5, hy + hr * 0.3), (hr * 0.2).max(1.0), beard, 1.0);
+            let hat = trim(shade(robe, 0.85));
+            oell(img, hx, hy - hr * 0.7, hr * 1.7, hr * 0.32, hat, o);
+            opoly(img, &[(hx - hr * 0.8, hy - hr * 0.75), (hx + hr * 0.8, hy - hr * 0.75), (hx + hr * 0.55, hy - hr * 2.2), (hx + hr * 0.15, hy - hr * 2.0)], hat, o);
+        }
+        // Hooded wraith: ragged black robe, a void under the hood, a pale sword.
+        "wraith" => {
+            let cloak = main([0x1A, 0x1A, 0x22]);
+            let hem: Vec<(f32, f32)> = vec![
+                (x - s * 0.2, fy - s * 0.55),
+                (x + s * 0.2, fy - s * 0.55),
+                (x + s * 0.34, fy),
+                (x + s * 0.22, fy - s * 0.07),
+                (x + s * 0.1, fy),
+                (x - s * 0.02, fy - s * 0.08),
+                (x - s * 0.14, fy),
+                (x - s * 0.24, fy - s * 0.06),
+                (x - s * 0.34, fy),
+            ];
+            opoly(img, &hem, cloak, o);
+            oline(img, (x + s * 0.28, fy - s * 0.3), (x + s * 0.5, fy - s * 0.85), (s * 0.06).max(1.5), STEEL, o);
+            stroke(img, (x + s * 0.22, fy - s * 0.32), (x + s * 0.36, fy - s * 0.27), (s * 0.04).max(1.0), cloak, 1.0);
+            let hood = dome(hx, hy + hr * 0.4, hr * 1.25, hr * 1.7);
+            opoly(img, &hood, cloak, o);
+            oell(img, hx, hy + hr * 0.15, hr * 0.7, hr * 0.8, [0x05, 0x05, 0x0A], o * 0.4);
+            let glow = accent([0xC8, 0xD8, 0xE8]);
+            disc(img, hx - hr * 0.25, hy + hr * 0.05, (hr * 0.1).max(1.0), glow, 0.9);
+            disc(img, hx + hr * 0.25, hy + hr * 0.05, (hr * 0.1).max(1.0), glow, 0.9);
+        }
+        // Robed knight: brown cloak over a pale tunic, short beard, glowing blade.
+        "robed_knight" => {
+            let cloak = main([0x7A, 0x52, 0x36]);
+            let tunic = trim([0xE2, 0xD2, 0xB0]);
+            opoly(img, &[(x - s * 0.22, fy - s * 0.5), (x + s * 0.22, fy - s * 0.5), (x + s * 0.32, fy - s * 0.04), (x - s * 0.32, fy - s * 0.04)], cloak, o);
+            chibi_body(img, x, fy, s, tunic, shade(tunic, 0.8), SKIN, o);
+            rect(img, (x - s * 0.19) as i32, (fy - s * 0.3) as i32, (s * 0.38) as i32, (s * 0.05).max(1.0) as i32, WOOD, 1.0);
+            energy_blade(img, (x + s * 0.27, fy - s * 0.34), (x + s * 0.55, fy - s * 0.98), s, accent([0x6F, 0xC8, 0xFF]));
+            odisc(img, x + s * 0.27, fy - s * 0.32, s * 0.06, SKIN, o * 0.7);
+            odisc(img, hx, hy, hr, SKIN, o);
+            let h = hair([0xC8, 0x74, 0x3A]);
+            opoly(img, &dome(hx, hy - hr * 0.2, hr * 1.02, hr * 0.85), h, o * 0.8);
+            eyes(img, hx, hy, hr, OUT);
+            let beard: Vec<(f32, f32)> = (0..=8)
+                .map(|k| {
+                    let a = k as f32 * std::f32::consts::PI / 8.0;
+                    (hx + a.cos() * hr * 0.85, hy + hr * 0.25 + a.sin() * hr * 0.75)
+                })
+                .collect();
+            polygon(img, &beard, h, 1.0);
+            stroke(img, (hx - hr * 0.2, hy + hr * 0.45), (hx + hr * 0.2, hy + hr * 0.45), 1.0, OUT, 0.8);
+        }
+        // Dark knight: black cape, flared helmet with a triangular grille, chest panel, red blade.
+        "dark_knight" => {
+            let black = main([0x18, 0x18, 0x1E]);
+            opoly(img, &[(x - s * 0.24, fy - s * 0.52), (x + s * 0.24, fy - s * 0.52), (x + s * 0.4, fy), (x - s * 0.4, fy)], shade(black, 1.3), o);
+            chibi_body(img, x, fy, s, black, black, black, o);
+            orect(img, x - s * 0.09, fy - s * 0.43, s * 0.18, s * 0.1, [0x5A, 0x5A, 0x66], o * 0.6);
+            for (i, c) in [[0xE5, 0x45, 0x3B], [0x4C, 0xC0, 0x5A], [0x3F, 0x8F, 0xE8]].iter().enumerate() {
+                rect(img, (x - s * 0.06 + i as f32 * s * 0.05) as i32, (fy - s * 0.4) as i32, (s * 0.03).max(1.0) as i32, (s * 0.03).max(1.0) as i32, *c, 1.0);
+            }
+            energy_blade(img, (x + s * 0.27, fy - s * 0.34), (x + s * 0.55, fy - s * 0.98), s, accent([0xFF, 0x3A, 0x30]));
+            // Flared helmet.
+            opoly(img, &[(hx - hr * 1.0, hy - hr * 0.2), (hx + hr * 1.0, hy - hr * 0.2), (hx + hr * 1.25, hy + hr * 1.05), (hx - hr * 1.25, hy + hr * 1.05)], black, o);
+            opoly(img, &dome(hx, hy - hr * 0.15, hr * 1.0, hr * 0.95), black, o);
+            oell(img, hx - hr * 0.38, hy + hr * 0.05, hr * 0.28, hr * 0.2, [0x2E, 0x2E, 0x3A], o * 0.4);
+            oell(img, hx + hr * 0.38, hy + hr * 0.05, hr * 0.28, hr * 0.2, [0x2E, 0x2E, 0x3A], o * 0.4);
+            opoly(img, &[(hx - hr * 0.3, hy + hr * 0.35), (hx + hr * 0.3, hy + hr * 0.35), (hx, hy + hr * 0.9)], [0x5A, 0x5A, 0x66], o * 0.5);
+            disc(img, hx - hr * 0.45, hy - hr * 0.35, hr * 0.15, [0x5A, 0x5A, 0x66], 0.8);
+        }
+        // T-visor trooper: white armour with coloured markings and a black T visor.
+        "trooper_t" => {
+            let armor = main([0xF2, 0xF2, 0xEE]);
+            let mark = trim([0x3F, 0x7F, 0xD6]);
+            chibi_body(img, x, fy, s, armor, armor, [0x2A, 0x2A, 0x30], o);
+            rect(img, (x - s * 0.19) as i32, (fy - s * 0.47) as i32, (s * 0.38) as i32, (s * 0.06).max(1.0) as i32, mark, 1.0);
+            rect(img, (x - s * 0.15) as i32, (fy - s * 0.12) as i32, (s * 0.3) as i32, (s * 0.04).max(1.0) as i32, mark, 1.0);
+            orect(img, x + s * 0.2, fy - s * 0.42, s * 0.24, s * 0.08, [0x2A, 0x2A, 0x30], o * 0.7);
+            opoly(img, &dome(hx, hy + hr * 0.6, hr * 1.12, hr * 1.6), armor, o);
+            rect(img, (hx - hr * 1.0) as i32, (hy - hr * 0.6) as i32, (hr * 2.0) as i32, (hr * 0.22).max(1.0) as i32, mark, 1.0);
+            let v = (hr * 0.22).max(1.5);
+            rect(img, (hx - hr * 0.72) as i32, (hy - hr * 0.05) as i32, (hr * 1.44) as i32, v as i32, [0x16, 0x16, 0x1C], 1.0);
+            rect(img, (hx - v / 2.0) as i32, (hy - hr * 0.05) as i32, v as i32, (hr * 0.75) as i32, [0x16, 0x16, 0x1C], 1.0);
+        }
+        // Lens trooper: rounded helmet with two dark eye lenses and a frowning grille.
+        "trooper_lens" => {
+            let armor = main([0xF4, 0xF4, 0xF2]);
+            let gaps = trim([0x22, 0x22, 0x28]);
+            chibi_body(img, x, fy, s, armor, armor, gaps, o);
+            rect(img, (x - s * 0.19) as i32, (fy - s * 0.3) as i32, (s * 0.38) as i32, (s * 0.04).max(1.0) as i32, gaps, 1.0);
+            orect(img, x + s * 0.2, fy - s * 0.42, s * 0.24, s * 0.08, [0x22, 0x22, 0x28], o * 0.7);
+            opoly(img, &dome(hx, hy + hr * 0.6, hr * 1.12, hr * 1.6), armor, o);
+            let lens = accent([0x16, 0x16, 0x1C]);
+            // Teardrop eye lenses: wide at the brow, tapering down and outward.
+            for k in [-1.0f32, 1.0] {
+                let lens_pts = [
+                    (hx + k * hr * 0.12, hy - hr * 0.42),
+                    (hx + k * hr * 0.62, hy - hr * 0.38),
+                    (hx + k * hr * 0.7, hy - hr * 0.1),
+                    (hx + k * hr * 0.5, hy + hr * 0.12),
+                    (hx + k * hr * 0.22, hy - hr * 0.12),
+                ];
+                opoly(img, &lens_pts, lens, o * 0.3);
+                disc(img, hx + k * hr * 0.42, hy - hr * 0.26, (hr * 0.07).max(1.0), WHITE, 0.5);
+            }
+            for k in 0..8 {
+                let a = std::f32::consts::PI * 1.15 + k as f32 * std::f32::consts::PI * 0.7 / 7.0;
+                let p = (hx + a.cos() * hr * 0.4, hy + hr * 0.95 + a.sin() * hr * 0.35);
+                disc(img, p.0, p.1, (hr * 0.08).max(1.0), [0x5A, 0x5A, 0x66], 1.0);
+            }
+            stroke(img, (hx - hr * 0.95, hy + hr * 0.6), (hx - hr * 0.55, hy + hr * 0.75), 1.0, gaps, 0.8);
+            stroke(img, (hx + hr * 0.95, hy + hr * 0.6), (hx + hr * 0.55, hy + hr * 0.75), 1.0, gaps, 0.8);
+        }
+        // Thin droid: spindly tan limbs, long snout head, blaster.
+        "droid_thin" => {
+            let c = main([0xD6, 0xC4, 0x9A]);
+            let w = (s * 0.05).max(1.5);
+            oline(img, (x - s * 0.08, fy), (x - s * 0.05, fy - s * 0.3), w, c, o);
+            oline(img, (x + s * 0.08, fy), (x + s * 0.05, fy - s * 0.3), w, c, o);
+            orect(img, x - s * 0.12, fy - s * 0.5, s * 0.24, s * 0.22, c, o);
+            orect(img, x - s * 0.2, fy - s * 0.48, s * 0.1, s * 0.16, shade(c, 0.85), o * 0.7);
+            oline(img, (x + s * 0.1, fy - s * 0.45), (x + s * 0.3, fy - s * 0.35), w, c, o);
+            orect(img, x + s * 0.24, fy - s * 0.42, s * 0.22, s * 0.07, [0x3A, 0x3A, 0x40], o * 0.6);
+            oline(img, (x, fy - s * 0.5), (x, fy - s * 0.62), w, c, o);
+            oell(img, x + s * 0.08, fy - s * 0.7, s * 0.24, s * 0.09, c, o);
+            oell(img, x - s * 0.08, fy - s * 0.74, s * 0.08, s * 0.08, c, o * 0.8);
+            disc(img, x - s * 0.06, fy - s * 0.74, (s * 0.025).max(1.0), OUT, 1.0);
+        }
+        // Heavy droid: huge chest, tiny head, arm cannons.
+        "droid_heavy" => {
+            let c = main([0x7E, 0x8F, 0xA6]);
+            orect(img, x - s * 0.16, fy - s * 0.22, s * 0.12, s * 0.22, shade(c, 0.85), o);
+            orect(img, x + s * 0.04, fy - s * 0.22, s * 0.12, s * 0.22, shade(c, 0.85), o);
+            opoly(img, &[(x - s * 0.3, fy - s * 0.7), (x + s * 0.3, fy - s * 0.7), (x + s * 0.2, fy - s * 0.22), (x - s * 0.2, fy - s * 0.22)], c, o);
+            orect(img, x - s * 0.42, fy - s * 0.66, s * 0.14, s * 0.32, shade(c, 0.8), o);
+            orect(img, x + s * 0.28, fy - s * 0.66, s * 0.14, s * 0.32, shade(c, 0.8), o);
+            oell(img, x, fy - s * 0.76, s * 0.09, s * 0.07, shade(c, 0.9), o);
+            rect(img, (x - s * 0.05) as i32, (fy - s * 0.77) as i32, (s * 0.1) as i32, (s * 0.02).max(1.0) as i32, [0xE5, 0x45, 0x3B], 1.0);
+        }
+        // Cyborg general: bone-white mask with yellow eyes, cape, several blades.
+        "cyborg" => {
+            let bone = main([0xEE, 0xE8, 0xDA]);
+            let cape = trim([0x4A, 0x55, 0x66]);
+            opoly(img, &[(x - s * 0.22, fy - s * 0.55), (x + s * 0.22, fy - s * 0.55), (x + s * 0.36, fy), (x - s * 0.36, fy)], cape, o);
+            let w = (s * 0.05).max(1.5);
+            oline(img, (x - s * 0.08, fy), (x - s * 0.06, fy - s * 0.3), w, bone, o);
+            oline(img, (x + s * 0.08, fy), (x + s * 0.06, fy - s * 0.3), w, bone, o);
+            orect(img, x - s * 0.14, fy - s * 0.52, s * 0.28, s * 0.24, bone, o);
+            for (i, (dx, a)) in [(-0.42f32, -0.9f32), (-0.3, -0.55), (0.3, 0.55), (0.42, 0.9)].iter().enumerate() {
+                let hand = (x + dx * s * 0.6, fy - s * 0.4);
+                let tip = (hand.0 + a.sin() * s * 0.5, hand.1 - a.cos().abs() * s * 0.5);
+                energy_blade(img, hand, tip, s * 0.8, if i % 2 == 0 { accent([0x4C, 0xC0, 0x5A]) } else { [0x6F, 0xC8, 0xFF] });
+            }
+            opoly(img, &[(hx - hr * 0.9, hy - hr * 0.5), (hx + hr * 0.9, hy - hr * 0.5), (hx + hr * 0.5, hy + hr * 0.9), (hx - hr * 0.5, hy + hr * 0.9)], bone, o);
+            oell(img, hx - hr * 0.38, hy, hr * 0.2, hr * 0.14, [0xF2, 0xC2, 0x32], o * 0.5);
+            oell(img, hx + hr * 0.38, hy, hr * 0.2, hr * 0.14, [0xF2, 0xC2, 0x32], o * 0.5);
+            disc(img, hx - hr * 0.38, hy, (hr * 0.06).max(1.0), OUT, 1.0);
+            disc(img, hx + hr * 0.38, hy, (hr * 0.06).max(1.0), OUT, 1.0);
+        }
+        // Elf archer: long fair hair, pointed ears, grey-green cloak, longbow.
+        "elf_archer" => {
+            let cloak = main([0x5E, 0x7E, 0x5A]);
+            let h = hair([0xF2, 0xDC, 0x8A]);
+            opoly(img, &[(hx - hr * 0.95, hy - hr * 0.2), (hx + hr * 0.95, hy - hr * 0.2), (hx + hr * 0.8, fy - s * 0.35), (hx - hr * 0.8, fy - s * 0.35)], h, o);
+            opoly(img, &[(x - s * 0.22, fy - s * 0.5), (x + s * 0.22, fy - s * 0.5), (x + s * 0.3, fy - s * 0.06), (x - s * 0.3, fy - s * 0.06)], cloak, o);
+            chibi_body(img, x, fy, s, trim([0x9A, 0xB8, 0x8A]), shade(cloak, 0.8), SKIN, o);
+            for k in 0..8 {
+                let a0 = -1.2 + k as f32 * 0.3;
+                let p = |a: f32| (x + s * 0.18 + a.cos() * s * 0.16, fy - s * 0.4 + a.sin() * s * 0.38);
+                stroke(img, p(a0), p(a0 + 0.3), (s * 0.04).max(1.0), WOOD_L, 1.0);
+            }
+            opoly(img, &[(hx - hr * 0.9, hy), (hx - hr * 1.45, hy - hr * 0.45), (hx - hr * 0.85, hy + hr * 0.25)], SKIN, o * 0.6);
+            opoly(img, &[(hx + hr * 0.9, hy), (hx + hr * 1.45, hy - hr * 0.45), (hx + hr * 0.85, hy + hr * 0.25)], SKIN, o * 0.6);
+            odisc(img, hx, hy, hr, SKIN, o);
+            opoly(img, &dome(hx, hy - hr * 0.15, hr * 1.02, hr * 0.9), h, o * 0.8);
+            eyes(img, hx, hy, hr, OUT);
+        }
+        // Dwarf: horned helmet, big beard, axe.
+        "dwarf" => {
+            figure(img, x, fy, s * 0.86, main([0x8A, 0x6A, 0x4A]), Hat::Horned, Gear::Axe, true, false);
+        }
+        // Orc: green-grey skin, fangs, rough helmet, curved blade; hunched.
+        "orc" | "brute" => {
+            let brute = fig.kind == "brute";
+            let skin = main(if brute { [0x6A, 0x5E, 0x54] } else { [0x86, 0x9A, 0x62] });
+            let armor = trim(if brute { [0x26, 0x24, 0x28] } else { [0x5A, 0x4A, 0x3A] });
+            let sc = if brute { s * 1.05 } else { s * 0.92 };
+            let (hx, hy, hr) = (x, fy - sc * 0.62, sc * 0.24);
+            chibi_body(img, x, fy, sc, armor, shade(armor, 0.8), skin, o);
+            if brute {
+                oell(img, x - sc * 0.28, fy - sc * 0.32, sc * 0.15, sc * 0.2, [0x26, 0x24, 0x28], o);
+                odisc(img, x - sc * 0.28, fy - sc * 0.32, sc * 0.06, WHITE, 0.0);
+                oline(img, (x + sc * 0.27, fy), (x + sc * 0.3, fy - sc * 1.05), (sc * 0.05).max(1.5), WOOD, o);
+                opoly(img, &[(x + sc * 0.3, fy - sc * 1.15), (x + sc * 0.37, fy - sc * 1.0), (x + sc * 0.23, fy - sc * 1.0)], STEEL, o * 0.7);
+            } else {
+                for k in 0..6 {
+                    let a0 = -0.4 - k as f32 * 0.2;
+                    let p = |a: f32| (x + sc * 0.27 + a.cos() * sc * 0.4 - sc * 0.4, fy - sc * 0.32 + a.sin() * sc * 0.4);
+                    stroke(img, p(a0), p(a0 - 0.2), (sc * 0.06).max(1.5), STEEL, 1.0);
+                }
+            }
+            odisc(img, hx, hy, hr, skin, o);
+            eyes(img, hx, hy, hr, [0xF2, 0xC2, 0x32]);
+            opoly(img, &[(hx - hr * 0.35, hy + hr * 0.45), (hx - hr * 0.25, hy + hr * 0.75), (hx - hr * 0.15, hy + hr * 0.45)], WHITE, o * 0.3);
+            opoly(img, &[(hx + hr * 0.35, hy + hr * 0.45), (hx + hr * 0.25, hy + hr * 0.75), (hx + hr * 0.15, hy + hr * 0.45)], WHITE, o * 0.3);
+            if brute {
+                // White hand painted across the face.
+                odisc(img, hx + hr * 0.1, hy - hr * 0.1, hr * 0.28, WHITE, 0.0);
+                for k in 0..4 {
+                    stroke(img, (hx - hr * 0.1 + k as f32 * hr * 0.15, hy - hr * 0.2), (hx - hr * 0.25 + k as f32 * hr * 0.22, hy - hr * 0.8), (hr * 0.1).max(1.0), WHITE, 1.0);
+                }
+            } else {
+                opoly(img, &dome(hx, hy - hr * 0.3, hr * 1.0, hr * 0.75), [0x6A, 0x5E, 0x50], o);
+            }
+        }
+        // Guard with a winged helmet and a white tree on a black surcoat.
+        "winged_guard" => {
+            let coat = main([0x1E, 0x1E, 0x26]);
+            let silver = trim([0xD8, 0xDC, 0xE2]);
+            chibi_body(img, x, fy, s, coat, [0x3A, 0x3A, 0x44], SKIN, o);
+            stroke(img, (x, fy - s * 0.44), (x, fy - s * 0.22), 1.0, WHITE, 1.0);
+            for k in [-1.0f32, 1.0] {
+                stroke(img, (x, fy - s * 0.38), (x + k * s * 0.08, fy - s * 0.44), 1.0, WHITE, 1.0);
+            }
+            oline(img, (x + s * 0.27, fy), (x + s * 0.27, fy - s * 1.0), (s * 0.04).max(1.5), WOOD, o);
+            opoly(img, &[(x + s * 0.27, fy - s * 1.1), (x + s * 0.32, fy - s * 0.98), (x + s * 0.22, fy - s * 0.98)], silver, o * 0.6);
+            odisc(img, hx, hy, hr, SKIN, o);
+            eyes(img, hx, hy, hr, OUT);
+            opoly(img, &dome(hx, hy - hr * 0.15, hr * 1.05, hr * 1.5), silver, o);
+            for k in [-1.0f32, 1.0] {
+                opoly(img, &[(hx + k * hr * 0.95, hy - hr * 0.5), (hx + k * hr * 1.7, hy - hr * 1.35), (hx + k * hr * 1.0, hy - hr * 1.0)], WHITE, o * 0.6);
+            }
+        }
+        // Hooded ranger with a bow.
+        "ranger" => figure(img, x, fy, s, main([0x4E, 0x6A, 0x3A]), Hat::Hood, Gear::Bow, false, true),
+        // Rebel soldier: helmet and vest over a tan shirt, blaster.
+        "rebel" => {
+            let vest = main([0x6E, 0x5E, 0x46]);
+            chibi_body(img, x, fy, s, trim([0xD8, 0xC8, 0xA0]), [0x5A, 0x5A, 0x50], SKIN, o);
+            orect(img, x - s * 0.17, fy - s * 0.46, s * 0.34, s * 0.16, vest, o * 0.6);
+            orect(img, x + s * 0.2, fy - s * 0.42, s * 0.22, s * 0.08, [0x3A, 0x3A, 0x40], o * 0.6);
+            odisc(img, hx, hy, hr, SKIN, o);
+            eyes(img, hx, hy, hr, OUT);
+            opoly(img, &dome(hx, hy - hr * 0.15, hr * 1.1, hr * 0.95), [0xE8, 0xE0, 0xC8], o);
+        }
+        // Horse rider in a green cloak with a crested helmet.
+        "horse_rider" => {
+            horse(img, x - s * 0.05, fy, s, hair([0x9A, 0x66, 0x3E]), o);
+            figure(img, x - s * 0.08, fy - s * 0.38, s * 0.62, main([0x4E, 0x7A, 0x46]), Hat::Crest, Gear::SpearShield, false, true);
+        }
+        // Rider on a great grey wolf.
+        "wolf_rider" => {
+            let fur = main([0x7A, 0x74, 0x6E]);
+            for lx in [-0.3f32, -0.15, 0.18, 0.32] {
+                orect(img, x + lx * s, fy - s * 0.26, s * 0.07, s * 0.26, shade(fur, 0.8), o * 0.8);
+            }
+            oell(img, x, fy - s * 0.34, s * 0.42, s * 0.16, fur, o);
+            opoly(img, &[(x + s * 0.35, fy - s * 0.48), (x + s * 0.72, fy - s * 0.42), (x + s * 0.55, fy - s * 0.3), (x + s * 0.32, fy - s * 0.32)], fur, o);
+            opoly(img, &[(x + s * 0.4, fy - s * 0.48), (x + s * 0.44, fy - s * 0.62), (x + s * 0.5, fy - s * 0.48)], fur, o * 0.7);
+            disc(img, x + s * 0.52, fy - s * 0.43, 1.3, [0xF2, 0xC2, 0x32], 1.0);
+            oline(img, (x - s * 0.4, fy - s * 0.36), (x - s * 0.58, fy - s * 0.5), s * 0.07, fur, o * 0.8);
+            iconic(img, x - s * 0.06, fy - s * 0.36, s * 0.6, &crate::data::FigureDef { kind: "orc".into(), main: fig.trim.clone(), trim: None, accent: None, hair: None }, team, space);
+        }
+        // War beast: an elephant with four tusks and a tower on its back.
+        "war_beast" => {
+            let grey = main([0x9A, 0x96, 0x8E]);
+            for lx in [-0.3f32, -0.1, 0.12, 0.3] {
+                orect(img, x + lx * s - s * 0.07, fy - s * 0.3, s * 0.14, s * 0.3, shade(grey, 0.85), o);
+            }
+            oell(img, x, fy - s * 0.42, s * 0.45, s * 0.26, grey, o);
+            orect(img, x - s * 0.24, fy - s * 0.95, s * 0.36, s * 0.32, WOOD_L, o);
+            flag(img, x - s * 0.06, fy - s * 0.95, s * 0.25, trim([0xC9, 0x3A, 0x32]), o);
+            odisc(img, x + s * 0.42, fy - s * 0.52, s * 0.2, grey, o);
+            for dy in [0.0f32, 0.08] {
+                stroke(img, (x + s * 0.48, fy - s * 0.42 + dy * s), (x + s * 0.7, fy - s * 0.5 + dy * s), (s * 0.04).max(1.0), WHITE, 1.0);
+            }
+            oline(img, (x + s * 0.58, fy - s * 0.48), (x + s * 0.62, fy - s * 0.12), s * 0.08, grey, o);
+            disc(img, x + s * 0.46, fy - s * 0.58, 1.3, OUT, 1.0);
+        }
+        // Dark tower: a black spiked spire crowned with a fiery eye.
+        "dark_tower" => {
+            let stone = main([0x24, 0x22, 0x28]);
+            opoly(img, &[(x - s * 0.32, fy), (x + s * 0.32, fy), (x + s * 0.16, fy - s * 0.85), (x - s * 0.16, fy - s * 0.85)], stone, o);
+            for k in [-1.0f32, 1.0] {
+                opoly(img, &[(x + k * s * 0.16, fy - s * 0.85), (x + k * s * 0.3, fy - s * 1.1), (x + k * s * 0.06, fy - s * 0.88)], stone, o);
+            }
+            let fire = accent([0xF2, 0x8A, 0x2A]);
+            oell(img, x, fy - s * 0.98, s * 0.14, s * 0.08, fire, o * 0.6);
+            ellipse(img, x, fy - s * 0.98, s * 0.09, s * 0.05, [0xFF, 0xD8, 0x5A], 1.0);
+            stroke(img, (x, fy - s * 1.03), (x, fy - s * 0.93), (s * 0.025).max(1.0), OUT, 1.0);
+        }
+        // Four-legged walker: boxy body, forward head, four long legs.
+        "walker_quad" => {
+            let c = main([0xB8, 0xBC, 0xC4]);
+            for lx in [-0.32f32, -0.16, 0.12, 0.28] {
+                oline(img, (x + lx * s, fy - s * 0.5), (x + lx * s, fy - s * 0.06), s * 0.07, shade(c, 0.85), o);
+                orect(img, x + lx * s - s * 0.06, fy - s * 0.06, s * 0.12, s * 0.06, shade(c, 0.7), o * 0.6);
+            }
+            orect(img, x - s * 0.42, fy - s * 0.78, s * 0.74, s * 0.3, c, o);
+            oline(img, (x + s * 0.3, fy - s * 0.66), (x + s * 0.4, fy - s * 0.62), s * 0.08, shade(c, 0.8), o);
+            opoly(img, &[(x + s * 0.38, fy - s * 0.76), (x + s * 0.62, fy - s * 0.72), (x + s * 0.62, fy - s * 0.54), (x + s * 0.38, fy - s * 0.5)], c, o);
+            stroke(img, (x + s * 0.62, fy - s * 0.56), (x + s * 0.72, fy - s * 0.56), (s * 0.03).max(1.0), OUT, 1.0);
+            rect(img, (x + s * 0.45) as i32, (fy - s * 0.69) as i32, (s * 0.12) as i32, (s * 0.03).max(1.0) as i32, OUT, 1.0);
+        }
+        // Two-legged walker: box head with chin guns on two bent legs.
+        "walker_biped" => {
+            let c = main([0xB8, 0xBC, 0xC4]);
+            for k in [-1.0f32, 1.0] {
+                oline(img, (x + k * s * 0.12, fy - s * 0.5), (x + k * s * 0.2, fy - s * 0.28), s * 0.06, shade(c, 0.85), o);
+                oline(img, (x + k * s * 0.2, fy - s * 0.28), (x + k * s * 0.1, fy - s * 0.04), s * 0.06, shade(c, 0.85), o);
+                orect(img, x + k * s * 0.1 - s * 0.08, fy - s * 0.05, s * 0.16, s * 0.05, shade(c, 0.7), o * 0.6);
+            }
+            opoly(img, &[(x - s * 0.24, fy - s * 0.82), (x + s * 0.3, fy - s * 0.8), (x + s * 0.34, fy - s * 0.58), (x - s * 0.24, fy - s * 0.52)], c, o);
+            rect(img, (x + s * 0.06) as i32, (fy - s * 0.72) as i32, (s * 0.2) as i32, (s * 0.04).max(1.0) as i32, OUT, 1.0);
+            oline(img, (x + s * 0.2, fy - s * 0.54), (x + s * 0.48, fy - s * 0.52), s * 0.04, shade(c, 0.7), o * 0.6);
+        }
+        // Six-legged walker: long body with a cannon on top.
+        "walker_six" => {
+            let c = main([0xD8, 0xD4, 0xC8]);
+            for k in 0..6 {
+                let lx = x - s * 0.42 + k as f32 * s * 0.17;
+                oline(img, (lx, fy - s * 0.4), (lx + s * 0.04, fy - s * 0.04), s * 0.05, shade(c, 0.8), o * 0.8);
+            }
+            orect(img, x - s * 0.5, fy - s * 0.6, s * 1.0, s * 0.22, c, o);
+            rect(img, (x - s * 0.5) as i32, (fy - s * 0.5) as i32, s as i32, (s * 0.04).max(1.0) as i32, trim([0x3F, 0x7F, 0xD6]), 1.0);
+            oline(img, (x, fy - s * 0.64), (x + s * 0.3, fy - s * 0.95), s * 0.07, shade(c, 0.8), o);
+        }
+        // Wedge hover tank with a long cannon.
+        "hover_wedge" => {
+            let c = main([0xC9, 0xB8, 0x8E]);
+            oell(img, x, fy - s * 0.1, s * 0.48, s * 0.06, [0x6C, 0xE0, 0xFF], o * 0.5);
+            opoly(img, &[(x - s * 0.5, fy - s * 0.18), (x + s * 0.55, fy - s * 0.3), (x + s * 0.55, fy - s * 0.42), (x - s * 0.42, fy - s * 0.48)], c, o);
+            rect(img, (x - s * 0.4) as i32, (fy - s * 0.34) as i32, (s * 0.8) as i32, (s * 0.04).max(1.0) as i32, trim([0x8A, 0x3A, 0x30]), 1.0);
+            oell(img, x - s * 0.05, fy - s * 0.54, s * 0.2, s * 0.1, c, o);
+            oline(img, (x + s * 0.1, fy - s * 0.55), (x + s * 0.7, fy - s * 0.62), s * 0.05, shade(c, 0.75), o);
+        }
+        // Hex-wing fighter: ball cockpit between two tall hexagonal wings.
+        "fighter_hex" => {
+            let c = main([0xA8, 0xAE, 0xB8]);
+            let cy = fy - s * 0.45;
+            for k in [-1.0f32, 1.0] {
+                let wx = x + k * s * 0.42;
+                let hexw: Vec<(f32, f32)> = (0..6)
+                    .map(|i| {
+                        let a = i as f32 * std::f32::consts::FRAC_PI_3 + std::f32::consts::FRAC_PI_6;
+                        (wx + a.cos() * s * 0.14, cy + a.sin() * s * 0.4)
+                    })
+                    .collect();
+                opoly(img, &hexw, [0x3A, 0x3E, 0x48], o);
+                stroke(img, (wx, cy - s * 0.32), (wx, cy + s * 0.32), 1.0, c, 0.8);
+                oline(img, (x + k * s * 0.12, cy), (wx, cy), s * 0.06, c, o);
+            }
+            odisc(img, x, cy, s * 0.15, c, o);
+            odisc(img, x, cy, s * 0.07, [0x3A, 0x3E, 0x48], o * 0.4);
+        }
+        // X-wing fighter: long nose and four wings with cannons and coloured stripes.
+        "fighter_x" => {
+            let c = main([0xE8, 0xE6, 0xE0]);
+            let stripe = trim([0xD9, 0x53, 0x4A]);
+            let cy = fy - s * 0.45;
+            for k in [-1.0f32, 1.0] {
+                opoly(img, &[(x - s * 0.15, cy), (x - s * 0.05, cy), (x - s * 0.3, cy + k * s * 0.38), (x - s * 0.42, cy + k * s * 0.38)], c, o);
+                rect(img, (x - s * 0.36) as i32, (cy + k * s * 0.28) as i32, (s * 0.06) as i32, (s * 0.04).max(1.0) as i32, stripe, 1.0);
+                oline(img, (x - s * 0.42, cy + k * s * 0.4), (x + s * 0.12, cy + k * s * 0.4), s * 0.03, STEEL_D, o * 0.5);
+            }
+            opoly(img, &[(x - s * 0.4, cy - s * 0.07), (x + s * 0.55, cy - s * 0.02), (x + s * 0.55, cy + s * 0.02), (x - s * 0.4, cy + s * 0.07)], c, o);
+            rect(img, (x + s * 0.1) as i32, (cy - s * 0.02) as i32, (s * 0.2) as i32, (s * 0.04).max(1.0) as i32, stripe, 1.0);
+            odisc(img, x - s * 0.12, cy - s * 0.06, s * 0.05, [0x3A, 0x4E, 0x70], o * 0.4);
+        }
+        // Wedge capital ship with a bridge tower (stripes optional).
+        "wedge_ship" => {
+            let c = main([0xC8, 0xCC, 0xD2]);
+            let cy = fy - s * 0.38;
+            opoly(img, &[(x + s * 0.65, cy), (x - s * 0.5, cy - s * 0.28), (x - s * 0.5, cy + s * 0.22)], c, o);
+            stroke(img, (x + s * 0.6, cy), (x - s * 0.45, cy), 1.0, shade(c, 0.75), 1.0);
+            if let Some(t) = &fig.trim {
+                let st = hex_col(&Some(t.clone()), [0xD9, 0x53, 0x4A]);
+                stroke(img, (x + s * 0.4, cy - s * 0.05), (x - s * 0.3, cy - s * 0.2), (s * 0.05).max(1.0), st, 1.0);
+            }
+            orect(img, x - s * 0.42, cy - s * 0.46, s * 0.16, s * 0.2, c, o);
+            orect(img, x - s * 0.5, cy - s * 0.5, s * 0.32, s * 0.06, c, o * 0.7);
+            for k in 0..3 {
+                disc(img, x - s * 0.5, cy + s * (-0.12 + k as f32 * 0.12), s * 0.04, [0x8F, 0xD3, 0xFF], 1.0);
+            }
+        }
+        // Spherical battle station with a trench and a dish.
+        "sphere_station" => {
+            let c = main([0x9A, 0x9E, 0xA6]);
+            let (cx, cy) = (x, fy - s * 0.45);
+            odisc(img, cx, cy, s * 0.42, c, o);
+            disc(img, cx - s * 0.08, cy - s * 0.1, s * 0.3, shade(c, 1.1), 0.5);
+            stroke(img, (cx - s * 0.42, cy + s * 0.02), (cx + s * 0.42, cy + s * 0.02), (s * 0.03).max(1.0), shade(c, 0.6), 1.0);
+            odisc(img, cx + s * 0.15, cy - s * 0.18, s * 0.11, shade(c, 0.8), o * 0.5);
+            disc(img, cx + s * 0.15, cy - s * 0.18, s * 0.03, accent([0x6F, 0xE0, 0x6A]), 1.0);
+        }
+        // Ring ship: a broad ring around a central sphere.
+        "ring_ship" => {
+            let c = main([0xC9, 0xB8, 0x8E]);
+            let (cx, cy) = (x, fy - s * 0.4);
+            oell(img, cx, cy, s * 0.6, s * 0.24, c, o);
+            ellipse(img, cx, cy, s * 0.36, s * 0.12, [0x1E, 0x2A, 0x4A], 1.0);
+            opoly(img, &[(cx + s * 0.3, cy - s * 0.04), (cx + s * 0.36, cy - s * 0.12), (cx + s * 0.36, cy + s * 0.12), (cx + s * 0.3, cy + s * 0.04)], c, 0.0);
+            odisc(img, cx, cy, s * 0.17, shade(c, 0.9), o);
+        }
+        // Droid fighter: a narrow head between two bat-like wings.
+        "droid_fighter" => {
+            let c = main([0x9A, 0x6A, 0x52]);
+            let cy = fy - s * 0.45;
+            for k in [-1.0f32, 1.0] {
+                opoly(img, &[(x + k * s * 0.08, cy - s * 0.05), (x + k * s * 0.6, cy - s * 0.25), (x + k * s * 0.5, cy + s * 0.05), (x + k * s * 0.3, cy + s * 0.15)], c, o);
+            }
+            oell(img, x, cy, s * 0.1, s * 0.2, shade(c, 1.2), o);
+            disc(img, x - s * 0.03, cy - s * 0.08, (s * 0.03).max(1.0), [0xF2, 0x8A, 0x2A], 1.0);
+            disc(img, x + s * 0.03, cy - s * 0.08, (s * 0.03).max(1.0), [0xF2, 0x8A, 0x2A], 1.0);
+        }
+        _ => return false,
+    }
+    true
 }

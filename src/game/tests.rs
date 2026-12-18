@@ -851,6 +851,7 @@
             is_engineer: false,
             available_from_year: None,
             sprite: Some(sprite),
+            figure: None,
             upgrades_to: Vec::new(),
             description: String::new(),
         };
@@ -1077,6 +1078,7 @@
             is_engineer: false,
             available_from_year: None,
             sprite: Some(sprite),
+            figure: None,
             upgrades_to: Vec::new(),
             description: String::new(),
         };
@@ -1314,6 +1316,7 @@
             is_engineer: false,
             available_from_year: None,
             sprite: Some(sprite),
+            figure: None,
             upgrades_to: Vec::new(),
             description: String::new(),
         };
@@ -1524,6 +1527,7 @@
             is_engineer: false,
             available_from_year: None,
             sprite: Some(SpriteKind::LineInfantry),
+            figure: None,
             upgrades_to: Vec::new(),
             description: String::new(),
         };
@@ -1703,6 +1707,7 @@
             is_engineer: false,
             available_from_year: None,
             sprite: Some(SpriteKind::LineInfantry),
+            figure: None,
             upgrades_to: Vec::new(),
             description: String::new(),
         };
@@ -1877,6 +1882,7 @@
             faction: faction.to_string(),
             class,
             sprite: None,
+            figure: None,
             cost: 150,
             movement: mov,
             spotting: 2,
@@ -2116,6 +2122,7 @@
             is_engineer: false,
             available_from_year: None,
             sprite: Some(sprite),
+            figure: None,
             upgrades_to: if id == "p_inf" { vec!["p_tank".to_string()] } else { Vec::new() },
             description: String::new(),
         };

@@ -222,6 +222,7 @@ pub(super) fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("  Zestaw Bajkowy: okrągły żeton z postacią (obręcz niebieska = Ty, czerwona = wróg), siła w białym"),
                 Line::from("    dymku, gwiazdki na obręczy, kropki po prawej: zielona = może iść, czerwona = może atakować."),
                 Line::from("    Oddział, który już działał, jest szary z „Z”. Nieodkryty teren skrywają chmurki."),
+                Line::from("    Kampanie mogą nadać oddziałom wygląd postaci i maszyn znanych ze swojego świata."),
                 Line::from("  Statystyki: 🧱 Okopanie  🥾 Ruch  🎯 Zasięg  👀 Wzrok  ⛽ Paliwo  📦 Zaopatrz."),
                 Line::from("              ⚔  Atak (M/T/L)  🛡  Obrona (O/B/L)  ⚡ Inicjatywa"),
                 Line::from("  Nagłówek bitwy: tura, cele, gotowe oddziały, rdzeń, prestiż, pogoda (i warstwa przy lotnictwie)"),

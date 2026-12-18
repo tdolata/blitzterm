@@ -7,6 +7,7 @@
 
 [[units]]
 id = "rep_clone"
+figure = { kind = "trooper_t", main = "#f2f2ee", trim = "#3f7fd6" }
 name = "Żołnierze-Klony"
 short = "KLN"
 faction = "republic"
@@ -31,6 +32,7 @@ description = "Zdyscyplinowana piechota Wielkiej Armii Republiki z karabinami DC
 
 [[units]]
 id = "rep_clone_heavy"
+figure = { kind = "trooper_t", main = "#f2f2ee", trim = "#3f7fd6" }
 name = "Klony Przeciwpancerne"
 short = "KPP"
 faction = "republic"
@@ -55,6 +57,7 @@ description = "Ciężkie drużyny klonów z wyrzutniami RPS-6 przeciw czołgom A
 
 [[units]]
 id = "rep_arc_trooper"
+figure = { kind = "trooper_t", main = "#f2f2ee", trim = "#e8862a" }
 name = "Komandosi ARC (501. / 212.)"
 short = "ARC"
 faction = "republic"
@@ -78,6 +81,7 @@ description = "Elitarne oddziały szturmowe i zwiadowcze Republiki."
 
 [[units]]
 id = "rep_jedi_general"
+figure = { kind = "robed_knight", main = "#7a5236", trim = "#e2d2b0", accent = "#6fc8ff", hair = "#c8743a" }
 name = "Generał Jedi"
 short = "JED"
 faction = "republic"
@@ -175,6 +179,7 @@ description = "Szybki czołg klasy Saber-class z działami laserowymi i tarczami
 
 [[units]]
 id = "rep_atte"
+figure = { kind = "walker_six", main = "#d8d4c8", trim = "#3f7fd6" }
 name = "Ciężki Kroczący AT-TE"
 short = "ATE"
 faction = "republic"
@@ -397,6 +402,7 @@ description = "Szybka fregata eskortowa Republiki zwalczająca roje droidów."
 
 [[units]]
 id = "rep_acclamator"
+figure = { kind = "wedge_ship", main = "#d0d0ca", trim = "#c93a32" }
 name = "Okręt Desantowy Acclamator"
 short = "ACC"
 faction = "republic"
@@ -421,6 +427,7 @@ description = "Okręt uderzeniowy i lotniskowiec wsparcia dla kanonierek i myśl
 
 [[units]]
 id = "rep_venator"
+figure = { kind = "wedge_ship", main = "#e2e2dc", trim = "#c93a32" }
 name = "Niszczyciel Klasy Venator"
 short = "VEN"
 faction = "republic"
@@ -446,6 +453,7 @@ description = "Flagowy krążownik-lotniskowiec Republiki z dwoma mostkami i pot
 
 [[units]]
 id = "rep_venator_flag"
+figure = { kind = "wedge_ship", main = "#e2e2dc", trim = "#c93a32" }
 name = "Okręt Flagowy Resolute"
 short = "RES"
 faction = "republic"
@@ -475,6 +483,7 @@ description = "Okręt flagowy admirała Yularena z Aurą Dowodzenia +2 i dalekos
 
 [[units]]
 id = "cis_b1_droid"
+figure = { kind = "droid_thin", main = "#d6c49a" }
 name = "Droidy Bojowe B1"
 short = "B1D"
 faction = "cis"
@@ -498,6 +507,7 @@ description = "Masowe legiony smukłych droidów B1 zalewające pole bitwy."
 
 [[units]]
 id = "cis_b2_droid"
+figure = { kind = "droid_heavy", main = "#7e8fa6" }
 name = "Super Droidy Bojowe B2"
 short = "B2D"
 faction = "cis"
@@ -521,6 +531,7 @@ description = "Ciężko opancerzone droidy szturmowe z podwójnymi działkami na
 
 [[units]]
 id = "cis_commando_droid"
+figure = { kind = "droid_thin", main = "#5a5a60" }
 name = "Droidy-Komandosi BX"
 short = "BXC"
 faction = "cis"
@@ -544,6 +555,7 @@ description = "Zwinne, elitarne droidy do zasadzek i dywersji."
 
 [[units]]
 id = "cis_sith_commander"
+figure = { kind = "cyborg", main = "#eee8da", trim = "#4a5566", accent = "#4cc05a" }
 name = "Dowódca Sithów / Grievous"
 short = "GRV"
 faction = "cis"
@@ -591,6 +603,7 @@ description = "Lekkie platformy zwiadowcze STAP."
 
 [[units]]
 id = "cis_aat"
+figure = { kind = "hover_wedge", main = "#c9b88e", trim = "#8a3a30" }
 name = "Czołg Repulsorowy AAT"
 short = "AAT"
 faction = "cis"
@@ -615,6 +628,7 @@ description = "Ikoniczny czołg Federacji Handlowej z ciężkim działem laserow
 
 [[units]]
 id = "cis_mtt_heavy"
+figure = { kind = "walker_quad", main = "#c9b88e" }
 name = "Ciężki Kroczący Pająk / MTT"
 short = "MTT"
 faction = "cis"
@@ -710,6 +724,7 @@ description = "Działo przeciwlotnicze zwalczające kanonierki LAAT i myśliwce 
 
 [[units]]
 id = "cis_vulture"
+figure = { kind = "droid_fighter", main = "#9a6a52" }
 name = "Myśliwiec Vulture Droid"
 short = "VLT"
 faction = "cis"
@@ -760,6 +775,7 @@ description = "Elitarny myśliwiec przechwytujący CIS z trzema skrzydłami i ci
 
 [[units]]
 id = "cis_hyena"
+figure = { kind = "droid_fighter", main = "#7a5a4a" }
 name = "Bombowiec Hyena Droid"
 short = "HYN"
 faction = "cis"
@@ -834,6 +850,7 @@ description = "Potężny niszczyciel-lotniskowiec Separatystów (klasa Invisible
 
 [[units]]
 id = "cis_lucrehulk"
+figure = { kind = "ring_ship", main = "#c9b88e" }
 name = "Pancernik Pierścieniowy Lucrehulk"
 short = "LCR"
 faction = "cis"
@@ -858,6 +875,7 @@ description = "Gigantyczny pierścieniowy pancernik Federacji Handlowej przenosz
 
 [[units]]
 id = "cis_malevolence"
+figure = { kind = "ring_ship", main = "#9a9ea6" }
 name = "Superpancernik Malevolence"
 short = "MLV"
 faction = "cis"
@@ -883,6 +901,7 @@ description = "Okręt flagowy gen. Grievousa z potężnym działem jonowym (zasi
 
 [[units]]
 id = "rep_combat_engineers"
+figure = { kind = "trooper_t", main = "#f2f2ee", trim = "#e8c42a" }
 name = "Inżynierowie Bojowi Klonów"
 short = "SAP"
 faction = "republic"

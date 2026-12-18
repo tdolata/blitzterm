@@ -276,6 +276,11 @@ pub struct UnitType {
     pub available_from_year: Option<i32>,
     #[serde(default)]
     pub upgrades_to: Vec<String>,
+    /// Optional iconic look for illustrated board sets (e.g. the storybook set): a figure kind
+    /// from the set's catalogue plus colours. Lets a campaign dress a unit as a recognisable
+    /// character or machine without the engine knowing anything about the setting.
+    #[serde(default)]
+    pub figure: Option<FigureDef>,
     #[serde(default)]
     pub description: String,
 }
@@ -334,6 +339,24 @@ impl UnitType {
                 UnitClass::AirFighter | UnitClass::AirBomber | UnitClass::AntiAir | UnitClass::Naval
             )
     }
+}
+
+/// Iconic look of a unit for illustrated sets. Colours are `#rrggbb`; unused ones may be omitted.
+#[derive(Debug, Clone, Deserialize)]
+pub struct FigureDef {
+    pub kind: String,
+    /// Main colour (robe, armour, hull, skin…).
+    #[serde(default)]
+    pub main: Option<String>,
+    /// Secondary colour (tunic, markings, trim…).
+    #[serde(default)]
+    pub trim: Option<String>,
+    /// Accent colour (blade, glow, eyes, stripes…).
+    #[serde(default)]
+    pub accent: Option<String>,
+    /// Hair or beard colour, when the figure has any.
+    #[serde(default)]
+    pub hair: Option<String>,
 }
 
 fn default_true() -> bool {

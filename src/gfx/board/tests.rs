@@ -64,7 +64,7 @@ fn board_renders_every_campaign() {
 #[ignore]
 fn counter_gallery() {
     let dir = std::env::var("BLITZ_PREVIEW_DIR").unwrap_or_else(|_| ".".to_string());
-    for (set, id) in TileSet::ALL.iter().flat_map(|&t| ["ww1_west", "solar_expanse", "middle_earth"].map(|i| (t, i))) {
+    for (set, id) in TileSet::ALL.iter().flat_map(|&t| ["middle_earth", "clone_wars", "galactic_civil_war"].map(|i| (t, i))) {
         let mut app = battle_app(id);
         app.tileset = set;
         let g = app.game.as_ref().unwrap();
@@ -124,3 +124,32 @@ fn board_preview() {
     }
 }
 
+
+/// Close-ups of iconic storybook figures: `BLITZ_PREVIEW_DIR=/tmp/x cargo test icon_closeups -- --ignored`
+#[test]
+#[ignore]
+fn icon_closeups() {
+    let dir = std::env::var("BLITZ_PREVIEW_DIR").unwrap_or_else(|_| ".".to_string());
+    let picks = [
+        ("middle_earth", vec!["fp_istari", "sh_nazgul", "fp_elven_archers", "sh_uruk_hai", "fp_citadel_guard", "sh_dark_tower"]),
+        ("clone_wars", vec!["rep_clone", "rep_arc_trooper", "rep_jedi_general", "cis_b1_droid", "cis_b2_droid", "cis_sith_commander"]),
+        ("galactic_civil_war", vec!["imp_stormtrooper", "imp_death_trooper", "imp_sith", "reb_jedi", "imp_atat", "imp_tie_fighter"]),
+    ];
+    for (camp, ids) in picks {
+        let mut app = battle_app(camp);
+        app.tileset = TileSet::Storybook;
+        let g = app.game.as_ref().unwrap();
+        let mut img = RgbaImage::from_pixel(ids.len() as u32 * 190 + 20, 210, Rgba([0x8D, 0xC2, 0x6F, 255]));
+        for (i, id) in ids.iter().enumerate() {
+            let ut = g.campaign.unit_types.get(*id).unwrap();
+            let mut u = g.units[0].clone();
+            u.type_id = id.to_string();
+            u.side = if ut.faction == g.campaign.meta.player_faction.id { Side::Player } else { Side::Enemy };
+            u.experience = 200;
+            u.embarked = false;
+            u.transport_id = None;
+            app.tileset.style().draw_counter(&mut img, 105 + i as i32 * 190, 95, 110.0, &u, g, false);
+        }
+        img.save(format!("{}/closeup_{}.png", dir, camp)).unwrap();
+    }
+}

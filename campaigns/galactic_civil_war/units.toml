@@ -7,6 +7,7 @@
 
 [[units]]
 id = "reb_trooper"
+figure = { kind = "rebel", main = "#6e5e46", trim = "#d8c8a0" }
 name = "Piechota Rebelii"
 short = "REB"
 faction = "rebel"
@@ -31,6 +32,7 @@ description = "Wszechstronna piechota Sojuszu uzbrojona w karabiny blasterowe A2
 
 [[units]]
 id = "reb_vanguard"
+figure = { kind = "rebel", main = "#5e6e46", trim = "#c8c8a0" }
 name = "Piechota Przeciwpancerna"
 short = "PPN"
 faction = "rebel"
@@ -55,6 +57,7 @@ description = "Oddziały szturmowe z wyrzutniami rakiet PLX-2M przeciw machinom 
 
 [[units]]
 id = "reb_commandos"
+figure = { kind = "rebel", main = "#4e5e3a", trim = "#8a8a6a" }
 name = "Komandosi Rebelii"
 short = "KOM"
 faction = "rebel"
@@ -78,6 +81,7 @@ description = "Elitarne oddziały specjalne (Pathfinders / Łotr 1) — zabójcz
 
 [[units]]
 id = "reb_jedi"
+figure = { kind = "robed_knight", main = "#26262c", trim = "#3a3a44", accent = "#5ee05a", hair = "#e2c27a" }
 name = "Rycerz Jedi"
 short = "JED"
 faction = "rebel"
@@ -246,6 +250,7 @@ description = "Opancerzony transporter repulsorowy (doczepka dla piechoty i dzia
 
 [[units]]
 id = "reb_snowspeeder"
+figure = { kind = "fighter_x", main = "#e8e6e0", trim = "#e8862a" }
 name = "Śmigacz T-47 (Snowspeeder)"
 short = "T47"
 faction = "rebel"
@@ -272,6 +277,7 @@ description = "Zwrotny śmigacz atmosferyczny z linką harpunową przeciw AT-AT.
 
 [[units]]
 id = "reb_xwing"
+figure = { kind = "fighter_x", main = "#e8e6e0", trim = "#d9534a" }
 name = "Myśliwiec T-65 X-Wing"
 short = "XWG"
 faction = "rebel"
@@ -451,6 +457,7 @@ description = "Okręt dowodzenia admirała Ackbara — potężny lotniskowiec z 
 
 [[units]]
 id = "imp_stormtrooper"
+figure = { kind = "trooper_lens", main = "#f4f4f2", trim = "#222228" }
 name = "Szturmowcy Imperium"
 short = "SZT"
 faction = "empire"
@@ -474,6 +481,7 @@ description = "Elitarny korpus szturmowy Imperium w białych pancerzach z plasto
 
 [[units]]
 id = "imp_death_trooper"
+figure = { kind = "trooper_lens", main = "#26262c", trim = "#0e0e12", accent = "#4a6a5a" }
 name = "Szturmowcy Śmierci"
 short = "SMR"
 faction = "empire"
@@ -497,6 +505,7 @@ description = "Gwardia specjalna Wywiadu Imperialnego o zabójczej sile ognia."
 
 [[units]]
 id = "imp_sith"
+figure = { kind = "dark_knight", main = "#18181e", accent = "#ff3a30" }
 name = "Mroczny Lord Sithów"
 short = "STH"
 faction = "empire"
@@ -544,6 +553,7 @@ description = "Szybkie patrole na śmigaczach 74-Z."
 
 [[units]]
 id = "imp_atst"
+figure = { kind = "walker_biped", main = "#b8bcc4" }
 name = "Kroczący AT-ST"
 short = "AST"
 faction = "empire"
@@ -568,6 +578,7 @@ description = "Dwunożny transport zwiadowczy AT-ST — zabójczy przeciw piecho
 
 [[units]]
 id = "imp_atat"
+figure = { kind = "walker_quad", main = "#b8bcc4" }
 name = "Ciężki Kroczący AT-AT"
 short = "AAT"
 faction = "empire"
@@ -687,6 +698,7 @@ description = "Opancerzony transporter repulsorowy Imperium."
 
 [[units]]
 id = "imp_tie_fighter"
+figure = { kind = "fighter_hex", main = "#a8aeb8" }
 name = "Myśliwiec TIE/ln"
 short = "TIE"
 faction = "empire"
@@ -712,6 +724,7 @@ description = "Szybki, masowy myśliwiec Imperium bez tarcz, ale o wysokiej zwro
 
 [[units]]
 id = "imp_tie_interceptor"
+figure = { kind = "fighter_hex", main = "#a8aeb8" }
 name = "TIE Interceptor"
 short = "TIN"
 faction = "empire"
@@ -737,6 +750,7 @@ description = "Elitarny myśliwiec przechwytujący z czterema działkami laserow
 
 [[units]]
 id = "imp_tie_bomber"
+figure = { kind = "fighter_hex", main = "#8e949e" }
 name = "Bombowiec TIE/sa"
 short = "TBM"
 faction = "empire"
@@ -812,6 +826,7 @@ description = "Imperialna korweta przeciwlotnicza polująca na eskadry myśliwc�
 
 [[units]]
 id = "imp_isd"
+figure = { kind = "wedge_ship", main = "#c8ccd2" }
 name = "Gwiezdny Niszczyciel (ISD)"
 short = "ISD"
 faction = "empire"
@@ -836,6 +851,7 @@ description = "Potężny okręt liniowy klasy Imperial — symbol militarnej dom
 
 [[units]]
 id = "imp_executor"
+figure = { kind = "wedge_ship", main = "#8e949e" }
 name = "Superniszczyciel Executor"
 short = "EXC"
 faction = "empire"
@@ -861,6 +877,7 @@ description = "Okręt flagowy Dartha Vadera o długości 19 km — gigantyczna s
 
 [[units]]
 id = "imp_death_star"
+figure = { kind = "sphere_station", main = "#9a9ea6", accent = "#6fe06a" }
 name = "Stacja Bojowa Gwiazda Śmierci"
 short = "GWS"
 faction = "empire"
@@ -885,6 +902,7 @@ description = "Kulista stacja bojowa wielkości księżyca z superlaserem — gr
 
 [[units]]
 id = "reb_sappers"
+figure = { kind = "rebel", main = "#7e6a46", trim = "#d8c8a0" }
 name = "Saperzy Sojuszu"
 short = "SAP"
 faction = "rebel"
