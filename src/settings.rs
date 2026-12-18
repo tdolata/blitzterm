@@ -12,7 +12,7 @@ pub struct Settings {
 }
 
 fn path() -> PathBuf {
-    PathBuf::from("saves").join("settings.toml")
+    crate::save::saves_dir().join("settings.toml")
 }
 
 impl Settings {

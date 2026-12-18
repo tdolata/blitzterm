@@ -187,14 +187,18 @@ impl GameState {
         Ok(())
     }
 
-    /// Returns empty friendly deployment hexes for `side`.
+    /// Returns empty friendly deployment hexes for `side`, in map order (top row first), so the
+    /// choice of a mobilisation point never depends on hash-map iteration order.
     pub fn available_deploy_hexes(&self, side: Side) -> Vec<Hex> {
-        self.objectives
+        let mut hexes: Vec<Hex> = self
+            .objectives
             .values()
             .filter(|o| o.owner == Some(side) && o.is_deploy_hex)
             .map(|o| o.pos)
             .filter(|&pos| self.unit_at(pos).is_none())
-            .collect()
+            .collect();
+        hexes.sort_by_key(|h| (h.row, h.col));
+        hexes
     }
 
     /// Returns purchasable unit types for `side` (filtered by scenario year).

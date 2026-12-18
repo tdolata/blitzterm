@@ -24,6 +24,10 @@ impl App {
                             self.go_to_main_menu();
                         }
                         ConfirmAction::DisbandUnit => self.hq_disband(),
+                        ConfirmAction::LoadGame => {
+                            self.clear_ai_animation();
+                            self.load_saved_game();
+                        }
                     }
                 }
                 KeyCode::Char('n') | KeyCode::Char('N') | KeyCode::Esc => {
@@ -528,7 +532,8 @@ impl App {
             }
             KeyCode::Char('?') => self.open_help(),
             KeyCode::Char('w') | KeyCode::Char('L') | KeyCode::F(9) => {
-                if self.save_summary.is_some() {
+                // A damaged file has no summary but still exists: loading it reports why it fails.
+                if self.save_summary.is_some() || self.save_path.exists() {
                     self.load_saved_game();
                 } else {
                     self.status_message = Some("Brak zapisanej gry do wczytania.".to_string());
@@ -589,7 +594,7 @@ impl App {
             KeyCode::Char('p') => self.open_purchase_modal(),
             KeyCode::Char('z') | KeyCode::Backspace => self.try_undo_move(),
             KeyCode::F(5) | KeyCode::Char('S') => self.save_current_game(),
-            KeyCode::F(9) | KeyCode::Char('L') => self.load_saved_game(),
+            KeyCode::F(9) | KeyCode::Char('L') => self.request_load(),
             KeyCode::Char('a') => {
                 self.air_layer = !self.air_layer;
                 self.status_message = Some(if self.air_layer {

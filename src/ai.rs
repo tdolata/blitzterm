@@ -173,7 +173,7 @@ impl AiTurnRunner {
                 && unit.fuel <= ut_info.movement + 3
                 && !game.can_air_resupply(&unit)
             {
-                let refuel_hex = reachable.keys().copied().find(|&h| {
+                let refuel_hex = sorted_hexes(&reachable).into_iter().find(|&h| {
                     game.is_friendly_airfield(h, Side::Enemy)
                         || (ut_info.carrier_capable
                             && game.is_friendly_carrier_nearby(h, Side::Enemy))
@@ -200,7 +200,7 @@ impl AiTurnRunner {
 
             // Capture a player objective directly if reachable
             if can_capture {
-                if let Some(&cap_hex) = reachable.keys().find(|&&h| {
+                if let Some(cap_hex) = sorted_hexes(&reachable).into_iter().find(|&h| {
                     game.objectives
                         .get(&h)
                         .map(|o| o.owner != Some(Side::Enemy))
@@ -239,7 +239,7 @@ impl AiTurnRunner {
                 .collect();
 
             let mut best_move_attack: Option<(Hex, u32, i32)> = None;
-            for &hex in reachable.keys() {
+            for hex in sorted_hexes(&reachable) {
                 for &(pid, ppos) in &player_units {
                     let d = hex.distance(ppos);
                     if d >= 1 && d <= unit_range {
@@ -281,9 +281,8 @@ impl AiTurnRunner {
             // Advance toward nearest objective or threat
             if let Some(goal_hex) = find_ai_goal(game, unit.pos) {
                 let cur_dist = unit.pos.distance(goal_hex);
-                let best_hex = reachable
-                    .keys()
-                    .copied()
+                let best_hex = sorted_hexes(&reachable)
+                    .into_iter()
                     .min_by_key(|&h| (h.distance(goal_hex), -game.terrain_at(h).defense_bonus()));
                 if let Some(dest) = best_hex {
                     if dest.distance(goal_hex) < cur_dist {
@@ -362,7 +361,16 @@ fn find_ai_goal(game: &GameState, from: Hex) -> Option<Hex> {
             .collect();
     }
 
-    targets.into_iter().min_by_key(|&h| from.distance(h))
+    // Ties broken by map position, never by hash-map order.
+    targets.into_iter().min_by_key(|&h| (from.distance(h), h.row, h.col))
+}
+
+/// Reachable hexes in map order: the AI's choices must not depend on hash-map iteration order,
+/// otherwise a loaded game (or the same game replayed) would go differently.
+fn sorted_hexes<V>(reachable: &std::collections::HashMap<Hex, V>) -> Vec<Hex> {
+    let mut hexes: Vec<Hex> = reachable.keys().copied().collect();
+    hexes.sort_by_key(|h| (h.row, h.col));
+    hexes
 }
 
 fn ai_recruit(game: &mut GameState) -> Option<(Hex, String)> {

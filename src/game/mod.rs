@@ -198,6 +198,20 @@ pub struct UndoMove {
     pub prev_has_attacked: bool,
 }
 
+/// Serde adapter writing a `u64` as the `i64` with the same bits (and reading it back).
+/// Old saves only ever held values up to `i64::MAX`, which read back unchanged.
+mod u64_as_i64 {
+    use serde::{Deserialize, Deserializer, Serializer};
+
+    pub fn serialize<S: Serializer>(v: &u64, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_i64(*v as i64)
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<u64, D::Error> {
+        i64::deserialize(d).map(|v| v as u64)
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SavedBattleState {
     pub scenario_index: usize,
@@ -207,6 +221,9 @@ pub struct SavedBattleState {
     pub enemy_prestige: i32,
     pub fow_enabled: bool,
     pub outcome: ScenarioOutcome,
+    /// Stored as a signed 64-bit integer with the same bits: TOML integers are signed, so a state
+    /// above `i64::MAX` could not be written at all (saves failed about half of the time).
+    #[serde(with = "u64_as_i64")]
     pub rng_state: u64,
     pub next_unit_id: u32,
     pub units: Vec<Unit>,
@@ -388,8 +405,9 @@ impl GameState {
                     .or_else(|| {
                         objectives
                             .values()
-                            .find(|o| o.owner == Some(Side::Player) && o.is_deploy_hex)
+                            .filter(|o| o.owner == Some(Side::Player) && o.is_deploy_hex)
                             .map(|o| o.pos)
+                            .min_by_key(|h| (h.row, h.col))
                     })
                     .unwrap_or(Hex::new(1, 1));
 

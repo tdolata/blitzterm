@@ -26,18 +26,36 @@ pub struct SaveGame {
     pub camera_row: i32,
 }
 
-pub fn default_save_path() -> PathBuf {
-    PathBuf::from("saves").join("blitzterm_save.toml")
+/// Directory for saves and settings, next to the campaigns the game plays: `./saves` when the
+/// game runs from its folder (where `./campaigns` is), otherwise `saves` beside the executable —
+/// so starting the game from another directory still finds the same save.
+pub fn saves_dir() -> PathBuf {
+    if Path::new("campaigns").exists() {
+        return PathBuf::from("saves");
+    }
+    if let Some(dir) = std::env::current_exe().ok().and_then(|e| e.parent().map(Path::to_path_buf)) {
+        if dir.join("campaigns").exists() {
+            return dir.join("saves");
+        }
+    }
+    PathBuf::from("saves")
 }
 
+pub fn default_save_path() -> PathBuf {
+    saves_dir().join("blitzterm_save.toml")
+}
+
+/// Writes the save atomically: to a temporary file first, then renamed over the old save, so an
+/// interrupted write never leaves a damaged save behind (the previous one stays intact).
 pub fn write_save(path: &Path, save: &SaveGame) -> Result<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)
             .with_context(|| format!("Nie można utworzyć katalogu zapisu: {}", parent.display()))?;
     }
     let text = toml::to_string_pretty(save).context("Błąd serializacji stanu gry")?;
-    fs::write(path, text)
-        .with_context(|| format!("Nie można zapisać pliku: {}", path.display()))?;
+    let tmp = path.with_extension("toml.tmp");
+    fs::write(&tmp, text).with_context(|| format!("Nie można zapisać pliku: {}", tmp.display()))?;
+    fs::rename(&tmp, path).with_context(|| format!("Nie można zastąpić pliku zapisu: {}", path.display()))?;
     Ok(())
 }
 

@@ -389,6 +389,14 @@ pub(super) fn draw_main_menu(frame: &mut Frame, app: &mut App, gfx: &mut GfxRend
         let what = format!("Wczytaj zapis: {}", summary);
         register_keycaps(app, chunks[2].x, chunks[2].y + 1, &[("w", what.as_str(), pal::BLUE)]);
         keycaps(&[("w", what.as_str(), pal::BLUE)])
+    } else if app.save_path.exists() {
+        vec![Line::from(Span::styled(
+            format!(
+                "  Plik zapisu {} jest uszkodzony i nie da się go wczytać. Nowy zapis (F5) go zastąpi.",
+                app.save_path.display()
+            ),
+            st(pal::RED),
+        ))]
     } else {
         vec![Line::from(Span::styled(
             "  Brak zapisu. Grę zapiszesz klawiszem F5 lub Shift+S w bitwie albo w Sztabie.",

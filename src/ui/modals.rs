@@ -231,8 +231,17 @@ pub(super) fn draw_confirm_modal(frame: &mut Frame, app: &App, action_kind: Conf
             "Wróć do menu",
         ),
         ConfirmAction::DisbandUnit => ("Rozwiązanie oddziału", disband.0, disband.1, "Rozwiąż oddział"),
+        ConfirmAction::LoadGame => (
+            "Wczytanie zapisu",
+            "Wczytać zapisaną grę?".into(),
+            format!(
+                "Bieżąca rozgrywka zostanie zastąpiona zapisem: {}. Niezapisane postępy przepadną.",
+                app.save_summary.as_deref().unwrap_or("ostatni zapis")
+            ),
+            "Wczytaj zapis",
+        ),
     };
-    let area = centered_fixed(64, 12, frame.area());
+    let area = centered_fixed(64, 13, frame.area());
     begin_sheet(app);
     frame.render_widget(Clear, area);
     let block = modal_block(title);

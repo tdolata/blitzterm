@@ -23,11 +23,12 @@ pub enum DebugWindow {
     ConfirmQuit,
     ConfirmLeave,
     ConfirmDisband,
+    ConfirmLoad,
 }
 
 impl DebugWindow {
     /// All windows in the order F12 walks through them.
-    pub const ALL: [DebugWindow; 17] = [
+    pub const ALL: [DebugWindow; 18] = [
         DebugWindow::Menu,
         DebugWindow::Briefing,
         DebugWindow::Hq,
@@ -45,6 +46,7 @@ impl DebugWindow {
         DebugWindow::ConfirmQuit,
         DebugWindow::ConfirmLeave,
         DebugWindow::ConfirmDisband,
+        DebugWindow::ConfirmLoad,
     ];
 
     pub fn id(self) -> String {
@@ -67,6 +69,7 @@ impl DebugWindow {
             DebugWindow::ConfirmQuit => "wyjscie".into(),
             DebugWindow::ConfirmLeave => "powrot".into(),
             DebugWindow::ConfirmDisband => "rozwiazanie".into(),
+            DebugWindow::ConfirmLoad => "wczytanie".into(),
         }
     }
 
@@ -89,6 +92,7 @@ impl DebugWindow {
             DebugWindow::ConfirmQuit => "pytanie o wyjście z gry (nad menu)",
             DebugWindow::ConfirmLeave => "pytanie o powrót do menu (nad bitwą)",
             DebugWindow::ConfirmDisband => "pytanie o rozwiązanie oddziału (nad Sztabem)",
+            DebugWindow::ConfirmLoad => "pytanie o wczytanie zapisu (nad bitwą)",
         }
     }
 
@@ -277,6 +281,10 @@ impl App {
                 battle(self, false);
                 self.confirm_dialog = Some(ConfirmAction::LeaveScenario);
             }
+            DebugWindow::ConfirmLoad => {
+                battle(self, false);
+                self.confirm_dialog = Some(ConfirmAction::LoadGame);
+            }
             DebugWindow::ConfirmDisband => {
                 self.screen = Screen::CampaignHQ;
                 self.confirm_dialog = Some(ConfirmAction::DisbandUnit);
@@ -345,7 +353,7 @@ mod tests {
                 DebugWindow::Menu | DebugWindow::ConfirmQuit => Screen::MainMenu,
                 DebugWindow::Briefing => Screen::Briefing,
                 DebugWindow::Hq | DebugWindow::HqUpgrade | DebugWindow::HqPurchase | DebugWindow::HqTransport | DebugWindow::ConfirmDisband => Screen::CampaignHQ,
-                DebugWindow::Deployment | DebugWindow::Battle | DebugWindow::ConfirmLeave => Screen::Playing,
+                DebugWindow::Deployment | DebugWindow::Battle | DebugWindow::ConfirmLeave | DebugWindow::ConfirmLoad => Screen::Playing,
                 DebugWindow::Purchase => Screen::PurchaseModal,
                 DebugWindow::Upgrade => Screen::UpgradeModal,
                 DebugWindow::Help(_) => Screen::HelpModal,

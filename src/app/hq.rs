@@ -65,7 +65,7 @@ impl App {
                 }
                 KeyCode::Char('?') => self.open_help(),
                 KeyCode::F(5) | KeyCode::Char('S') => self.save_current_game(),
-                KeyCode::F(9) | KeyCode::Char('L') => self.load_saved_game(),
+                KeyCode::F(9) | KeyCode::Char('L') => self.request_load(),
                 KeyCode::Enter | KeyCode::Char(' ') => {
                     self.screen = Screen::Briefing;
                 }

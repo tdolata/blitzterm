@@ -1,6 +1,8 @@
 mod debug;
 mod hq;
 mod input;
+#[cfg(test)]
+mod save_tests;
 
 pub use debug::DebugWindow;
 use debug::DebugPreview;
@@ -51,6 +53,8 @@ pub enum ConfirmAction {
     LeaveScenario,
     /// Disband the selected core unit in the HQ (permanent: its experience is lost).
     DisbandUnit,
+    /// Load the save over a battle or HQ in progress (its unsaved progress is lost).
+    LoadGame,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -132,6 +136,8 @@ pub struct App {
     pub confirm_dialog: Option<ConfirmAction>,
     pub status_message: Option<String>,
     pub save_summary: Option<String>,
+    /// Where F5 writes and F9 reads the save (tests point it at a temporary file).
+    pub save_path: std::path::PathBuf,
     pub should_quit: bool,
     /// Last rendered map inner rect for accurate mouse-to-hex picking.
     pub map_rect: Rect,
@@ -156,7 +162,8 @@ impl App {
         gfx_font_size: (u16, u16),
         gfx_protocol_label: &'static str,
     ) -> Self {
-        let save_summary = read_save_summary(&default_save_path());
+        let save_path = default_save_path();
+        let save_summary = read_save_summary(&save_path);
         Self {
             campaigns,
             dev_mode,
@@ -200,6 +207,7 @@ impl App {
             confirm_dialog: None,
             status_message: None,
             save_summary,
+            save_path,
             should_quit: false,
             map_rect: Rect::default(),
             minimap_rect: Rect::default(),
@@ -343,7 +351,7 @@ impl App {
     }
 
     pub fn refresh_save_summary(&mut self) {
-        self.save_summary = read_save_summary(&default_save_path());
+        self.save_summary = read_save_summary(&self.save_path);
     }
 
     pub fn go_to_main_menu(&mut self) {
@@ -388,24 +396,33 @@ impl App {
             camera_row: self.camera_row,
         };
 
-        let path = default_save_path();
+        let path = self.save_path.clone();
         match write_save(&path, &save) {
             Ok(()) => {
                 self.save_summary = read_save_summary(&path);
                 self.status_message = Some(format!("Zapisano grę ({}).", path.display()));
             }
             Err(e) => {
-                self.status_message = Some(format!("Błąd zapisu: {}", e));
+                self.status_message = Some(format!("Błąd zapisu: {:#}", e));
             }
         }
     }
 
+    /// F9 / Shift+L in a battle or the HQ: asks first, because the game in progress would be lost.
+    pub fn request_load(&mut self) {
+        if self.save_summary.is_none() && !self.save_path.exists() {
+            self.status_message = Some("Brak zapisanej gry do wczytania.".to_string());
+            return;
+        }
+        self.confirm_dialog = Some(ConfirmAction::LoadGame);
+    }
+
     pub fn load_saved_game(&mut self) {
-        let path = default_save_path();
+        let path = self.save_path.clone();
         let save = match read_save(&path) {
             Ok(s) => s,
             Err(e) => {
-                self.status_message = Some(format!("Nie można wczytać zapisu: {}", e));
+                self.status_message = Some(format!("Nie można wczytać zapisu: {:#}", e));
                 return;
             }
         };
