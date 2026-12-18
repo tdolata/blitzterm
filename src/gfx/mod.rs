@@ -1,17 +1,12 @@
 mod art;
+mod board;
 
 pub use art::render_emblem;
-mod sprites;
-mod terrain;
+mod paint;
 
-use sprites::draw_unit_counter;
-use terrain::{
-    draw_hex_outline, draw_objective_marker, draw_pixel_connections,
-    draw_terrain_art, fill_hex, fill_rect, pixel_terrain_rgb, tint_hex,
-};
+use paint::fill_rect;
 
 use crate::app::App;
-use crate::data::CampaignTheme;
 use crate::game::{GameState, Side};
 use crate::hex::Hex;
 use image::{DynamicImage, Rgba, RgbaImage};
@@ -325,212 +320,11 @@ fn compute_render_hash(area: Rect, app: &App, game: &GameState) -> u64 {
 }
 
 fn render_pixel_map(img_w: u32, img_h: u32, app: &App, game: &GameState) -> RgbaImage {
-    let mut img = RgbaImage::from_pixel(img_w, img_h, Rgba([14, 16, 20, 255]));
     let zoom = app.gfx_zoom();
     let hex_r = BASE_HEX_R * zoom;
     let dx = (BASE_HEX_DX * zoom).round() as i32;
     let dy = (BASE_HEX_DY * zoom).round() as i32;
-
-    let vis_cols = ((img_w as i32) / dx.max(1) + 3).min(game.width as i32);
-    let vis_rows = ((img_h as i32) / dy.max(1) + 3).min(game.height as i32);
-
-    let mut overlay_hexes: Vec<(Hex, [u8; 4], i32)> = Vec::new();
-
-    // Pass 1: Terrain fills + subtle pixel texture
-    for r_off in -1..vis_rows {
-        let row = app.camera_row + r_off;
-        if row < 0 || row >= game.height as i32 {
-            continue;
-        }
-        for c_off in -1..vis_cols {
-            let col = app.camera_col + c_off;
-            if col < 0 || col >= game.width as i32 {
-                continue;
-            }
-            let hex = Hex::new(col, row);
-            let (cx, cy) = hex_center_px(c_off, r_off, col, zoom);
-            let visible = game.is_visible_to_player(hex);
-            let explored = game.is_explored_by_player(hex);
-            let terrain = game.terrain_at(hex);
-
-            let theme = game.active_theme();
-            let base = if !explored {
-                if theme == CampaignTheme::Space {
-                    [8, 10, 18]
-                } else {
-                    [20, 22, 28]
-                }
-            } else {
-                let t = pixel_terrain_rgb(terrain, theme);
-                if visible {
-                    t
-                } else {
-                    [t[0] / 2, t[1] / 2, t[2] / 2]
-                }
-            };
-
-            fill_hex(&mut img, cx, cy, hex_r + 0.6, base, hex, !explored);
-
-            let grid_col = if theme == CampaignTheme::Space {
-                [
-                    base[0].saturating_add(16),
-                    base[1].saturating_add(20),
-                    base[2].saturating_add(30),
-                    135,
-                ]
-            } else {
-                [
-                    base[0].saturating_sub(18),
-                    base[1].saturating_sub(18),
-                    base[2].saturating_sub(18),
-                    135,
-                ]
-            };
-            draw_hex_outline(&mut img, cx, cy, hex_r, grid_col, 1);
-        }
-    }
-
-    // Pass 2: Auto-tiled continuous rivers & roads + terrain pixel-art details
-    for r_off in -1..vis_rows {
-        let row = app.camera_row + r_off;
-        if row < 0 || row >= game.height as i32 {
-            continue;
-        }
-        for c_off in -1..vis_cols {
-            let col = app.camera_col + c_off;
-            if col < 0 || col >= game.width as i32 {
-                continue;
-            }
-            let hex = Hex::new(col, row);
-            if !game.is_explored_by_player(hex) {
-                continue;
-            }
-            let visible = game.is_visible_to_player(hex);
-            let terrain = game.terrain_at(hex);
-            let (cx, cy) = hex_center_px(c_off, r_off, col, zoom);
-
-            draw_pixel_connections(&mut img, cx, cy, hex, app, game, terrain, visible, zoom);
-            draw_terrain_art(
-                &mut img,
-                cx,
-                cy,
-                terrain,
-                game.active_theme(),
-                visible,
-                hex,
-                zoom,
-            );
-        }
-    }
-
-    // Pass 3: Tactical tint overlays, objectives, and unit counters
-    for r_off in -1..vis_rows {
-        let row = app.camera_row + r_off;
-        if row < 0 || row >= game.height as i32 {
-            continue;
-        }
-        for c_off in -1..vis_cols {
-            let col = app.camera_col + c_off;
-            if col < 0 || col >= game.width as i32 {
-                continue;
-            }
-            let hex = Hex::new(col, row);
-            let (cx, cy) = hex_center_px(c_off, r_off, col, zoom);
-            let visible = game.is_visible_to_player(hex);
-            let explored = game.is_explored_by_player(hex);
-
-            let is_cursor = app.gfx_cursor == Some(hex) && !app.is_ai_animating();
-            let is_ai_actor = app.ai_highlight_actor == Some(hex);
-            let is_ai_target = app.ai_highlight_target == Some(hex);
-            let is_selected = app
-                .selected_unit_id
-                .and_then(|id| game.unit_by_id(id))
-                .map(|u| u.pos == hex)
-                .unwrap_or(false);
-            let is_attackable = app.attackable_hexes.contains(&hex);
-            let is_reachable = app.reachable.contains_key(&hex);
-            let is_transport_reachable = app.transport_reachable.contains_key(&hex);
-            let is_deploy_zone = game.deployment_phase && game.deployment_hexes.contains(&hex);
-
-            let b_thick = (2.0 * zoom).round().clamp(2.0, 4.0) as i32;
-            if is_deploy_zone {
-                tint_hex(&mut img, cx, cy, hex_r - 1.0, [175, 85, 225, 72]);
-                overlay_hexes.push((hex, [210, 130, 250, 215], b_thick));
-            }
-            if is_transport_reachable {
-                tint_hex(&mut img, cx, cy, hex_r - 1.0, [240, 180, 55, 66]);
-                overlay_hexes.push((hex, [255, 205, 85, 215], b_thick));
-            }
-            if is_reachable {
-                tint_hex(&mut img, cx, cy, hex_r - 1.0, [40, 195, 235, 78]);
-                overlay_hexes.push((hex, [80, 225, 250, 220], b_thick));
-            }
-            if is_attackable {
-                tint_hex(&mut img, cx, cy, hex_r - 1.0, [235, 45, 50, 105]);
-                overlay_hexes.push((hex, [255, 85, 85, 255], b_thick));
-            }
-            if is_selected {
-                tint_hex(&mut img, cx, cy, hex_r - 1.0, [45, 215, 105, 85]);
-                overlay_hexes.push((hex, [95, 250, 140, 255], b_thick));
-            }
-            if is_ai_target {
-                let c = if app.ai_highlight_is_attack {
-                    [245, 55, 55, 130]
-                } else {
-                    [210, 150, 50, 75]
-                };
-                tint_hex(&mut img, cx, cy, hex_r - 1.0, c);
-                overlay_hexes.push((hex, [c[0], c[1], c[2], 255], b_thick));
-            }
-            if is_ai_actor {
-                tint_hex(&mut img, cx, cy, hex_r - 1.0, [245, 135, 45, 110]);
-                overlay_hexes.push((hex, [255, 175, 65, 255], b_thick));
-            }
-            if is_cursor {
-                tint_hex(&mut img, cx, cy, hex_r - 1.0, [255, 235, 110, 48]);
-                overlay_hexes.push((hex, [255, 232, 95, 255], b_thick + 1));
-            }
-
-            if explored {
-                if let Some(obj) = game.objectives.get(&hex) {
-                    let oy = cy - (15.0 * zoom).round() as i32;
-                    draw_objective_marker(
-                        &mut img,
-                        cx,
-                        oy,
-                        obj.owner,
-                        obj.is_victory_hex,
-                        obj.is_deploy_hex,
-                        zoom,
-                    );
-                }
-            }
-
-            if let Some(unit) = game
-                .unit_at_layer(hex, app.air_layer)
-                .filter(|u| u.side == Side::Player || visible)
-            {
-                let has_other_layer = game
-                    .unit_at_exact_layer(hex, !game.unit_is_air(unit))
-                    .filter(|u| u.side == Side::Player || visible)
-                    .is_some();
-                draw_unit_counter(&mut img, cx, cy, unit, game, zoom, has_other_layer);
-            }
-        }
-    }
-
-    // Pass 4: Crisp highlight borders on top
-    for (hex, color, thickness) in overlay_hexes {
-        let (cx, cy) = hex_center_px(
-            hex.col - app.camera_col,
-            hex.row - app.camera_row,
-            hex.col,
-            zoom,
-        );
-        draw_hex_outline(&mut img, cx, cy, hex_r - 0.5, color, thickness);
-    }
-
-    img
+    board::render_board(img_w, img_h, app, game, hex_r, dx, dy)
 }
 
 const EMBEDDED_NAPOLEONIC_PREVIEW: &[u8] = include_bytes!("../../campaigns/napoleonic/preview.jpg");
@@ -655,8 +449,6 @@ fn render_campaign_card(w: u32, h: u32, campaign_id: &str, _era: &str) -> RgbaIm
 #[cfg(test)]
 mod tests {
     use super::*;
-    use super::sprites::draw_unit_sprite;
-    use crate::data::SpriteKind;
 
     /// Saves campaign cards at typical terminal sizes for visual review:
     /// `BLITZ_PREVIEW_DIR=/tmp/x cargo test menu_art_preview -- --ignored`
@@ -672,98 +464,12 @@ mod tests {
     }
 
     #[test]
-    fn test_menu_assets_and_unit_sprites_render() {
+    fn test_menu_assets_render() {
         let banner = render_title_banner(640, 160);
         assert_eq!(banner.dimensions(), (640, 160));
         let card = render_campaign_card(480, 220, "napoleonic", "Napoleonic");
         assert_eq!(card.dimensions(), (480, 220));
-
-        let kinds = [
-            SpriteKind::MilitiaInfantry,
-            SpriteKind::LineInfantry,
-            SpriteKind::EliteGuard,
-            SpriteKind::Skirmisher,
-            SpriteKind::LightCavalry,
-            SpriteKind::LancerCavalry,
-            SpriteKind::HeavyCavalry,
-            SpriteKind::FieldArtillery,
-            SpriteKind::HeavyRifledArtillery,
-            SpriteKind::HorseArtillery,
-            SpriteKind::Gunboat,
-            SpriteKind::RiverIronclad,
-            SpriteKind::Monitor,
-            SpriteKind::FortRedoubt,
-            SpriteKind::CoastalBattery,
-            SpriteKind::Tank,
-            SpriteKind::ShieldInfantry,
-            SpriteKind::ArcherSkirmisher,
-            SpriteKind::WarElephant,
-            SpriteKind::AncientGalley,
-            SpriteKind::Catapult,
-            SpriteKind::HeavyMonster,
-            SpriteKind::DwarfAxe,
-            SpriteKind::ArcaneStaff,
-            SpriteKind::DarkWraith,
-            SpriteKind::SpaceCorvette,
-            SpriteKind::SpaceFrigate,
-            SpriteKind::SpaceDestroyer,
-            SpriteKind::SpaceCruiser,
-            SpriteKind::SpaceDreadnought,
-            SpriteKind::SpaceStealth,
-            SpriteKind::SpaceStation,
-            SpriteKind::FighterPlane,
-            SpriteKind::BomberPlane,
-            SpriteKind::AntiAirGun,
-            SpriteKind::AircraftCarrier,
-            SpriteKind::TruckTransport,
-            SpriteKind::HalftrackTransport,
-            SpriteKind::SciFiTrooper,
-            SpriteKind::ArmoredTrooper,
-            SpriteKind::EnergyBlade,
-            SpriteKind::SpeederBike,
-            SpriteKind::HoverTank,
-            SpriteKind::LightWalker,
-            SpriteKind::HeavyWalker,
-            SpriteKind::IonCannon,
-            SpriteKind::HoverTransport,
-            SpriteKind::StarFighterX,
-            SpriteKind::StarBomber,
-            SpriteKind::TwinPodFighter,
-            SpriteKind::AssaultShuttle,
-            SpriteKind::BlockadeRunner,
-            SpriteKind::OrganicCruiser,
-            SpriteKind::WedgeDestroyer,
-            SpriteKind::BattleStation,
-            SpriteKind::BattleDroid,
-            SpriteKind::HeavyDroid,
-            SpriteKind::DroidTankAAT,
-            SpriteKind::DroidFighter,
-            SpriteKind::RingBattleship,
-            SpriteKind::SixLegWalker,
-            SpriteKind::GunshipLAAT,
-            SpriteKind::DeltaFighter,
-            SpriteKind::TwinBridgeCruiser,
-        ];
-        // Render crisp preview sheet of all 64 unit subtype icons on blue & red counters
-        let mut sheet = RgbaImage::from_pixel(720, 1280, Rgba([22, 28, 42, 255]));
-        for (i, &kind) in kinds.iter().enumerate() {
-            let col_i = (i % 8) as i32;
-            let row_i = (i / 8) as i32;
-            let cx = 48 + col_i * 88;
-            let by = 18 + row_i * 155;
-            // Blue counter
-            fill_rect(&mut sheet, cx - 32, by, 64, 48, [24, 68, 156, 255]);
-            fill_rect(&mut sheet, cx - 32, by + 32, 64, 16, [14, 40, 114, 255]);
-            draw_unit_sprite(&mut sheet, cx, by + 16, kind, 30, 60);
-            // Red counter
-            let ry = by + 62;
-            fill_rect(&mut sheet, cx - 32, ry, 64, 48, [156, 30, 38, 255]);
-            fill_rect(&mut sheet, cx - 32, ry + 32, 64, 16, [96, 18, 22, 255]);
-            draw_unit_sprite(&mut sheet, cx, ry + 16, kind, 30, 60);
-        }
-        if let Ok(path) = std::env::var("BLITZTERM_DUMP_PREVIEW") {
-            let _ = sheet.save(&path);
-        }
     }
+
 }
 

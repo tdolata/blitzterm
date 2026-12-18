@@ -211,8 +211,12 @@ pub(super) fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from(Span::styled("IKONY NA MAPIE I W INSPEKTORZE:", sec)),
                 Line::from("  Klasy:      ♟ Piechota  ♛ Elita  ⌖ Zwiad  ♞ Kawaleria  ✹ Artyleria  ♜ Fort"),
                 Line::from("              ▣ Pancerne  ⚓ Flota  ✛ Plot.  ▲ Myśliwiec  ▼ Bombowiec  ▤ Transport"),
-                Line::from("  Kropki ● ● : lewa = ruch (jasna, mosiężna dla zwiadu; w grafice zielona/purpurowa) │ prawa = atak"),
-                Line::from("  Gwiazda ★ : weteran (liczba ★ w Meldunku; w grafice kolor = poziom: brąz, srebro, złoto, cyjan, purpura)"),
+                Line::from("  Kropki ● ● (w grafice kwadraciki): lewa = ruch (jasna, mosiężna dla zwiadu) │ prawa = atak (czerwona)"),
+                Line::from("  Gwiazda ★ : weteran (w grafice ★ z liczbą gwiazdek w prawym górnym rogu żetonu)"),
+                Line::from("  Żeton w grafice: kod typu u góry, symbol klasy w ramce, siła w lewym dolnym rogu (mosiądz = rdzeń)."),
+                Line::from("    Symbole: ✕ piechota (z belką = elita, z trójkątem = tyralierzy), ╱ kawaleria, owal = pancerne,"),
+                Line::from("    kropka = artyleria, łuk nad kropką = plot., grzebień = saperzy, kotwica = flota, ∞ = lotnictwo"),
+                Line::from("    (z belką = bombowiec), blanki = fortyfikacja; kółka pod ramką = oddział w transporcie."),
                 Line::from("  Statystyki: 🧱 Okopanie  🥾 Ruch  🎯 Zasięg  👀 Wzrok  ⛽ Paliwo  📦 Zaopatrz."),
                 Line::from("              ⚔  Atak (M/T/L)  🛡  Obrona (O/B/L)  ⚡ Inicjatywa"),
                 Line::from("  Nagłówek bitwy: tura, cele, gotowe oddziały, rdzeń, prestiż, pogoda (i warstwa przy lotnictwie)"),
@@ -263,7 +267,7 @@ pub(super) fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("  • Odznaczenia / Bohaterowie (🏅): weterani (od 1.5★, 3★, 4.5★; maks. 3) zdobywają"),
                 Line::from("    w ciężkich walkach trwałe premie (+2 ⚔, +2 🛡, +2 ⚡, +1 🥾, +1 👀 lub +1 🎯)!"),
                 Line::from("  • Aura dowodzenia/wsparcia (✦ AURA +X): specjalne oddziały dowódcze lub wsparcia"),
-                Line::from("    (✦ na żetonie, w grafice także jasna ramka) dają sąsiadom (odl. 1) +X do ataku i obrony."),
+                Line::from("    (✦ na żetonie, w grafice mosiężny romb u góry żetonu) dają sąsiadom (odl. 1) +X do ataku i obrony."),
             ]);
         }
         2 => {
@@ -352,6 +356,7 @@ pub(super) fn draw_help_modal(frame: &mut Frame, page: usize) {
                 Line::from("  • Pogoda (☀/☁/🌧/🟤/❄): deszcz, błoto i śnieg ograniczają wzrok, ruch poza drogami i atak."),
                 Line::from("  • Zaopatrzenie (📦): 1 sąsiedni wróg ogranicza uzupełnienia do 50%; ≥2 wrogów = blokada (0%)."),
                 Line::from("  • Mgła Wojny (🌫): lasy, miasta i góry zasłaniają linię wzroku (LOS). [f] przełącza FoW."),
+                Line::from("    Teren niezbadany jest zakreskowany ukośnie, a teren poza zasięgiem wzroku przygaszony."),
             ]);
         }
         4 => {
@@ -438,7 +443,7 @@ pub(super) fn draw_help_modal(frame: &mut Frame, page: usize) {
                     Span::styled("  ⌖ / ♞ Ruch wieloetapowy zwiadu (Recon Move): ", hi),
                     Span::raw("jednostki [ZWIAD] (strzelcy ⌖ oraz lekka"),
                 ]),
-                Line::from("    kawaleria o wzroku 👀 ≥ 4; mosiężna kropka ● na mapie, w grafice purpurowa) poruszają się odcinkami,"),
+                Line::from("    kawaleria o wzroku 👀 ≥ 4; mosiężna kropka ruchu na żetonie) poruszają się odcinkami,"),
                 Line::from("    stopniowo odsłaniając Mgłę Wojny (zatrzymuje je dopiero ZoC wroga lub rzeka)."),
                 Line::from(vec![
                     Span::styled("  📦 Zaopatrzenie i okrążenie: ", hi),

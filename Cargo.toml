@@ -15,5 +15,10 @@ toml = "0.8"
 
 # Image decoding/resizing in the `image` crate is ~20x slower unoptimised; optimise dependencies
 # even in debug builds so `cargo run` starts quickly (our own code stays fast to compile).
+# Light optimisation of our own code in debug builds: the pixel board is drawn per pixel and is
+# ~15x slower unoptimised.
+[profile.dev]
+opt-level = 1
+
 [profile.dev.package."*"]
 opt-level = 3
