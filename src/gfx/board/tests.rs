@@ -28,12 +28,22 @@ fn render(app: &App, w: u32, h: u32) -> RgbaImage {
 #[test]
 #[ignore]
 fn board_timing() {
-    let app = battle_app("ww1_west");
-    let t = std::time::Instant::now();
-    for _ in 0..5 {
-        let _ = render(&app, 1600, 900);
+    for set in TileSet::ALL {
+        let mut app = battle_app("ww1_west");
+        app.tileset = set;
+        let g = app.game.as_ref().unwrap();
+        let z = app.gfx_zoom();
+        let mut cache = TileCache::default();
+        let mut frame = || render_board(1600, 900, &app, g, BASE_HEX_R * z, (BASE_HEX_DX * z).round() as i32, (BASE_HEX_DY * z).round() as i32, set, &mut cache);
+        let t = std::time::Instant::now();
+        let _ = frame();
+        let cold = t.elapsed();
+        let t = std::time::Instant::now();
+        for _ in 0..5 {
+            let _ = frame();
+        }
+        eprintln!("{}: first frame {:?}, cached {:?} / frame", set.id(), cold, t.elapsed() / 5);
     }
-    eprintln!("render_board 1600x900: {:?} / frame", t.elapsed() / 5);
 }
 
 #[test]
@@ -113,3 +123,4 @@ fn board_preview() {
         render(&app, 1100, 640).save(format!("{}/board_{}_{}_far.png", dir, app.tileset.id(), id)).unwrap();
     }
 }
+

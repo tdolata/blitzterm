@@ -87,6 +87,7 @@ pub(super) struct Pencils {
     pub paper: C,
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) trait Style: Sync {
     /// Board background (beyond the map edge).
     fn table(&self) -> C;
