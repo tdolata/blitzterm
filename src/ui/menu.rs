@@ -116,14 +116,88 @@ pub(super) fn key_hints(hints: &[(&str, &str)]) -> Line<'static> {
     Line::from(spans)
 }
 
-pub(super) fn status_or_hints(msg: &Option<String>, hints: &[(&str, &str)]) -> Line<'static> {
+/// Key hints trimmed to `width`: when the row is too long, hints are dropped from the end, but the
+/// last one (by convention the way to the Handbook) always stays.
+pub(super) fn key_hints_fit(hints: &[(&str, &str)], width: u16) -> Line<'static> {
+    let mut kept: Vec<(&str, &str)> = hints.to_vec();
+    while kept.len() > 1 && key_hints(&kept).width() > width as usize {
+        kept.remove(kept.len() - 2);
+    }
+    key_hints(&kept)
+}
+
+/// The bottom line of a screen: the latest status message, or the key hints fitted to `width`.
+pub(super) fn status_or_hints(msg: &Option<String>, hints: &[(&str, &str)], width: u16) -> Line<'static> {
     match msg {
         Some(m) => Line::from(vec![
             Span::styled(" ▌ ", st(pal::BRASS)),
             Span::styled(m.clone(), bold(pal::PAPER)),
         ]),
-        None => key_hints(hints),
+        None => key_hints_fit(hints, width),
     }
+}
+
+/// The key a keycap label stands for, so clicking the keycap can press it.
+fn keycap_code(label: &str) -> Option<KeyCode> {
+    match label {
+        "Enter" => Some(KeyCode::Enter),
+        "Esc" => Some(KeyCode::Esc),
+        "←" => Some(KeyCode::Left),
+        "→" => Some(KeyCode::Right),
+        "↑" => Some(KeyCode::Up),
+        "↓" => Some(KeyCode::Down),
+        "F5" => Some(KeyCode::F(5)),
+        _ => {
+            let mut chars = label.chars();
+            match (chars.next(), chars.next()) {
+                (Some(c), None) => Some(KeyCode::Char(c)),
+                _ => None,
+            }
+        }
+    }
+}
+
+/// Columns taken by a row of keycaps (see `keycaps`).
+fn keycaps_width(keys: &[(&str, &str, Color)]) -> usize {
+    keycaps(keys).first().map(|l| l.width()).unwrap_or(0)
+}
+
+/// Records where `keycaps(keys)` was drawn (face row at `y`, starting at column `x`), so a click on a
+/// key or its label presses that key.
+pub(super) fn register_keycaps(app: &App, x: u16, y: u16, keys: &[(&str, &str, Color)]) {
+    let mut cx = x + 1;
+    let mut hits = app.buttons.borrow_mut();
+    for (i, (key, what, _)) in keys.iter().enumerate() {
+        if i > 0 {
+            cx += 6;
+        }
+        let w = (Span::raw(format!(" {} ", key)).width() + Span::raw(format!("  {}", what)).width()) as u16;
+        if let Some(code) = keycap_code(key) {
+            hits.push((Rect { x: cx, y, width: w, height: 2 }, code));
+        }
+        cx += w;
+    }
+}
+
+/// Bottom action bar of a sheet: a rule, an empty row, then the keycaps (face and side wall).
+/// Keys that do not fit are dropped from the end; the drawn ones become clickable.
+pub(super) fn action_bar(frame: &mut Frame, app: &App, area: Rect, keys: &[(&str, &str, Color)]) {
+    let mut kept: Vec<(&str, &str, Color)> = keys.to_vec();
+    while kept.len() > 1 && keycaps_width(&kept) > area.width as usize {
+        kept.pop();
+    }
+    let mut lines = vec![Line::from("")];
+    lines.extend(keycaps(&kept));
+    frame.render_widget(
+        Paragraph::new(lines).block(Block::default().borders(Borders::TOP).border_style(st(pal::RULE))),
+        area,
+    );
+    register_keycaps(app, area.x, area.y + 2, &kept);
+}
+
+/// Starts a new topmost sheet: keycaps drawn underneath it are no longer clickable.
+pub(super) fn begin_sheet(app: &App) {
+    app.buttons.borrow_mut().clear();
 }
 
 /// Left-margin year mark for the campaign timeline, derived from the campaign's `years` field:
@@ -249,6 +323,7 @@ pub(super) fn draw_main_menu(frame: &mut Frame, app: &mut App, gfx: &mut GfxRend
     app.menu_load_rect = chunks[2];
     let load_lines = if let Some(summary) = &app.save_summary {
         let what = format!("Wczytaj zapis: {}", summary);
+        register_keycaps(app, chunks[2].x, chunks[2].y + 1, &[("w", what.as_str(), pal::BLUE)]);
         keycaps(&[("w", what.as_str(), pal::BLUE)])
     } else {
         vec![Line::from(Span::styled(
@@ -268,6 +343,7 @@ pub(super) fn draw_main_menu(frame: &mut Frame, app: &mut App, gfx: &mut GfxRend
             ("Enter", "start"),
             ("w", "wczytaj"),
             ("Ctrl+Q", "wyjście"),
+            ("?", "pomoc"),
         ]
     } else {
         vec![
@@ -275,9 +351,10 @@ pub(super) fn draw_main_menu(frame: &mut Frame, app: &mut App, gfx: &mut GfxRend
             ("Enter", "nowa kampania"),
             ("w", "wczytaj zapis"),
             ("Ctrl+Q", "wyjście"),
+            ("?", "pomoc"),
         ]
     };
-    frame.render_widget(Paragraph::new(status_or_hints(&app.status_message, &hints)), chunks[3]);
+    frame.render_widget(Paragraph::new(status_or_hints(&app.status_message, &hints, chunks[3].width)), chunks[3]);
 }
 
 /// Left panel: all campaigns as one chronological timeline (year marks in the margin, a rail of nodes).
@@ -316,6 +393,7 @@ fn draw_campaign_timeline(frame: &mut Frame, app: &App, area: Rect) {
     let per_page = ((inner.height as usize) / 2).max(1);
     let sel = app.selected_campaign.min(app.campaigns.len() - 1);
     let start = if sel >= per_page { sel + 1 - per_page } else { 0 };
+    app.pick_list.set(Some(ListHit { rows: inner, first: start, per: 2 }));
 
     let mut lines = Vec::new();
     let mut prev_mark = String::new();
@@ -620,7 +698,6 @@ pub(super) fn draw_campaign_hq(frame: &mut Frame, app: &App) {
 
     draw_hq_roster(frame, app, body[0]);
 
-    let right_active = app.hq_mode != HqMode::Roster;
     match app.hq_mode {
         HqMode::Roster => {
             let block = panel("Karta oddziału", false);
@@ -791,21 +868,10 @@ pub(super) fn draw_campaign_hq(frame: &mut Frame, app: &App) {
                 .split(inner);
             frame.render_widget(Paragraph::new(lines).wrap(Wrap { trim: false }), parts[0]);
             let brief = format!("Odprawa: {}", next_sc.map(|s| s.name.as_str()).unwrap_or("koniec kampanii"));
-            let mut keys = vec![Line::from("")];
-            keys.extend(keycaps(&[("Enter", brief.as_str(), pal::BLUE)]));
-            frame.render_widget(
-                Paragraph::new(keys)
-                .block(Block::default().borders(Borders::TOP).border_style(st(pal::RULE))),
-                parts[1],
-            );
+            action_bar(frame, app, parts[1], &[("Enter", brief.as_str(), pal::BLUE)]);
         }
         HqMode::Upgrade => {
             let opts = app.hq_current_upgrade_options();
-            let list_h = (opts.len() as u16 + 2).clamp(4, 9);
-            let sub = Layout::default()
-                .direction(Direction::Vertical)
-                .constraints([Constraint::Length(list_h), Constraint::Min(8)])
-                .split(body[1]);
             let rows: Vec<(String, String, i32, char)> = opts
                 .iter()
                 .map(|(tid, name, cost)| {
@@ -813,7 +879,7 @@ pub(super) fn draw_campaign_hq(frame: &mut Frame, app: &App) {
                     (tid.clone(), name.clone(), *cost, icon)
                 })
                 .collect();
-            draw_hq_choice_list(frame, sub[0], "Ulepszenie", &rows, app.hq_sub_idx, prog.prestige, right_active);
+            let detail = draw_hq_picker(frame, app, body[1], "Ulepszenie", &rows, prog.prestige);
             let comp_lines = match (prog.core_army.get(app.hq_unit_idx), opts.get(app.hq_sub_idx)) {
                 (Some(cu), Some((tid, _, _))) => match (camp.unit_types.get(&cu.type_id), camp.unit_types.get(tid)) {
                     (Some(from_ut), Some(to_ut)) => build_upgrade_comparison_lines(from_ut, to_ut, theme),
@@ -821,35 +887,62 @@ pub(super) fn draw_campaign_hq(frame: &mut Frame, app: &App) {
                 },
                 _ => vec![],
             };
-            frame.render_widget(
-                Paragraph::new(comp_lines)
-                    .wrap(Wrap { trim: true })
-                    .block(panel("Porównanie parametrów", false)),
-                sub[1],
-            );
-            bevel(frame.buffer_mut(), sub[1]);
+            let cost = opts.get(app.hq_sub_idx).map(|o| o.2);
+            draw_hq_detail(frame, app, detail, "Porównanie parametrów", comp_lines, "Ulepsz", cost, prog.prestige);
         }
         HqMode::Purchase => {
-            let rows: Vec<(String, String, i32, char)> = app
-                .hq_purchasable_units()
-                .into_iter()
+            let units = app.hq_purchasable_units();
+            let rows: Vec<(String, String, i32, char)> = units
+                .iter()
                 .map(|(tid, name, cost)| {
-                    let icon = camp.unit_types.get(&tid).map(|u| u.class.icon_for(theme)).unwrap_or('♟');
-                    (tid, name, cost, icon)
+                    let icon = camp.unit_types.get(tid).map(|u| u.class.icon_for(theme)).unwrap_or('♟');
+                    (tid.clone(), name.clone(), *cost, icon)
                 })
                 .collect();
-            draw_hq_choice_list(frame, body[1], "Werbunek do Armii Rdzeniowej", &rows, app.hq_sub_idx, prog.prestige, right_active);
+            let detail = draw_hq_picker(frame, app, body[1], "Werbunek do armii rdzeniowej", &rows, prog.prestige);
+            let sel = units.get(app.hq_sub_idx);
+            let card = sel
+                .and_then(|(tid, _, _)| camp.unit_types.get(tid))
+                .map(|ut| type_card_lines(ut, theme))
+                .unwrap_or_default();
+            draw_hq_detail(frame, app, detail, "Karta typu", card, "Zwerbuj", sel.map(|u| u.2), prog.prestige);
         }
         HqMode::Transport => {
-            let rows: Vec<(String, String, i32, char)> = app
-                .hq_transport_options()
-                .into_iter()
+            let opts = app.hq_transport_options();
+            let rows: Vec<(String, String, i32, char)> = opts
+                .iter()
                 .map(|(tid, name, cost)| {
-                    let mov = camp.unit_types.get(&tid).map(|t| t.movement).unwrap_or(0);
-                    (tid, format!("{}  (ruch {})", name, mov), cost, '▤')
+                    let mov = camp.unit_types.get(tid).map(|t| t.movement).unwrap_or(0);
+                    (tid.clone(), format!("{}  (ruch {})", name, mov), *cost, '▤')
                 })
                 .collect();
-            draw_hq_choice_list(frame, body[1], "Transport organiczny", &rows, app.hq_sub_idx, prog.prestige, right_active);
+            let detail = draw_hq_picker(frame, app, body[1], "Transport organiczny", &rows, prog.prestige);
+            let sel = opts.get(app.hq_sub_idx);
+            let mut card = Vec::new();
+            if let (Some((tid, _, _)), Some(cu)) = (sel, prog.core_army.get(app.hq_unit_idx)) {
+                if let (Some(tr), Some(ut)) = (camp.unit_types.get(tid), camp.unit_types.get(&cu.type_id)) {
+                    card.push(Line::from(vec![
+                        Span::styled(format!("{:<12}", "Ruch"), st(pal::FADED)),
+                        Span::styled(format!("{} pieszo", ut.movement), st(pal::PAPER)),
+                        Span::styled("  ▸  ", st(pal::RULE)),
+                        Span::styled(format!("{} w transporcie", tr.movement), bold(pal::BLUE)),
+                    ]));
+                    card.push(Line::from(vec![
+                        Span::styled(format!("{:<12}", "Obrona"), st(pal::FADED)),
+                        Span::styled(format!("O {}  B {} w czasie jazdy", tr.defense, tr.close_defense), st(pal::PAPER)),
+                    ]));
+                    card.push(Line::from(""));
+                    card.push(Line::from(Span::styled(
+                        "W transporcie oddział nie atakuje; przed walką wysiądź klawiszem m.",
+                        st(pal::FADED),
+                    )));
+                    if !tr.description.is_empty() {
+                        card.push(Line::from(""));
+                        card.push(Line::from(Span::styled(tr.description.clone(), st(pal::FADED))));
+                    }
+                }
+            }
+            draw_hq_detail(frame, app, detail, "Co zmieni transport", card, "Kup transport", sel.map(|o| o.2), prog.prestige);
         }
     }
 
@@ -861,18 +954,19 @@ pub(super) fn draw_campaign_hq(frame: &mut Frame, app: &App) {
     let hints: Vec<(&str, &str)> = match app.hq_mode {
         HqMode::Roster => vec![
             ("↑↓", "oddział"),
+            ("Enter", "odprawa"),
             ("r/e", "uzupełnij"),
-            ("o", "przepełnij"),
             ("u", "ulepsz"),
-            ("m", "transport"),
             ("p", "werbuj"),
+            ("m", "transport"),
+            ("o", "przepełnij"),
             ("x", "rozwiąż"),
             ("F5", "zapisz"),
-            ("Enter", "odprawa"),
+            ("?", "pomoc"),
         ],
-        _ => vec![("↑↓", "wybór"), ("Enter", "zatwierdź"), ("Esc", "wróć do ewidencji")],
+        _ => vec![("↑↓", "wybór"), ("Enter", "zatwierdź"), ("Esc", "wróć do ewidencji"), ("?", "pomoc")],
     };
-    frame.render_widget(Paragraph::new(status_or_hints(&app.status_message, &hints)), chunks[2]);
+    frame.render_widget(Paragraph::new(status_or_hints(&app.status_message, &hints, chunks[2].width)), chunks[2]);
 }
 
 /// Left panel of the HQ: the core army as an order-of-battle table.
@@ -908,6 +1002,11 @@ fn draw_hq_roster(frame: &mut Frame, app: &App, area: Rect) {
     let rows = (inner.height as usize).saturating_sub(1).max(1);
     let sel = app.hq_unit_idx;
     let start = if sel >= rows { sel + 1 - rows } else { 0 };
+    app.roster_list.set(Some(ListHit {
+        rows: Rect { y: inner.y + 1, height: inner.height.saturating_sub(1), ..inner },
+        first: start,
+        per: 1,
+    }));
     for (i, cu) in prog.core_army.iter().enumerate().skip(start).take(rows) {
         let is_sel = i == sel;
         let ut = camp.unit_types.get(&cu.type_id);
@@ -950,55 +1049,173 @@ fn draw_hq_roster(frame: &mut Frame, app: &App, area: Rect) {
     frame.render_widget(Paragraph::new(lines), inner);
 }
 
-/// Right-panel picker used by the HQ Upgrade / Purchase / Transport modes.
-fn draw_hq_choice_list(
+/// Right-panel picker of the HQ Upgrade / Purchase / Transport modes: the option list on top
+/// (clickable), returning the area left below it for the selected option's details.
+fn draw_hq_picker(
     frame: &mut Frame,
+    app: &App,
     area: Rect,
     title: &str,
     rows: &[(String, String, i32, char)],
-    sel: usize,
     prestige: i32,
-    active: bool,
-) {
-    let block = panel(title, active);
-    let inner = block.inner(area);
-    frame.render_widget(block, area);
-    bevel(frame.buffer_mut(), area);
+) -> Rect {
+    let list_h = (rows.len() as u16 + 2).clamp(4, (area.height / 2).max(4));
+    let split = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([Constraint::Length(list_h), Constraint::Min(6)])
+        .split(area);
+    let block = panel(title, true);
+    let inner = block.inner(split[0]);
+    frame.render_widget(block, split[0]);
+    bevel(frame.buffer_mut(), split[0]);
+    let sel = app.hq_sub_idx;
     let w = inner.width as usize;
     let visible = (inner.height as usize).max(1);
     let start = if sel >= visible { sel + 1 - visible } else { 0 };
-    let lines: Vec<Line> = rows
-        .iter()
-        .enumerate()
-        .skip(start)
-        .take(visible)
-        .map(|(i, (_, name, cost, icon))| {
-            let is_sel = i == sel;
-            let afford = prestige >= *cost;
-            let cost_str = cost.to_string();
-            let name_w = w.saturating_sub(5 + cost_str.len() + 1);
-            Line::from(vec![
-                Span::styled(if is_sel { "▌" } else { " " }, st(pal::BLUE)),
-                Span::styled(format!(" {} ", icon), st(if is_sel { pal::BLUE } else { pal::FADED })),
-                Span::styled(
-                    fit(name, name_w),
-                    if !afford {
-                        st(pal::FADED)
-                    } else if is_sel {
-                        bold(pal::PAPER)
-                    } else {
-                        st(pal::PAPER)
-                    },
-                ),
-                Span::styled(
-                    format!(" {}", cost_str),
-                    if afford { st(pal::BRASS) } else { bold(pal::RED) },
-                ),
-            ])
-            .style(Style::default().bg(if is_sel { pal::ROW_SEL } else { pal::TABLE }))
-        })
-        .collect();
+    app.pick_list.set(Some(ListHit { rows: inner, first: start, per: 1 }));
+    let lines: Vec<Line> = if rows.is_empty() {
+        vec![Line::from(Span::styled("  Nic do wyboru.", st(pal::FADED)))]
+    } else {
+        rows.iter()
+            .enumerate()
+            .skip(start)
+            .take(visible)
+            .map(|(i, (_, name, cost, icon))| {
+                let is_sel = i == sel;
+                let afford = prestige >= *cost;
+                let cost_str = cost.to_string();
+                let name_w = w.saturating_sub(5 + cost_str.len() + 1);
+                Line::from(vec![
+                    Span::styled(if is_sel { "▌" } else { " " }, st(pal::BLUE)),
+                    Span::styled(format!(" {} ", icon), st(if is_sel { pal::BLUE } else { pal::FADED })),
+                    Span::styled(
+                        fit(name, name_w),
+                        if !afford {
+                            st(pal::FADED)
+                        } else if is_sel {
+                            bold(pal::PAPER)
+                        } else {
+                            st(pal::PAPER)
+                        },
+                    ),
+                    Span::styled(
+                        format!(" {}", cost_str),
+                        if afford { st(pal::BRASS) } else { bold(pal::RED) },
+                    ),
+                ])
+                .style(Style::default().bg(if is_sel { pal::ROW_SEL } else { pal::TABLE }))
+            })
+            .collect()
+    };
     frame.render_widget(Paragraph::new(lines), inner);
+    split[1]
+}
+
+/// Details of the option selected in an HQ picker, with the action pinned to the bottom as keys
+/// named by what they do ("Ulepsz za 120"), or the missing prestige when it cannot be afforded.
+#[allow(clippy::too_many_arguments)]
+fn draw_hq_detail(
+    frame: &mut Frame,
+    app: &App,
+    area: Rect,
+    title: &str,
+    lines: Vec<Line<'static>>,
+    verb: &str,
+    cost: Option<i32>,
+    prestige: i32,
+) {
+    let block = panel(title, false);
+    let inner = block.inner(area);
+    frame.render_widget(block, area);
+    bevel(frame.buffer_mut(), area);
+    let inner = Rect { x: inner.x + 1, width: inner.width.saturating_sub(2), ..inner };
+    let parts = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([Constraint::Min(1), Constraint::Length(4)])
+        .split(inner);
+    frame.render_widget(Paragraph::new(lines).wrap(Wrap { trim: true }), parts[0]);
+    let label = match cost {
+        Some(c) if c <= prestige => format!("{} za {}", verb, c),
+        Some(c) => format!("Brakuje {} prestiżu", c - prestige),
+        None => "Nic do wyboru".to_string(),
+    };
+    let ok = cost.map(|c| c <= prestige).unwrap_or(false);
+    action_bar(
+        frame,
+        app,
+        parts[1],
+        &[("Enter", label.as_str(), if ok { pal::BLUE } else { pal::RULE }), ("Esc", "Anuluj", pal::FADED)],
+    );
+}
+
+/// Parameters of a unit type as a compact card (HQ recruitment, in-battle recruitment).
+pub(super) fn type_card_lines(ut: &crate::data::UnitType, theme: CampaignTheme) -> Vec<Line<'static>> {
+    let label = |s: &str| Span::styled(format!("{:<12}", s), st(pal::FADED));
+    let v = |s: String| Span::styled(s, st(pal::PAPER));
+    let mut lines = vec![
+        Line::from(vec![
+            Span::styled(format!("{} ", ut.class.icon_for(theme)), bold(pal::BLUE)),
+            Span::styled(ut.name.clone(), bold(pal::PAPER)),
+        ]),
+        Line::from(Span::styled(
+            format!(
+                "{}, {}",
+                ut.class.label_for(theme).to_lowercase(),
+                if ut.is_hard_target { "cel ciężki" } else { "cel lekki" }
+            ),
+            st(pal::FADED),
+        )),
+        Line::from(""),
+    ];
+    let atk = if ut.air_attack > 0 {
+        format!("M {}  T {}  L {}", ut.soft_attack, ut.hard_attack, ut.air_attack)
+    } else {
+        format!("M {}  T {}", ut.soft_attack, ut.hard_attack)
+    };
+    lines.push(Line::from(vec![label("Atak"), v(atk)]));
+    let def = if ut.air_defense.is_some() || ut.is_air() || ut.air_attack > 0 {
+        format!("O {}  B {}  L {}", ut.defense, ut.close_defense, ut.effective_air_defense())
+    } else {
+        format!("O {}  B {}", ut.defense, ut.close_defense)
+    };
+    lines.push(Line::from(vec![label("Obrona"), v(def)]));
+    lines.push(Line::from(vec![
+        label("Ruch"),
+        v(format!("{:<4}", ut.movement)),
+        Span::styled("zasięg ", st(pal::FADED)),
+        v(format!("{:<4}", ut.range)),
+        Span::styled("wzrok ", st(pal::FADED)),
+        v(ut.spotting.to_string()),
+    ]));
+    let mut supply = vec![label("Inicjatywa"), v(format!("{:<4}", ut.initiative)), Span::styled("amunicja ", st(pal::FADED)), v(ut.ammo.to_string())];
+    if ut.fuel > 0 {
+        supply.push(Span::styled("  paliwo ", st(pal::FADED)));
+        supply.push(v(ut.fuel.to_string()));
+    }
+    lines.push(Line::from(supply));
+    let mut traits = Vec::new();
+    if ut.aura_bonus > 0 {
+        traits.push(format!("✦ aura +{}", ut.aura_bonus));
+    }
+    if ut.is_engineer {
+        traits.push("⛏ saperzy".to_string());
+    }
+    if ut.has_recon_move() {
+        traits.push("⌖ zwiad".to_string());
+    }
+    if ut.is_carrier {
+        traits.push("lotniskowiec".to_string());
+    } else if ut.carrier_capable {
+        traits.push("pokładowy".to_string());
+    }
+    if !traits.is_empty() {
+        lines.push(Line::from(vec![label("Cechy"), Span::styled(traits.join(", "), st(pal::BLUE))]));
+    }
+    if !ut.description.is_empty() {
+        lines.push(Line::from(""));
+        lines.push(Line::from(Span::styled(ut.description.clone(), st(pal::FADED))));
+    }
+    lines
 }
 
 /// Popup frame: a bordered sheet; `raise_sheet` then lifts it off the table.
@@ -1244,11 +1461,11 @@ pub(super) fn draw_briefing(frame: &mut Frame, app: &App, gfx: &mut GfxRenderer)
 
     // Signature line with the one action that matters, as raised keys.
     let back = if prog.map(|p| p.scenario_idx > 0).unwrap_or(false) { "Wróć do Sztabu" } else { "Wróć do menu" };
-    let mut act = vec![Line::from("")];
-    act.extend(keycaps(&[("Enter", "Rozpocznij bitwę", pal::BLUE), ("Esc", back, pal::FADED)]));
-    frame.render_widget(
-        Paragraph::new(act).block(Block::default().borders(Borders::TOP).border_style(st(pal::RULE))),
+    action_bar(
+        frame,
+        app,
         rows[2],
+        &[("Enter", "Rozpocznij bitwę", pal::BLUE), ("Esc", back, pal::FADED), ("?", "Podręcznik", pal::FADED)],
     );
 
     raise_sheet(frame.buffer_mut(), sheet, pal::BLUE);
@@ -1284,6 +1501,7 @@ pub(super) fn draw_scenario_end(frame: &mut Frame, app: &App) {
     };
 
     let area = centered_fixed(70, 20, frame.area());
+    begin_sheet(app);
     frame.render_widget(Clear, area);
     let block = modal_block("Meldunek po bitwie");
     let inner = block.inner(area);
@@ -1331,12 +1549,7 @@ pub(super) fn draw_scenario_end(frame: &mut Frame, app: &App) {
     } else {
         vec![("r", "Powtórz bitwę", pal::BLUE), ("Enter", "Wróć do menu", pal::FADED)]
     };
-    let mut act = vec![Line::from("")];
-    act.extend(keycaps(&keys));
-    frame.render_widget(
-        Paragraph::new(act).block(Block::default().borders(Borders::TOP).border_style(st(pal::RULE))),
-        parts[1],
-    );
+    action_bar(frame, app, parts[1], &keys);
     raise_sheet(frame.buffer_mut(), area, accent);
 }
 
@@ -1424,7 +1637,42 @@ mod tests {
                 hq.screen = screen;
                 render(&mut hq, w, h);
             }
+            // The Handbook over every screen it can be opened from, on every chapter, scrolled.
+            for from in [crate::app::Screen::MainMenu, crate::app::Screen::CampaignHQ, crate::app::Screen::Briefing] {
+                hq.screen = from;
+                hq.open_help();
+                for page in 0..crate::app::HELP_CHAPTERS {
+                    hq.set_help_page(page);
+                    render(&mut hq, w, h);
+                    hq.scroll_help(1000);
+                    render(&mut hq, w, h);
+                }
+                hq.close_help();
+                assert_eq!(hq.screen, from);
+            }
         }
+    }
+
+    /// Keycaps drawn on the topmost sheet are clickable and press their key.
+    #[test]
+    fn keycaps_are_clickable() {
+        let mut app = hq_app();
+        app.screen = crate::app::Screen::Briefing;
+        render(&mut app, 120, 40);
+        let (rect, code) = app.buttons.borrow()[0];
+        assert_eq!(code, crossterm::event::KeyCode::Enter);
+        assert!(rect.width > 5 && rect.height == 2);
+        // A stray click elsewhere on the briefing must not start the battle.
+        use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+        let click = |col, row| MouseEvent { kind: MouseEventKind::Down(MouseButton::Left), column: col, row, modifiers: KeyModifiers::NONE };
+        app.handle_mouse(click(10, 10));
+        assert_eq!(app.screen, crate::app::Screen::Briefing);
+        app.handle_mouse(click(rect.x + 1, rect.y));
+        assert_eq!(app.screen, crate::app::Screen::Playing);
+        // Under a confirmation dialog only its own keys respond.
+        app.confirm_dialog = Some(crate::app::ConfirmAction::LeaveScenario);
+        render(&mut app, 120, 40);
+        assert!(app.buttons.borrow().iter().all(|(r, _)| r.y > 10));
     }
 
     /// Renders `app` in text mode and saves it as a PNG (one cell = 8×16 px; glyphs drawn as small blocks).
@@ -1521,9 +1769,24 @@ mod tests {
         save_screen_png(&mut app, 120, 40, &format!("{}/upgrade.png", dir));
         println!("{}", render(&mut app, 120, 40));
 
-        app.screen = Screen::HelpModal;
-        app.help_page = 1;
+        app.open_help();
+        app.set_help_page(1);
         save_screen_png(&mut app, 120, 40, &format!("{}/help.png", dir));
+        println!("{}", render(&mut app, 120, 40));
+        app.set_help_page(3);
+        save_screen_png(&mut app, 80, 24, &format!("{}/help_small.png", dir));
+        println!("{}", render(&mut app, 80, 24));
+        app.close_help();
+
+        hq.hq_mode = HqMode::Purchase;
+        save_screen_png(&mut hq, 120, 40, &format!("{}/hq_purchase.png", dir));
+        println!("{}", render(&mut hq, 120, 40));
+        hq.hq_mode = HqMode::Upgrade;
+        println!("{}", render(&mut hq, 120, 40));
+        hq.hq_mode = HqMode::Transport;
+        println!("{}", render(&mut hq, 120, 40));
+        hq.hq_mode = HqMode::Roster;
+        println!("{}", render(&mut hq, 80, 24));
 
         app.game.as_mut().unwrap().outcome = ScenarioOutcome::MajorVictory;
         app.screen = Screen::ScenarioEnd;

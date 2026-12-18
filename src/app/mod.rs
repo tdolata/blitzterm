@@ -19,6 +19,28 @@ use std::time::{Duration, Instant};
 
 pub const MAX_CORE_UNITS: usize = 15;
 
+/// Number of chapters in the Commander's Handbook (`?`).
+pub const HELP_CHAPTERS: usize = 7;
+
+/// Clickable rows of a list drawn in the last frame: the rect covering the rows and the index of
+/// the item shown in its first row (lists scroll, so row 0 is not always item 0).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ListHit {
+    pub rows: Rect,
+    pub first: usize,
+    /// Terminal rows taken by one item.
+    pub per: u16,
+}
+
+impl ListHit {
+    /// Index of the item under terminal cell (`col`, `row`), if the click landed on the list.
+    pub fn item_at(&self, col: u16, row: u16) -> Option<usize> {
+        let r = self.rows;
+        (col >= r.x && col < r.x + r.width && row >= r.y && row < r.y + r.height)
+            .then(|| self.first + ((row - r.y) / self.per.max(1)) as usize)
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ConfirmAction {
     QuitApp,
@@ -87,6 +109,18 @@ pub struct App {
     pub upgrade_unit_id: Option<u32>,
     pub upgrade_index: usize,
     pub help_page: usize,
+    /// First visible line of the current Handbook chapter.
+    pub help_scroll: usize,
+    /// Largest useful `help_scroll` for the current chapter, written back by the renderer.
+    pub help_scroll_max: std::cell::Cell<usize>,
+    /// Screen the Handbook was opened from (and returns to when closed).
+    pub help_return: Screen,
+    /// Clickable picker list on top (modal, HQ choice list or Handbook chapters), set while drawing.
+    pub pick_list: std::cell::Cell<Option<ListHit>>,
+    /// Clickable HQ roster rows, set while drawing.
+    pub roster_list: std::cell::Cell<Option<ListHit>>,
+    /// Keycaps drawn in the last frame (topmost sheet only): a click on one acts like its key.
+    pub buttons: std::cell::RefCell<Vec<(Rect, KeyCode)>>,
     pub confirm_dialog: Option<ConfirmAction>,
     pub status_message: Option<String>,
     pub save_summary: Option<String>,
@@ -148,6 +182,12 @@ impl App {
             upgrade_unit_id: None,
             upgrade_index: 0,
             help_page: 0,
+            help_scroll: 0,
+            help_scroll_max: std::cell::Cell::new(0),
+            help_return: Screen::Playing,
+            pick_list: std::cell::Cell::new(None),
+            roster_list: std::cell::Cell::new(None),
+            buttons: std::cell::RefCell::new(Vec::new()),
             confirm_dialog: None,
             status_message: None,
             save_summary,
@@ -162,6 +202,39 @@ impl App {
             ai_highlight_is_attack: false,
             ai_banner: None,
         }
+    }
+
+    /// Key of the keycap under terminal cell (`col`, `row`), if any.
+    pub fn button_at(&self, col: u16, row: u16) -> Option<KeyCode> {
+        self.buttons
+            .borrow()
+            .iter()
+            .rev()
+            .find(|(r, _)| col >= r.x && col < r.x + r.width && row >= r.y && row < r.y + r.height)
+            .map(|(_, k)| *k)
+    }
+
+    /// Opens the Commander's Handbook over the current screen.
+    pub fn open_help(&mut self) {
+        if self.screen != Screen::HelpModal {
+            self.help_return = self.screen;
+        }
+        self.help_scroll = 0;
+        self.screen = Screen::HelpModal;
+    }
+
+    pub fn close_help(&mut self) {
+        self.screen = self.help_return;
+    }
+
+    pub fn set_help_page(&mut self, page: usize) {
+        self.help_page = page % HELP_CHAPTERS;
+        self.help_scroll = 0;
+    }
+
+    pub fn scroll_help(&mut self, delta: i32) {
+        let max = self.help_scroll_max.get() as i32;
+        self.help_scroll = (self.help_scroll as i32 + delta).clamp(0, max) as usize;
     }
 
     /// Switches the board's visual set and remembers it for the next run.

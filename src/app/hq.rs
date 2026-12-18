@@ -57,6 +57,7 @@ impl App {
                     }
                 }
                 KeyCode::Char('x') => self.hq_disband(),
+                KeyCode::Char('?') => self.open_help(),
                 KeyCode::F(5) | KeyCode::Char('S') => self.save_current_game(),
                 KeyCode::F(9) | KeyCode::Char('L') => self.load_saved_game(),
                 KeyCode::Enter | KeyCode::Char(' ') => {
@@ -101,6 +102,46 @@ impl App {
                 _ => {}
             },
         }
+    }
+
+    /// Left click in the HQ: a roster row selects that unit (leaving any picker), a picker row
+    /// selects that option, and a click on the option already selected confirms it.
+    pub(super) fn handle_hq_click(&mut self, col: u16, row: u16) -> bool {
+        if let Some(i) = self.roster_list.get().and_then(|l| l.item_at(col, row)) {
+            let n = self.progress.as_ref().map(|p| p.core_army.len()).unwrap_or(0);
+            if i < n {
+                self.hq_unit_idx = i;
+                self.hq_mode = HqMode::Roster;
+                return true;
+            }
+            return false;
+        }
+        if self.hq_mode == HqMode::Roster {
+            return false;
+        }
+        let Some(i) = self.pick_list.get().and_then(|l| l.item_at(col, row)) else {
+            return false;
+        };
+        let len = match self.hq_mode {
+            HqMode::Upgrade => self.hq_current_upgrade_options().len(),
+            HqMode::Purchase => self.hq_purchasable_units().len(),
+            HqMode::Transport => self.hq_transport_options().len(),
+            HqMode::Roster => 0,
+        };
+        if i >= len {
+            return false;
+        }
+        if i == self.hq_sub_idx {
+            match self.hq_mode {
+                HqMode::Upgrade => self.hq_confirm_upgrade(),
+                HqMode::Purchase => self.hq_confirm_purchase(),
+                HqMode::Transport => self.hq_confirm_transport(),
+                HqMode::Roster => {}
+            }
+        } else {
+            self.hq_sub_idx = i;
+        }
+        true
     }
 
     pub(super) fn clamp_hq_sub_idx(&mut self) {

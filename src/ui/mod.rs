@@ -1,3 +1,4 @@
+mod help;
 mod inspector;
 mod map;
 mod menu;
@@ -8,9 +9,11 @@ pub use splash::draw_splash;
 
 use inspector::draw_playing;
 use menu::{draw_briefing, draw_campaign_hq, draw_main_menu, draw_scenario_end};
-use modals::{draw_confirm_modal, draw_help_modal, draw_purchase_modal, draw_upgrade_modal};
+use help::draw_help_modal;
+use modals::{draw_confirm_modal, draw_purchase_modal, draw_upgrade_modal};
 
-use crate::app::{App, ConfirmAction, HqMode, Screen, MAX_CORE_UNITS};
+use crate::app::{App, ConfirmAction, HqMode, ListHit, Screen, MAX_CORE_UNITS};
+use crossterm::event::KeyCode;
 use crate::data::{CampaignTheme, TerrainType, UnitClass};
 use crate::game::{overstrength_step_cost, GameState, ScenarioOutcome, Side};
 use crate::gfx::GfxRenderer;
@@ -25,11 +28,30 @@ use ratatui::Frame;
 use ratatui_image::StatefulImage;
 
 pub fn draw(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer) {
+    // Click targets are rebuilt by every frame from what is actually on screen.
+    app.buttons.borrow_mut().clear();
+    app.pick_list.set(None);
+    app.roster_list.set(None);
+
     match app.screen {
+        Screen::HelpModal => {
+            draw_screen(frame, app, gfx, app.help_return);
+            draw_help_modal(frame, app);
+        }
+        screen => draw_screen(frame, app, gfx, screen),
+    }
+
+    if let Some(action) = app.confirm_dialog {
+        draw_confirm_modal(frame, app, action);
+    }
+}
+
+fn draw_screen(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer, screen: Screen) {
+    match screen {
         Screen::MainMenu => draw_main_menu(frame, app, gfx),
         Screen::CampaignHQ => draw_campaign_hq(frame, app),
         Screen::Briefing => draw_briefing(frame, app, gfx),
-        Screen::Playing => draw_playing(frame, app, gfx),
+        Screen::Playing | Screen::HelpModal => draw_playing(frame, app, gfx),
         Screen::PurchaseModal => {
             draw_playing(frame, app, gfx);
             draw_purchase_modal(frame, app);
@@ -38,18 +60,10 @@ pub fn draw(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer) {
             draw_playing(frame, app, gfx);
             draw_upgrade_modal(frame, app);
         }
-        Screen::HelpModal => {
-            draw_playing(frame, app, gfx);
-            draw_help_modal(frame, app.help_page);
-        }
         Screen::ScenarioEnd => {
             draw_playing(frame, app, gfx);
             draw_scenario_end(frame, app);
         }
-    }
-
-    if let Some(action) = app.confirm_dialog {
-        draw_confirm_modal(frame, action);
     }
 }
 
@@ -192,26 +206,6 @@ pub(super) fn is_road_connect(t: TerrainType) -> bool {
 }
 
 
-pub(super) fn centered_rect(percent_x: u16, percent_y: u16, r: Rect) -> Rect {
-    let popup_layout = Layout::default()
-        .direction(Direction::Vertical)
-        .constraints([
-            Constraint::Percentage((100 - percent_y) / 2),
-            Constraint::Percentage(percent_y),
-            Constraint::Percentage((100 - percent_y) / 2),
-        ])
-        .split(r);
-
-    Layout::default()
-        .direction(Direction::Horizontal)
-        .constraints([
-            Constraint::Percentage((100 - percent_x) / 2),
-            Constraint::Percentage(percent_x),
-            Constraint::Percentage((100 - percent_x) / 2),
-        ])
-        .split(popup_layout[1])[1]
-}
-
 /// Builds a side-by-side color-coded stat comparison between the current unit type (`from`)
 /// and a candidate upgrade (`to`), used in both the in-battle Upgrade modal and Campaign HQ.
 pub(super) fn build_upgrade_comparison_lines(
@@ -298,36 +292,33 @@ pub(super) fn build_upgrade_comparison_lines(
         lines.push(make_row("⛽ Paliwo", from.fuel, to.fuel));
     }
 
-    // Special traits / armor class changes
+    // Special traits and a change of target class, in sentence case.
     let mut traits = Vec::new();
-    let from_armor = if from.is_hard_target { "CIĘŻKA" } else { "LEKKA" };
-    let to_armor = if to.is_hard_target { "CIĘŻKA" } else { "LEKKA" };
-    if from_armor != to_armor {
-        traits.push(format!("Pancerz: {} → {}", from_armor, to_armor));
+    let armor = |hard: bool| if hard { "ciężki" } else { "lekki" };
+    if from.is_hard_target != to.is_hard_target {
+        traits.push(format!("cel {} ▸ {}", armor(from.is_hard_target), armor(to.is_hard_target)));
     } else {
-        traits.push(format!("Klasa celu: {}", to_armor));
+        traits.push(format!("cel {}", armor(to.is_hard_target)));
     }
     if to.aura_bonus > 0 {
-        traits.push(format!("✦ AURA +{}", to.aura_bonus));
+        traits.push(format!("✦ aura +{}", to.aura_bonus));
     }
     if to.is_engineer {
-        traits.push("⛏ SAPERZY".to_string());
+        traits.push("⛏ saperzy".to_string());
     }
     if to.has_recon_move() {
-        traits.push("⌖ ZWIAD".to_string());
+        traits.push("⌖ zwiad".to_string());
     }
     if to.is_carrier {
-        traits.push("LOTNISKOWIEC".to_string());
+        traits.push("lotniskowiec".to_string());
     } else if to.carrier_capable {
-        traits.push("POKŁADOWY".to_string());
+        traits.push("pokładowy".to_string());
     }
-    if !traits.is_empty() {
-        lines.push(Line::from(""));
-        lines.push(Line::from(Span::styled(
-            format!("Cechy: {}", traits.join("  │  ")),
-            Style::default().fg(pal::PAPER),
-        )));
-    }
+    lines.push(Line::from(""));
+    lines.push(Line::from(vec![
+        Span::styled(format!("{:<23}", "Cechy"), Style::default().fg(pal::FADED)),
+        Span::styled(traits.join(", "), Style::default().fg(pal::PAPER)),
+    ]));
     if !to.description.is_empty() {
         lines.push(Line::from(Span::styled(
             to.description.clone(),

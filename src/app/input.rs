@@ -48,27 +48,48 @@ impl App {
             }
             Screen::PurchaseModal => self.handle_purchase_key(key),
             Screen::UpgradeModal => self.handle_upgrade_key(key),
-            Screen::HelpModal => match key.code {
-                KeyCode::Esc | KeyCode::Char('?') | KeyCode::Char('q') => {
-                    self.screen = Screen::Playing;
+            Screen::HelpModal => {
+                let page = (self.help_scroll_max.get() as i32).max(1);
+                let view = 10;
+                match key.code {
+                    KeyCode::Esc | KeyCode::Char('?') | KeyCode::Char('q') => self.close_help(),
+                    KeyCode::Right | KeyCode::Char('l') | KeyCode::Tab => {
+                        self.set_help_page(self.help_page + 1);
+                    }
+                    KeyCode::Left | KeyCode::Char('h') | KeyCode::BackTab => {
+                        self.set_help_page(self.help_page + HELP_CHAPTERS - 1);
+                    }
+                    KeyCode::Char(c @ '1'..='7') => self.set_help_page((c as u8 - b'1') as usize),
+                    KeyCode::Down | KeyCode::Char('j') => self.scroll_help(1),
+                    KeyCode::Up | KeyCode::Char('k') => self.scroll_help(-1),
+                    KeyCode::PageDown | KeyCode::Char(' ') => self.scroll_help(view),
+                    KeyCode::PageUp => self.scroll_help(-view),
+                    KeyCode::Home => self.scroll_help(-page),
+                    KeyCode::End => self.scroll_help(page),
+                    // Enter reads on: scroll a screenful, then move to the next chapter.
+                    KeyCode::Enter => {
+                        if self.help_scroll < self.help_scroll_max.get() {
+                            self.scroll_help(view);
+                        } else {
+                            self.set_help_page(self.help_page + 1);
+                        }
+                    }
+                    _ => {}
                 }
-                KeyCode::Right | KeyCode::Char('l') | KeyCode::Tab | KeyCode::Enter | KeyCode::Char(' ') => {
-                    self.help_page = (self.help_page + 1) % 7;
-                }
-                KeyCode::Left | KeyCode::Char('h') | KeyCode::BackTab => {
-                    self.help_page = (self.help_page + 6) % 7;
-                }
-                KeyCode::Char(c @ '1'..='7') => {
-                    self.help_page = (c as u8 - b'1') as usize;
-                }
-                _ => {}
-            },
+            }
             Screen::ScenarioEnd => self.handle_end_key(key),
         }
     }
 
     /// Returns true if the mouse event changed UI state and requires a redraw.
     pub fn handle_mouse(&mut self, mouse: MouseEvent) -> bool {
+        // Keycaps on the topmost sheet are buttons: a click presses their key.
+        if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left)) {
+            if let Some(code) = self.button_at(mouse.column, mouse.row) {
+                self.handle_key(KeyEvent::from(code));
+                return true;
+            }
+        }
         if self.confirm_dialog.is_some() {
             if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Right)) {
                 self.confirm_dialog = None;
@@ -108,39 +129,53 @@ impl App {
                                     .to_string(),
                             );
                         }
-                    } else if !self.campaigns.is_empty() {
-                        self.start_new_campaign(self.selected_campaign);
+                        return true;
                     }
-                    true
+                    // A campaign on the timeline: first click selects it, a click on the selected one starts it.
+                    match self.pick_list.get().and_then(|l| l.item_at(mouse.column, mouse.row)) {
+                        Some(i) if i < self.campaigns.len() => {
+                            if i == self.selected_campaign {
+                                self.start_new_campaign(i);
+                            } else {
+                                self.selected_campaign = i;
+                                self.selected_scenario = 0;
+                            }
+                            true
+                        }
+                        _ => false,
+                    }
                 }
                 _ => false,
             },
+            // The briefing starts the battle only from its keycap (handled above), never from a stray click.
             Screen::Briefing => {
-                if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left)) {
-                    self.launch_current_battle();
-                    true
-                } else if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Right)) {
-                    if self.progress.as_ref().map(|p| p.scenario_idx > 0).unwrap_or(false) {
-                        self.screen = Screen::CampaignHQ;
-                    } else {
-                        self.screen = Screen::MainMenu;
-                    }
+                if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Right)) {
+                    self.handle_briefing_key(KeyEvent::from(KeyCode::Esc));
                     true
                 } else {
                     false
                 }
             }
             Screen::HelpModal => match mouse.kind {
-                MouseEventKind::Down(MouseButton::Left) | MouseEventKind::ScrollDown => {
-                    self.help_page = (self.help_page + 1) % 7;
+                MouseEventKind::ScrollDown => {
+                    self.scroll_help(3);
                     true
                 }
                 MouseEventKind::ScrollUp => {
-                    self.help_page = (self.help_page + 6) % 7;
+                    self.scroll_help(-3);
                     true
                 }
+                MouseEventKind::Down(MouseButton::Left) => {
+                    match self.pick_list.get().and_then(|l| l.item_at(mouse.column, mouse.row)) {
+                        Some(ch) if ch < HELP_CHAPTERS => {
+                            self.set_help_page(ch);
+                            true
+                        }
+                        _ => false,
+                    }
+                }
                 MouseEventKind::Down(MouseButton::Right) => {
-                    self.screen = Screen::Playing;
+                    self.close_help();
                     true
                 }
                 _ => false,
@@ -156,6 +191,21 @@ impl App {
                         if self.purchase_index + 1 < count {
                             self.purchase_index += 1;
                         }
+                    }
+                    true
+                }
+                MouseEventKind::Down(MouseButton::Left) => {
+                    let Some(i) = self.pick_list.get().and_then(|l| l.item_at(mouse.column, mouse.row)) else {
+                        return false;
+                    };
+                    let count = self.game.as_ref().map(|g| g.purchasable_units(Side::Player).len()).unwrap_or(0);
+                    if i >= count {
+                        return false;
+                    }
+                    if i == self.purchase_index {
+                        self.handle_purchase_key(KeyEvent::from(KeyCode::Enter));
+                    } else {
+                        self.purchase_index = i;
                     }
                     true
                 }
@@ -176,6 +226,24 @@ impl App {
                         if self.upgrade_index + 1 < count {
                             self.upgrade_index += 1;
                         }
+                    }
+                    true
+                }
+                MouseEventKind::Down(MouseButton::Left) => {
+                    let Some(i) = self.pick_list.get().and_then(|l| l.item_at(mouse.column, mouse.row)) else {
+                        return false;
+                    };
+                    let count = match (&self.game, self.upgrade_unit_id) {
+                        (Some(g), Some(uid)) => g.upgrade_options(uid).len(),
+                        _ => 0,
+                    };
+                    if i >= count {
+                        return false;
+                    }
+                    if i == self.upgrade_index {
+                        self.handle_upgrade_key(KeyEvent::from(KeyCode::Enter));
+                    } else {
+                        self.upgrade_index = i;
                     }
                     true
                 }
@@ -211,16 +279,11 @@ impl App {
                     self.hq_mode = HqMode::Roster;
                     true
                 }
+                MouseEventKind::Down(MouseButton::Left) => self.handle_hq_click(mouse.column, mouse.row),
                 _ => false,
             },
-            Screen::ScenarioEnd => {
-                if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left)) {
-                    self.advance_after_battle();
-                    true
-                } else {
-                    false
-                }
-            }
+            // The result sheet acts only through its keycaps (handled above).
+            Screen::ScenarioEnd => false,
         }
     }
 
@@ -455,6 +518,7 @@ impl App {
                     self.start_new_campaign(self.selected_campaign);
                 }
             }
+            KeyCode::Char('?') => self.open_help(),
             KeyCode::Char('w') | KeyCode::Char('L') | KeyCode::F(9) => {
                 if self.save_summary.is_some() {
                     self.load_saved_game();
@@ -478,6 +542,7 @@ impl App {
             KeyCode::Enter | KeyCode::Char(' ') => {
                 self.launch_current_battle();
             }
+            KeyCode::Char('?') => self.open_help(),
             _ => {}
         }
     }
@@ -495,7 +560,7 @@ impl App {
                 return;
             }
             KeyCode::Char('?') => {
-                self.screen = Screen::HelpModal;
+                self.open_help();
                 return;
             }
             KeyCode::Esc => {
@@ -692,8 +757,9 @@ impl App {
 
     fn handle_end_key(&mut self, key: KeyEvent) {
         match key.code {
-            KeyCode::Esc | KeyCode::Char('q') => {
-                self.go_to_main_menu();
+            // Esc never leaves a battle's result: leaving early would skip the campaign's progress.
+            KeyCode::Char('q') => {
+                self.confirm_dialog = Some(ConfirmAction::LeaveScenario);
             }
             KeyCode::Char('r') => {
                 self.launch_current_battle();

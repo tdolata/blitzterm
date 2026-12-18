@@ -16,7 +16,7 @@ pub(super) fn draw_playing(frame: &mut Frame, app: &mut App, gfx: &mut GfxRender
 
     if let Some(g) = &app.game {
         frame.render_widget(
-            Paragraph::new(battle_ledger(app, g))
+            Paragraph::new(battle_ledger(app, g, root[0].width))
                 .block(Block::default().borders(Borders::BOTTOM).border_style(st(pal::RULE))),
             root[0],
         );
@@ -70,41 +70,59 @@ pub(super) fn draw_playing(frame: &mut Frame, app: &mut App, gfx: &mut GfxRender
     let hints: Vec<(&str, &str)> = if app.is_ai_animating() {
         vec![("Spacja", "pomiń animację tury przeciwnika")]
     } else if app.game.as_ref().map(|g| g.deployment_phase).unwrap_or(false) {
-        vec![("klik", "wybierz i przestaw oddział"), ("t", "rozpocznij bitwę"), ("?", "pomoc"), ("Ctrl+Q", "menu")]
+        vec![("klik", "wybierz i przestaw oddział"), ("t", "rozpocznij bitwę"), ("Ctrl+Q", "menu"), ("?", "pomoc")]
     } else {
+        // Most important first: when the row is too narrow, hints drop from the end, but "?" stays.
         vec![
             ("Enter", "akcja"),
+            ("t", "koniec tury"),
             ("n", "następny"),
             ("z", "cofnij"),
             ("r/e", "uzupełnij"),
-            ("s", "zaopatrz"),
             ("u", "ulepsz"),
             ("p", "werbuj"),
-            ("t", "koniec tury"),
+            ("s", "zaopatrz"),
             ("F5", "zapisz"),
             ("?", "pomoc"),
         ]
     };
     frame.render_widget(
-        Paragraph::new(status_or_hints(&app.status_message, &hints)),
+        Paragraph::new(status_or_hints(&app.status_message, &hints, root[2].width)),
         Rect { height: 1, ..root[2] },
     );
 }
 
 /// Heading ledger: battle, turn, objectives, readiness, prestige, weather and map state —
 /// or, during the enemy's turn / deployment, what is happening right now.
-fn battle_ledger(app: &App, g: &GameState) -> Line<'static> {
-    let label = |s: &str| Span::styled(format!("     {} ", s), st(pal::FADED));
+fn battle_ledger(app: &App, g: &GameState, width: u16) -> Line<'static> {
+    // Roomy first; on narrower terminals tighter gaps and no battle number, then a shorter name.
+    for (gap, full) in [(5, true), (3, false), (2, false)] {
+        let line = battle_ledger_with(app, g, gap, full, gap > 2, usize::MAX);
+        if line.width() <= width as usize {
+            return line;
+        }
+    }
+    let widest = battle_ledger_with(app, g, 2, false, false, usize::MAX);
+    let excess = widest.width().saturating_sub(width as usize);
+    let name_w = g.scenario.name.chars().count().saturating_sub(excess).max(8);
+    battle_ledger_with(app, g, 2, false, false, name_w)
+}
+
+/// One form of the heading: `gap` spaces between fields, the battle's number in the campaign
+/// (`with_index`), the core counter (`with_core`, also shown per unit in the field report).
+fn battle_ledger_with(app: &App, g: &GameState, gap: usize, with_index: bool, with_core: bool, name_w: usize) -> Line<'static> {
+    let label = |s: &str| Span::styled(format!("{}{} ", " ".repeat(gap), s), st(pal::FADED));
     if let Some(banner) = &app.ai_banner {
         return Line::from(vec![
             Span::styled(" Tura przeciwnika ", bold(pal::RED)),
             Span::styled(format!("  {}", banner), st(pal::PAPER)),
         ]);
     }
-    let mut spans = vec![
-        Span::styled(format!(" {}", g.scenario.name), bold(pal::PAPER)),
-        Span::styled(format!("  {} z {}", g.scenario_index + 1, g.campaign.scenarios.len()), st(pal::FADED)),
-    ];
+    let name = if name_w == usize::MAX { g.scenario.name.clone() } else { fit(&g.scenario.name, name_w) };
+    let mut spans = vec![Span::styled(format!(" {}", name), bold(pal::PAPER))];
+    if with_index {
+        spans.push(Span::styled(format!("  {} z {}", g.scenario_index + 1, g.campaign.scenarios.len()), st(pal::FADED)));
+    }
     if g.deployment_phase {
         spans.push(Span::styled("     Faza rozstawienia", bold(pal::BLUE)));
         spans.push(Span::styled(
@@ -123,8 +141,12 @@ fn battle_ledger(app: &App, g: &GameState) -> Line<'static> {
         Span::styled(format!("{}/{}", owned, total), bold(pal::BRASS)),
         label("Gotowe"),
         Span::styled(format!("{}/{}", ready, units), bold(if ready > 0 { pal::BLUE } else { pal::FADED })),
-        label("Rdzeń"),
-        Span::styled(format!("{}/{}", g.player_core_count(), MAX_CORE_UNITS), bold(pal::PAPER)),
+    ]);
+    if with_core {
+        spans.push(label("Rdzeń"));
+        spans.push(Span::styled(format!("{}/{}", g.player_core_count(), MAX_CORE_UNITS), bold(pal::PAPER)));
+    }
+    spans.extend([
         label("Prestiż"),
         Span::styled(g.player_prestige.to_string(), bold(pal::BRASS)),
         Span::styled(format!(" +{}", g.prestige_per_turn), st(pal::FADED)),
@@ -135,7 +157,7 @@ fn battle_ledger(app: &App, g: &GameState) -> Line<'static> {
         spans.push(Span::styled(format!(" potem {}", g.next_weather.label_for(theme).to_lowercase()), st(pal::FADED)));
     }
     if !g.fow_enabled {
-        spans.push(Span::styled("     mgła wojny wyłączona", st(pal::FADED)));
+        spans.push(Span::styled(format!("{}mgła wojny wyłączona", " ".repeat(gap)), st(pal::FADED)));
     }
     if g.has_air_units() {
         spans.push(label("Warstwa"));
