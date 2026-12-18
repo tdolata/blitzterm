@@ -13,7 +13,7 @@ use crate::game::{GameState, Side};
 use crate::hex::Hex;
 use image::{DynamicImage, Rgba, RgbaImage};
 use ratatui::layout::Rect;
-use ratatui_image::picker::{Picker, ProtocolType};
+use ratatui_image::picker::{Capability, Picker, ProtocolType};
 use ratatui_image::protocol::StatefulProtocol;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
@@ -60,6 +60,15 @@ impl GfxRenderer {
     pub fn init(arg: GraphicsArg) -> Self {
         let mut picker =
             Picker::from_query_stdio().unwrap_or_else(|_| Picker::from_fontsize((8, 16)));
+        // The Kitty protocol is drawn with Unicode placeholders, which only kitty itself and its
+        // close followers support. Terminals that answer the Kitty query *and* also report Sixel
+        // (WezTerm, Konsole) show the placeholders as empty boxes, so give them Sixel instead.
+        // Kitty and Ghostty do not report Sixel and keep their native protocol.
+        if picker.protocol_type() == ProtocolType::Kitty
+            && picker.capabilities().contains(&Capability::Sixel)
+        {
+            picker.set_protocol_type(ProtocolType::Sixel);
+        }
         let detected = picker.protocol_type();
 
         let (pixel_mode, final_proto) = match arg {

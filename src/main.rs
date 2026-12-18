@@ -74,9 +74,9 @@ fn main() -> Result<()> {
                 println!("Opcje:");
                 println!("  -d, --dev              Tryb deweloperski (wybór dowolnego scenariusza w menu)");
                 println!("      --gfx, --pixel     Wymuś grafikę pikselową (auto-wykryty protokół)");
-                println!("      --gfx=sixel        Wymuś protokół Sixel (np. Windows Terminal, Konsole)");
-                println!("      --gfx=kitty        Wymuś protokół Kitty (Kitty, Ghostty, WezTerm)");
-                println!("      --gfx=iterm2       Wymuś protokół iTerm2");
+                println!("      --gfx=sixel        Wymuś protokół Sixel (np. Windows Terminal, WezTerm, Konsole, foot)");
+                println!("      --gfx=kitty        Wymuś protokół Kitty (Kitty, Ghostty)");
+                println!("      --gfx=iterm2       Wymuś protokół iTerm2 (iTerm2, WezTerm)");
                 println!("      --gfx=halfblocks   Wymuś grafikę pikselową na półblokach UTF-8");
                 println!("      --text, --ascii    Wymuś tryb tekstowy UTF-8");
                 println!("      --zestaw=NAZWA     Zestaw żetonów i terenu w trybie graficznym: sztabowy, bajkowy, realistyczny");
