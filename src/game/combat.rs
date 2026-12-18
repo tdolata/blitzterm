@@ -1,5 +1,13 @@
 use super::*;
 
+/// Whether a close-combat attack that cost the defender `loss` (of `strength` before the attack,
+/// `suppressed` of it pinned) forces it to retreat: at least two thirds of its unsuppressed
+/// strength lost, and no entrenchment left to hold on to.
+pub fn forces_retreat(loss: i32, strength: i32, suppressed: i32, entrenched: bool) -> bool {
+    let unsuppressed = (strength - suppressed).max(1);
+    !entrenched && loss > 0 && loss * 3 >= unsuppressed * 2
+}
+
 impl GameState {
     /// Returns enemy unit IDs attackable by `unit_id` from its current position.
     pub fn attackable_targets(&self, unit_id: u32) -> Vec<u32> {
@@ -366,11 +374,12 @@ impl GameState {
         let can_overrun = !att_air
             && !def_air
             && dist == 1
+            && att_t.range == 1
             && !att.has_overrun
             && matches!(att_t.class, UnitClass::Armor | UnitClass::Cavalry)
             && def_terrain != TerrainType::River
             && def_terrain.move_cost(att_t.class).is_some()
-            && att_after_support >= 4
+            && att_after_support > 0
             && exp_def_loss >= def.strength;
 
         Some(CombatPreview {
@@ -408,7 +417,7 @@ impl GameState {
             .preview_combat(attacker_id, defender_id)
             .ok_or("Nie można zaatakować tego celu.")?;
 
-        let (att_class, att_range, att_side, att_pos, att_can_move, att_can_capture, att_is_engineer, att_had_overrun) = {
+        let (att_class, att_range, att_side, att_pos, att_can_move, att_is_engineer, att_had_overrun) = {
             let a = self.unit_by_id(attacker_id).ok_or("Brak atakującego")?;
             let at = self.unit_type(&a.type_id);
             (
@@ -417,16 +426,15 @@ impl GameState {
                 a.side,
                 a.pos,
                 at.movement > 0,
-                at.can_capture && !at.is_air() && !a.embarked,
                 at.is_engineer && !a.embarked,
                 a.has_overrun,
             )
         };
-        let (att_name, def_name, att_str, def_str, def_pos, def_class, def_cost, def_side) = {
+        let (att_name, def_name, att_str, def_str, def_pos, def_class, def_cost, def_side, def_suppressed) = {
             let a = self.unit_by_id(attacker_id).unwrap();
             let d = self.unit_by_id(defender_id).unwrap();
             let dt = self.unit_type(&d.type_id);
-            (a.name.clone(), d.name.clone(), a.strength, d.strength, d.pos, dt.class, dt.cost, d.side)
+            (a.name.clone(), d.name.clone(), a.strength, d.strength, d.pos, dt.class, dt.cost, d.side, d.suppressed)
         };
 
         // 1. Resolve defensive artillery support fire FIRST (if applicable and not an ambush)
@@ -535,42 +543,48 @@ impl GameState {
             }
         }
 
-        // Retreat & Surrender in encirclement (classic Panzer General rule on close assault)
+        // Retreat and surrender. A close-combat (non-ranged) attack that destroys at least two
+        // thirds of the defender's unsuppressed strength forces it back — unless it is dug in
+        // (entrenchment left after the attack), which lets it hold its ground. It retreats away from
+        // the attacker, as far as needed to get out of enemy zones of control, and the movement
+        // this takes is missing from its next turn. A unit that cannot retreat (surrounded, no
+        // movement left, immobile) surrenders; the attacker gains the value of what surrendered.
         let mut retreat_note: Option<String> = None;
         let mut did_retreat = false;
-        let def_remaining = self.unit_by_id(defender_id).map(|u| u.strength).unwrap_or(0);
-        let att_remaining = self.unit_by_id(attacker_id).map(|u| u.strength).unwrap_or(0);
+        let (def_remaining, def_entrenched) = self
+            .unit_by_id(defender_id)
+            .map(|u| (u.strength, u.entrenchment > 0))
+            .unwrap_or((0, false));
         let is_close_assault = att_pos.distance(def_pos) == 1;
         let force_retreat = !is_ambush
             && is_close_assault
+            && att_range == 1
             && !att_class.is_air()
             && !def_class.is_air()
             && def_remaining > 0
             && def_class != UnitClass::Fortification
-            && ((def_loss >= 3 && def_loss > att_loss)
-                || (def_remaining <= 3 && def_loss >= 2 && att_remaining > def_remaining));
+            && forces_retreat(def_loss, def_str, def_suppressed, def_entrenched);
 
         if force_retreat {
-            if let Some(retreat_hex) = self.find_retreat_hex(defender_id, att_pos) {
+            if let Some((retreat_hex, cost)) = self.retreat_destination(defender_id, att_pos) {
                 if let Some(d) = self.unit_by_id_mut(defender_id) {
                     d.pos = retreat_hex;
                     d.entrenchment = 0;
-                    d.suppressed = (d.suppressed + 1).min(4);
+                    d.retreat_spent += cost;
                 }
                 did_retreat = true;
                 retreat_note = Some(format!("↩ {} wycofuje się!", def_name));
             } else {
-                // Encircled with no escape route -> Surrender + prestige bonus!
                 if let Some(d) = self.unit_by_id_mut(defender_id) {
                     d.strength = 0;
                 }
-                let bonus = (def_cost / 4).max(25);
+                let bonus = (def_cost * def_remaining / 10).max(1);
                 match att_side {
                     Side::Player => self.player_prestige += bonus,
                     Side::Enemy => self.enemy_prestige += bonus,
                 }
                 retreat_note = Some(format!(
-                    "🏳 {} okrążona bez drogi odwrotu — PODDAJE SIĘ! (+{} prestiżu)",
+                    "🏳 {} nie ma dokąd się wycofać i kapituluje (+{} prestiżu).",
                     def_name, bonus
                 ));
             }
@@ -597,40 +611,10 @@ impl GameState {
         }
         self.last_move = None;
 
-        // Classic Panzer General Overrun (Armor / Cavalry wipes out defender -> auto-advance & bonus attack, max 1/turn)
-        let mut did_overrun = false;
-        if !is_ambush
-            && is_close_assault
-            && !att_destroyed
-            && def_destroyed
-            && !att_had_overrun
-            && att_remaining >= 4
-            && matches!(att_class, UnitClass::Armor | UnitClass::Cavalry)
-            && self.terrain_at(def_pos) != TerrainType::River
-            && self.terrain_at(def_pos).move_cost(att_class).is_some()
-            && self.unit_at_exact_layer(def_pos, false).is_none()
-        {
-            if let Some(a) = self.unit_by_id_mut(attacker_id) {
-                a.pos = def_pos;
-                a.entrenchment = 0;
-                a.has_overrun = true;
-                a.has_attacked = false;
-            }
-            if att_can_capture {
-                self.capture_objective_at(att_side, &att_name, def_pos);
-            }
-            self.pending_advance = None;
-            did_overrun = true;
-            self.push_log(format!(
-                "⚡ PRZEŁAMANIE! {} rozbija {}, zajmuje pole i może zaatakować ponownie!",
-                att_name, def_name
-            ));
-        }
-
-        // Classic Panzer General Advance After Combat:
-        // Close-combat ground units (range == 1, non-artillery/non-AA/non-fort/non-naval/non-air)
-        // that force the defender out of `def_pos` (retreat or destruction without Overrun)
-        // consume their remaining normal movement and get ONLY an optional 1-hex advance into `def_pos`.
+        // Advance after combat: a close-combat ground unit that drove the defender out of its hex
+        // (retreat or destruction) may take the hex. It keeps its unused movement unless it does.
+        // Overrun: a fast close-combat unit (armour, cavalry — not mounted archers or other ranged
+        // units) that destroyed the defender gets, by taking the hex, one more attack this turn.
         let is_close_combat_ground = !matches!(
             att_class,
             UnitClass::Artillery
@@ -641,26 +625,27 @@ impl GameState {
                 | UnitClass::AirBomber
         );
         let def_vacated = did_retreat || def_destroyed;
-        if !did_overrun
-            && !is_ambush
+        self.pending_overrun = None;
+        if !is_ambush
             && is_close_assault
             && att_range == 1
             && !att_destroyed
             && is_close_combat_ground
             && def_vacated
+            && self.terrain_at(def_pos).move_cost(att_class).is_some()
+            && self.unit_at_exact_layer(def_pos, false).is_none()
         {
-            let can_enter_vacated = self.terrain_at(def_pos).move_cost(att_class).is_some()
-                && self.unit_at_exact_layer(def_pos, false).is_none();
-            let mut offer_advance = false;
-            if let Some(a) = self.unit_by_id_mut(attacker_id) {
-                if a.strength > 0 {
-                    a.has_moved = true;
-                    a.movement_left = 0;
-                    offer_advance = can_enter_vacated;
-                }
-            }
-            if offer_advance {
-                self.pending_advance = Some((attacker_id, def_pos));
+            self.pending_advance = Some((attacker_id, def_pos));
+            let overrun = def_destroyed
+                && !att_had_overrun
+                && matches!(att_class, UnitClass::Armor | UnitClass::Cavalry)
+                && self.terrain_at(def_pos) != TerrainType::River;
+            if overrun {
+                self.pending_overrun = Some((attacker_id, def_pos));
+                self.push_log(format!(
+                    "⚡ {} rozbija {}: zajęcie pola da przełamanie i kolejny atak.",
+                    att_name, def_name
+                ));
             }
         }
 

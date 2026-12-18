@@ -965,6 +965,7 @@
                 embarked: false,
                 heroes: Vec::new(),
                 has_overrun: false,
+                retreat_spent: 0,
             });
             id
         };
@@ -1210,6 +1211,7 @@
                 embarked: false,
                 heroes: Vec::new(),
                 has_overrun: false,
+                retreat_spent: 0,
             });
             id
         };
@@ -1446,6 +1448,7 @@
                 embarked: false,
                 heroes: Vec::new(),
                 has_overrun: false,
+                retreat_spent: 0,
             });
             id
         };
@@ -1650,6 +1653,7 @@
                 embarked: false,
                 heroes: Vec::new(),
                 has_overrun: false,
+                retreat_spent: 0,
             });
             id
         };
@@ -1834,32 +1838,33 @@
                 embarked: false,
                 heroes: Vec::new(),
                 has_overrun: false,
+                retreat_spent: 0,
             });
             id
         };
 
-        // 1. Infantry starts ALREADY adjacent (has_moved == false), attacks, enemy retreats!
-        //    Attacker must ONLY be allowed to enter the enemy's vacated hex (no free movement elsewhere or via transport),
-        //    and may decline the advance.
+        // 1. Infantry starts ALREADY adjacent (has_moved == false), attacks, the enemy leaves its hex.
+        //    The attacker keeps its unused movement: it may take the vacated hex (and then loses
+        //    that movement) or move elsewhere instead.
         let inf_id = push_u(&mut gs, "p_inf", Side::Player, Hex::new(2, 2), 10, Some("p_truck"));
         let enemy_retreats = push_u(&mut gs, "e_inf", Side::Enemy, Hex::new(3, 2), 5, None);
 
         gs.resolve_combat(inf_id, enemy_retreats, false).expect("close assault");
         assert!(gs.unit_at_ground(Hex::new(3, 2)).is_none(), "Enemy should retreat or die");
         assert_eq!(gs.pending_advance, Some((inf_id, Hex::new(3, 2))));
-        assert!(gs.unit_by_id(inf_id).unwrap().has_moved);
-        assert_eq!(gs.unit_action_flags(gs.unit_by_id(inf_id).unwrap()), (false, false));
+        assert_eq!(gs.pending_overrun, None, "infantry does not overrun");
+        assert!(!gs.unit_by_id(inf_id).unwrap().has_moved, "unused movement is kept");
+        let reach = gs.reachable_for_unit(inf_id);
+        assert_eq!(reach.get(&Hex::new(3, 2)), Some(&0), "the vacated hex is offered at no cost");
+        assert!(reach.len() > 1, "the unit may still move elsewhere");
 
-        let (foot_reach, tr_reach) = gs.reachable_split_for_unit(inf_id);
-        assert_eq!(foot_reach.len(), 1, "Only the enemy's old hex may be reachable");
-        assert!(foot_reach.contains_key(&Hex::new(3, 2)));
-        assert!(tr_reach.is_empty(), "Must not allow embarking/moving elsewhere via transport");
-        assert!(gs.move_unit(inf_id, Hex::new(1, 2)).is_err(), "Moving anywhere else must be rejected");
-
-        // Player declines advance -> unit remains on (2, 2) and cannot move anywhere
-        gs.pending_advance = None;
+        // Taking the vacated hex uses up the kept movement.
+        gs.move_unit(inf_id, Hex::new(3, 2)).expect("advance");
+        let inf = gs.unit_by_id(inf_id).unwrap();
+        assert_eq!(inf.pos, Hex::new(3, 2));
+        assert!(inf.has_moved);
+        assert!(inf.has_attacked, "an ordinary advance gives no further attack");
         assert!(gs.reachable_for_unit(inf_id).is_empty());
-        assert_eq!(gs.unit_by_id(inf_id).unwrap().pos, Hex::new(2, 2));
 
         // 2. Recon/Skirmisher moves first, forces enemy retreat, and advances into vacated hex:
         //    must NOT regain extra Recon movement after advancing!
@@ -1876,6 +1881,46 @@
         assert!(recon_after.has_moved, "Recon advance after combat must NOT grant a new move");
         assert_eq!(recon_after.movement_left, 0);
         assert!(gs.reachable_for_unit(recon_id).is_empty());
+
+        // 3. Retreat rule: two thirds of the unsuppressed strength lost, unless dug in.
+        use super::combat::forces_retreat;
+        assert!(forces_retreat(7, 10, 0, false));
+        assert!(!forces_retreat(6, 10, 0, false), "less than two thirds: holds");
+        assert!(forces_retreat(5, 10, 3, false), "pinned strength does not count");
+        assert!(!forces_retreat(9, 10, 0, true), "an entrenched defender holds its ground");
+
+        // 4. Where to: away from the attacker, out of its zone of control, paying movement.
+        gs.units.clear();
+        let att = push_u(&mut gs, "p_inf", Side::Player, Hex::new(4, 2), 10, None);
+        let def = push_u(&mut gs, "e_inf", Side::Enemy, Hex::new(5, 2), 10, None);
+        let (to, cost) = gs.retreat_destination(def, Hex::new(4, 2)).expect("open ground behind");
+        assert!(to.distance(Hex::new(4, 2)) >= 2, "away from the attacker");
+        assert!(to.neighbors().iter().all(|&n| gs.unit_at_ground(n).map(|u| u.side != Side::Player).unwrap_or(true)), "out of enemy zones of control");
+        assert!((1..=2).contains(&cost));
+
+        // No movement left for the next turn: it cannot retreat (it would surrender).
+        gs.unit_by_id_mut(def).unwrap().retreat_spent = 2;
+        assert!(gs.retreat_destination(def, Hex::new(4, 2)).is_none());
+        gs.unit_by_id_mut(def).unwrap().retreat_spent = 0;
+
+        // Surrounded: every neighbour taken by the attacker's side.
+        for n in Hex::new(5, 2).neighbors() {
+            if n != Hex::new(4, 2) && gs.unit_at_ground(n).is_none() {
+                push_u(&mut gs, "p_inf", Side::Player, n, 10, None);
+            }
+        }
+        assert!(gs.retreat_destination(def, Hex::new(4, 2)).is_none(), "surrounded units surrender");
+        let _ = att;
+
+        // Movement spent retreating is missing from the unit's next turn, then restored.
+        gs.units.clear();
+        let mover = push_u(&mut gs, "p_inf", Side::Player, Hex::new(1, 2), 10, None);
+        gs.unit_by_id_mut(mover).unwrap().retreat_spent = 2;
+        let reach = gs.reachable_for_unit(mover);
+        assert!(reach.values().all(|&c| c <= 1), "only 1 of 3 movement points left");
+        assert!(!reach.is_empty());
+        gs.end_player_turn();
+        assert_eq!(gs.unit_by_id(mover).unwrap().retreat_spent, 0, "paid off at the end of its turn");
     }
 
     #[test]
@@ -2027,6 +2072,7 @@
                 embarked: false,
                 heroes: Vec::new(),
                 has_overrun: false,
+                retreat_spent: 0,
             });
             id
         };
@@ -2062,15 +2108,22 @@
         let reach_with_bridge = gs.reachable_for_unit(art_id);
         assert!(reach_with_bridge.contains_key(&Hex::new(4, 3)), "Artillery MUST be able to cross River through friendly Engineer pontoon bridge!");
 
-        // 3. Overrun: Armor wipes out weak enemy on objective (1, 0) -> auto-advances, captures objective, gets 2nd attack!
+        // 3. Overrun: Armor wipes out a weak enemy on objective (1, 0). It may take the hex: that
+        //    captures the objective and grants a second attack, but uses up its unused movement.
         let weak_e = push_u(&mut gs, "e_inf", Side::Enemy, Hex::new(1, 0), 2, 0);
         let ov_prev = gs.preview_combat(tank_id, weak_e).unwrap();
         assert!(ov_prev.can_overrun, "Preview should predict Overrun when Armor can wipe out weak enemy");
         gs.resolve_combat(tank_id, weak_e, false).expect("overrun assault");
         let tank = gs.unit_by_id(tank_id).unwrap();
-        assert_eq!(tank.pos, Hex::new(1, 0), "Armor should automatically occupy vacated hex on Overrun");
+        assert_eq!(tank.pos, Hex::new(1, 1), "the hex is not taken automatically");
+        assert!(tank.has_attacked && !tank.has_moved, "until it chooses, the tank has attacked and keeps its move");
+        assert_eq!(gs.pending_overrun, Some((tank_id, Hex::new(1, 0))));
+        gs.move_unit(tank_id, Hex::new(1, 0)).expect("take the hex");
+        let tank = gs.unit_by_id(tank_id).unwrap();
+        assert_eq!(tank.pos, Hex::new(1, 0));
         assert!(tank.has_overrun, "has_overrun flag must be set");
         assert!(!tank.has_attacked, "Overrun must grant a bonus follow-up attack");
+        assert!(tank.has_moved && tank.movement_left == 0, "taking the hex uses up the kept movement");
         assert_eq!(gs.objectives.get(&Hex::new(1, 0)).and_then(|o| o.owner), Some(Side::Player), "Overrun must capture objective");
 
         // 4. Field Heroes: bonuses apply to stats, range, movement, and persist across Core Army & Save/Load!
@@ -2229,6 +2282,7 @@
                 embarked: false,
                 heroes: Vec::new(),
                 has_overrun: false,
+                retreat_spent: 0,
             });
             id
         };
@@ -2249,12 +2303,15 @@
         assert!(!u.embarked);
         assert_eq!(u.fuel, 20);
 
-        // 3. Overrun preview must not be offered to a tank that would be left with < 4 strength steps.
+        // 3. Overrun preview is offered when the tank is expected to destroy the defender, and a
+        //    tank that already overran this turn cannot do it again.
         let weak_tank = push_u(&mut gs, "p_tank", Side::Player, Hex::new(5, 0), 3, None);
         let victim = push_u(&mut gs, "e_inf", Side::Enemy, Hex::new(6, 0), 1, None);
         let preview = gs.preview_combat(weak_tank, victim).expect("adjacent attack");
         assert!(preview.expected_defender_loss >= 1);
-        assert!(!preview.can_overrun, "preview must match resolve_combat's >= 4 strength requirement");
+        assert!(preview.can_overrun);
+        gs.unit_by_id_mut(weak_tank).unwrap().has_overrun = true;
+        assert!(!gs.preview_combat(weak_tank, victim).unwrap().can_overrun, "once per turn");
 
         // 4. Undo [z] is blocked after a move that revealed a previously hidden enemy (Fog of War),
         //    but still works for a move that revealed nothing new.

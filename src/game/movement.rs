@@ -96,11 +96,29 @@ impl GameState {
         is_air: bool,
         is_armored_tr: bool,
     ) -> HashMap<Hex, i32> {
+        let respect_fow = unit.side == Side::Player && self.fow_enabled;
+        self.compute_reachable_core(unit, class, budget, is_air, is_armored_tr, respect_fow)
+    }
+
+    /// Ground reachability that knows every enemy (forced retreats are resolved by the engine,
+    /// not by what the retreating side can see).
+    pub(crate) fn compute_reachable_unfogged(&self, unit: &Unit, class: UnitClass, budget: i32, is_armored_tr: bool) -> HashMap<Hex, i32> {
+        self.compute_reachable_core(unit, class, budget, false, is_armored_tr, false)
+    }
+
+    fn compute_reachable_core(
+        &self,
+        unit: &Unit,
+        class: UnitClass,
+        budget: i32,
+        is_air: bool,
+        is_armored_tr: bool,
+        respect_fow: bool,
+    ) -> HashMap<Hex, i32> {
         if budget <= 0 {
             return HashMap::new();
         }
         let side = unit.side;
-        let respect_fow = side == Side::Player && self.fow_enabled;
         let weather = self.weather;
 
         let enemy_positions: HashSet<Hex> = self
@@ -226,9 +244,10 @@ impl GameState {
             }
         }
 
-        let base_mov = if ut.movement > 0 { ut.movement + hero_mov } else { 0 };
+        // Movement spent retreating since the unit's last turn is missing from this one.
+        let base_mov = if ut.movement > 0 { (ut.movement + hero_mov - unit.retreat_spent).max(0) } else { 0 };
         let mut budget = if ut.has_recon_move() && unit.movement_left > 0 {
-            unit.movement_left
+            unit.movement_left.min(base_mov)
         } else {
             base_mov
         };
@@ -238,7 +257,14 @@ impl GameState {
         if ut.fuel > 0 {
             budget = budget.min(unit.fuel);
         }
-        let normal = self.compute_reachable_with_profile(unit, ut.class, budget, is_air, false);
+        let mut normal = self.compute_reachable_with_profile(unit, ut.class, budget, is_air, false);
+        // Optional advance into the hex the defender just left: offered on top of the unit's own
+        // movement, which it gives up if it takes the hex.
+        if let Some((adv_id, adv_hex)) = self.pending_advance {
+            if adv_id == unit_id && self.unit_at_exact_layer(adv_hex, is_air).is_none() {
+                normal.insert(adv_hex, 0);
+            }
+        }
 
         // If dismounted and owns an organic transport, compute extended transport-only reachability
         // (Panzer General rule: towed Artillery/AntiAir cannot embark into transport after firing in the same turn)
@@ -469,6 +495,16 @@ impl GameState {
                 u.has_moved = true;
             }
         }
+
+        // Overrun: a fast unit that destroyed the defender and takes its hex may attack again.
+        if is_pending_advance && self.pending_overrun == Some((unit_id, dest)) {
+            if let Some(u) = self.unit_by_id_mut(unit_id) {
+                u.has_attacked = false;
+                u.has_overrun = true;
+            }
+            self.push_log(format!("⚡ PRZEŁAMANIE! {} zajmuje pole i może zaatakować ponownie.", unit_name));
+        }
+        self.pending_overrun = None;
 
         // Capture objective if applicable
         if can_capture {

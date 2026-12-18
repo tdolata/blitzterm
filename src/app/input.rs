@@ -965,10 +965,14 @@ impl App {
                                 .map(|u| u.strength > 0 && (!u.has_moved || has_pending_adv))
                                 .unwrap_or(false);
                             if has_pending_adv {
-                                self.status_message = Some(
-                                    "Zajęcie pola: kliknij zwolniony heks (lub [Esc] / inny oddział, aby zrezygnować)."
-                                        .to_string(),
-                                );
+                                let overrun = g.pending_overrun.map(|(id, _)| id) == Some(sel_id);
+                                let kept_move = g.unit_by_id(sel_id).map(|u| !u.has_moved).unwrap_or(false);
+                                let cost = if kept_move { " Zajęcie pola zużywa zachowany ruch." } else { "" };
+                                self.status_message = Some(if overrun {
+                                    format!("Przełamanie: kliknij zwolniony heks, by go zająć i zaatakować ponownie.{} Esc: zostań.", cost)
+                                } else {
+                                    format!("Możesz zająć zwolniony heks (bez kolejnego ataku).{} Esc: zostań.", cost)
+                                });
                             }
                             if can_still_move {
                                 self.refresh_selection_overlays();

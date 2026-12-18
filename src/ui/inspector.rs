@@ -574,7 +574,7 @@ fn forecast_lines(app: &App, game: &GameState) -> Vec<Line<'static>> {
     } else if p.can_overrun {
         ("Możliwe przełamanie i drugi atak.".to_string(), pal::BRASS)
     } else if p.defender_trapped {
-        ("Wróg okrążony, może się poddać.".to_string(), pal::BRASS)
+        ("Wróg bez drogi odwrotu: rozbity skapituluje.".to_string(), pal::BRASS)
     } else if p.retaliates {
         ("Wróg odpowie ogniem.".to_string(), pal::FADED)
     } else {

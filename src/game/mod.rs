@@ -111,6 +111,10 @@ pub struct Unit {
     pub heroes: Vec<HeroKind>,
     #[serde(default)]
     pub has_overrun: bool,
+    /// Movement points used up by forced retreats since the unit's own last turn; they are missing
+    /// from its next turn (and a unit with none left surrenders instead of retreating).
+    #[serde(default)]
+    pub retreat_spent: i32,
 }
 
 impl Unit {
@@ -272,6 +276,8 @@ pub struct GameState {
     pub last_move: Option<UndoMove>,
     /// Optional 1-hex free advance into a hex just vacated by a retreating/destroyed defender after close combat.
     pub pending_advance: Option<(u32, Hex)>,
+    /// The pending advance is an overrun: entering the hex grants another attack.
+    pub pending_overrun: Option<(u32, Hex)>,
     rng_state: u64,
 }
 
@@ -391,6 +397,7 @@ impl GameState {
                 embarked: u.embarked && u.transport.is_some(),
                 heroes: Vec::new(),
                 has_overrun: false,
+                retreat_spent: 0,
             });
             next_unit_id += 1;
         }
@@ -487,6 +494,7 @@ impl GameState {
                         embarked: false,
                         heroes: cu.heroes.clone(),
                         has_overrun: false,
+                retreat_spent: 0,
                     });
                     next_unit_id += 1;
                 }
@@ -564,6 +572,7 @@ impl GameState {
             log: vec![],
             last_move: None,
             pending_advance: None,
+            pending_overrun: None,
             rng_state: init_rng,
         };
 
@@ -667,39 +676,63 @@ impl GameState {
 
     /// Finds the best valid retreat hex for `defender_id` away from `attacker_pos`,
     /// or `None` if encircled with no escape route.
-    pub fn find_retreat_hex(&self, defender_id: u32, attacker_pos: Hex) -> Option<Hex> {
+    /// Where a defender forced back by `attacker_pos` would retreat, and the movement points it
+    /// takes (deducted from the unit's next turn). The unit moves away from the attacker, possibly
+    /// several hexes, to the nearest hex out of enemy zones of control; if none is in reach, to the
+    /// reachable hex farthest from the attacker (not next to it). `None` means it cannot retreat:
+    /// it is surrounded, has no movement left for its next turn, or cannot move at all — then it
+    /// surrenders. Fortifications never retreat (they hold or are destroyed).
+    pub fn retreat_destination(&self, defender_id: u32, attacker_pos: Hex) -> Option<(Hex, i32)> {
         let def = self.unit_by_id(defender_id)?;
-        let def_class = self.unit_type(&def.type_id).class;
-        if def_class == UnitClass::Fortification {
+        let dt = self.unit_type(&def.type_id);
+        if dt.class == UnitClass::Fortification || dt.is_air() {
             return None;
         }
+        let hero = def.hero_movement_bonus();
+        let (class, base, hard_tr) = match (def.embarked, self.unit_transport_type(def)) {
+            (true, Some(tr)) => (UnitClass::Transport, tr.movement + hero, tr.is_hard_target),
+            _ => (dt.class, if dt.movement > 0 { dt.movement + hero } else { 0 }, false),
+        };
+        let budget = base - def.retreat_spent;
+        if budget <= 0 {
+            return None;
+        }
+        // Path over the map as the unit would move, all enemies known (no fog for the engine).
+        let mut probe = def.clone();
+        probe.side = def.side;
+        let reach = self.compute_reachable_unfogged(&probe, class, budget, hard_tr);
         let enemy_side = match def.side {
             Side::Player => Side::Enemy,
             Side::Enemy => Side::Player,
         };
-        let mut best: Option<(Hex, i32)> = None;
-        for nb in def.pos.neighbors() {
-            if !self.in_bounds(nb) || self.unit_at_ground(nb).is_some() {
-                continue;
-            }
-            if self.terrain_at(nb).move_cost(def_class).is_none() {
-                continue;
-            }
-            let in_enemy_zoc = nb.neighbors().iter().any(|&nn| {
-                self.unit_at_ground(nn)
-                    .map(|u| u.side == enemy_side)
-                    .unwrap_or(false)
-            });
-            if in_enemy_zoc {
-                continue;
-            }
-            // Prefer hexes farther from the attacker and with better cover
-            let score = nb.distance(attacker_pos) * 10 + self.terrain_at(nb).defense_bonus();
-            if best.map(|(_, s)| score > s).unwrap_or(true) {
-                best = Some((nb, score));
-            }
-        }
-        best.map(|(h, _)| h)
+        let in_enemy_zoc = |h: Hex| {
+            h.neighbors()
+                .iter()
+                .any(|&n| self.unit_at_ground(n).map(|u| u.side == enemy_side).unwrap_or(false))
+        };
+        let mut options: Vec<(Hex, i32)> = reach
+            .into_iter()
+            .filter(|&(h, _)| h != def.pos && self.unit_at_ground(h).is_none())
+            .filter(|&(h, _)| h.distance(attacker_pos) > def.pos.distance(attacker_pos))
+            .collect();
+        options.sort_by_key(|&(h, c)| (h.row, h.col, c));
+        let safe = options
+            .iter()
+            .copied()
+            .filter(|&(h, _)| !in_enemy_zoc(h))
+            .min_by_key(|&(h, c)| (c, -h.distance(attacker_pos), -self.terrain_at(h).defense_bonus(), h.row, h.col));
+        safe.or_else(|| {
+            options
+                .iter()
+                .copied()
+                .filter(|&(h, _)| h.distance(attacker_pos) >= 2)
+                .min_by_key(|&(h, c)| (-h.distance(attacker_pos), c, -self.terrain_at(h).defense_bonus(), h.row, h.col))
+        })
+    }
+
+    /// Hex a defender would retreat to (see [`retreat_destination`](Self::retreat_destination)).
+    pub fn find_retreat_hex(&self, defender_id: u32, attacker_pos: Hex) -> Option<Hex> {
+        self.retreat_destination(defender_id, attacker_pos).map(|(h, _)| h)
     }
 
     /// Resolves the next scenario index based on outcome and optional branching targets.
@@ -1067,6 +1100,7 @@ impl GameState {
             log: saved.log,
             last_move: None,
             pending_advance: None,
+            pending_overrun: None,
             rng_state: saved.rng_state,
         };
         state.recompute_visibility();

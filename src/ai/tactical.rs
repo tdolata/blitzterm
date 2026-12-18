@@ -52,6 +52,8 @@ pub struct TacticalTurn {
     recruit_type: Option<String>,
     /// A unit moved into position and attacks next step (move and attack animate separately).
     pending_attack: Option<(u32, u32)>,
+    /// Units given a second go after their attack (to use kept movement or take a vacated hex).
+    second_go: HashSet<u32>,
 }
 
 impl TacticalTurn {
@@ -67,6 +69,7 @@ impl TacticalTurn {
             intents,
             recruit_type,
             pending_attack: None,
+            second_go: HashSet::new(),
         }
     }
 
@@ -89,6 +92,14 @@ impl TacticalTurn {
         if let Some((uid, tid)) = self.pending_attack.take() {
             if let Some(r) = attack(game, uid, tid) {
                 return r;
+            }
+        }
+        // After an attack that drove the defender out, the attacker may take the hex (an overrun
+        // brings another attack) or still use its kept movement: give it one more go.
+        if let Some((uid, _)) = game.pending_advance {
+            let own = game.unit_by_id(uid).is_some_and(|u| u.side == self.side);
+            if own && self.second_go.insert(uid) {
+                self.done.remove(&uid);
             }
         }
         loop {
@@ -199,9 +210,12 @@ impl TacticalTurn {
             _ => unit_goal(game, side, unit.pos),
         };
         let can_fire = !unit.has_attacked && unit.ammo > 0;
+        // Taking the hex of a destroyed defender after an overrun brings another attack.
+        let overrun_hex = game.pending_overrun.filter(|&(u, _)| u == uid).map(|(_, h)| h);
         let mut best: Option<Choice> = None;
         for &hex in &options {
-            let target = if can_fire { best_target_from(game, side, uid, hex) } else { None };
+            let fire_here = can_fire || (Some(hex) == overrun_hex && unit.ammo > 0);
+            let target = if fire_here { best_target_ready(game, side, uid, hex) } else { None };
             let target = match intent {
                 // An ordered attack goes for the named target whenever it can be reached.
                 Intent::Attack(tid) if can_hit_from(game, side, uid, hex, tid) => {
@@ -343,8 +357,16 @@ fn target_score(game: &GameState, uid: u32, tid: u32) -> i32 {
 
 /// The best target unit `uid` could fire at from `from`, with its score.
 fn best_target_from(game: &GameState, side: Side, uid: u32, from: Hex) -> Option<(u32, i32)> {
+    if game.unit_by_id(uid)?.has_attacked {
+        return None;
+    }
+    best_target_ready(game, side, uid, from)
+}
+
+/// The best target from `from` assuming the unit may attack (e.g. after an overrun).
+fn best_target_ready(game: &GameState, side: Side, uid: u32, from: Hex) -> Option<(u32, i32)> {
     let u = game.unit_by_id(uid)?;
-    if u.has_attacked || u.ammo <= 0 || u.embarked {
+    if u.ammo <= 0 || u.embarked {
         return None;
     }
     let mut ids: Vec<u32> = known_foes(game, side).map(|t| t.id).collect();

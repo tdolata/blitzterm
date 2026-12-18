@@ -315,6 +315,7 @@ impl GameState {
             embarked: false,
             heroes: Vec::new(),
             has_overrun: false,
+                retreat_spent: 0,
         });
 
         let tag = if side == Side::Player {
@@ -590,9 +591,18 @@ impl GameState {
         self.units.retain(|u| u.strength > 0);
     }
 
+    /// A side's own turn is over: movement lost to retreats before it has been paid.
+    fn clear_retreat_spent(&mut self, side: Side) {
+        for u in self.units.iter_mut().filter(|u| u.side == side) {
+            u.retreat_spent = 0;
+        }
+    }
+
     pub fn end_player_turn(&mut self) {
         self.last_move = None;
         self.pending_advance = None;
+        self.pending_overrun = None;
+        self.clear_retreat_spent(Side::Player);
         self.process_turn_end_fuel(Side::Player);
         // Dig in ground units that didn't move
         let terrain_caps: Vec<(u32, i32)> = self
@@ -622,7 +632,7 @@ impl GameState {
                 u.has_attacked = false;
                 u.has_overrun = false;
                 u.suppressed = 0;
-                u.movement_left = if mov > 0 { mov + u.hero_movement_bonus() } else { 0 };
+                u.movement_left = if mov > 0 { (mov + u.hero_movement_bonus() - u.retreat_spent).max(0) } else { 0 };
             }
         }
         self.enemy_prestige += self.prestige_per_turn / 2;
@@ -630,6 +640,8 @@ impl GameState {
 
     pub fn end_enemy_turn(&mut self) {
         self.pending_advance = None;
+        self.pending_overrun = None;
+        self.clear_retreat_spent(Side::Enemy);
         self.process_turn_end_fuel(Side::Enemy);
         // Dig in enemy ground units that didn't move
         let terrain_caps: Vec<(u32, i32)> = self
@@ -707,7 +719,7 @@ impl GameState {
                 u.has_attacked = false;
                 u.has_overrun = false;
                 u.suppressed = 0;
-                u.movement_left = if mov > 0 { mov + u.hero_movement_bonus() } else { 0 };
+                u.movement_left = if mov > 0 { (mov + u.hero_movement_bonus() - u.retreat_spent).max(0) } else { 0 };
             }
         }
 
@@ -792,6 +804,7 @@ impl GameState {
                 embarked: r.embarked && r.transport.is_some(),
                 heroes: Vec::new(),
                 has_overrun: false,
+                retreat_spent: 0,
             });
 
             if !r.message.is_empty() {
