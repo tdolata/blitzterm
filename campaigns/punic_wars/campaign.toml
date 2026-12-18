@@ -1,6 +1,7 @@
 id = "punic_wars"
 name = "II Wojna Punicka — Hannibal"
 era = "Starożytność (Antyk)"
+art_era = "ancient"
 years = "218–202 p.n.e."
 description = "Poprowadź armię Hannibala Barkasa od przeprawy przez Alpy po serce Italii i Afryki (5–8 bitew: Ticinus, Trebia w śniegu, zasadzka nad Jeziorem Trazymeńskim, Kanny, a następnie historyczna ścieżka przez morsko-lądowe Syrakuzy, Metaurus i Zamę — lub po Wielkim Zwycięstwie pod Kannami legendarny Marsz na Rzym!)."
 scenarios = [

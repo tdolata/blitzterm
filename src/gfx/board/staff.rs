@@ -1,170 +1,12 @@
-//! Graphics-mode battle board, designed from scratch in the board-wargame idiom:
-//! printed staff-map terrain (distinguished by value *and* pattern, not hue alone) and
-//! thick cardboard counters carrying a tactical class symbol in a frame, a type code,
-//! strength, veteran stars and action pips. Everything is epoch-neutral: the same symbol
-//! language reads for legions, armoured divisions and star fleets.
+//! "Sztabowy" (staff) style: printed staff-map terrain and thick cardboard counters with
+//! NATO-style class symbols. Epoch-neutral and muted, in the staff-table palette.
 
-use super::hex_center_px;
-use crate::app::App;
+use super::prim::*;
+use super::{HexEnv, Pencils, Style};
 use crate::data::{CampaignTheme, TerrainType, UnitClass, UnitType};
 use crate::game::{GameState, Side, Unit};
 use crate::hex::Hex;
-use image::{Rgba, RgbaImage};
-
-type C = [u8; 3];
-
-// Staff-table palette (see `ui::menu::pal`).
-const TABLE: C = [0x17, 0x20, 0x1D];
-const PAPER: C = [0xE6, 0xDF, 0xCB];
-const BLUE: C = [0x79, 0xA6, 0xCF];
-const RED: C = [0xCC, 0x6B, 0x5E];
-const BRASS: C = [0xC9, 0xA6, 0x4E];
-const INK: C = [0x0E, 0x13, 0x10];
-
-// ------------------------------------------------------------------ primitives
-
-fn mix(a: C, b: C, t: f32) -> C {
-    let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * t).round().clamp(0.0, 255.0) as u8;
-    [m(a[0], b[0]), m(a[1], b[1]), m(a[2], b[2])]
-}
-
-fn shade(c: C, f: f32) -> C {
-    let m = |v: u8| (v as f32 * f).round().clamp(0.0, 255.0) as u8;
-    [m(c[0]), m(c[1]), m(c[2])]
-}
-
-fn hash(x: i32, y: i32, seed: u32) -> u32 {
-    let mut h = (x as u32).wrapping_mul(374_761_393) ^ (y as u32).wrapping_mul(668_265_263) ^ seed.wrapping_mul(2_246_822_519);
-    h = (h ^ (h >> 13)).wrapping_mul(1_274_126_177);
-    h ^ (h >> 16)
-}
-
-fn h01(x: i32, y: i32, seed: u32) -> f32 {
-    (hash(x, y, seed) & 0xFFFF) as f32 / 65_536.0
-}
-
-fn blend(img: &mut RgbaImage, x: i32, y: i32, c: C, a: f32) {
-    if x < 0 || y < 0 || x >= img.width() as i32 || y >= img.height() as i32 {
-        return;
-    }
-    let p = img.get_pixel_mut(x as u32, y as u32);
-    let a = a.clamp(0.0, 1.0);
-    for i in 0..3 {
-        p[i] = (p[i] as f32 * (1.0 - a) + c[i] as f32 * a).round() as u8;
-    }
-}
-
-fn put(img: &mut RgbaImage, x: i32, y: i32, c: C) {
-    blend(img, x, y, c, 1.0);
-}
-
-fn rect(img: &mut RgbaImage, x: i32, y: i32, w: i32, h: i32, c: C, a: f32) {
-    for yy in y..y + h {
-        for xx in x..x + w {
-            blend(img, xx, yy, c, a);
-        }
-    }
-}
-
-fn disc(img: &mut RgbaImage, cx: f32, cy: f32, r: f32, c: C, a: f32) {
-    let r2 = r * r;
-    for y in (cy - r).floor() as i32..=(cy + r).ceil() as i32 {
-        for x in (cx - r).floor() as i32..=(cx + r).ceil() as i32 {
-            let (dx, dy) = (x as f32 + 0.5 - cx, y as f32 + 0.5 - cy);
-            if dx * dx + dy * dy <= r2 {
-                blend(img, x, y, c, a);
-            }
-        }
-    }
-}
-
-fn ellipse(img: &mut RgbaImage, cx: f32, cy: f32, rx: f32, ry: f32, c: C, a: f32) {
-    for y in (cy - ry).floor() as i32..=(cy + ry).ceil() as i32 {
-        for x in (cx - rx).floor() as i32..=(cx + rx).ceil() as i32 {
-            let (dx, dy) = ((x as f32 + 0.5 - cx) / rx.max(0.5), (y as f32 + 0.5 - cy) / ry.max(0.5));
-            if dx * dx + dy * dy <= 1.0 {
-                blend(img, x, y, c, a);
-            }
-        }
-    }
-}
-
-fn seg_dist(px: f32, py: f32, ax: f32, ay: f32, bx: f32, by: f32) -> f32 {
-    let (vx, vy) = (bx - ax, by - ay);
-    let len2 = vx * vx + vy * vy;
-    let t = if len2 > 0.0 { (((px - ax) * vx + (py - ay) * vy) / len2).clamp(0.0, 1.0) } else { 0.0 };
-    let (qx, qy) = (ax + vx * t, ay + vy * t);
-    ((px - qx).powi(2) + (py - qy).powi(2)).sqrt()
-}
-
-/// Round-capped stroke of width `w`, blended once per pixel (no alpha build-up).
-fn stroke(img: &mut RgbaImage, a: (f32, f32), b: (f32, f32), w: f32, c: C, alpha: f32) {
-    let half = (w / 2.0).max(0.5);
-    let (x0, x1) = ((a.0.min(b.0) - half).floor() as i32, (a.0.max(b.0) + half).ceil() as i32);
-    let (y0, y1) = ((a.1.min(b.1) - half).floor() as i32, (a.1.max(b.1) + half).ceil() as i32);
-    for y in y0..=y1 {
-        for x in x0..=x1 {
-            if seg_dist(x as f32 + 0.5, y as f32 + 0.5, a.0, a.1, b.0, b.1) <= half {
-                blend(img, x, y, c, alpha);
-            }
-        }
-    }
-}
-
-fn inside_hex(dx: f32, dy: f32, r: f32) -> bool {
-    let (ax, ay) = (dx.abs(), dy.abs());
-    let h = r * 0.866_025_4;
-    ay <= h && ax <= r && 0.866_025_4 * ax + 0.5 * ay <= h
-}
-
-fn for_hex_pixels(cx: i32, cy: i32, r: f32, mut f: impl FnMut(i32, i32, f32, f32)) {
-    let rr = r.ceil() as i32 + 1;
-    for y in cy - rr..=cy + rr {
-        for x in cx - rr..=cx + rr {
-            let (dx, dy) = (x as f32 + 0.5 - cx as f32, y as f32 + 0.5 - cy as f32);
-            if inside_hex(dx, dy, r) {
-                f(x, y, dx, dy);
-            }
-        }
-    }
-}
-
-fn wash_hex(img: &mut RgbaImage, cx: i32, cy: i32, r: f32, c: C, a: f32) {
-    for_hex_pixels(cx, cy, r, |x, y, _, _| blend(img, x, y, c, a));
-}
-
-/// Vertex `i` of a flat-top hex (angle 60·i°).
-fn vertex(cx: f32, cy: f32, r: f32, i: usize) -> (f32, f32) {
-    let a = (i as f32) * std::f32::consts::FRAC_PI_3;
-    (cx + r * a.cos(), cy + r * a.sin())
-}
-
-/// Edge index (between vertex e and e+1) for a neighbour direction as ordered by `Hex::neighbors`
-/// (0 = NE, 1 = SE, 2 = S, 3 = SW, 4 = NW, 5 = N).
-const DIR_EDGE: [usize; 6] = [5, 0, 1, 2, 3, 4];
-
-fn edge_mid(cx: f32, cy: f32, r: f32, dir: usize) -> (f32, f32) {
-    let e = DIR_EDGE[dir];
-    let (a, b) = (vertex(cx, cy, r, e), vertex(cx, cy, r, (e + 1) % 6));
-    ((a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0)
-}
-
-#[allow(clippy::too_many_arguments)]
-/// Hex outline; `frac` < 1 draws only the corner portions of each edge (bracket style).
-fn hex_outline(img: &mut RgbaImage, cx: i32, cy: i32, r: f32, w: f32, c: C, a: f32, frac: f32) {
-    let (fx, fy) = (cx as f32, cy as f32);
-    for i in 0..6 {
-        let p = vertex(fx, fy, r, i);
-        let q = vertex(fx, fy, r, (i + 1) % 6);
-        if frac >= 1.0 {
-            stroke(img, p, q, w, c, a);
-        } else {
-            let lerp = |t: f32| (p.0 + (q.0 - p.0) * t, p.1 + (q.1 - p.1) * t);
-            stroke(img, p, lerp(frac), w, c, a);
-            stroke(img, lerp(1.0 - frac), q, w, c, a);
-        }
-    }
-}
+use image::RgbaImage;
 
 // ------------------------------------------------------------------ terrain looks
 
@@ -249,14 +91,6 @@ fn is_road_like(t: TerrainType) -> bool {
 
 // ------------------------------------------------------------------ terrain drawing
 
-fn fill_base(img: &mut RgbaImage, cx: i32, cy: i32, r: f32, lk: &Look, seed: u32) {
-    // A whisper of print grain so large flat areas don't look like plastic.
-    for_hex_pixels(cx, cy, r + 0.6, |x, y, _, _| {
-        let n = h01(x, y, seed);
-        let c = if n > 0.86 { mix(lk.base, lk.light, 0.12) } else if n < 0.12 { mix(lk.base, lk.dark, 0.14) } else { lk.base };
-        put(img, x, y, c);
-    });
-}
 
 /// Rivers (and space minefields) as continuous ribbons from the hex centre to every connected edge.
 fn draw_river(img: &mut RgbaImage, cx: f32, cy: f32, r: f32, links: &[usize], theme: CampaignTheme) {
@@ -377,7 +211,7 @@ fn house(img: &mut RgbaImage, x: f32, y: f32, w: f32, lk: &Look, flat_roof: bool
 }
 
 #[allow(clippy::too_many_arguments)]
-fn draw_terrain_symbols(img: &mut RgbaImage, cx: i32, cy: i32, r: f32, t: TerrainType, theme: CampaignTheme, hex: Hex, lk: &Look) {
+fn draw_terrain_symbols(img: &mut RgbaImage, cx: i32, cy: i32, r: f32, t: TerrainType, theme: CampaignTheme, hex: Hex, lk: &Look, variant: u32) {
     use TerrainType::*;
     let (fx, fy) = (cx as f32, cy as f32);
     let space = theme == CampaignTheme::Space;
@@ -396,11 +230,25 @@ fn draw_terrain_symbols(img: &mut RgbaImage, cx: i32, cy: i32, r: f32, t: Terrai
                     stroke(img, (x + r * 0.04, y), (x + r * 0.06, y - r * 0.07), 1.0, lk.dark, 0.85);
                 }
             }
+            if t == Clear {
+                clear_variant(img, fx, fy, r, theme, hex, lk, variant);
+            }
         }
         Forest => {
-            let n = if r >= 28.0 { 7 } else { 5 };
-            for (i, (px, py)) in scatter(hex, n, 0.62, r).into_iter().enumerate() {
-                let s = r * (0.15 + h01(hex.col + i as i32, hex.row, 5) * 0.05);
+            // Variants: dense, regular, sparse with a clearing, mixed with conifers.
+            let base_n = ((r / 6.0) as usize).clamp(5, 9);
+            let n = match variant {
+                0 => base_n + 2,
+                2 => base_n.saturating_sub(2).max(3),
+                _ => base_n,
+            };
+            let spread = if variant == 2 { 0.68 } else { 0.62 };
+            for (i, (px, py)) in scatter_seeded(hex, variant * 31, n, spread, r, 0.2).into_iter().enumerate() {
+                let s = r * (0.13 + h01(hex.col + i as i32, hex.row, 5) * 0.05);
+                if variant == 3 && !space && !desert && i % 2 == 1 {
+                    conifer(img, fx + px, fy + py, s * 1.2, lk);
+                    continue;
+                }
                 if space {
                     rock(img, fx + px, fy + py, s * 0.85, lk, hash(hex.col, hex.row, i as u32));
                 } else if desert {
@@ -474,7 +322,13 @@ fn draw_terrain_symbols(img: &mut RgbaImage, cx: i32, cy: i32, r: f32, t: Terrai
                 rect(img, (fx - r * 0.3) as i32, top as i32, (r * 0.6) as i32, 2, lk.light, 1.0);
             } else {
                 // Two peaks with a lit west face, shaded east face and snow caps.
-                for (ox, h, w) in [(-0.14f32, 0.78f32, 0.44f32), (0.26, 0.55, 0.32)] {
+                let peaks: &[(f32, f32, f32)] = match variant {
+                    0 => &[(-0.14, 0.78, 0.44), (0.26, 0.55, 0.32)],
+                    1 => &[(-0.3, 0.55, 0.3), (0.02, 0.82, 0.4), (0.33, 0.5, 0.28)],
+                    2 => &[(0.0, 0.9, 0.56)],
+                    _ => &[(-0.36, 0.45, 0.26), (-0.08, 0.62, 0.32), (0.22, 0.7, 0.34), (0.44, 0.4, 0.22)],
+                };
+                for &(ox, h, w) in peaks {
                     let (px, base_y) = (fx + ox * r, fy + r * 0.42);
                     let top = base_y - h * r;
                     for y in top as i32..=base_y as i32 {
@@ -513,9 +367,18 @@ fn draw_terrain_symbols(img: &mut RgbaImage, cx: i32, cy: i32, r: f32, t: Terrai
                     stroke(img, (fx - rr * 1.5, fy), (fx + rr * 1.5, fy), (r * 0.08).max(1.0), lk.dark, 1.0);
                 }
             } else if t == Town {
-                let w = r * 0.3;
-                for (ox, oy) in [(-0.42f32, -0.05f32), (0.08, -0.22), (-0.12, 0.28), (0.3, 0.18)] {
+                let w = r * 0.26;
+                let layout: &[(f32, f32)] = match variant {
+                    0 => &[(-0.42, -0.05), (0.08, -0.22), (-0.12, 0.28), (0.3, 0.18)],
+                    1 => &[(-0.45, 0.05), (-0.15, 0.05), (0.15, 0.05), (0.38, -0.2)],
+                    2 => &[(-0.42, 0.12), (0.2, 0.2), (-0.1, 0.34)],
+                    _ => &[(-0.32, -0.25), (0.12, -0.28), (-0.4, 0.2), (0.0, 0.12), (0.32, 0.22)],
+                };
+                for &(ox, oy) in layout {
                     house(img, fx + ox * r, fy + oy * r, w, lk, desert);
+                }
+                if variant == 2 && !desert {
+                    church(img, fx - r * 0.05, fy - r * 0.2, r, lk);
                 }
             } else {
                 // City: paved blocks in a grid with streets left between them.
@@ -626,100 +489,6 @@ fn draw_shore(img: &mut RgbaImage, cx: f32, cy: f32, r: f32, land_dirs: &[usize]
         let e = DIR_EDGE[d];
         let (a, b) = (vertex(cx, cy, r * 0.93, e), vertex(cx, cy, r * 0.93, (e + 1) % 6));
         stroke(img, a, b, (r * 0.09).max(1.5), sand, 0.9);
-    }
-}
-
-// ------------------------------------------------------------------ pixel font (3×5)
-
-/// 5-row pixel glyph: (row bits, width, diacritic mark). Most glyphs are 3 px wide; M, N and W
-/// get 4 px so they stay unmistakable. Marks: 1 = dot/acute above, 2 = ogonek below, 3 = stroke.
-fn glyph(ch: char) -> Option<([u8; 5], i32, i8)> {
-    let (base, mark) = match ch {
-        'Ą' => ('A', 2),
-        'Ć' => ('C', 1),
-        'Ę' => ('E', 2),
-        'Ł' => ('L', 3),
-        'Ń' => ('N', 1),
-        'Ó' => ('O', 1),
-        'Ś' => ('S', 1),
-        'Ź' | 'Ż' => ('Z', 1),
-        c => (c.to_ascii_uppercase(), 0),
-    };
-    let (g, w): ([u8; 5], i32) = match base {
-        'A' => ([2, 5, 7, 5, 5], 3),
-        'B' => ([6, 5, 6, 5, 6], 3),
-        'C' => ([3, 4, 4, 4, 3], 3),
-        'D' => ([6, 5, 5, 5, 6], 3),
-        'E' => ([7, 4, 6, 4, 7], 3),
-        'F' => ([7, 4, 6, 4, 4], 3),
-        'G' => ([3, 4, 5, 5, 3], 3),
-        'H' => ([5, 5, 7, 5, 5], 3),
-        'I' => ([7, 2, 2, 2, 7], 3),
-        'J' => ([1, 1, 1, 5, 2], 3),
-        'K' => ([5, 5, 6, 5, 5], 3),
-        'L' => ([4, 4, 4, 4, 7], 3),
-        'M' => ([9, 15, 15, 9, 9], 4),
-        'N' => ([9, 13, 11, 9, 9], 4),
-        'O' => ([2, 5, 5, 5, 2], 3),
-        'P' => ([6, 5, 6, 4, 4], 3),
-        'Q' => ([2, 5, 5, 6, 3], 3),
-        'R' => ([6, 5, 6, 5, 5], 3),
-        'S' => ([3, 4, 2, 1, 6], 3),
-        'T' => ([7, 2, 2, 2, 2], 3),
-        'U' => ([5, 5, 5, 5, 7], 3),
-        'V' => ([5, 5, 5, 5, 2], 3),
-        'W' => ([9, 9, 15, 15, 9], 4),
-        'X' => ([5, 5, 2, 5, 5], 3),
-        'Y' => ([5, 5, 2, 2, 2], 3),
-        'Z' => ([7, 1, 2, 4, 7], 3),
-        '0' => ([7, 5, 5, 5, 7], 3),
-        '1' => ([2, 6, 2, 2, 7], 3),
-        '2' => ([6, 1, 2, 4, 7], 3),
-        '3' => ([6, 1, 2, 1, 6], 3),
-        '4' => ([5, 5, 7, 1, 1], 3),
-        '5' => ([7, 4, 6, 1, 6], 3),
-        '6' => ([3, 4, 6, 5, 2], 3),
-        '7' => ([7, 1, 2, 2, 2], 3),
-        '8' => ([2, 5, 2, 5, 2], 3),
-        '9' => ([2, 5, 3, 1, 6], 3),
-        _ => return None,
-    };
-    Some((g, w, mark))
-}
-
-fn draw_text(img: &mut RgbaImage, x: i32, y: i32, s: &str, sc: i32, c: C) {
-    let mut cx = x;
-    for ch in s.chars() {
-        let Some((rows, w, mark)) = glyph(ch) else {
-            cx += 4 * sc;
-            continue;
-        };
-        for (ry, bits) in rows.iter().enumerate() {
-            for rx in 0..w {
-                if bits >> (w - 1 - rx) & 1 == 1 {
-                    rect(img, cx + rx * sc, y + ry as i32 * sc, sc, sc, c, 1.0);
-                }
-            }
-        }
-        match mark {
-            1 => rect(img, cx + (w - 1) * sc, y - sc - sc / 2, sc, sc, c, 1.0),
-            2 => rect(img, cx + (w - 1) * sc, y + 5 * sc, sc, sc, c, 1.0),
-            3 => rect(img, cx + sc, y + 2 * sc, sc, sc, c, 1.0),
-            _ => {}
-        }
-        cx += (w + 1) * sc;
-    }
-}
-
-/// Small five-pointed brass star (5×5 pattern scaled by `sc`), top-left at (x, y).
-fn star(img: &mut RgbaImage, x: i32, y: i32, sc: i32) {
-    const S: [u8; 5] = [0b00100, 0b01110, 0b11111, 0b01110, 0b01010];
-    for (ry, bits) in S.iter().enumerate() {
-        for rx in 0..5 {
-            if bits >> (4 - rx) & 1 == 1 {
-                rect(img, x + rx * sc, y + ry as i32 * sc, sc, sc, BRASS, 1.0);
-            }
-        }
     }
 }
 
@@ -977,261 +746,189 @@ fn draw_objective(img: &mut RgbaImage, cx: i32, cy: i32, r: f32, owner: Option<S
     }
 }
 
-// ------------------------------------------------------------------ board
+// ------------------------------------------------------------------ variants and edge details
 
-/// Renders the visible part of the battle board into a `w × h` image.
-pub fn render_board(img_w: u32, img_h: u32, app: &App, game: &GameState, r: f32, dx: i32, dy: i32) -> RgbaImage {
-    let mut img = RgbaImage::from_pixel(img_w, img_h, Rgba([TABLE[0], TABLE[1], TABLE[2], 255]));
-    let zoom = app.gfx_zoom();
-    let theme = game.active_theme();
-    let vis_cols = ((img_w as i32) / dx.max(1) + 3).min(game.width as i32);
-    let vis_rows = ((img_h as i32) / dy.max(1) + 3).min(game.height as i32);
+fn conifer(img: &mut RgbaImage, x: f32, y: f32, s: f32, lk: &Look) {
+    polygon(img, &[(x + s * 0.3, y - s * 0.9), (x + s * 0.9, y + s * 0.75), (x - s * 0.3, y + s * 0.75)], INK, 0.3);
+    polygon(img, &[(x, y - s * 1.1), (x + s * 0.62, y + s * 0.6), (x - s * 0.62, y + s * 0.6)], lk.dark, 1.0);
+    polygon(img, &[(x, y - s * 1.1), (x, y + s * 0.6), (x - s * 0.62, y + s * 0.6)], mix(lk.dark, lk.light, 0.5), 1.0);
+    stroke(img, (x, y + s * 0.6), (x, y + s * 0.85), (s * 0.18).max(1.0), [0x4A, 0x3A, 0x28], 1.0);
+}
 
-    let mut cells: Vec<(Hex, i32, i32)> = Vec::new();
-    for r_off in -1..vis_rows {
-        let row = app.camera_row + r_off;
-        if row < 0 || row >= game.height as i32 {
-            continue;
-        }
-        for c_off in -1..vis_cols {
-            let col = app.camera_col + c_off;
-            if col < 0 || col >= game.width as i32 {
-                continue;
+fn church(img: &mut RgbaImage, x: f32, y: f32, r: f32, lk: &Look) {
+    let (w, h) = (r * 0.14, r * 0.34);
+    rect(img, (x + 2.0) as i32, (y + 2.0) as i32, w as i32, h as i32, INK, 0.35);
+    rect(img, x as i32, y as i32, w as i32, h as i32, lk.light, 1.0);
+    polygon(img, &[(x - 1.0, y), (x + w + 1.0, y), (x + w / 2.0, y - r * 0.2)], lk.dark, 1.0);
+}
+
+/// Open ground variants: bare grass, a few bushes, a ploughed field, scattered stones
+/// (desert: ripples, stones, a dry shrub, a low dune; space: stars, a comet streak, a cluster, a rock).
+#[allow(clippy::too_many_arguments)]
+fn clear_variant(img: &mut RgbaImage, fx: f32, fy: f32, r: f32, theme: CampaignTheme, hex: Hex, lk: &Look, variant: u32) {
+    let pts = scatter_seeded(hex, 500 + variant, 3, 0.55, r, 0.3);
+    match (theme, variant) {
+        (_, 0) => {}
+        (CampaignTheme::Space, 1) => stroke(img, (fx - r * 0.3, fy - r * 0.2), (fx + r * 0.1, fy + r * 0.05), 1.0, lk.light, 0.5),
+        (CampaignTheme::Space, 2) => {
+            for (px, py) in pts {
+                disc(img, fx + px, fy + py, 1.2, PAPER, 0.8);
             }
-            let (cx, cy) = hex_center_px(c_off, r_off, col, zoom);
-            cells.push((Hex::new(col, row), cx, cy));
+        }
+        (CampaignTheme::Space, _) => rock(img, fx + r * 0.2, fy - r * 0.1, r * 0.1, &look(TerrainType::Forest, theme), hash(hex.col, hex.row, 3)),
+        (CampaignTheme::Desert, 1) | (_, 3) => {
+            for (px, py) in pts {
+                ellipse(img, fx + px + 1.0, fy + py + 1.0, r * 0.06, r * 0.04, INK, 0.3);
+                ellipse(img, fx + px, fy + py, r * 0.06, r * 0.04, mix(lk.light, PAPER, 0.2), 1.0);
+            }
+        }
+        (CampaignTheme::Desert, 2) => {
+            let (x, y) = (fx + r * 0.15, fy + r * 0.1);
+            for k in 0..5 {
+                let a = -2.6 + k as f32 * 0.4;
+                stroke(img, (x, y), (x + a.cos() * r * 0.14, y + a.sin() * r * 0.14), 1.0, [0x6E, 0x5A, 0x3A], 1.0);
+            }
+        }
+        (CampaignTheme::Land, 1) => {
+            let lk2 = look(TerrainType::Forest, theme);
+            for (px, py) in pts {
+                tree(img, fx + px, fy + py, r * 0.08, &lk2);
+            }
+        }
+        (CampaignTheme::Land, 2) => {
+            // Ploughed field: a slanted strip of furrows.
+            let (x0, y0) = (fx - r * 0.4, fy + r * 0.05);
+            for k in 0..5 {
+                let off = k as f32 * r * 0.07;
+                stroke(img, (x0 + off, y0 + off * 0.3), (x0 + off + r * 0.36, y0 + off * 0.3 - r * 0.18), 1.5, if k % 2 == 0 { lk.dark } else { lk.light }, 0.75);
+            }
+        }
+        _ => {
+            stroke(img, (fx - r * 0.35, fy + r * 0.1), (fx + r * 0.2, fy + r * 0.02), (r * 0.05).max(1.0), lk.dark, 0.6);
         }
     }
+}
 
-    // 1. Ground.
-    for &(hex, cx, cy) in &cells {
-        if !game.is_explored_by_player(hex) {
-            // Unknown ground: diagonal hatching, as unsurveyed areas are marked on staff maps.
-            for_hex_pixels(cx, cy, r + 0.6, |x, y, _, _| {
-                let hatch = (x + y).rem_euclid(7) == 0;
-                put(&mut img, x, y, if hatch { mix(TABLE, PAPER, 0.14) } else { shade(TABLE, 0.92) });
-            });
+/// A point near the edge facing `dir`: `along` ∈ [0, 1] runs along the edge, `inset` pulls it inward.
+fn edge_point(cx: f32, cy: f32, r: f32, dir: usize, along: f32, inset: f32) -> (f32, f32) {
+    let e = DIR_EDGE[dir];
+    let (a, b) = (vertex(cx, cy, r, e), vertex(cx, cy, r, (e + 1) % 6));
+    let p = (a.0 + (b.0 - a.0) * along, a.1 + (b.1 - a.1) * along);
+    (p.0 + (cx - p.0) * inset, p.1 + (cy - p.1) * inset)
+}
+
+/// Transition details along edges that face a different terrain: trees spilling out of a
+/// neighbouring wood, a foothill contour, scree below mountains, reeds by a marsh.
+fn edge_details(img: &mut RgbaImage, cx: f32, cy: f32, r: f32, env: &HexEnv) {
+    if env.terrain == TerrainType::Water {
+        return;
+    }
+    for dir in 0..6 {
+        let Some(nt) = env.nbs[dir] else { continue };
+        if nt == env.terrain {
             continue;
         }
-        let t = game.terrain_at(hex);
-        let lk = look(t, theme);
-        fill_base(&mut img, cx, cy, r, &lk, hash(hex.col, hex.row, 1));
+        let nlk = look(nt, env.theme);
+        let seed = hash(env.hex.col * 7 + dir as i32, env.hex.row, 77);
+        let along = 0.3 + (seed % 40) as f32 / 100.0;
+        match nt {
+            TerrainType::Forest if !matches!(env.terrain, TerrainType::Town | TerrainType::City | TerrainType::Fort) => {
+                let p = edge_point(cx, cy, r, dir, along, 0.16);
+                if env.theme == CampaignTheme::Space {
+                    rock(img, p.0, p.1, r * 0.06, &nlk, seed);
+                } else if env.theme == CampaignTheme::Desert {
+                    palm(img, p.0, p.1, r * 0.1, &nlk);
+                } else {
+                    tree(img, p.0, p.1, r * 0.08, &nlk);
+                }
+            }
+            TerrainType::Hill if env.theme != CampaignTheme::Space => {
+                let a = edge_point(cx, cy, r, dir, 0.22, 0.13);
+                let m = edge_point(cx, cy, r, dir, 0.5, 0.2);
+                let b = edge_point(cx, cy, r, dir, 0.78, 0.13);
+                stroke(img, a, m, (r * 0.035).max(1.0), nlk.dark, 0.7);
+                stroke(img, m, b, (r * 0.035).max(1.0), nlk.dark, 0.7);
+            }
+            TerrainType::Mountain => {
+                for k in 0..2 {
+                    let p = edge_point(cx, cy, r, dir, along + k as f32 * 0.18 - 0.09, 0.1);
+                    disc(img, p.0 + 1.0, p.1 + 1.0, r * 0.045, INK, 0.3);
+                    disc(img, p.0, p.1, r * 0.045, nlk.dark, 1.0);
+                    disc(img, p.0 - r * 0.012, p.1 - r * 0.012, r * 0.02, nlk.light, 0.8);
+                }
+            }
+            TerrainType::Swamp if env.theme != CampaignTheme::Space => {
+                let p = edge_point(cx, cy, r, dir, along, 0.12);
+                for k in -1..=1 {
+                    let x = p.0 + k as f32 * r * 0.04;
+                    stroke(img, (x, p.1 + r * 0.04), (x + k as f32 * r * 0.02, p.1 - r * 0.08), 1.0, nlk.dark, 0.9);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+// ------------------------------------------------------------------ style
+
+pub(super) struct Staff;
+
+impl Style for Staff {
+    fn table(&self) -> C {
+        TABLE
     }
 
-    // 2. Linear features: rivers, then roads, then shorelines.
-    for &(hex, cx, cy) in &cells {
-        if !game.is_explored_by_player(hex) {
-            continue;
-        }
-        let t = game.terrain_at(hex);
+    fn base_of(&self, t: TerrainType, theme: CampaignTheme) -> C {
+        look(t, theme).base
+    }
+
+    fn paint_ground(&self, img: &mut RgbaImage, cx: i32, cy: i32, r: f32, env: &HexEnv) {
+        let t = env.terrain;
+        let lk = look(t, env.theme);
         let (fx, fy) = (cx as f32, cy as f32);
-        let nbs = hex.neighbors();
-        let link = |pred: &dyn Fn(TerrainType) -> bool| -> Vec<usize> {
-            (0..6).filter(|&d| game.in_bounds(nbs[d]) && pred(game.terrain_at(nbs[d]))).collect()
+        let dirs = |pred: &dyn Fn(TerrainType) -> bool| -> Vec<usize> {
+            (0..6).filter(|&d| env.nbs[d].map(pred).unwrap_or(false)).collect()
         };
+        edge_details(img, fx, fy, r, env);
         if matches!(t, TerrainType::River | TerrainType::Bridge) {
-            draw_river(&mut img, fx, fy, r, &link(&is_water_like), theme);
+            draw_river(img, fx, fy, r, &dirs(&is_water_like), env.theme);
         }
         if t == TerrainType::Water {
-            let land: Vec<usize> = (0..6)
-                .filter(|&d| game.in_bounds(nbs[d]) && !is_water_like(game.terrain_at(nbs[d])))
-                .collect();
-            draw_shore(&mut img, fx, fy, r, &land, theme);
+            draw_shore(img, fx, fy, r, &dirs(&|n| !is_water_like(n)), env.theme);
         }
         if is_road_like(t) {
             let hub = matches!(t, TerrainType::Town | TerrainType::City | TerrainType::Fort | TerrainType::Airfield);
-            let roads = link(&|n| matches!(n, TerrainType::Road | TerrainType::Bridge) || (!hub && is_road_like(n)));
-            draw_roads(&mut img, fx, fy, r, &roads, theme, hub);
+            let roads = dirs(&|n| matches!(n, TerrainType::Road | TerrainType::Bridge) || (!hub && is_road_like(n)));
+            draw_roads(img, fx, fy, r, &roads, env.theme, hub);
         }
+        draw_terrain_symbols(img, cx, cy, r, t, env.theme, env.hex, &lk, env.variant);
     }
 
-    // 3. Terrain symbols, then fog over areas out of sight, then the hairline grid.
-    for &(hex, cx, cy) in &cells {
-        if !game.is_explored_by_player(hex) {
-            continue;
-        }
-        let t = game.terrain_at(hex);
-        let lk = look(t, theme);
-        draw_terrain_symbols(&mut img, cx, cy, r, t, theme, hex, &lk);
-        if !game.is_visible_to_player(hex) {
-            wash_hex(&mut img, cx, cy, r + 0.6, TABLE, 0.5);
-        }
-    }
-    for &(_, cx, cy) in &cells {
-        hex_outline(&mut img, cx, cy, r, 1.0, INK, 0.22, 1.0);
+    fn paint_unknown(&self, img: &mut RgbaImage, cx: i32, cy: i32, r: f32) {
+        // Unsurveyed ground: diagonal hatching, as on staff maps.
+        for_hex_pixels(cx, cy, r + 0.6, |x, y, _, _| {
+            let hatch = (x + y).rem_euclid(7) == 0;
+            put(img, x, y, if hatch { mix(TABLE, PAPER, 0.14) } else { shade(TABLE, 0.92) });
+        });
     }
 
-    // 4. Pencil highlights.
-    let bw = (r / 11.0).clamp(2.0, 4.0);
-    for &(hex, cx, cy) in &cells {
-        let deploy = game.deployment_phase && game.deployment_hexes.contains(&hex);
-        if deploy {
-            wash_hex(&mut img, cx, cy, r - 1.0, BLUE, 0.16);
-            hex_outline(&mut img, cx, cy, r - bw / 2.0, bw * 0.6, BLUE, 0.7, 0.32);
-        }
-        if app.transport_reachable.contains_key(&hex) {
-            wash_hex(&mut img, cx, cy, r - 1.0, BRASS, 0.2);
-            hex_outline(&mut img, cx, cy, r - bw / 2.0, bw * 0.7, BRASS, 0.75, 1.0);
-        }
-        if app.reachable.contains_key(&hex) {
-            wash_hex(&mut img, cx, cy, r - 1.0, BLUE, 0.22);
-            hex_outline(&mut img, cx, cy, r - bw / 2.0, bw * 0.7, BLUE, 0.8, 1.0);
-        }
-        if app.attackable_hexes.contains(&hex) {
-            wash_hex(&mut img, cx, cy, r - 1.0, RED, 0.3);
-            hex_outline(&mut img, cx, cy, r - bw / 2.0, bw, RED, 1.0, 1.0);
-        }
-        if app.ai_highlight_target == Some(hex) {
-            let c = if app.ai_highlight_is_attack { RED } else { BRASS };
-            wash_hex(&mut img, cx, cy, r - 1.0, c, 0.3);
-            hex_outline(&mut img, cx, cy, r - bw / 2.0, bw, c, 1.0, 1.0);
-        }
-        if app.ai_highlight_actor == Some(hex) {
-            hex_outline(&mut img, cx, cy, r - bw / 2.0, bw, BRASS, 1.0, 1.0);
-        }
+    fn fog(&self) -> (C, f32) {
+        (TABLE, 0.5)
     }
 
-    // 5. Objectives and counters.
-    for &(hex, cx, cy) in &cells {
-        if !game.is_explored_by_player(hex) {
-            continue;
-        }
-        if let Some(obj) = game.objectives.get(&hex) {
-            draw_objective(&mut img, cx, cy, r, obj.owner, obj.is_victory_hex, obj.is_deploy_hex);
-        }
-    }
-    let selected_pos = app.selected_unit_id.and_then(|id| game.unit_by_id(id)).map(|u| u.pos);
-    for &(hex, cx, cy) in &cells {
-        if selected_pos == Some(hex) {
-            hex_outline(&mut img, cx, cy, r - bw / 2.0, bw, PAPER, 1.0, 1.0);
-        }
-        let visible = game.is_visible_to_player(hex);
-        if let Some(unit) = game.unit_at_layer(hex, app.air_layer).filter(|u| u.side == Side::Player || visible) {
-            let other = game
-                .unit_at_exact_layer(hex, !game.unit_is_air(unit))
-                .filter(|u| u.side == Side::Player || visible)
-                .is_some();
-            draw_counter(&mut img, cx, cy, r, unit, game, other);
-        }
+    fn grid(&self) -> (C, f32) {
+        (INK, 0.22)
     }
 
-    // 6. Cursor: paper corner brackets (never confused with the full selection outline).
-    if let Some(cur) = app.gfx_cursor.filter(|_| !app.is_ai_animating()) {
-        if let Some(&(_, cx, cy)) = cells.iter().find(|(h, _, _)| *h == cur) {
-            hex_outline(&mut img, cx, cy, r - bw / 2.0, bw + 1.0, PAPER, 1.0, 0.3);
-        }
-    }
-    img
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::app::App;
-    use crate::data::load_all_campaigns;
-    use crate::gfx::{BASE_HEX_DX, BASE_HEX_DY, BASE_HEX_R};
-    use std::path::Path;
-
-    fn battle_app(campaign_id: &str) -> App {
-        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
-        let idx = campaigns.iter().position(|c| c.meta.id == campaign_id).unwrap();
-        let mut app = App::new(campaigns, false, true, (8, 16), "Sixel");
-        app.start_new_campaign(idx);
-        app.launch_current_battle();
-        if let Some(g) = app.game.as_mut() {
-            g.deployment_phase = false;
-        }
-        app
+    fn pencils(&self) -> Pencils {
+        Pencils { blue: BLUE, red: RED, brass: BRASS, paper: PAPER }
     }
 
-    fn render(app: &App, w: u32, h: u32) -> RgbaImage {
-        let g = app.game.as_ref().unwrap();
-        let z = app.gfx_zoom();
-        render_board(w, h, app, g, BASE_HEX_R * z, (BASE_HEX_DX * z).round() as i32, (BASE_HEX_DY * z).round() as i32)
+    fn draw_counter(&self, img: &mut RgbaImage, cx: i32, cy: i32, r: f32, unit: &Unit, game: &GameState, other_layer: bool) {
+        draw_counter(img, cx, cy, r, unit, game, other_layer);
     }
 
-    /// `cargo test --release board_timing -- --ignored --nocapture`
-    #[test]
-    #[ignore]
-    fn board_timing() {
-        let app = battle_app("ww1_west");
-        let t = std::time::Instant::now();
-        for _ in 0..5 {
-            let _ = render(&app, 1600, 900);
-        }
-        eprintln!("render_board 1600x900: {:?} / frame", t.elapsed() / 5);
-    }
-
-    #[test]
-    fn board_renders_every_campaign() {
-        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
-        for c in &campaigns {
-            let app = battle_app(&c.meta.id);
-            assert_eq!(render(&app, 400, 300).dimensions(), (400, 300));
-        }
-    }
-
-    /// Every unit type of a campaign as a counter on plain ground, to judge legibility side by side:
-    /// `BLITZ_PREVIEW_DIR=/tmp/x cargo test counter_gallery -- --ignored`
-    #[test]
-    #[ignore]
-    fn counter_gallery() {
-        let dir = std::env::var("BLITZ_PREVIEW_DIR").unwrap_or_else(|_| ".".to_string());
-        for id in ["ww1_west", "solar_expanse", "civil_war"] {
-            let app = battle_app(id);
-            let g = app.game.as_ref().unwrap();
-            let types: Vec<&UnitType> = g.campaign.unit_list.iter().filter(|t| !t.is_transport()).collect();
-            let r = 34.0f32;
-            let cols = 10;
-            let rows = types.len().div_ceil(cols) as u32;
-            let mut img = RgbaImage::from_pixel(cols as u32 * 64 + 16, rows * 58 + 16, Rgba([0x5B, 0x6A, 0x48, 255]));
-            for (i, ut) in types.iter().enumerate() {
-                let side = if ut.faction == g.campaign.meta.player_faction.id { Side::Player } else { Side::Enemy };
-                let mut u = g.units[0].clone();
-                u.type_id = ut.id.clone();
-                u.side = side;
-                u.experience = (i as i32 % 4) * 110;
-                u.strength = 10 - (i as i32 % 3) * 3;
-                u.pos = Hex::new(-50, -50);
-                let cx = 40 + (i % cols) as i32 * 64;
-                let cy = 30 + (i / cols) as i32 * 58;
-                draw_counter(&mut img, cx, cy, r, &u, g, false);
-            }
-            img.save(format!("{}/gallery_{}.png", dir, id)).unwrap();
-        }
-    }
-
-    /// `BLITZ_PREVIEW_DIR=/tmp/x cargo test board_preview -- --ignored`
-    #[test]
-    #[ignore]
-    fn board_preview() {
-        let dir = std::env::var("BLITZ_PREVIEW_DIR").unwrap_or_else(|_| ".".to_string());
-        for id in ["napoleonic", "ww1_desert", "solar_expanse", "civil_war"] {
-            let mut app = battle_app(id);
-            let g = app.game.as_ref().unwrap();
-            if let Some(u) = g.units.iter().find(|u| u.side == Side::Player) {
-                let (uid, pos) = (u.id, u.pos);
-                app.selected_unit_id = Some(uid);
-                app.cursor = pos;
-                app.gfx_cursor = Some(pos);
-                let g = app.game.as_ref().unwrap();
-                let (reach, tr) = g.reachable_split_for_unit(uid);
-                app.reachable = reach;
-                app.transport_reachable = tr;
-                app.attackable_hexes = g.attackable_targets(uid).iter().filter_map(|&t| g.unit_by_id(t)).map(|t| t.pos).collect();
-                app.camera_col = (pos.col - 5).max(0);
-                app.camera_row = (pos.row - 3).max(0);
-            }
-            if let Some(g) = app.game.as_mut() {
-                g.fow_enabled = false;
-                g.recompute_visibility();
-                if let Some(u) = g.units.iter_mut().find(|u| u.side == Side::Player) {
-                    u.experience = 240;
-                }
-            }
-            render(&app, 1100, 640).save(format!("{}/board_{}.png", dir, id)).unwrap();
-            app.gfx_zoom_idx = 4;
-            render(&app, 1100, 640).save(format!("{}/board_{}_zoom.png", dir, id)).unwrap();
-        }
+    fn draw_objective(&self, img: &mut RgbaImage, cx: i32, cy: i32, r: f32, owner: Option<Side>, victory: bool, deploy: bool) {
+        draw_objective(img, cx, cy, r, owner, victory, deploy);
     }
 }

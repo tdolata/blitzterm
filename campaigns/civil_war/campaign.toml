@@ -1,6 +1,7 @@
 id = "civil_war"
 name = "Wojna Secesyjna"
 era = "XIX wiek — Wojna Przemysłowa"
+art_era = "gunpowder"
 years = "1861–1865"
 description = "Poprowadź Armię Unii oraz flotyllę pancerników rzecznych przez rozgałęzioną kampanię Wojny Secesyjnej (7–11 bitew: Bull Run, Forty Henry i Donelson, Hampton Roads, Shiloh, Antietam, Fredericksburg, Vicksburg, Gettysburg, Chickamauga, Atlanta i finał pod Petersburgiem). Wielkie Zwycięstwa otwierają krótszą ścieżkę!"
 scenarios = [

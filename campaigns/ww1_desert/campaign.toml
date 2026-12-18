@@ -1,6 +1,7 @@
 id = "ww1_desert"
 name = "I Wojna Światowa: Bliski Wschód i Kolonie"
 era = "Wielka Wojna (1914–1918)"
+art_era = "industrial"
 years = "1914–1918"
 theme = "desert"
 description = "Pustynna i kolonialna kampania Imperium Brytyjskiego oraz Powstańców Arabskich (Lawrence z Arabii): od buszu Tangi i Kanału Sueskiego (1914–1915), przez Tygrys, Synaj, rajd na Akabę i Bagdad (1916–1917), aż po szarżę pod Beerszebą, Jerozolimę i wielki finał pod Megiddo i Damaszkiem (1918)!"

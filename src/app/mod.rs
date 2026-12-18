@@ -5,6 +5,7 @@ use crate::ai::{AiStepResult, AiTurnRunner};
 use crate::data::LoadedCampaign;
 use crate::game::{overstrength_step_cost, upgrade_cost, CoreUnit, GameState, ScenarioOutcome, Side};
 use crate::gfx::{
+    TileSet,
     pixel_screen_to_hex, BASE_HEX_DX, BASE_HEX_DY, DEFAULT_ZOOM_IDX, MARGIN_X, MARGIN_Y,
     ZOOM_LEVELS,
 };
@@ -58,6 +59,8 @@ pub struct App {
     pub dev_mode: bool,
     pub pixel_mode: bool,
     pub gfx_zoom_idx: usize,
+    /// Visual set of the graphics-mode board (persisted in `saves/settings.toml`).
+    pub tileset: TileSet,
     pub gfx_font_size: (u16, u16),
     pub gfx_protocol_label: &'static str,
     pub selected_campaign: usize,
@@ -117,6 +120,10 @@ impl App {
             dev_mode,
             pixel_mode,
             gfx_zoom_idx: DEFAULT_ZOOM_IDX,
+            tileset: crate::settings::Settings::load()
+                .tileset
+                .and_then(|id| TileSet::from_id(&id))
+                .unwrap_or(TileSet::Staff),
             gfx_font_size,
             gfx_protocol_label,
             selected_campaign: 0,
@@ -154,6 +161,16 @@ impl App {
             ai_highlight_target: None,
             ai_highlight_is_attack: false,
             ai_banner: None,
+        }
+    }
+
+    /// Switches the board's visual set and remembers it for the next run.
+    pub fn set_tileset(&mut self, t: TileSet) {
+        self.tileset = t;
+        let mut s = crate::settings::Settings::load();
+        s.tileset = Some(t.id().to_string());
+        if let Err(e) = s.save() {
+            self.status_message = Some(format!("Nie udało się zapisać ustawień: {}", e));
         }
     }
 

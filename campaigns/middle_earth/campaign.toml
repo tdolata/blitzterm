@@ -1,6 +1,7 @@
 id = "middle_earth"
 name = "Wojna o Pierścień — Śródziemie"
 era = "Fantasy (Trzecia Era)"
+art_era = "fantasy"
 years = "3018–3019 TE"
 description = "Epicka kampania fantasy w stylu Wojny o Pierścień! Poprowadź Wolne Ludy Zachodu (Rohan, Gondor, Elfy, Krasnoludy i Istari) od Brodu na Isenie i Helmowego Jaru, przez Osgiliath, Pelargir i Erebor, aż po Pola Pelennoru i Czarną Bramę Mordoru."
 scenarios = [

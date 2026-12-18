@@ -1,6 +1,8 @@
 mod art;
 mod board;
 
+pub use board::{TileCache, TileSet};
+
 pub use art::render_emblem;
 mod paint;
 
@@ -17,14 +19,15 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
 /// Base flat-top odd-q hex pixel dimensions (at zoom = 1.0).
-pub const BASE_HEX_R: f32 = 26.0;
-pub const BASE_HEX_DX: f32 = 39.0;
-pub const BASE_HEX_DY: f32 = 45.0;
-pub const MARGIN_X: i32 = 32;
-pub const MARGIN_Y: i32 = 30;
+/// Hex radius at zoom 1.0 — large enough for illustrated characters on counters.
+pub const BASE_HEX_R: f32 = 48.0;
+pub const BASE_HEX_DX: f32 = 72.0;
+pub const BASE_HEX_DY: f32 = 83.0;
+pub const MARGIN_X: i32 = 54;
+pub const MARGIN_Y: i32 = 48;
 
-pub const ZOOM_LEVELS: [f32; 5] = [0.85, 1.0, 1.3, 1.6, 2.0];
-pub const DEFAULT_ZOOM_IDX: usize = 2; // 1.3x by default for crisp, readable symbols
+pub const ZOOM_LEVELS: [f32; 5] = [0.55, 0.7, 0.85, 1.0, 1.25];
+pub const DEFAULT_ZOOM_IDX: usize = 3;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum GraphicsArg {
@@ -49,6 +52,8 @@ pub struct GfxRenderer {
     /// Illustration pinned to the briefing order (separate cache: different size and framing).
     pub brief_picture_proto: Option<StatefulProtocol>,
     last_brief_key: (Rect, String),
+    /// Painted hex grounds of the battle board (per set, terrain, neighbours, variant and zoom).
+    tiles: TileCache,
 }
 
 impl GfxRenderer {
@@ -94,6 +99,7 @@ impl GfxRenderer {
             last_preview_camp_id: String::new(),
             brief_picture_proto: None,
             last_brief_key: (Rect::default(), String::new()),
+            tiles: TileCache::default(),
         }
     }
 
@@ -130,7 +136,7 @@ impl GfxRenderer {
         let img_w = ((area.width as u32) * (fw as u32)).clamp(64, 2400);
         let img_h = ((area.height as u32) * (fh as u32)).clamp(64, 1600);
 
-        let img = render_pixel_map(img_w, img_h, app, game);
+        let img = render_pixel_map(img_w, img_h, app, game, &mut self.tiles);
         let proto = self
             .picker
             .new_resize_protocol(DynamicImage::ImageRgba8(img));
@@ -275,6 +281,7 @@ fn compute_render_hash(area: Rect, app: &App, game: &GameState) -> u64 {
     area.width.hash(&mut h);
     area.height.hash(&mut h);
     app.gfx_zoom_idx.hash(&mut h);
+    app.tileset.hash(&mut h);
     game.turn.hash(&mut h);
     game.fow_enabled.hash(&mut h);
     game.deployment_phase.hash(&mut h);
@@ -319,12 +326,12 @@ fn compute_render_hash(area: Rect, app: &App, game: &GameState) -> u64 {
     h.finish()
 }
 
-fn render_pixel_map(img_w: u32, img_h: u32, app: &App, game: &GameState) -> RgbaImage {
+fn render_pixel_map(img_w: u32, img_h: u32, app: &App, game: &GameState, tiles: &mut TileCache) -> RgbaImage {
     let zoom = app.gfx_zoom();
     let hex_r = BASE_HEX_R * zoom;
     let dx = (BASE_HEX_DX * zoom).round() as i32;
     let dy = (BASE_HEX_DY * zoom).round() as i32;
-    board::render_board(img_w, img_h, app, game, hex_r, dx, dy)
+    board::render_board(img_w, img_h, app, game, hex_r, dx, dy, app.tileset, tiles)
 }
 
 const EMBEDDED_NAPOLEONIC_PREVIEW: &[u8] = include_bytes!("../../campaigns/napoleonic/preview.jpg");

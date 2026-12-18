@@ -1,6 +1,7 @@
 id = "ww1_west"
 name = "I Wojna Światowa: Front Zachodni"
 era = "Wielka Wojna (1914–1918)"
+art_era = "industrial"
 years = "1914–1918"
 description = "Wielka kampania Ententy od wojny manewrowej nad Marną (1914), przez piekło Verdun, Gallipoli, Bitwę Jutlandzką i debiut czołgów nad Sommą (1916), aż po Cambrai, Kaiserschlacht, Amiens i przełamanie Linii Hindenburga (1918). Historyczny rozwój technologii rok po roku!"
 scenarios = [

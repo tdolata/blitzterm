@@ -525,6 +525,17 @@ impl App {
                     "Warstwa mapy: 🗺  ZIEMIA (naciśnij [a], aby przełączyć na Powietrze)".to_string()
                 });
             }
+            KeyCode::Char('v') => {
+                let next = self.tileset.next();
+                self.set_tileset(next);
+                if self.status_message.is_none() {
+                    self.status_message = Some(if self.pixel_mode {
+                        format!("Zestaw żetonów i terenu: {}", next.label())
+                    } else {
+                        format!("Zestaw żetonów i terenu: {} (widoczny w trybie graficznym, klawisz g)", next.label())
+                    });
+                }
+            }
             KeyCode::Char('g') => {
                 self.pixel_mode = !self.pixel_mode;
                 let label = if self.pixel_mode {

@@ -1,6 +1,7 @@
 id = "gallic_wars"
 name = "Wojny Galijskie Juliusza Cezara"
 era = "Starożytność (58–51 p.n.e.)"
+art_era = "ancient"
 years = "58–51 p.n.e."
 theme = "land"
 description = "Podbój Galii na podstawie «Commentarii de bello Gallico»! Poprowadź X Legion i weteranów Juliusza Cezara przez 10 historycznych bitew o wiernej topografii (2 rozgałęzienia): od Bibrakte, Wogezów i zasadzki nad Sabis przez bitwę morską w Zatoce Morbihan, Desant na Brytanię, bagna Avaricum i płaskowyż Gergowii aż po podwójne oblężenie Alezji!"

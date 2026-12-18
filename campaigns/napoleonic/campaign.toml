@@ -1,6 +1,7 @@
 id = "napoleonic"
 name = "Wojny Napoleońskie"
 era = "Epoka Napoleońska"
+art_era = "gunpowder"
 years = "1805–1815"
 description = "Poprowadź Wielką Armię Cesarstwa Francuskiego przez rozgałęzioną kampanię przełomowych bitew epoki napoleońskiej (6–8 bitew: Austerlitz, Jena, opcjonalna zimowa Iława Pruska, Frydland, Wagram, Borodino, opcjonalna Bitwa Narodów pod Lipskiem oraz finałowe Waterloo). Wielkie Zwycięstwa otwierają krótszą ścieżkę!"
 scenarios = [

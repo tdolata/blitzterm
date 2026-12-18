@@ -1,6 +1,7 @@
 id = "ww1_east"
 name = "I Wojna Światowa: Front Wschodni i Południowy"
 era = "Wielka Wojna (1914–1918)"
+art_era = "industrial"
 years = "1914–1918"
 description = "Wielka kampania manewrowa Państw Centralnych na Wschodzie i Południu: od okrążenia pod Tannenbergiem i Jezior Mazurskich (1914), przez Gorlice–Tarnów, Belgrad i Brusiłowa (1915–1916), morsko-lądową Operację Albion na Bałtyku i przełamanie w Alpach pod Caporetto (1917), aż po Piawę i wielki finał (1918)!"
 scenarios = [

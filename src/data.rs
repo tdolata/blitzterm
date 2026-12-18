@@ -21,6 +21,18 @@ pub enum CampaignTheme {
     Desert,
 }
 
+/// Art era for illustrated board sets: picks the costume/vehicle variant of the characters.
+/// Set per campaign in `campaign.toml` (`art_era = "..."`); inferred from the years otherwise.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ArtEra {
+    Ancient,
+    Gunpowder,
+    Industrial,
+    SciFi,
+    Fantasy,
+}
+
 #[allow(dead_code)]
 #[derive(Debug, Clone, Deserialize)]
 pub struct CampaignMeta {
@@ -31,6 +43,8 @@ pub struct CampaignMeta {
     pub description: String,
     #[serde(default)]
     pub theme: CampaignTheme,
+    #[serde(default)]
+    pub art_era: Option<ArtEra>,
     pub player_faction: FactionInfo,
     pub enemy_faction: FactionInfo,
     pub scenarios: Vec<String>,
@@ -891,6 +905,23 @@ pub struct LoadedCampaign {
 }
 
 impl CampaignMeta {
+    /// Art era for a scenario of this campaign: explicit `art_era`, else space scenarios are sci-fi,
+    /// else inferred from the campaign's starting year.
+    pub fn art_era_for(&self, sc: &ScenarioDef) -> ArtEra {
+        if let Some(e) = self.art_era {
+            return e;
+        }
+        if sc.theme.unwrap_or(self.theme) == CampaignTheme::Space {
+            return ArtEra::SciFi;
+        }
+        match self.chronological_sort_key().0 {
+            y if y < 1400 => ArtEra::Ancient,
+            y if y < 1870 => ArtEra::Gunpowder,
+            y if y < 2100 => ArtEra::Industrial,
+            _ => ArtEra::SciFi,
+        }
+    }
+
     /// Parses the starting year from `self.years` (handling BC / p.n.e. as negative) for chronological sorting.
     pub fn chronological_sort_key(&self) -> (i32, String) {
         let lower = self.years.to_lowercase();

@@ -914,6 +914,7 @@
                 years: "1940".to_string(),
                 description: String::new(),
                 theme: crate::data::CampaignTheme::Land,
+                art_era: None,
                 player_faction: FactionInfo {
                     id: "p".to_string(),
                     name: "Player".to_string(),
@@ -1149,6 +1150,7 @@
                 years: "1941".to_string(),
                 description: String::new(),
                 theme: crate::data::CampaignTheme::Land,
+                art_era: None,
                 player_faction: FactionInfo {
                     id: "p".to_string(),
                     name: "Player".to_string(),
@@ -1387,6 +1389,7 @@
                 years: "1941".to_string(),
                 description: String::new(),
                 theme: crate::data::CampaignTheme::Land,
+                art_era: None,
                 player_faction: FactionInfo {
                     id: "p".to_string(),
                     name: "Player".to_string(),
@@ -1587,6 +1590,7 @@
                 years: "1941".to_string(),
                 description: String::new(),
                 theme: crate::data::CampaignTheme::Land,
+                art_era: None,
                 player_faction: FactionInfo {
                     id: "p".to_string(),
                     name: "Player".to_string(),
@@ -1767,6 +1771,7 @@
                 years: "1941".to_string(),
                 description: String::new(),
                 theme: crate::data::CampaignTheme::Land,
+                art_era: None,
                 player_faction: FactionInfo {
                     id: "p".to_string(),
                     name: "Player".to_string(),
@@ -1968,6 +1973,7 @@
                 years: "1940".to_string(),
                 description: String::new(),
                 theme: CampaignTheme::Land,
+                art_era: None,
                 player_faction: FactionInfo { id: "p".into(), name: "P".into(), short: "P".into(), color: "blue".into() },
                 enemy_faction: FactionInfo { id: "e".into(), name: "E".into(), short: "E".into(), color: "red".into() },
                 scenarios: vec!["pg_adv.toml".into()],
@@ -2169,6 +2175,7 @@
                 years: "1941".to_string(),
                 description: String::new(),
                 theme: crate::data::CampaignTheme::Land,
+                art_era: None,
                 player_faction: faction("p"),
                 enemy_faction: faction("e"),
                 scenarios: vec!["review".to_string()],

@@ -1,6 +1,7 @@
 id = "galactic_civil_war"
 name = "Galaktyczna Wojna Domowa"
 era = "Space Opera (0–5 ABY)"
+art_era = "sci_fi"
 years = "2400–2405 (0–5 ABY)"
 theme = "land"
 description = "Epicka kampania łącząca wielkie bitwy kosmiczne (Scarif, Yavin, Kuat, Endor) z operacjami lądowo-powietrznymi (Cytadela Scarif, Tatooine, Hoth, Bespin, Sullust, Endor, Jakku i Coruscant) — 12 dużych scenariuszy, 2 rozgałęzienia i 17 ikonicznych sprajtów sci-fi!"

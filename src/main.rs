@@ -5,6 +5,7 @@ mod game;
 mod gfx;
 mod hex;
 mod save;
+mod settings;
 mod ui;
 
 use anyhow::Result;
@@ -41,6 +42,7 @@ fn find_campaigns_dir() -> PathBuf {
 fn main() -> Result<()> {
     let mut dev_mode = false;
     let mut gfx_arg = GraphicsArg::Auto;
+    let mut tileset_arg: Option<gfx::TileSet> = None;
 
     for arg in std::env::args().skip(1) {
         match arg.as_str() {
@@ -55,6 +57,17 @@ fn main() -> Result<()> {
                 gfx_arg = GraphicsArg::ForcePixel(Some(ProtocolType::Halfblocks))
             }
             "--text" | "--ascii" => gfx_arg = GraphicsArg::ForceText,
+            a if a.starts_with("--zestaw=") || a.starts_with("--tiles=") => {
+                let name = a.split_once('=').map(|(_, v)| v).unwrap_or("");
+                match gfx::TileSet::from_id(name) {
+                    Some(t) => tileset_arg = Some(t),
+                    None => {
+                        let all: Vec<&str> = gfx::TileSet::ALL.iter().map(|t| t.id()).collect();
+                        eprintln!("Nieznany zestaw „{}”. Dostępne: {}", name, all.join(", "));
+                        std::process::exit(1);
+                    }
+                }
+            }
             "--help" | "-h" => {
                 println!("BlitzTerm — turowa strategia operacyjna na mapie heksagonalnej\n");
                 println!("Użycie: blitzterm [OPCJE]\n");
@@ -66,6 +79,8 @@ fn main() -> Result<()> {
                 println!("      --gfx=iterm2       Wymuś protokół iTerm2");
                 println!("      --gfx=halfblocks   Wymuś grafikę pikselową na półblokach UTF-8");
                 println!("      --text, --ascii    Wymuś tryb tekstowy UTF-8");
+                println!("      --zestaw=NAZWA     Zestaw żetonów i terenu w trybie graficznym: sztabowy, bajkowy");
+                println!("                         (zapamiętywany; w grze przełącza go klawisz v)");
                 println!("  -h, --help             Wyświetla tę pomoc");
                 return Ok(());
             }
@@ -98,6 +113,9 @@ fn main() -> Result<()> {
 
     let res = run_splash(&mut terminal, campaigns_dir).and_then(|campaigns| {
         let mut app = App::new(campaigns, dev_mode, gfx.pixel_mode, gfx.font_size(), gfx.protocol_label);
+        if let Some(t) = tileset_arg {
+            app.set_tileset(t);
+        }
         run_loop(&mut terminal, &mut app, &mut gfx)
     });
 

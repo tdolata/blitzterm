@@ -1,6 +1,7 @@
 id = "clone_wars"
 name = "Wojny Klonów"
 era = "Space Opera (22–19 BBY)"
+art_era = "sci_fi"
 years = "2378–2381 (22–19 BBY)"
 theme = "land"
 description = "Wielka Armia Republiki i Rycerze Jedi przeciw niezliczonym legionom droidów Separatystów! 12 dużych bitew łączących operacje planetarne (Geonosis, Christophsis, Ryloth, Kamino/Felucja, Umbara, Kashyyyk, Mygeeto/Utapau) i wielkie bitwy flotowe (Malevolence, Ringo Vinda, Coruscant) z dedykowanymi sprajtami B1/B2, AT-TE, LAAT, AAT, Venator i Lucrehulk!"
