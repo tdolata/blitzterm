@@ -989,7 +989,7 @@ fn character(img: &mut RgbaImage, x: f32, fy: f32, s: f32, ut: &UnitType, era: A
     let o = (s / 26.0).max(1.0);
     let class = ut.class;
     if let Some(fig) = &ut.figure {
-        if iconic(img, x, fy, s, fig, team, space) {
+        if iconic(img, x, fy, s, fig) {
             return;
         }
     }
@@ -1425,6 +1425,7 @@ fn energy_blade(img: &mut RgbaImage, a: (f32, f32), b: (f32, f32), s: f32, c: C)
 }
 
 /// Plain chibi body: legs, torso and hands (no head).
+#[allow(clippy::too_many_arguments)]
 fn chibi_body(img: &mut RgbaImage, x: f32, fy: f32, s: f32, torso: C, legs: C, hands: C, o: f32) {
     orect(img, x - s * 0.15, fy - s * 0.2, s * 0.12, s * 0.2, legs, o);
     orect(img, x + s * 0.03, fy - s * 0.2, s * 0.12, s * 0.2, legs, o);
@@ -1439,8 +1440,7 @@ fn eyes(img: &mut RgbaImage, hx: f32, hy: f32, hr: f32, c: C) {
 }
 
 /// Draws the iconic figure described by `fig`; returns false for an unknown kind (fallback art).
-#[allow(clippy::too_many_arguments)]
-fn iconic(img: &mut RgbaImage, x: f32, fy: f32, s: f32, fig: &crate::data::FigureDef, team: C, space: bool) -> bool {
+fn iconic(img: &mut RgbaImage, x: f32, fy: f32, s: f32, fig: &crate::data::FigureDef) -> bool {
     let o = (s / 26.0).max(1.0);
     let main = |d: C| hex_col(&fig.main, d);
     let trim = |d: C| hex_col(&fig.trim, d);
@@ -1719,7 +1719,7 @@ fn iconic(img: &mut RgbaImage, x: f32, fy: f32, s: f32, fig: &crate::data::Figur
             opoly(img, &[(x + s * 0.4, fy - s * 0.48), (x + s * 0.44, fy - s * 0.62), (x + s * 0.5, fy - s * 0.48)], fur, o * 0.7);
             disc(img, x + s * 0.52, fy - s * 0.43, 1.3, [0xF2, 0xC2, 0x32], 1.0);
             oline(img, (x - s * 0.4, fy - s * 0.36), (x - s * 0.58, fy - s * 0.5), s * 0.07, fur, o * 0.8);
-            iconic(img, x - s * 0.06, fy - s * 0.36, s * 0.6, &crate::data::FigureDef { kind: "orc".into(), main: fig.trim.clone(), trim: None, accent: None, hair: None }, team, space);
+            iconic(img, x - s * 0.06, fy - s * 0.36, s * 0.6, &crate::data::FigureDef { kind: "orc".into(), main: fig.trim.clone(), trim: None, accent: None, hair: None });
         }
         // War beast: an elephant with four tusks and a tower on its back.
         "war_beast" => {
