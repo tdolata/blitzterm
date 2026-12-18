@@ -135,11 +135,13 @@ fn icon_closeups() {
         ("clone_wars", vec!["rep_clone", "rep_arc_trooper", "rep_jedi_general", "cis_b1_droid", "cis_b2_droid", "cis_sith_commander"]),
         ("galactic_civil_war", vec!["imp_stormtrooper", "imp_death_trooper", "imp_sith", "reb_jedi", "imp_atat", "imp_tie_fighter"]),
     ];
-    for (camp, ids) in picks {
+    for set in [TileSet::Storybook, TileSet::Realistic] {
+    for (camp, ids) in picks.iter() {
         let mut app = battle_app(camp);
-        app.tileset = TileSet::Storybook;
+        app.tileset = set;
         let g = app.game.as_ref().unwrap();
-        let mut img = RgbaImage::from_pixel(ids.len() as u32 * 190 + 20, 210, Rgba([0x8D, 0xC2, 0x6F, 255]));
+        let bg = if set == TileSet::Realistic { Rgba([0x5E, 0x74, 0x3A, 255]) } else { Rgba([0x8D, 0xC2, 0x6F, 255]) };
+        let mut img = RgbaImage::from_pixel(ids.len() as u32 * 190 + 20, 210, bg);
         for (i, id) in ids.iter().enumerate() {
             let ut = g.campaign.unit_types.get(*id).unwrap();
             let mut u = g.units[0].clone();
@@ -150,6 +152,8 @@ fn icon_closeups() {
             u.transport_id = None;
             app.tileset.style().draw_counter(&mut img, 105 + i as i32 * 190, 95, 110.0, &u, g, false);
         }
-        img.save(format!("{}/closeup_{}.png", dir, camp)).unwrap();
+        img.save(format!("{}/closeup_{}_{}.png", dir, set.id(), camp)).unwrap();
+    }
     }
 }
+

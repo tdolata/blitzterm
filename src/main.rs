@@ -79,7 +79,7 @@ fn main() -> Result<()> {
                 println!("      --gfx=iterm2       Wymuś protokół iTerm2");
                 println!("      --gfx=halfblocks   Wymuś grafikę pikselową na półblokach UTF-8");
                 println!("      --text, --ascii    Wymuś tryb tekstowy UTF-8");
-                println!("      --zestaw=NAZWA     Zestaw żetonów i terenu w trybie graficznym: sztabowy, bajkowy");
+                println!("      --zestaw=NAZWA     Zestaw żetonów i terenu w trybie graficznym: sztabowy, bajkowy, realistyczny");
                 println!("                         (zapamiętywany; w grze przełącza go klawisz v)");
                 println!("  -h, --help             Wyświetla tę pomoc");
                 return Ok(());

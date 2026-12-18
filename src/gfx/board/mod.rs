@@ -7,6 +7,7 @@
 //! marker. Adding a set means adding one module and one `TileSet` variant.
 
 mod prim;
+mod realistic;
 mod staff;
 mod storybook;
 
@@ -26,16 +27,19 @@ pub enum TileSet {
     Staff,
     /// Storybook map for children with illustrated characters on round tokens.
     Storybook,
+    /// Aerial-photo terrain with painted miniatures on round bases.
+    Realistic,
 }
 
 impl TileSet {
-    pub const ALL: [TileSet; 2] = [TileSet::Staff, TileSet::Storybook];
+    pub const ALL: [TileSet; 3] = [TileSet::Staff, TileSet::Storybook, TileSet::Realistic];
 
     /// Identifier used on the command line and in the settings file.
     pub fn id(self) -> &'static str {
         match self {
             TileSet::Staff => "sztabowy",
             TileSet::Storybook => "bajkowy",
+            TileSet::Realistic => "realistyczny",
         }
     }
 
@@ -43,6 +47,7 @@ impl TileSet {
         match self {
             TileSet::Staff => "Sztabowy",
             TileSet::Storybook => "Bajkowy",
+            TileSet::Realistic => "Realistyczny",
         }
     }
 
@@ -50,6 +55,7 @@ impl TileSet {
         match s.to_lowercase().as_str() {
             "sztabowy" | "staff" => Some(TileSet::Staff),
             "bajkowy" | "storybook" | "kids" => Some(TileSet::Storybook),
+            "realistyczny" | "realistic" => Some(TileSet::Realistic),
             _ => None,
         }
     }
@@ -63,6 +69,7 @@ impl TileSet {
         match self {
             TileSet::Staff => &staff::Staff,
             TileSet::Storybook => &storybook::Storybook,
+            TileSet::Realistic => &realistic::Realistic,
         }
     }
 }

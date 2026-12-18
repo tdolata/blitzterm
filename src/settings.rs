@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Settings {
-    /// Visual set of the graphics-mode board (`sztabowy`, `bajkowy`, …).
+    /// Visual set of the graphics-mode board (`sztabowy`, `bajkowy`, `realistyczny`).
     #[serde(default)]
     pub tileset: Option<String>,
 }
