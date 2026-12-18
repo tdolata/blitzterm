@@ -103,7 +103,7 @@ fn main() -> Result<()> {
                 println!("      --zestaw=NAZWA     Zestaw żetonów i terenu w trybie graficznym: sztabowy, bajkowy, realistyczny");
                 println!("                         (zapamiętywany; w grze przełącza go klawisz v)");
                 println!("      --debug            Tryb debugowania; razem z --okno otwiera od razu wskazane okno");
-                println!("      --okno=NAZWA       (z --debug) okno do podglądu z przykładowymi danymi; F12 przechodzi do");
+                println!("      --okno=NAZWA       (z --debug lub -d) okno do podglądu z przykładowymi danymi; F12 przechodzi do");
                 println!("                         następnego okna. --okno=lista wypisuje wszystkie okna");
                 println!("      --kampania=ID      (z --okno) kampania podglądu, np. napoleonic (domyślnie pierwsza)");
                 println!("      --bitwa=N          (z --okno) numer bitwy w kampanii, od 1 (domyślnie 2)");
@@ -118,16 +118,17 @@ fn main() -> Result<()> {
     }
 
     // Window preview options are development tools: they only work together with --debug.
-    let debug_window = match (&window_arg, debug) {
+    // -d / --dev is the other developer switch, so it unlocks the preview as well.
+    let debug_window = match (&window_arg, debug || dev_mode) {
         (None, _) => {
             if campaign_arg.is_some() || battle_arg.is_some() {
-                eprintln!("--kampania i --bitwa działają tylko z --debug --okno=NAZWA.");
+                eprintln!("--kampania i --bitwa działają tylko z --okno=NAZWA (razem z --debug lub -d).");
                 std::process::exit(1);
             }
             None
         }
         (Some(_), false) => {
-            eprintln!("--okno działa tylko razem z --debug (np. blitzterm --debug --okno=sztab).");
+            eprintln!("--okno działa tylko razem z --debug lub -d/--dev (np. blitzterm -d --okno=sztab).");
             std::process::exit(1);
         }
         (Some(name), true) if name == "lista" || name == "list" => {

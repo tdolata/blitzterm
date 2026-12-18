@@ -56,7 +56,7 @@ cargo run --release -- --text
 
 Dostępne flagi CLI: `--gfx` / `--pixel`, `--gfx=sixel|kitty|iterm2|halfblocks`, `--text` / `--ascii`, `--dev` / `-d`, `--help` / `-h`.
 
-Podgląd okien dla twórców: `--debug --okno=NAZWA` otwiera od razu wskazane okno z przykładowymi danymi (w pełni działające; F12 przechodzi do następnego okna). `--okno=lista` wypisuje wszystkie okna, `--kampania=ID` i `--bitwa=N` wybierają kampanię i bitwę, np.:
+Podgląd okien dla twórców: `--debug --okno=NAZWA` (albo `-d --okno=NAZWA`) otwiera od razu wskazane okno z przykładowymi danymi (w pełni działające; F12 przechodzi do następnego okna). `--okno=lista` wypisuje wszystkie okna, `--kampania=ID` i `--bitwa=N` wybierają kampanię i bitwę, np.:
 
 ```bash
 cargo run -- --debug --okno=sztab-werbunek --kampania=napoleonic
