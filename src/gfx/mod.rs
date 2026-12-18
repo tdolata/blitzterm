@@ -69,6 +69,13 @@ impl GfxRenderer {
         {
             picker.set_protocol_type(ProtocolType::Sixel);
         }
+        // WezTerm draws iTerm2 images much faster than Sixel. Over SSH its environment variables
+        // do not reach us, so ask the terminal for its name (XTVERSION).
+        if matches!(picker.protocol_type(), ProtocolType::Sixel | ProtocolType::Kitty)
+            && terminal_name().is_some_and(|n| n.contains("WezTerm"))
+        {
+            picker.set_protocol_type(ProtocolType::Iterm2);
+        }
         let detected = picker.protocol_type();
 
         let (pixel_mode, final_proto) = match arg {
@@ -462,6 +469,63 @@ fn render_campaign_card(w: u32, h: u32, campaign_id: &str, _era: &str) -> RgbaIm
 }
 
 
+/// Asks the terminal for its name and version (XTVERSION, `CSI > q`), followed by a primary
+/// device-attributes query that every terminal answers, so we never wait for a reply that will
+/// not come. Returns the reported name, e.g. `WezTerm 20240203-110809-5046fc22`.
+#[cfg(unix)]
+fn terminal_name() -> Option<String> {
+    use std::io::{IsTerminal, Write};
+    use std::time::{Duration, Instant};
+    if !std::io::stdin().is_terminal() || !std::io::stdout().is_terminal() {
+        return None;
+    }
+    crossterm::terminal::enable_raw_mode().ok()?;
+    let mut reply = Vec::new();
+    let sent = {
+        let mut out = std::io::stdout();
+        out.write_all(b"\x1b[>q\x1b[c").and_then(|_| out.flush()).is_ok()
+    };
+    if sent {
+        let deadline = Instant::now() + Duration::from_millis(400);
+        loop {
+            let left = deadline.saturating_duration_since(Instant::now());
+            if left.is_zero() {
+                break;
+            }
+            let mut fds = libc::pollfd { fd: libc::STDIN_FILENO, events: libc::POLLIN, revents: 0 };
+            // SAFETY: one valid pollfd for stdin, which stays open for the whole program.
+            let ready = unsafe { libc::poll(&mut fds, 1, left.as_millis() as libc::c_int) };
+            if ready <= 0 {
+                break;
+            }
+            let mut buf = [0u8; 256];
+            // SAFETY: reads at most buf.len() bytes into a live stack buffer.
+            let n = unsafe { libc::read(libc::STDIN_FILENO, buf.as_mut_ptr().cast(), buf.len()) };
+            if n <= 0 {
+                break;
+            }
+            reply.extend_from_slice(&buf[..n as usize]);
+            // The device-attributes answer (`CSI ? … c`) comes last: stop once it has arrived.
+            if let Some(i) = reply.windows(3).position(|w| w == b"\x1b[?") {
+                if reply[i..].contains(&b'c') {
+                    break;
+                }
+            }
+        }
+    }
+    let _ = crossterm::terminal::disable_raw_mode();
+    // XTVERSION answer: DCS > | name ST
+    let text = String::from_utf8_lossy(&reply);
+    let start = text.find("\x1bP>|")? + 4;
+    let end = text[start..].find('\x1b').map(|e| start + e).unwrap_or(text.len());
+    Some(text[start..end].to_string())
+}
+
+#[cfg(not(unix))]
+fn terminal_name() -> Option<String> {
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -488,4 +552,3 @@ mod tests {
     }
 
 }
-

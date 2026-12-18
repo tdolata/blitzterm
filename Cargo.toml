@@ -13,6 +13,9 @@ ratatui-image = { version = "8.0", default-features = false, features = ["crosst
 serde = { version = "1.0", features = ["derive"] }
 toml = "0.8"
 
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
 # Image decoding/resizing in the `image` crate is ~20x slower unoptimised; optimise dependencies
 # even in debug builds so `cargo run` starts quickly (our own code stays fast to compile).
 # Light optimisation of our own code in debug builds: the pixel board is drawn per pixel and is
