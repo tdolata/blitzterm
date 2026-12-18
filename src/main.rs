@@ -62,8 +62,11 @@ fn main() -> Result<()> {
             }
             "--text" | "--ascii" => gfx_arg = GraphicsArg::ForceText,
             "--debug" => debug = true,
+            // Without a name (`--okno` or `--okno=`) the preview opens the Main Menu.
+            "--okno" | "--window" => window_arg = Some("menu".to_string()),
             a if a.starts_with("--okno=") || a.starts_with("--window=") => {
-                window_arg = a.split_once('=').map(|(_, v)| v.to_string());
+                let name = a.split_once('=').map(|(_, v)| v).unwrap_or("");
+                window_arg = Some(if name.is_empty() { "menu" } else { name }.to_string());
             }
             a if a.starts_with("--kampania=") || a.starts_with("--campaign=") => {
                 campaign_arg = a.split_once('=').map(|(_, v)| v.to_string());
@@ -103,8 +106,8 @@ fn main() -> Result<()> {
                 println!("      --zestaw=NAZWA     Zestaw żetonów i terenu w trybie graficznym: sztabowy, bajkowy, realistyczny");
                 println!("                         (zapamiętywany; w grze przełącza go klawisz v)");
                 println!("      --debug            Tryb debugowania; razem z --okno otwiera od razu wskazane okno");
-                println!("      --okno=NAZWA       (z --debug lub -d) okno do podglądu z przykładowymi danymi; F12 przechodzi do");
-                println!("                         następnego okna. --okno=lista wypisuje wszystkie okna");
+                println!("      --okno[=NAZWA]     (z --debug lub -d) okno do podglądu z przykładowymi danymi (bez nazwy: menu);");
+                println!("                         F12 przechodzi do następnego okna. --okno=lista wypisuje wszystkie okna");
                 println!("      --kampania=ID      (z --okno) kampania podglądu, np. napoleonic (domyślnie pierwsza)");
                 println!("      --bitwa=N          (z --okno) numer bitwy w kampanii, od 1 (domyślnie 2)");
                 println!("  -h, --help             Wyświetla tę pomoc");

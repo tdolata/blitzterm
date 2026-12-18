@@ -1,4 +1,5 @@
 use super::*;
+use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
 /// Palette of the "staff map table" look shared by the Main Menu and Campaign HQ:
 /// a slate map-table background, map-paper text, and the classic staff-officer grease
@@ -89,18 +90,56 @@ pub(super) fn panel(title: &str, active: bool) -> Block<'static> {
         .style(Style::default().bg(pal::TABLE))
 }
 
+/// Width of `s` in terminal columns (what the terminal and ratatui use), not in characters:
+/// some symbols, such as ⚓ or most emoji, take two columns.
+pub(super) fn cols(s: &str) -> usize {
+    UnicodeWidthStr::width(s)
+}
+
+fn char_cols(c: char) -> usize {
+    UnicodeWidthChar::width(c).unwrap_or(0)
+}
+
 /// Truncates (with an ellipsis) or right-pads `s` to exactly `w` terminal columns.
 pub(super) fn fit(s: &str, w: usize) -> String {
-    let n = s.chars().count();
+    let n = cols(s);
     if n <= w {
-        format!("{}{}", s, " ".repeat(w - n))
-    } else if w == 0 {
-        String::new()
-    } else {
-        let mut out: String = s.chars().take(w - 1).collect();
-        out.push('…');
-        out
+        return format!("{}{}", s, " ".repeat(w - n));
     }
+    if w == 0 {
+        return String::new();
+    }
+    let mut out = String::new();
+    let mut used = 0;
+    for c in s.chars() {
+        let cw = char_cols(c);
+        if used + cw > w - 1 {
+            break;
+        }
+        out.push(c);
+        used += cw;
+    }
+    out.push('…');
+    used += 1;
+    out.push_str(&" ".repeat(w.saturating_sub(used)));
+    out
+}
+
+/// Right-pads `s` with spaces to at least `w` columns (a width-aware `{:<w}`).
+pub(super) fn pad(s: &str, w: usize) -> String {
+    format!("{}{}", s, " ".repeat(w.saturating_sub(cols(s))))
+}
+
+/// Left-pads `s` with spaces to at least `w` columns (a width-aware `{:>w}`).
+pub(super) fn pad_left(s: &str, w: usize) -> String {
+    format!("{}{}", " ".repeat(w.saturating_sub(cols(s))), s)
+}
+
+/// A class icon in a fixed three-column cell with at least one space after it, so list columns
+/// stay aligned whether the icon is narrow (♟) or wide (⚓).
+pub(super) fn icon_cell(icon: char) -> String {
+    let mut buf = [0u8; 4];
+    pad(&format!("{} ", icon.encode_utf8(&mut buf)), 3)
 }
 
 /// Key-hint footer: keys in paper, descriptions faded, generous gaps instead of separators.
@@ -408,7 +447,7 @@ fn draw_campaign_timeline(frame: &mut Frame, app: &App, area: Rect) {
     let gutter = app
         .campaigns
         .iter()
-        .map(|c| year_mark(&c.meta.years).chars().count())
+        .map(|c| cols(&year_mark(&c.meta.years)))
         .max()
         .unwrap_or(4)
         .min(12);
@@ -430,7 +469,7 @@ fn draw_campaign_timeline(frame: &mut Frame, app: &App, area: Rect) {
             let shown_mark = if mark == prev_mark && i != start { String::new() } else { mark.clone() };
             lines.push(Line::from(vec![
                 Span::styled(
-                    format!(" {:>w$} ", shown_mark, w = gutter),
+                    format!(" {} ", pad_left(&shown_mark, gutter)),
                     if is_sel { bold(pal::PAPER) } else { st(pal::FADED) },
                 ),
                 Span::styled(
@@ -561,7 +600,7 @@ fn draw_campaign_file(frame: &mut Frame, app: &App, gfx: &mut GfxRenderer, area:
     let date_w = camp
         .scenarios
         .iter()
-        .map(|s| s.date.chars().count())
+        .map(|s| cols(&s.date))
         .max()
         .unwrap_or(0)
         .min(w / 4);
@@ -593,7 +632,7 @@ fn draw_campaign_file(frame: &mut Frame, app: &App, gfx: &mut GfxRenderer, area:
                 fit(&sc.name, name_w),
                 if is_active { bold(pal::PAPER) } else { st(pal::PAPER) },
             ),
-            Span::styled(format!("  {:>w$}", fit(&sc.date, date_w).trim_end(), w = date_w), st(pal::FADED)),
+            Span::styled(format!("  {}", pad_left(fit(&sc.date, date_w).trim_end(), date_w)), st(pal::FADED)),
             Span::styled(format!("  {:>2} tur", sc.max_turns), st(pal::FADED)),
         ]));
     }
@@ -664,7 +703,7 @@ fn ledger_row(key: &str, what: String, cost: Option<i32>, prestige: i32, width: 
         None => String::new(),
     };
     let affordable = cost.map(|c| c <= prestige).unwrap_or(true);
-    let what_w = width.saturating_sub(3 + cost_str.chars().count() + 1);
+    let what_w = width.saturating_sub(3 + cols(&cost_str) + 1);
     Line::from(vec![
         Span::styled(format!("{:<3}", key), bold(pal::BLUE)),
         Span::styled(fit(&what, what_w), st(pal::PAPER)),
@@ -1025,18 +1064,18 @@ fn draw_hq_roster(frame: &mut Frame, app: &App, area: Rect) {
     frame.render_widget(block, area);
     bevel(frame.buffer_mut(), area);
 
-    // Columns: marker+icon (4) | name | " " type | " " strength "nn " + 15 pips | " " stars (5) | extras (6).
+    // Columns: marker (1) + icon cell (4) | name | " " type | " " strength "nn " + 15 pips | " " stars (5) | extras (6).
     // Narrow panels switch to a compact form: "nn " + 10 pips and "n★".
     let compact = inner.width < 70;
     let (str_w, star_w) = if compact { (13, 2) } else { (18, 5) };
-    let fixed = 4 + 1 + 1 + str_w + 1 + star_w + 6;
+    let fixed = 5 + 1 + 1 + str_w + 1 + star_w + 6;
     let flex = (inner.width as usize).saturating_sub(fixed);
     let name_w = (flex * 58 / 100).max(8);
     let type_w = flex.saturating_sub(name_w);
 
     let mut lines = vec![Line::from(Span::styled(
         format!(
-            "    {} {} {} {}",
+            "     {} {} {} {}",
             fit("Oddział", name_w),
             fit("Typ", type_w),
             fit("Siła", str_w),
@@ -1061,7 +1100,7 @@ fn draw_hq_roster(frame: &mut Frame, app: &App, area: Rect) {
         let row_bg = if is_sel { pal::ROW_SEL } else { pal::TABLE };
         let mut spans = vec![
             Span::styled(if is_sel { "▌" } else { " " }, st(pal::BLUE)),
-            Span::styled(format!(" {} ", icon), st(if is_sel { pal::BLUE } else { pal::FADED })),
+            Span::styled(format!(" {}", icon_cell(icon)), st(if is_sel { pal::BLUE } else { pal::FADED })),
             Span::styled(
                 fit(&cu.name, name_w),
                 if is_sel { bold(pal::PAPER) } else { st(pal::PAPER) },
@@ -1088,7 +1127,7 @@ fn draw_hq_roster(frame: &mut Frame, app: &App, area: Rect) {
     }
     if prog.core_army.is_empty() {
         lines.push(Line::from(Span::styled(
-            "    Brak oddziałów. Zwerbuj pierwszy klawiszem p.",
+            "     Brak oddziałów. Zwerbuj pierwszy klawiszem p.",
             st(pal::FADED),
         )));
     }
@@ -1133,7 +1172,7 @@ fn draw_hq_picker(
                 let name_w = w.saturating_sub(5 + cost_str.len() + 1);
                 Line::from(vec![
                     Span::styled(if is_sel { "▌" } else { " " }, st(pal::BLUE)),
-                    Span::styled(format!(" {} ", icon), st(if is_sel { pal::BLUE } else { pal::FADED })),
+                    Span::styled(format!(" {}", icon_cell(*icon)), st(if is_sel { pal::BLUE } else { pal::FADED })),
                     Span::styled(
                         fit(name, name_w),
                         if !afford {
@@ -1355,11 +1394,11 @@ pub(super) fn keycaps(keys: &[(&str, &str, Color)]) -> Vec<Line<'static>> {
             side.push(Span::raw("      "));
         }
         let cap = format!(" {} ", key);
-        let n = cap.chars().count();
+        let n = cols(&cap);
         face.push(Span::styled(cap, bold(pal::TABLE).bg(*col)));
         side.push(Span::styled("▀".repeat(n), Style::default().fg(shade(*col, 0.5))));
         let label = format!("  {}", what);
-        side.push(Span::raw(" ".repeat(label.chars().count())));
+        side.push(Span::raw(" ".repeat(cols(&label))));
         face.push(Span::styled(label, bold(pal::PAPER)));
     }
     vec![Line::from(face), Line::from(side)]
@@ -1400,7 +1439,7 @@ pub(super) fn draw_briefing(frame: &mut Frame, app: &App, gfx: &mut GfxRenderer)
     // Order heading.
     let w = rows[0].width as usize;
     let right = format!("Odprawa {} z {}", sc_idx + 1, camp.scenarios.len());
-    let left = fit(&format!("Sztab kampanii: {}", camp.meta.name), w.saturating_sub(right.len() + 2));
+    let left = fit(&format!("Sztab kampanii: {}", camp.meta.name), w.saturating_sub(cols(&right) + 2));
     frame.render_widget(
         Paragraph::new(vec![
             Line::from(vec![
@@ -1435,7 +1474,7 @@ pub(super) fn draw_briefing(frame: &mut Frame, app: &App, gfx: &mut GfxRenderer)
     }
     for o in &victory {
         let bonus = format!("+{} prestiżu", o.prestige_bonus);
-        let name_w = (text_w as usize).saturating_sub(4 + bonus.len() + 1);
+        let name_w = (text_w as usize).saturating_sub(4 + cols(&bonus) + 1);
         left_lines.push(Line::from(vec![
             Span::styled("  ★ ", st(pal::BRASS)),
             Span::styled(fit(&o.name, name_w), st(pal::PAPER)),
@@ -1600,6 +1639,32 @@ pub(super) fn draw_scenario_end(frame: &mut Frame, app: &App) {
 }
 
 #[cfg(test)]
+mod width_tests {
+    use super::*;
+
+    #[test]
+    fn fit_and_pad_count_columns_not_characters() {
+        // ⚓ takes two columns, Polish letters one.
+        assert_eq!(cols("⚓"), 2);
+        assert_eq!(cols(&fit("⚓ Pentera kartagińska", 12)), 12);
+        assert_eq!(cols(&fit("Łódź", 8)), 8);
+        assert_eq!(cols(&pad("🛡  Obrona", 22)), 22);
+        assert_eq!(cols(&pad_left("+150 prestiżu", 16)), 16);
+        // An ellipsis never leaves half of a wide symbol behind.
+        assert_eq!(cols(&fit("⚓⚓⚓⚓", 4)), 4);
+    }
+
+    #[test]
+    fn icon_cell_is_three_columns_with_a_space() {
+        for c in ['♟', '⚓', '✹', '▣', '♞'] {
+            let cell = icon_cell(c);
+            assert_eq!(cols(&cell), 3, "{:?}", cell);
+            assert!(cell.contains(' '));
+        }
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::app::App;
@@ -1697,6 +1762,54 @@ mod tests {
                 assert_eq!(hq.screen, from);
             }
         }
+    }
+
+    /// Lists mixing narrow (♟) and wide (⚓) class icons keep every column aligned: every unit name
+    /// starts in the same terminal column.
+    #[test]
+    fn lists_with_wide_icons_stay_aligned() {
+        use crate::app::DebugWindow;
+        let campaigns = load_all_campaigns(Path::new("campaigns")).expect("campaigns load");
+        let mut checked_wide = 0;
+        for (ci, camp) in campaigns.iter().enumerate() {
+            if !camp.unit_list.iter().any(|u| cols(&u.class.icon_for(camp.meta.theme).to_string()) > 1) {
+                continue;
+            }
+            let mut app = App::new(campaigns.clone(), false, false, (8, 16), "Halfblocks");
+            for sc in 0..camp.scenarios.len() {
+                for w in [DebugWindow::HqPurchase, DebugWindow::Purchase] {
+                    if app.open_debug_window(w, ci, Some(sc)).is_err() {
+                        continue;
+                    }
+                    let mut gfx = GfxRenderer::init(GraphicsArg::ForceText);
+                    let mut term = Terminal::new(TestBackend::new(140, 60)).unwrap();
+                    term.draw(|f| crate::ui::draw(f, &mut app, &mut gfx)).unwrap();
+                    let buf = term.backend().buffer().clone();
+                    let Some(hit) = app.pick_list.get() else { continue };
+                    let rows = hit.rows.y..hit.rows.y + hit.rows.height;
+                    let xs = hit.rows.x..hit.rows.x + hit.rows.width;
+                    if !rows.clone().any(|y| xs.clone().any(|x| cols(buf[(x, y)].symbol()) > 1)) {
+                        continue;
+                    }
+                    checked_wide += 1;
+                    // Unit names start in one column (a shifted row would also be clipped on the right).
+                    let starts: Vec<u16> = rows
+                        .filter_map(|y| {
+                            xs.clone().find(|&x| buf[(x, y)].symbol().chars().next().is_some_and(|c| c.is_alphabetic()))
+                        })
+                        .collect();
+                    assert!(
+                        starts.iter().all(|&e| e == starts[0]),
+                        "{} bitwa {} {:?}: names start at {:?}",
+                        camp.meta.id,
+                        sc + 1,
+                        w,
+                        starts
+                    );
+                }
+            }
+        }
+        assert!(checked_wide > 0, "no list with a wide icon was found to check");
     }
 
     /// Keycaps drawn on the topmost sheet are clickable and press their key.

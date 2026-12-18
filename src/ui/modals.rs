@@ -1,15 +1,16 @@
 use super::*;
-use super::menu::{action_bar, begin_sheet, bold, centered_fixed, fit, modal_block, pal, raise_sheet, st};
+use super::menu::{action_bar, begin_sheet, bold, centered_fixed, cols, fit, icon_cell, modal_block, pal, raise_sheet, st};
 
 /// One row of a picker list: blue selection bar, icon, name, right-aligned cost (red if unaffordable).
 fn pick_row(sel: bool, icon: char, name: &str, extra: Vec<Span<'static>>, cost: i32, prestige: i32, width: usize) -> Line<'static> {
-    let extra_w: usize = extra.iter().map(|s| s.content.chars().count()).sum();
+    let extra_w: usize = extra.iter().map(|s| cols(&s.content)).sum();
     let afford = prestige >= cost;
     // Fixed 6-column cost cell keeps every row's columns aligned regardless of the price's digits.
-    let name_w = width.saturating_sub(4 + extra_w + 6);
+    // Marker (1) + icon cell (4) + name + extra columns + cost (6).
+    let name_w = width.saturating_sub(5 + extra_w + 6);
     let mut spans = vec![
         Span::styled(if sel { "▌" } else { " " }, st(pal::BLUE)),
-        Span::styled(format!(" {} ", icon), st(if sel { pal::BLUE } else { pal::FADED })),
+        Span::styled(format!(" {}", icon_cell(icon)), st(if sel { pal::BLUE } else { pal::FADED })),
         Span::styled(
             fit(name, name_w),
             if !afford { st(pal::FADED) } else if sel { bold(pal::PAPER) } else { st(pal::PAPER) },
@@ -63,11 +64,11 @@ pub(super) fn draw_purchase_modal(frame: &mut Frame, app: &App) {
     frame.render_widget(Paragraph::new(head), parts[0]);
 
     let w = parts[1].width as usize;
-    let cols = |a: &str, b: &str, c: &str, d: &str, e: &str| format!(" {:>4} {:>4} {:>8} {:>4} {:>5}", a, b, c, d, e);
-    let header_stats = cols("Ruch", "Zas.", "Atak M/T", "Obr.", "Wzrok");
-    let stats_w = header_stats.chars().count();
+    let stat_cols = |a: &str, b: &str, c: &str, d: &str, e: &str| format!(" {:>4} {:>4} {:>8} {:>4} {:>5}", a, b, c, d, e);
+    let header_stats = stat_cols("Ruch", "Zas.", "Atak M/T", "Obr.", "Wzrok");
+    let stats_w = cols(&header_stats);
     let mut lines = vec![Line::from(Span::styled(
-        format!("    {}{} {:>5}", fit("Oddział", w.saturating_sub(4 + stats_w + 6)), header_stats, "Koszt"),
+        format!("     {}{} {:>5}", fit("Oddział", w.saturating_sub(5 + stats_w + 6)), header_stats, "Koszt"),
         st(pal::FADED),
     ))];
     let visible = (parts[1].height as usize).saturating_sub(1).max(1);
@@ -79,7 +80,7 @@ pub(super) fn draw_purchase_modal(frame: &mut Frame, app: &App) {
     }));
     for (i, ut) in units.iter().enumerate().skip(start).take(visible) {
         let extra = vec![Span::styled(
-            cols(
+            stat_cols(
                 &ut.movement.to_string(),
                 &ut.range.to_string(),
                 &format!("{}/{}", ut.soft_attack, ut.hard_attack),

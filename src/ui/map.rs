@@ -287,7 +287,8 @@ fn draw_single_hex(
         let eff_ut = game.unit_effective_type(unit);
         let icon = eff_ut.class.icon_for(game.active_theme());
         let short3: String = eff_ut.short.chars().take(3).collect();
-        let line2 = format!("{} {:<3} ", icon, short3);
+        // Exactly six columns whatever the icon's width (⚓ takes two), so the hex frame stays put.
+        let line2 = super::menu::fit(&format!("{} {}", icon, short3), 6);
         let text_fg = if unit.side == Side::Player && !can_act {
             rgb(blend_rgb(P_PAPER, P_TABLE, 0.35))
         } else {
@@ -612,17 +613,38 @@ fn put_border_str(buf: &mut Buffer, area: Rect, x: i32, y: i32, s: &str, style: 
     }
 }
 
+/// Writes `s` cell by cell from column `x`, honouring character widths: a wide symbol (⚓, emoji)
+/// takes two cells and the cell it covers is blanked, so the text after it stays in its columns.
 fn put_str(buf: &mut Buffer, area: Rect, x: i32, y: i32, s: &str, style: Style) {
     if y < area.y as i32 || y >= (area.y + area.height) as i32 {
         return;
     }
-    for (i, ch) in s.chars().enumerate() {
-        let cx = x + i as i32;
-        if cx >= area.x as i32 && cx < (area.x + area.width) as i32 {
+    let inside = |cx: i32| cx >= area.x as i32 && cx < (area.x + area.width) as i32;
+    let mut cx = x;
+    for ch in s.chars() {
+        let w = unicode_width::UnicodeWidthChar::width(ch).unwrap_or(0) as i32;
+        if w == 0 {
+            continue;
+        }
+        // A wide symbol cut by the map's edge would spill outside it: draw a blank instead.
+        let fits = inside(cx) && (w == 1 || inside(cx + 1));
+        if inside(cx) {
             let cell = &mut buf[(cx as u16, y as u16)];
-            cell.set_char(ch);
+            if fits {
+                cell.set_char(ch);
+            } else {
+                cell.set_char(' ');
+            }
             cell.set_style(style);
         }
+        for k in 1..w {
+            if fits && inside(cx + k) {
+                let cell = &mut buf[(cx as u16 + k as u16, y as u16)];
+                cell.set_symbol("");
+                cell.set_style(style);
+            }
+        }
+        cx += w;
     }
 }
 
@@ -742,3 +764,21 @@ pub(super) fn render_minimap(
     }
 }
 
+
+#[cfg(test)]
+mod width_tests {
+    use super::*;
+
+    /// A wide symbol on a counter takes two cells and the label after it keeps its columns.
+    #[test]
+    fn put_str_honours_wide_symbols() {
+        let area = Rect::new(0, 0, 10, 1);
+        let mut buf = Buffer::empty(area);
+        put_str(&mut buf, area, 0, 0, &super::super::menu::fit("⚓ PEN", 6), Style::default());
+        assert_eq!(buf[(0, 0)].symbol(), "⚓");
+        assert_eq!(buf[(3, 0)].symbol(), "P");
+        assert_eq!(buf[(5, 0)].symbol(), "N");
+        // The counter line never grows past its six columns.
+        assert_eq!(buf[(6, 0)].symbol(), " ");
+    }
+}

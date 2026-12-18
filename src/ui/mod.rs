@@ -249,7 +249,7 @@ pub(super) fn build_upgrade_comparison_lines(
             pal::PAPER
         };
         Line::from(vec![
-            Span::styled(format!("{:<22} ", label), Style::default().fg(pal::FADED)),
+            Span::styled(format!("{} ", menu::pad(label, 22)), Style::default().fg(pal::FADED)),
             Span::styled(format!("{:>3}", a), Style::default().fg(pal::PAPER)),
             Span::styled("  →  ", Style::default().fg(pal::RULE)),
             Span::styled(

@@ -1,7 +1,7 @@
 use super::*;
 use super::map::{render_hex_map, render_minimap};
 use super::menu::{
-    bold, fit, hints_bar, key_hints, pal, panel, raise_sheet, register_hints, sheet_rect, star_spans, st, strength_pips,
+    bold, cols, fit, hints_bar, key_hints, pal, panel, raise_sheet, register_hints, sheet_rect, star_spans, st, strength_pips,
 };
 
 /// Battle screen, built on the Main Menu / briefing pattern: a ledger heading on the map table,
@@ -101,7 +101,7 @@ fn battle_ledger(app: &App, g: &GameState, width: u16) -> Line<'static> {
     }
     let widest = battle_ledger_with(app, g, 2, false, false, usize::MAX);
     let excess = widest.width().saturating_sub(width as usize);
-    let name_w = g.scenario.name.chars().count().saturating_sub(excess).max(8);
+    let name_w = cols(&g.scenario.name).saturating_sub(excess).max(8);
     battle_ledger_with(app, g, 2, false, false, name_w)
 }
 

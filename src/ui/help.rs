@@ -2,7 +2,7 @@
 //! the chapter list on the left, the chapter text (one readable column, scrolled) on the right.
 //! The text is universal: no era, battle or campaign is named here.
 
-use super::menu::{action_bar, begin_sheet, bold, centered_fixed, fit, modal_block, pal, raise_sheet, st};
+use super::menu::{action_bar, begin_sheet, bold, centered_fixed, cols, fit, modal_block, pal, raise_sheet, st};
 use super::*;
 use crate::app::HELP_CHAPTERS;
 
@@ -201,11 +201,6 @@ const TACTICS: &[It] = &[
     ]),
 ];
 
-/// Width of `s` in terminal columns.
-fn cols(s: &str) -> usize {
-    Span::raw(s.to_string()).width()
-}
-
 /// Splits `text` into words, each with its style and whether a space precedes it; `*…*` is bold.
 fn words(text: &str, base: Style, strong: Style) -> Vec<(String, Style, bool)> {
     let mut out = Vec::new();
@@ -329,7 +324,7 @@ pub(super) fn draw_help_modal(frame: &mut Frame, app: &App) {
     frame.render_widget(
         Paragraph::new(vec![
             Line::from(vec![
-                Span::styled(fit("Podręcznik dowódcy", w.saturating_sub(right.len())), st(pal::FADED)),
+                Span::styled(fit("Podręcznik dowódcy", w.saturating_sub(cols(&right))), st(pal::FADED)),
                 Span::styled(right, st(pal::FADED)),
             ]),
             Line::from(Span::styled(title.to_string(), bold(pal::PAPER))),
