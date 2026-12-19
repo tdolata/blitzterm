@@ -1,14 +1,22 @@
-Najpierw ostrzał, potem szturm: oddziały z zasięgiem ≥ 2 zdejmują okopanie i przygważdżają obrońcę, dopiero potem rusza szturm. Nigdy nie szturmuj okopanego wroga bez wcześniejszego zmiękczenia.
-Na okopanych w mieście, forcie lub lesie wysyłaj saperów: ignorują okopanie i twardą obronę, odbierają 2 poziomy okopania i mają premię przeciw fortyfikacjom. Kolejne fale zwykłej piechoty tylko się wykrwawiają.
-Trzymaj co najmniej dwa oddziały szturmowe (saperów) na kierunku i zmieniaj je: gdy jeden spada do siły ≤ 6, szturmuje drugi, a pierwszy bierze uzupełnienia elitarne.
-Szturmuj tylko oddziałem o sile ≥ 8. Osłabiony (≤ 5) wyprowadź z kontaktu i uzupełnij, weteranów elitarnie. Wyjątek: wroga o sile 1–2 dobija słabszy oddział i od razu zajmuje pole.
-Jeden główny wysiłek naraz, przenoszony kolejno z celu na cel. Drugi kierunek trzymaj słabymi siłami pod ostrzałem — dwa pełne natarcia naraz kosztują pół armii.
-Najwyżej dwie baterie na kierunek, obie w zasięgu celu, zanim ruszy piechota; jedna strzela, druga przesuwa się na następne stanowisko. Nadwyżkę prestiżu wydawaj na uzupełnienia i piechotę szturmową.
-Uzupełniaj amunicję artylerii, zanim spadnie do 1 — brak ognia w kluczowej turze zatrzymuje cały szturm.
-Zdobyty cel od razu obsadź świeżym oddziałem, okop go i nie ruszaj do końca bitwy. Nigdy nie zdejmuj garnizonu z celu, by iść dalej; obsadę przyszłych zdobyczy werbuj z wyprzedzeniem 1–2 tur.
-Przed szturmem sprawdź sąsiadów obrońcy: oddział dający ogień zaporowy zlikwiduj albo przygwoździj pierwszy.
-Nie atakuj okopanego wroga w terenie bliskim (las, bagno) tylko dlatego, że stoi obok; przedpole czyść ostrzałem i saperami.
-Przy zerowej widoczności nie trać tur na czekanie: zwiad i oddziały szybkie idą przodem, piechota maszeruje równolegle, artyleria od razu zajmuje stanowiska ogniowe.
-Wąskie gardła (jedyny most przez rzekę lub kanał) przeprawiaj najpierw artylerią i ciężkim sprzętem — piechota przejdzie rzekę w bród, działa nie. Przy krótkim limicie tur licz czas ich dojazdu.
-Gdy wróg ma lotnictwo, trzymaj obronę przeciwlotniczą i myśliwce przy bateriach: tylko one aktywnie atakują cele w powietrzu.
-Oddziałów szybkich (kawaleria, zwiad) i transportu nie wystawiaj pod okopaną piechotę: zwiad, skrzydła, pościg i dowóz świeżych sił (wysadzaj przed kontaktem). Straty bierz oddziałami pomocniczymi, rdzeń z gwiazdkami chroń.
+Najpierw ostrzał, potem szturm: oddział z zasięgiem ≥ 2 zdejmuje okopanie i przygważdża obrońcę, dopiero potem szturm. Okopanego celu nie szturmuj z marszu.
+Na okopanych w mieście, forcie lub lesie wysyłaj saperów (ignorują okopanie, odbierają 2 poziomy, premia przeciw fortyfikacjom); bez saperów nie wysyłaj kolumny na fort.
+Trzymaj dwa oddziały saperów na kierunku i zmieniaj je: gdy jeden spadnie do siły ≤ 6, szturmuje drugi.
+Szturmuj oddziałem o sile ≥ 8; osłabiony (≤ 5) wyprowadź z kontaktu i uzupełnij (weteranów elitarnie), najwyżej dwa naraz. Wroga o sile 1–2 dobija słabszy oddział i od razu zajmuje pole.
+Planuj pod termin wielkiego zwycięstwa od tury 1: policz tury marszu do najdalszego celu; do celu dalszego niż połowa terminu wyślij od razu osobną kolumnę z własną baterią i saperami.
+Jeden główny wysiłek naraz, przenoszony z celu na cel; drugi kierunek tylko słabymi siłami.
+Omijaj umocnienia i oddziały, które nie są celem i nie blokują trasy; nie ścigaj wycofujących się — każda tura pościgu to tura mniej na cele.
+Artyleria rusza w tej samej turze co piechota i jedzie przodem drogą; najwyżej dwie baterie na kierunek, w zasięgu celu, zanim ruszy szturm. Strzela tylko do celu, który w tej lub następnej turze szturmuje piechota.
+Amunicję artylerii uzupełniaj przy stanie 2, nie przy 0. Wrogie działo bez amunicji bij od razu piechotą.
+Zdobyty cel od razu obsadź świeżym oddziałem, okop i nie ruszaj; 1–2 pola dalej trzymaj odwód, który odbije cel w tej samej turze. Garnizony przyszłych zdobyczy werbuj z wyprzedzeniem.
+Fort zwykle trzeba brać kilka razy (wróg wprowadza nowe garnizony): po zdobyciu zostaw przy nim baterię, saperów i odwód. Nie rzucaj kolejnych fal na cel, do którego wróg dosyła świeże oddziały, zanim nie odetniesz dopływu.
+Przed szturmem zlikwiduj lub przygwoździj sąsiada dającego ogień zaporowy.
+Nie atakuj okopanego wroga w terenie bliskim (las, bagno) tylko dlatego, że stoi obok.
+Skrzydło trzymaj okopane i tam przyjmuj kontrataki, bez ściągania sił z głównego kierunku.
+Przy zerowej widoczności nie czekaj: zwiad co najmniej dwoma oddziałami wachlarzem 2–3 pola przed trzonem, piechota maszeruje, artyleria zajmuje stanowiska.
+Wąskie gardła (jedyny most) przeprawiaj najpierw artylerią — piechota przejdzie rzekę w bród. W deszczu ciężki sprzęt poza drogami jedzie wolniej.
+Gdy wróg ma lotnictwo, trzymaj obronę przeciwlotniczą i myśliwce przy bateriach.
+Oddziały szybkie i transport: zwiad, skrzydła, dowóz (wysadzaj przed kontaktem), nigdy pod okopaną piechotę. Straty bierz oddziałami pomocniczymi, rdzeń z gwiazdkami chroń.
+Bez celów do zajęcia zwycięstwo to zniszczenie wroga w terminie: od tury 1 szukaj go, licz tempo (oddziały wroga ÷ tury) i trzymaj trzon zwarty do wspólnego ognia.
+Ogień skupiaj na jednym celu i dobijaj go w tej turze; co turę najpierw dobij wrogów o sile ≤ 2 pojedynczymi oddziałami, resztą bij cel w pełnej sile.
+Uzupełnienia planuj z wyprzedzeniem (najlepiej w Sztabie); pod koniec bitwy uzupełniaj tylko oddziały, które wrócą do walki w 1–2 tury.
+Sztab: uzupełnienia elitarne tylko dla oddziałów z gwiazdkami; nie kupuj do rdzenia jednostek do jednej bitwy innego rodzaju (np. okrętów); zostaw rezerwę prestiżu na uzupełnienia w bitwie.

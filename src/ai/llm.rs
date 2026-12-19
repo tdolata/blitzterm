@@ -62,6 +62,8 @@ pub struct LlmConfig {
     /// The last orders the model gave and the situation they were given in: while nothing
     /// important changes, they stay in force without a new request.
     last_orders: Arc<Mutex<Option<(Orders, Snapshot)>>>,
+    /// Turns played on standing orders since the model was last asked (it is told about them).
+    standing_turns: Arc<Mutex<Vec<u32>>>,
     /// Requests made and tokens used so far (shared by every clone of this config).
     pub usage: Arc<Mutex<LlmUsage>>,
 }
@@ -77,6 +79,8 @@ struct Snapshot {
     own_units: usize,
     own_strength: i32,
     owners: Owners,
+    /// Victory objectives this side still has to take (none: the enemy has to be found and destroyed).
+    to_take: usize,
 }
 
 /// Turns a model's orders may stay in force without asking again.
@@ -96,7 +100,9 @@ impl Snapshot {
         let own: Vec<_> = game.units.iter().filter(|u| u.side == side && u.strength > 0).collect();
         let mut owners: Vec<(Hex, Option<Side>)> = game.objectives.values().map(|o| (o.pos, o.owner)).collect();
         owners.sort_by_key(|(h, _)| (h.row, h.col));
+        let to_take = game.objectives.values().filter(|o| o.is_victory_hex && o.owner != Some(side)).count();
         Self {
+            to_take,
             turn: game.turn,
             visible_foes,
             own_units: own.len(),
@@ -108,7 +114,11 @@ impl Snapshot {
     /// Whether orders given in `self` still fit `now`: no new or vanished enemy in sight, no unit
     /// lost, no heavy losses, no objective changing hands, and not too many turns ago.
     fn still_fits(&self, now: &Snapshot) -> bool {
-        now.turn > self.turn
+        // With no enemy in sight and nothing to capture, the enemy has to be searched for: every
+        // turn needs fresh orders.
+        let searching = now.visible_foes.is_empty() && now.to_take == 0;
+        !searching
+            && now.turn > self.turn
             && now.turn - self.turn < STANDING_TURNS
             && now.visible_foes == self.visible_foes
             && now.own_units >= self.own_units
@@ -161,7 +171,7 @@ impl Default for LlmConfig {
             model: DEFAULT_MODEL.to_string(),
             effort: "medium".to_string(),
             memory: Arc::default(),
-            doctrine: Arc::new(Mutex::new(starting_doctrine())),
+            doctrine: Arc::default(),
             guidance: None,
             session: Arc::default(),
             briefed: Arc::default(),
@@ -169,6 +179,7 @@ impl Default for LlmConfig {
             staff_session: Arc::default(),
             last_owners: Arc::default(),
             last_orders: Arc::default(),
+            standing_turns: Arc::default(),
             usage: Arc::default(),
         }
     }
@@ -185,12 +196,13 @@ impl LlmConfig {
     pub fn with_own_memory(&self) -> Self {
         Self {
             memory: Arc::default(),
-            doctrine: Arc::new(Mutex::new(starting_doctrine())),
+            doctrine: Arc::default(),
             session: Arc::default(),
             briefed: Arc::default(),
             staff_session: Arc::default(),
             last_owners: Arc::default(),
             last_orders: Arc::default(),
+            standing_turns: Arc::default(),
             ..self.clone()
         }
     }
@@ -232,6 +244,9 @@ impl LlmConfig {
         }
         if let Ok(mut l) = self.last_orders.lock() {
             *l = None;
+        }
+        if let Ok(mut n) = self.standing_turns.lock() {
+            n.clear();
         }
     }
 }
@@ -301,6 +316,9 @@ impl LlmTurn {
             .ok()
             .and_then(|l| l.as_ref().filter(|(_, then)| then.still_fits(&now)).map(|(o, then)| (o.clone(), then.turn)));
         if let Some((orders, given)) = standing {
+            if let Ok(mut n) = cfg.standing_turns.lock() {
+                n.push(game.turn);
+            }
             // Movement and attack orders only: purchases, upgrades and replacements are not repeated.
             let kept = Orders {
                 plan: orders.plan.clone(),
@@ -635,9 +653,9 @@ fn acp_prompt(system: &str, situation: &str) -> String {
         "{system}\n\n{situation}\n\n\
          WAŻNE: nie używaj żadnych narzędzi, nie czytaj ani nie zapisuj plików, nie uruchamiaj poleceń. \
          Odpowiedz WYŁĄCZNIE jednym obiektem JSON, bez komentarzy i bez bloku kodu, w tym formacie:\n\
-         {{\"plan\": \"plan na tę turę w 2-3 zdaniach\", \"recruit\": null, \"orders\": [\
-         {{\"unit_id\": 12, \"action\": \"attack\", \"target_unit_id\": 31, \"target_col\": null, \"target_row\": null}}, \
-         {{\"unit_id\": 14, \"action\": \"move\", \"target_unit_id\": null, \"target_col\": 9, \"target_row\": 4}}, \
+         {{\"plan\": \"plan na tę turę w jednym zdaniu\", \"orders\": [\
+         {{\"unit_id\": 12, \"action\": \"attack\", \"target_unit_id\": 31}}, \
+         {{\"unit_id\": 14, \"action\": \"move\", \"target_col\": 9, \"target_row\": 4}}, \
          {{\"unit_id\": 15, \"action\": \"reinforce\", \"elite\": true}}, \
          {{\"unit_id\": 16, \"action\": \"upgrade\", \"target_type\": \"id_typu\"}}]}}\n\
          \"action\" to jedno z: attack, move, hold, retreat, resupply, upgrade, reinforce, auto. \"recruit\" to id typu oddziału albo null."
@@ -649,7 +667,18 @@ fn acp_prompt(system: &str, situation: &str) -> String {
 fn parse_orders(reply: &str) -> Result<Orders, String> {
     let start = reply.find('{').ok_or_else(|| format!("odpowiedź bez rozkazów: {}", excerpt(reply)))?;
     let end = reply.rfind('}').filter(|&e| e > start).ok_or_else(|| format!("niepełna odpowiedź: {}", excerpt(reply)))?;
-    serde_json::from_str::<Orders>(&reply[start..=end]).map_err(|e| format!("rozkazy w złym formacie ({e}): {}", excerpt(reply)))
+    lenient_json::<Orders>(&reply[start..=end]).map_err(|e| format!("rozkazy w złym formacie ({e}): {}", excerpt(reply)))
+}
+
+/// Reads JSON of type `T` forgivingly: a field repeated in one object (a slip models make) keeps
+/// its last value instead of rejecting the whole answer.
+fn lenient_json<T: serde::de::DeserializeOwned>(text: &str) -> Result<T, String> {
+    match serde_json::from_str::<T>(text) {
+        Ok(v) => Ok(v),
+        Err(first) => serde_json::from_str::<serde_json::Value>(text)
+            .map_err(|_| first.to_string())
+            .and_then(|v| serde_json::from_value::<T>(v).map_err(|e| e.to_string())),
+    }
 }
 
 fn excerpt(s: &str) -> String {
@@ -699,23 +728,12 @@ pub struct HqUpgrade {
 /// prices and the next battle; the caller applies the plan by the game's rules.
 #[cfg_attr(not(test), allow(dead_code))]
 pub fn hq_plan(cfg: &LlmConfig, briefing: &str) -> Result<HqPlan, String> {
-    let system = format!(
-        "Jesteś dowódcą kampanii w turowej grze operacyjnej. Jesteś w Sztabie między bitwami i rozdzielasz prestiż. \
-         Zasady gry z Podręcznika Dowódcy:\n{}",
-        crate::ui::rules_plain(110)
-    );
-    let mut situation = String::new();
-    if let Some(g) = &cfg.guidance {
-        situation.push_str(&format!("Rozkaz stały naczelnego dowództwa:\n{}\n\n", g));
-    }
-    let doctrine = cfg.doctrine();
-    if !doctrine.is_empty() {
-        situation.push_str("Twoja doktryna:\n");
-        for l in &doctrine {
-            situation.push_str(&format!("- {}\n", l));
-        }
-        situation.push('\n');
-    }
+    let system = "Jesteś dowódcą kampanii w turowej grze operacyjnej. Jesteś w Sztabie między bitwami i rozdzielasz \
+         prestiż. Zasady Sztabu: uzupełnienia zwykłe rozcieńczają doświadczenie, elitarne (o połowę droższe) je \
+         zachowują; ulepszenie zachowuje gwiazdki i kosztuje różnicę cen + 40; przepełnienie (+1 siły ponad 10) tylko \
+         dla weteranów z co najmniej jedną gwiazdką; rdzeń przechodzi do następnych bitew."
+        .to_string();
+    let mut situation = doctrine_text(cfg);
     situation.push_str(briefing);
     situation.push_str(
         "\n\nZdecyduj: uzupełnienia (zwykłe lub elitarne), ulepszenia, przepełnienie weteranów i werbunek nowych \
@@ -776,9 +794,31 @@ fn ask_structured<T: serde::de::DeserializeOwned + schemars::JsonSchema>(
             let reply = ask_acp_text(slot, command, prompt, &cfg.usage)?;
             let start = reply.find('{').ok_or_else(|| format!("odpowiedź bez JSON: {}", excerpt(&reply)))?;
             let end = reply.rfind('}').filter(|&e| e > start).ok_or_else(|| format!("niepełna odpowiedź: {}", excerpt(&reply)))?;
-            serde_json::from_str::<T>(&reply[start..=end]).map_err(|e| format!("odpowiedź w złym formacie ({e}): {}", excerpt(&reply)))
+            lenient_json::<T>(&reply[start..=end]).map_err(|e| format!("odpowiedź w złym formacie ({e}): {}", excerpt(&reply)))
         }
     }
+}
+
+/// Standing orders, the starting doctrine (always in force) and the commander's own lessons, as
+/// one block of the briefing.
+fn doctrine_text(cfg: &LlmConfig) -> String {
+    let mut out = String::new();
+    if let Some(g) = &cfg.guidance {
+        out.push_str(&format!("Rozkaz stały naczelnego dowództwa:\n{}\n\n", g));
+    }
+    out.push_str("Doktryna podstawowa (zawsze obowiązuje):\n");
+    for l in starting_doctrine() {
+        out.push_str(&format!("- {}\n", l));
+    }
+    let own = cfg.doctrine();
+    if !own.is_empty() {
+        out.push_str("Twoje własne wnioski z tej kampanii (uzupełniają doktrynę podstawową):\n");
+        for l in &own {
+            out.push_str(&format!("- {}\n", l));
+        }
+    }
+    out.push('\n');
+    out
 }
 
 /// The commander's lessons after a battle.
@@ -793,28 +833,28 @@ pub struct Lessons {
 #[cfg_attr(not(test), allow(dead_code))]
 pub fn debrief(cfg: &LlmConfig, report: &str) -> Result<Vec<String>, String> {
     let current = cfg.doctrine();
-    let system = format!(
-        "Jesteś dowódcą w turowej grze operacyjnej na mapie heksagonalnej, po zakończonej bitwie kampanii. \
-         Zasady gry z Podręcznika Dowódcy:\n{}",
-        crate::ui::rules_plain(110)
-    );
+    let system = "Jesteś dowódcą w turowej grze operacyjnej na mapie heksagonalnej, po zakończonej bitwie kampanii.".to_string();
     let mut situation = String::from("Meldunek z bitwy (tylko to, co widziałeś):\n");
     situation.push_str(report);
-    situation.push_str("\n\nTwoja dotychczasowa doktryna:\n");
+    situation.push_str("\n\nDoktryna podstawowa (obowiązuje zawsze, nie przepisuj jej):\n");
+    for l in starting_doctrine() {
+        situation.push_str(&format!("- {}\n", l));
+    }
+    situation.push_str("\nTwoje dotychczasowe wnioski:\n");
     if current.is_empty() {
-        situation.push_str("(pusta)\n");
+        situation.push_str("(brak)\n");
     }
     for l in &current {
         situation.push_str(&format!("- {}\n", l));
     }
     situation.push_str(
-        "\nNapisz zaktualizowaną doktrynę na kolejne bitwy: najwyżej 12 krótkich, konkretnych reguł \
-         (co robić, czego unikać, w jakiej kolejności), wynikających z tego, co zadziałało i co zawiodło. \
-         Zachowaj sprawdzone reguły, popraw lub usuń te, które zawiodły.",
+        "\nNapisz zaktualizowane własne wnioski na kolejne bitwy: najwyżej 10 reguł, każda w jednym zdaniu \
+         (do 200 znaków), ogólnych — bez numerów oddziałów, współrzędnych i nazw miejsc. Tylko to, czego doktryna \
+         podstawowa nie mówi albo co ją doprecyzowuje; zachowaj sprawdzone, popraw lub usuń te, które zawiodły.",
     );
     let lessons: Lessons = ask_structured(cfg, system, situation, "{\"lessons\": [\"reguła 1\", \"reguła 2\"]}")?;
     let mut l = lessons.lessons;
-    l.truncate(12);
+    l.truncate(10);
     cfg.set_doctrine(l.clone());
     Ok(l)
 }
@@ -848,29 +888,11 @@ pub fn prompt(game: &GameState, side: Side, cfg: &LlmConfig) -> (String, String)
         "Przeciwnik musi zająć WSZYSTKIE cele zwycięstwa przed limitem tur. Wygrywasz, utrzymując choćby jeden cel do końca albo niszcząc jego armię. Odbicie celu zmusza go do ponownego szturmu."
     };
     sys.push_str(&format!("Zwycięstwo: {}\n\n", victory));
-    sys.push_str(
-        "Zasady (skrót):\n\
-         - Każdy oddział ma w turze jeden ruch i jeden atak, w dowolnej kolejności.\n\
-         - Atak z dystansu (zasięg ≥ 2) nie wywołuje kontrataku, zdejmuje okopanie i przygważdża cel; artyleria strzela przed szturmem.\n\
-         - Obrońca dostaje premię terenu i okopania; okopuje się, gdy nie rusza się w turze.\n\
-         - Wejście obok wroga kończy ruch (strefa kontroli). Rzeka zatrzymuje ruch.\n\
-         - Siła 1–15; oddział o niskiej sile łatwo zniszczyć. Bez amunicji oddział nie walczy.\n\
-         - Odległość mierzysz w heksach; współrzędne to (kolumna, wiersz); kolumny nieparzyste są przesunięte o pół heksu w dół.\n\n",
-    );
-    sys.push_str("Pełne zasady z Podręcznika Dowódcy (klawisze i myszkę pomiń: rozkazy wydajesz w JSON, a wykonuje je oficer taktyczny):\n");
-    sys.push_str(&crate::ui::rules_plain(110));
+    sys.push_str("Odległość mierzysz w heksach; współrzędne to (kolumna, wiersz); kolumny nieparzyste są przesunięte o pół heksu w dół.\n\n");
+    sys.push_str("Zasady z Podręcznika Dowódcy (rozkazy wydajesz w JSON, wykonuje je oficer taktyczny):\n");
+    sys.push_str(&crate::ui::rules_plain());
     sys.push('\n');
-    if let Some(g) = &cfg.guidance {
-        sys.push_str(&format!("Rozkaz stały naczelnego dowództwa (obowiązuje zawsze):\n{}\n\n", g));
-    }
-    let doctrine = cfg.doctrine.lock().map(|d| d.clone()).unwrap_or_default();
-    if !doctrine.is_empty() {
-        sys.push_str("Twoja doktryna — wnioski z poprzednich bitew i kampanii (po każdej bitwie sam ją poprawiasz). Stosuj je:\n");
-        for l in &doctrine {
-            sys.push_str(&format!("- {}\n", l));
-        }
-        sys.push('\n');
-    }
+    sys.push_str(&doctrine_text(cfg));
     sys.push_str("Mapa (wiersz po wierszu, znak = teren):\n");
     for (r, line) in game.scenario.map.iter().enumerate() {
         sys.push_str(&format!("{:>3} {}\n", r, line));
@@ -895,7 +917,15 @@ pub fn prompt(game: &GameState, side: Side, cfg: &LlmConfig) -> (String, String)
     .collect();
     sys.push_str(&format!("Legenda: {}\n\n", legend.join(", ")));
     sys.push_str("Typy oddziałów (id: nazwa, klasa, atak miękki/twardy, obrona otwarta/bliska, ruch, zasięg, koszt):\n");
-    let mut types: Vec<&crate::data::UnitType> = game.campaign.unit_list.iter().collect();
+    // Only the types that can appear in this battle: available in its year, plus any on the map.
+    let year = game.scenario.year();
+    let on_map: std::collections::HashSet<&str> = game.units.iter().map(|u| u.type_id.as_str()).collect();
+    let mut types: Vec<&crate::data::UnitType> = game
+        .campaign
+        .unit_list
+        .iter()
+        .filter(|t| on_map.contains(t.id.as_str()) || (t.is_available_in_year(year) && !t.is_transport()))
+        .collect();
     types.sort_by(|a, b| a.id.cmp(&b.id));
     for t in types {
         sys.push_str(&format!(
@@ -925,7 +955,8 @@ pub fn prompt(game: &GameState, side: Side, cfg: &LlmConfig) -> (String, String)
          R = rdzeń (przechodzi do następnych bitew); →id,id = wrogowie w zasięgu ataku teraz; ~id@d = najbliższy widoczny wróg \
          w odległości d; uzZWYKŁE/ELITARNE = koszt uzupełnień; ul typ:koszt = ulepszenia możliwe teraz (oddział stoi przy \
          punkcie mobilizacji). \
-         Oddziały bez rozkazu działają same.\n",
+         Oddziały bez rozkazu działają same. Odpowiadaj zwięźle: plan w jednym zdaniu, rozkazy tylko dla oddziałów, \
+         które mają zrobić coś innego niż same by zrobiły, pomijaj pola null.\n",
     );
 
     // Current situation.
@@ -939,7 +970,20 @@ pub fn prompt(game: &GameState, side: Side, cfg: &LlmConfig) -> (String, String)
         game.weather.label_for(theme)
     ));
     let prestige = if side == Side::Player { game.player_prestige } else { game.enemy_prestige };
-    s.push_str(&format!("Twój prestiż: {}.\n\n", prestige));
+    s.push_str(&format!("Twój prestiż: {}.\n", prestige));
+    // Turns played on its previous orders without asking (to save requests) are named, so the
+    // commander does not take them for its own repeated decisions.
+    if let Ok(mut n) = cfg.standing_turns.lock() {
+        if !n.is_empty() {
+            let list: Vec<String> = n.iter().map(|t| t.to_string()).collect();
+            s.push_str(&format!(
+                "W turach {} obowiązywały twoje poprzednie rozkazy bez nowego zapytania (sytuacja się nie zmieniała).\n",
+                list.join(", ")
+            ));
+            n.clear();
+        }
+    }
+    s.push('\n');
     // Objectives: listed in full on the first turn of a battle and whenever an owner changes.
     let mut objs: Vec<_> = game.objectives.values().collect();
     objs.sort_by_key(|o| (o.pos.row, o.pos.col));
@@ -1180,6 +1224,14 @@ mod tests {
 
     /// An agent's text reply becomes orders, with or without a code fence around the JSON;
     /// a reply without orders is an error that names it.
+    /// A field repeated by mistake does not throw the orders away.
+    #[test]
+    fn repeated_field_is_tolerated() {
+        let o = parse_orders(r#"{"plan":"p","recruit":null,"orders":[{"unit_id":1,"action":"move","target_unit_id":null,"target_col":3,"target_row":4,"target_col":5}]}"#)
+            .expect("parsed");
+        assert_eq!(o.orders[0].target_col, Some(5));
+    }
+
     #[test]
     fn acp_reply_parsing() {
         let json = r#"{"plan":"Naprzód.","recruit":null,"orders":[{"unit_id":3,"action":"hold","target_unit_id":null,"target_col":null,"target_row":null}]}"#;
@@ -1248,6 +1300,14 @@ mod tests {
         g.recompute_visibility();
         let (sys, sit) = prompt(&g, Side::Player, &LlmConfig::default());
         println!("odprawa {} znaków, sytuacja {} znaków", sys.chars().count(), sit.chars().count());
+        let marks = ["Zasady z Podręcznika", "Rozkaz stały", "Twoja doktryna", "Doktryna podstawowa", "Mapa (", "Typy oddziałów", "\nOdpowiadasz"];
+        let mut cuts: Vec<(usize, &str)> = marks.iter().filter_map(|m| sys.find(m).map(|i| (i, *m))).collect();
+        cuts.push((0, "nagłówek"));
+        cuts.sort();
+        for (k, (i, m)) in cuts.iter().enumerate() {
+            let end = cuts.get(k + 1).map(|c| c.0).unwrap_or(sys.len());
+            println!("  {:<20} {} znaków", m, sys[*i..end].chars().count());
+        }
     }
 
     /// Two prompts in one kept-open session (the agent remembers the first):

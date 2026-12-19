@@ -263,19 +263,37 @@ pub fn llm_setup_plain(width: usize) -> String {
     out
 }
 
-/// The game's rules from the Handbook as plain text wrapped to `width` columns, for the
-/// language-model commander: every chapter except the controls, up to the section on computer
-/// opponents (how to connect the model is no business of the commander's).
-pub fn rules_plain(width: usize) -> String {
-    let plain = |l: &Line| l.spans.iter().map(|s| s.content.as_ref()).collect::<String>().trim_end().to_string();
+/// Handbook sections a commander who gives orders (and leaves the execution to the tactical
+/// officer) does not need: how the game is started and how boarding and scouting hops are done.
+const COMMANDER_SKIP: [&str; 3] = ["Start kampanii i poziom trudności", "Ruch wieloetapowy zwiadu", "Transport organiczny ▤"];
+
+/// The game's rules from the Handbook as compact plain text for the language-model commander:
+/// every chapter except the controls, up to the section on computer opponents, without key
+/// bindings and the sections it does not need, one line per item (no wrapping).
+pub fn rules_plain() -> String {
+    let clean = |t: &str| t.replace('*', "");
     let mut out = String::new();
     for (name, items) in CHAPTERS.iter().skip(1) {
-        out.push_str(&format!("\n## {}\n", name));
+        out.push_str(&format!("## {}\n", name));
         let end = items.iter().position(|i| matches!(i, H(t) if *t == "Przeciwnik")).unwrap_or(items.len());
+        let mut skipping = false;
         for item in &items[..end] {
-            for line in chapter_lines(std::slice::from_ref(item), width) {
-                out.push_str(&plain(&line));
-                out.push('\n');
+            match item {
+                H(t) => {
+                    skipping = COMMANDER_SKIP.contains(t);
+                    if !skipping {
+                        out.push_str(&format!("# {}\n", t));
+                    }
+                }
+                _ if skipping => {}
+                P(t) | N(t) => out.push_str(&format!("{}\n", clean(t))),
+                B(lead, t) => out.push_str(&format!("- {} {}\n", clean(lead), clean(t))),
+                K(..) => {}
+                T(rows) => {
+                    for r in rows.iter() {
+                        out.push_str(&format!("{}\n", r.join(" | ")));
+                    }
+                }
             }
         }
     }
