@@ -1475,6 +1475,365 @@
         }
     }
 
+    /// The Campaign HQ run by the language-model commander: it is shown the core, the prices and
+    /// the next battle, and its plan is applied by the game's HQ rules (replacements, upgrades
+    /// along a unit's line, overstrength for veterans, recruits up to the core limit). Returns what
+    /// was done (the plan first) or why the commander could not be asked.
+    fn agent_hq(
+        camp: &LoadedCampaign,
+        cfg: &crate::ai::llm::LlmConfig,
+        core: &mut Vec<CoreUnit>,
+        prestige: &mut i32,
+        next: usize,
+    ) -> Result<Vec<String>, String> {
+        use crate::app::MAX_CORE_UNITS;
+        let sc = &camp.scenarios[next];
+        let year = sc.year();
+        let fid = camp.meta.player_faction.id.clone();
+        let reinforce_cost = |cu: &CoreUnit, elite: bool| {
+            let cost = camp.unit_types.get(&cu.type_id).map(|u| u.cost).unwrap_or(100);
+            let base = ((cost * (10 - cu.strength).max(0)) as f64 / 10.0).ceil() as i32;
+            if elite { (base * 3) / 2 } else { base }.max(10)
+        };
+        let mut b = format!(
+            "Następna bitwa: {} ({}, {}). {}\nPrestiż do wydania: {}. Limit rdzenia: {} oddziałów.\n\nRdzeń (numer: oddział):\n",
+            sc.name, sc.date, sc.location, sc.briefing, prestige, MAX_CORE_UNITS
+        );
+        for (i, cu) in core.iter().enumerate() {
+            let ut = camp.unit_types.get(&cu.type_id);
+            let ups: Vec<String> = ut
+                .map(|t| {
+                    t.upgrades_to
+                        .iter()
+                        .filter_map(|id| camp.unit_types.get(id))
+                        .filter(|to| to.is_available_in_year(year))
+                        .map(|to| format!("{} za {}", to.id, upgrade_cost(t, to)))
+                        .collect()
+                })
+                .unwrap_or_default();
+            b.push_str(&format!(
+                "{}: {} [{}] siła {} doświadczenie {} ({} ★){}{}{}\n",
+                i,
+                cu.name,
+                cu.type_id,
+                cu.strength,
+                cu.experience,
+                cu.stars(),
+                if cu.strength < 10 { format!("; uzupełnienie zwykłe {} / elitarne {}", reinforce_cost(cu, false), reinforce_cost(cu, true)) } else { String::new() },
+                if ups.is_empty() { String::new() } else { format!("; ulepszenia: {}", ups.join(", ")) },
+                if cu.stars() >= 1 && cu.strength >= 10 && cu.strength < cu.max_overstrength() {
+                    format!("; przepełnienie +1 za {}", ut.map(overstrength_step_cost).unwrap_or(0))
+                } else {
+                    String::new()
+                }
+            ));
+        }
+        b.push_str("\nDo werbunku (id: nazwa, klasa, koszt):\n");
+        for t in camp.unit_list.iter().filter(|t| (t.faction == fid || t.faction == "any") && t.cost > 0 && !t.is_transport() && t.is_available_in_year(year)) {
+            b.push_str(&format!("- {}: {}, {:?}, {}\n", t.id, t.name, t.class, t.cost));
+        }
+        let plan = crate::ai::llm::hq_plan(cfg, &b)?;
+        let mut done = vec![format!("plan: {}", plan.plan.trim())];
+        for r in &plan.reinforce {
+            let Some(cu) = core.get_mut(r.unit) else { continue };
+            if cu.strength >= 10 {
+                continue;
+            }
+            let cost = reinforce_cost(cu, r.elite);
+            if *prestige < cost {
+                done.push(format!("brak prestiżu na uzupełnienie {}", cu.name));
+                continue;
+            }
+            *prestige -= cost;
+            let old = cu.strength;
+            cu.strength = 10;
+            if !r.elite {
+                cu.experience = (cu.experience * old) / 10;
+            }
+            done.push(format!("uzupełnienie {} {}", if r.elite { "elitarne" } else { "zwykłe" }, cu.name));
+        }
+        for u in &plan.upgrade {
+            let Some(cu) = core.get_mut(u.unit) else { continue };
+            let (Some(from), Some(to)) = (camp.unit_types.get(&cu.type_id), camp.unit_types.get(&u.to)) else { continue };
+            if !from.upgrades_to.contains(&u.to) || !to.is_available_in_year(year) {
+                done.push(format!("ulepszenie {} → {} niedozwolone", cu.name, u.to));
+                continue;
+            }
+            let cost = upgrade_cost(from, to);
+            if *prestige < cost {
+                done.push(format!("brak prestiżu na ulepszenie {}", cu.name));
+                continue;
+            }
+            *prestige -= cost;
+            done.push(format!("ulepszenie {} → {}", cu.name, to.short));
+            cu.type_id = to.id.clone();
+        }
+        for &i in &plan.overstrength {
+            let Some(cu) = core.get_mut(i) else { continue };
+            let Some(ut) = camp.unit_types.get(&cu.type_id) else { continue };
+            let cost = overstrength_step_cost(ut);
+            if cu.stars() >= 1 && cu.strength >= 10 && cu.strength < cu.max_overstrength() && *prestige >= cost {
+                *prestige -= cost;
+                cu.strength += 1;
+                done.push(format!("przepełnienie {} → {}", cu.name, cu.strength));
+            }
+        }
+        for id in &plan.recruit {
+            let Some(t) = camp.unit_types.get(id) else { continue };
+            let ok = (t.faction == fid || t.faction == "any") && t.cost > 0 && !t.is_transport() && t.is_available_in_year(year);
+            if !ok || core.len() >= MAX_CORE_UNITS || *prestige < t.cost {
+                done.push(format!("werbunek {} pominięty", id));
+                continue;
+            }
+            *prestige -= t.cost;
+            core.push(CoreUnit {
+                type_id: t.id.clone(),
+                name: format!("{} (nowy)", t.name),
+                strength: 10,
+                experience: 0,
+                transport_id: None,
+                heroes: Vec::new(),
+            });
+            done.push(format!("werbunek {}", t.short));
+        }
+        Ok(done)
+    }
+
+    /// The language-model commander plays a whole campaign as the player (fog of war on: it is told
+    /// only what the player would see) against the tactical AI, and learns: after every battle it
+    /// gets a report and rewrites its doctrine, which goes into every later prompt. A lost battle is
+    /// replayed (up to BLITZ_ATTEMPTS, default 3). Progress goes line by line to BLITZ_LLM_LOG.
+    /// State (battle, core, prestige) and doctrine are saved after every battle to BLITZ_LLM_STATE,
+    /// so an interrupted run resumes. Sends paid requests / uses plan limits:
+    /// `BLITZ_LLM_PLAYTEST=1 BLITZ_LLM_ACP=claude-agent-acp BLITZ_LLM_CAMPAIGN=ww1_west BLITZ_LEVEL=sredni
+    ///  BLITZ_LLM_LOG=… BLITZ_LLM_STATE=… cargo test --release llm_train_campaign -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn llm_train_campaign() {
+        use crate::ai::llm::{debrief, LlmConfig, Transport};
+        use crate::ai::AiKind;
+        use crate::game::Difficulty;
+        use std::io::Write;
+        if std::env::var("BLITZ_LLM_PLAYTEST").as_deref() != Ok("1") {
+            println!("Ta rozgrywka wysyła zapytania do modelu. Uruchom z BLITZ_LLM_PLAYTEST=1.");
+            return;
+        }
+        let mut cfg = LlmConfig::default();
+        if let Ok(m) = std::env::var("BLITZ_LLM_MODEL") {
+            cfg.model = m;
+        }
+        if let Ok(e) = std::env::var("BLITZ_LLM_EFFORT") {
+            cfg.effort = e;
+        }
+        if let Ok(c) = std::env::var("BLITZ_LLM_ACP") {
+            cfg.transport = Transport::Acp(c);
+        }
+        // BLITZ_LLM_TURN_MODEL: a cheaper model for the turns (default for an ACP agent: claude-sonnet-5-5;
+        // empty = the main model throughout); the main model writes debriefs and runs the HQ.
+        cfg.turn_model = match std::env::var("BLITZ_LLM_TURN_MODEL") {
+            Ok(m) if m.is_empty() => None,
+            Ok(m) => Some(m),
+            Err(_) if matches!(cfg.transport, Transport::Acp(_)) => Some("claude-sonnet-5-5".to_string()),
+            Err(_) => None,
+        };
+        // BLITZ_LLM_GUIDANCE: standing orders from high command (default: keep the army alive).
+        cfg.guidance = Some(std::env::var("BLITZ_LLM_GUIDANCE").unwrap_or_else(|_| {
+            "Oszczędzaj oddziały i nabijaj im doświadczenie. Oddziały rdzenia przechodzą z bitwy do bitwy razem z \
+             doświadczeniem i gwiazdkami (★), które dają premie do ataku i obrony; weteran jest wart kilku rekrutów. \
+             Zniszczony oddział przepada na całą kampanię. Dlatego: atakuj tylko przy dobrym stosunku strat, najpierw \
+             zmiękczaj cel artylerią i ostrzałem, potem szturmuj świeżym oddziałem; osłabione oddziały (siła ≤ 5) \
+             wycofuj z linii i uzupełniaj (resupply/wycofanie), zanim zginą; nie zostawiaj pojedynczych oddziałów \
+             na pastwę kontrataku; doświadczenie zbiera ten, kto walczy i przeżywa — rozdzielaj walkę tak, by \
+             zdobywało je wiele oddziałów rdzenia. Zwycięstwo jest konieczne, ale nie za cenę wykrwawienia armii."
+                .to_string()
+        }));
+        let camp_id = std::env::var("BLITZ_LLM_CAMPAIGN").unwrap_or_else(|_| "ww1_west".into());
+        let level = std::env::var("BLITZ_LEVEL").ok().and_then(|v| Difficulty::from_id(&v)).unwrap_or(Difficulty::Medium);
+        let attempts: u32 = std::env::var("BLITZ_ATTEMPTS").ok().and_then(|v| v.parse().ok()).unwrap_or(3);
+        let log_path = std::env::var("BLITZ_LLM_LOG").ok();
+        let state_path = std::env::var("BLITZ_LLM_STATE").ok();
+        let camp = load_all_campaigns(Path::new("campaigns")).unwrap().into_iter().find(|c| c.meta.id == camp_id).expect("campaign");
+        let started = std::time::Instant::now();
+        let log = |line: String| {
+            let stamped = format!("[{:>6.1} min] {}", started.elapsed().as_secs_f64() / 60.0, line);
+            println!("{}", stamped);
+            if let Some(p) = &log_path {
+                if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(p) {
+                    let _ = writeln!(f, "{}", stamped);
+                }
+            }
+        };
+
+        #[derive(serde::Serialize, serde::Deserialize)]
+        struct TrainState {
+            idx: usize,
+            prestige: i32,
+            core: Vec<CoreUnit>,
+            doctrine: Vec<String>,
+            results: Vec<String>,
+        }
+        let mut state = state_path
+            .as_ref()
+            .and_then(|p| std::fs::read_to_string(p).ok())
+            .and_then(|t| serde_json::from_str::<TrainState>(&t).ok())
+            .unwrap_or(TrainState { idx: 0, prestige: camp.scenarios[0].player_prestige, core: Vec::new(), doctrine: Vec::new(), results: Vec::new() });
+        // A new campaign starts with the starting doctrine; a resumed one with its own.
+        if state.doctrine.is_empty() {
+            state.doctrine = cfg.doctrine();
+        }
+        cfg.set_doctrine(state.doctrine.clone());
+        let save = |st: &TrainState| {
+            if let Some(p) = &state_path {
+                let _ = std::fs::write(p, serde_json::to_string_pretty(st).unwrap());
+            }
+        };
+        log(format!(
+            "Kampania „{}” ({} bitew), poziom {}, dowódca LLM przez {}, przeciwnik: AI taktyczne, mgła wojny włączona; start od bitwy {}",
+            camp.meta.name,
+            camp.scenarios.len(),
+            level.label(),
+            cfg.transport.label(),
+            state.idx + 1
+        ));
+
+        let mut failures_in_row = 0u32;
+        'campaign: loop {
+            let idx = state.idx;
+            let sc = &camp.scenarios[idx];
+            let mut won_state = None;
+            for attempt in 1..=attempts {
+                let core_opt = if state.core.is_empty() { None } else { Some(state.core.as_slice()) };
+                let mut g = GameState::new_with_core(camp.clone(), idx, core_opt, Some(state.prestige));
+                g.rng_state = g.rng_state.wrapping_add((attempt as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+                g.apply_difficulty(level);
+                g.fow_enabled = true;
+                g.recompute_visibility();
+                cfg.forget();
+                g.enter_deployment_phase();
+                g.finish_deployment();
+                let own_strength = |g: &GameState| g.units.iter().filter(|u| u.side == Side::Player && u.strength > 0).map(|u| u.strength).sum::<i32>();
+                let start_strength = own_strength(&g);
+                let enemy_ids_start: std::collections::HashSet<u32> = g.units.iter().filter(|u| u.side == Side::Enemy).map(|u| u.id).collect();
+                log(format!(
+                    "=== Bitwa {}/{}: {} ({}), podejście {}/{}, limit {} tur, wielkie zwycięstwo do tury {}",
+                    idx + 1,
+                    camp.scenarios.len(),
+                    sc.name,
+                    sc.date,
+                    attempt,
+                    attempts,
+                    g.max_turns,
+                    g.major_victory_turns
+                ));
+                let mut report: Vec<String> = Vec::new();
+                while g.outcome == ScenarioOutcome::Ongoing && g.turn <= g.max_turns + 1 {
+                    let turn = g.turn;
+                    let notes = crate::ai::run_side_turn(&mut g, Side::Player, AiKind::Llm, &cfg);
+                    let failed = notes.iter().any(|n| n.contains("niedostępny"));
+                    for n in notes.iter().filter(|n| n.starts_with("Ulepsz") || n.starts_with("Uzupełni") || n.starts_with("Rozkazy z tury")) {
+                        log(format!("   ⚙ {}", n));
+                    }
+                    failures_in_row = if failed { failures_in_row + 1 } else { 0 };
+                    let (own_obj, tot) = g.victory_hex_counts();
+                    let visible_foes = g.units.iter().filter(|u| u.side == Side::Enemy && u.strength > 0 && g.visible_hexes.contains(&u.pos)).count();
+                    let own_units = g.units.iter().filter(|u| u.side == Side::Player && u.strength > 0).count();
+                    let plan = cfg.plans().last().cloned().unwrap_or_default();
+                    let line = format!(
+                        "tura {:>2}/{}: cele {}/{}, oddziały {} (siła {}), widoczni wrogowie {}{} | {}",
+                        turn,
+                        g.max_turns,
+                        own_obj,
+                        tot,
+                        own_units,
+                        own_strength(&g),
+                        visible_foes,
+                        if failed { " | LLM NIEDOSTĘPNY, turę zagrało AI taktyczne" } else { "" },
+                        if failed { notes.join(" ") } else { plan.clone() }
+                    );
+                    log(line.clone());
+                    // In a kept-open session the commander remembers its own plans: the report
+                    // carries only what happened.
+                    let remembers = matches!(cfg.transport, Transport::Acp(_)) && cfg.turn_model.is_none();
+                    report.push(if remembers { line.split(" | ").next().unwrap_or(&line).to_string() } else { line });
+                    if failures_in_row >= 5 {
+                        log("!!! 5 nieudanych zapytań z rzędu — przerywam (stan zapisany, można wznowić).".into());
+                        save(&state);
+                        break 'campaign;
+                    }
+                    if g.outcome == ScenarioOutcome::Ongoing {
+                        g.end_player_turn();
+                        crate::ai::run_side_turn(&mut g, Side::Enemy, AiKind::Tactical, &cfg);
+                        g.end_enemy_turn();
+                    }
+                }
+                let (own_obj, tot) = g.victory_hex_counts();
+                let destroyed = enemy_ids_start
+                    .iter()
+                    .filter(|id| g.unit_by_id(**id).map(|u| u.strength <= 0).unwrap_or(true))
+                    .count();
+                let summary = format!(
+                    "Wynik: {:?} w turze {} z {}; cele {}/{}; twoja siła {} → {}; zniszczone oddziały wroga z początkowego składu: {}",
+                    g.outcome,
+                    g.turn.min(g.max_turns),
+                    g.max_turns,
+                    own_obj,
+                    tot,
+                    start_strength,
+                    own_strength(&g),
+                    destroyed
+                );
+                log(format!("--- {}", summary));
+                let mut full = format!("Bitwa: {} ({}), podejście {}.\n{}\nPrzebieg (tura po turze):\n", sc.name, sc.date, attempt, summary);
+                full.push_str(&report.join("\n"));
+                match debrief(&cfg, &full) {
+                    Ok(lessons) => {
+                        log(format!("Doktryna po bitwie ({} reguł):", lessons.len()));
+                        for l in &lessons {
+                            log(format!("   • {}", l));
+                        }
+                        state.doctrine = lessons;
+                    }
+                    Err(e) => log(format!("Odprawa nieudana: {}", e)),
+                }
+                state.results.push(format!("{} — podejście {}: {:?} (tura {}/{})", sc.name, attempt, g.outcome, g.turn.min(g.max_turns), g.max_turns));
+                save(&state);
+                if g.outcome != ScenarioOutcome::Defeat {
+                    won_state = Some(g);
+                    break;
+                }
+            }
+            let Some(g) = won_state else {
+                log(format!("KONIEC: bitwa „{}” przegrana {} razy — kampania nieukończona.", sc.name, attempts));
+                break;
+            };
+            let bonus = match g.outcome {
+                ScenarioOutcome::MajorVictory => 150,
+                ScenarioOutcome::MinorVictory => 80,
+                _ => 0,
+            };
+            state.prestige = g.player_prestige + bonus;
+            state.core = g.extract_core_army();
+            let Some(next) = g.next_scenario_index() else {
+                log(format!("KAMPANIA UKOŃCZONA! Wyniki: {}", state.results.join("; ")));
+                state.idx = camp.scenarios.len();
+                save(&state);
+                break;
+            };
+            let hq = match agent_hq(&camp, &cfg, &mut state.core, &mut state.prestige, next) {
+                Ok(done) => done,
+                Err(e) => {
+                    log(format!("Sztab agenta niedostępny ({}); Sztab prowadzi automat.", e));
+                    simulate_hq(&camp, &mut state.core, &mut state.prestige, camp.scenarios[next].year())
+                }
+            };
+            log(format!("Sztab: {} | rdzeń {} oddziałów, prestiż {}", if hq.is_empty() { "bez zmian".into() } else { hq.join("; ") }, state.core.len(), state.prestige));
+            state.idx = next;
+            save(&state);
+        }
+        let u = *cfg.usage.lock().unwrap();
+        log(format!("Zapytania do modelu: {} (nieudane {})", u.calls, u.failures));
+    }
+
     /// Medium-level calibration along the campaign itself: each campaign is walked battle by
     /// battle with the army the medium level actually produces; every battle is measured in
     /// three attempts with practically no limit, and its limit set so that the slowest of three

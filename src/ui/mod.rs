@@ -5,7 +5,7 @@ mod menu;
 mod modals;
 mod splash;
 
-pub use help::llm_setup_plain;
+pub use help::{llm_setup_plain, rules_plain};
 pub use splash::draw_splash;
 
 use inspector::draw_playing;

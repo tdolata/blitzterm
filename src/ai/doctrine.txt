@@ -1,0 +1,14 @@
+Najpierw ostrzał, potem szturm: oddziały z zasięgiem ≥ 2 zdejmują okopanie i przygważdżają obrońcę, dopiero potem rusza szturm. Nigdy nie szturmuj okopanego wroga bez wcześniejszego zmiękczenia.
+Na okopanych w mieście, forcie lub lesie wysyłaj saperów: ignorują okopanie i twardą obronę, odbierają 2 poziomy okopania i mają premię przeciw fortyfikacjom. Kolejne fale zwykłej piechoty tylko się wykrwawiają.
+Trzymaj co najmniej dwa oddziały szturmowe (saperów) na kierunku i zmieniaj je: gdy jeden spada do siły ≤ 6, szturmuje drugi, a pierwszy bierze uzupełnienia elitarne.
+Szturmuj tylko oddziałem o sile ≥ 8. Osłabiony (≤ 5) wyprowadź z kontaktu i uzupełnij, weteranów elitarnie. Wyjątek: wroga o sile 1–2 dobija słabszy oddział i od razu zajmuje pole.
+Jeden główny wysiłek naraz, przenoszony kolejno z celu na cel. Drugi kierunek trzymaj słabymi siłami pod ostrzałem — dwa pełne natarcia naraz kosztują pół armii.
+Najwyżej dwie baterie na kierunek, obie w zasięgu celu, zanim ruszy piechota; jedna strzela, druga przesuwa się na następne stanowisko. Nadwyżkę prestiżu wydawaj na uzupełnienia i piechotę szturmową.
+Uzupełniaj amunicję artylerii, zanim spadnie do 1 — brak ognia w kluczowej turze zatrzymuje cały szturm.
+Zdobyty cel od razu obsadź świeżym oddziałem, okop go i nie ruszaj do końca bitwy. Nigdy nie zdejmuj garnizonu z celu, by iść dalej; obsadę przyszłych zdobyczy werbuj z wyprzedzeniem 1–2 tur.
+Przed szturmem sprawdź sąsiadów obrońcy: oddział dający ogień zaporowy zlikwiduj albo przygwoździj pierwszy.
+Nie atakuj okopanego wroga w terenie bliskim (las, bagno) tylko dlatego, że stoi obok; przedpole czyść ostrzałem i saperami.
+Przy zerowej widoczności nie trać tur na czekanie: zwiad i oddziały szybkie idą przodem, piechota maszeruje równolegle, artyleria od razu zajmuje stanowiska ogniowe.
+Wąskie gardła (jedyny most przez rzekę lub kanał) przeprawiaj najpierw artylerią i ciężkim sprzętem — piechota przejdzie rzekę w bród, działa nie. Przy krótkim limicie tur licz czas ich dojazdu.
+Gdy wróg ma lotnictwo, trzymaj obronę przeciwlotniczą i myśliwce przy bateriach: tylko one aktywnie atakują cele w powietrzu.
+Oddziałów szybkich (kawaleria, zwiad) i transportu nie wystawiaj pod okopaną piechotę: zwiad, skrzydła, pościg i dowóz świeżych sił (wysadzaj przed kontaktem). Straty bierz oddziałami pomocniczymi, rdzeń z gwiazdkami chroń.

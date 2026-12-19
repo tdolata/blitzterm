@@ -653,15 +653,17 @@ fn recruit(game: &mut GameState, side: Side, requested: Option<&str>) -> Option<
 
     // The attacker keeps a reserve for the campaign (replacements and upgrades between battles)
     // and spends it only when its ground forces are not half as strong again as the enemy's.
-    let ground = |s: Side| {
-        game.units
-            .iter()
-            .filter(|u| u.side == s && u.strength > 0 && !game.unit_is_air(u))
-            .map(|u| u.strength)
-            .sum::<i32>()
-    };
-    let short = ground(side) * 2 < ground(opponent(side)) * 3;
-    let keep = if attacks(side) && !short { ATTACKER_RESERVE } else { 0 };
+    let own: i32 = game
+        .units
+        .iter()
+        .filter(|u| u.side == side && u.strength > 0 && !game.unit_is_air(u))
+        .map(|u| u.strength)
+        .sum();
+    // Only the enemies this side can see count (the fog of war).
+    let theirs: i32 = known_foes(game, side).filter(|u| !game.unit_is_air(u)).map(|u| u.strength).sum();
+    let short = own * 2 < theirs * 3;
+    // A recruit the commander asked for is bought whatever the reserve.
+    let keep = if attacks(side) && !short && requested.is_none() { ATTACKER_RESERVE } else { 0 };
     let prestige = side_prestige(game, side) - keep;
     let foes: Vec<&UnitType> = known_foes(game, side).map(|u| game.unit_type(&u.type_id)).collect();
     let hard_share = if foes.is_empty() {

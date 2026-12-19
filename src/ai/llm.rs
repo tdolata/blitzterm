@@ -23,6 +23,14 @@ use std::time::{Duration, Instant};
 pub const DEFAULT_MODEL: &str = "claude-opus-5-5";
 /// How long the enemy may think before the tactical AI takes over that turn.
 const TIMEOUT: Duration = Duration::from_secs(150);
+/// The commander's starting doctrine (one rule per line): lessons from earlier campaigns, kept
+/// universal. After each battle of a campaign the commander rewrites its own copy.
+const STARTING_DOCTRINE: &str = include_str!("doctrine.txt");
+
+fn starting_doctrine() -> Vec<String> {
+    STARTING_DOCTRINE.lines().map(str::trim).filter(|l| !l.is_empty()).map(String::from).collect()
+}
+
 /// How many of its own recent plans the commander is reminded of.
 const MEMORY: usize = 3;
 
@@ -35,8 +43,78 @@ pub struct LlmConfig {
     /// Reasoning effort: `low`, `medium`, `high`.
     pub effort: String,
     memory: Arc<Mutex<Vec<String>>>,
+    /// The commander's doctrine: lessons it drew from earlier battles (kept for the whole
+    /// campaign, unlike the memory of plans).
+    doctrine: Arc<Mutex<Vec<String>>>,
+    /// Standing orders from high command, put into every prompt (e.g. how to treat the army).
+    pub guidance: Option<String>,
+    /// The agent session kept open for this game (ACP); clones of the config share it.
+    session: Arc<Mutex<Option<AcpSession>>>,
+    /// Whether the session has had this battle's briefing (rules, map, unit types) already.
+    briefed: Arc<std::sync::atomic::AtomicBool>,
+    /// A cheaper model for the turns of a battle (the main model writes the debrief and runs the
+    /// HQ). For an ACP agent it is passed as `ANTHROPIC_MODEL` to the agent's process.
+    pub turn_model: Option<String>,
+    /// The agent session for the debrief and HQ when turns use another model (ACP).
+    staff_session: Arc<Mutex<Option<AcpSession>>>,
+    /// Objective owners sent last turn (listed again only when they change).
+    last_owners: Arc<Mutex<Option<Owners>>>,
+    /// The last orders the model gave and the situation they were given in: while nothing
+    /// important changes, they stay in force without a new request.
+    last_orders: Arc<Mutex<Option<(Orders, Snapshot)>>>,
     /// Requests made and tokens used so far (shared by every clone of this config).
     pub usage: Arc<Mutex<LlmUsage>>,
+}
+
+/// Who holds each objective, in map order.
+type Owners = Vec<(Hex, Option<Side>)>;
+
+/// What decides whether standing orders still fit the situation.
+#[derive(Debug, Clone, PartialEq)]
+struct Snapshot {
+    turn: u32,
+    visible_foes: Vec<u32>,
+    own_units: usize,
+    own_strength: i32,
+    owners: Owners,
+}
+
+/// Turns a model's orders may stay in force without asking again.
+const STANDING_TURNS: u32 = 3;
+
+impl Snapshot {
+    fn of(game: &GameState, side: Side) -> Self {
+        let fog = side == Side::Player && game.fow_enabled;
+        let mut visible_foes: Vec<u32> = game
+            .units
+            .iter()
+            .filter(|u| u.side == opponent(side) && u.strength > 0)
+            .filter(|u| !fog || game.visible_hexes.contains(&u.pos))
+            .map(|u| u.id)
+            .collect();
+        visible_foes.sort_unstable();
+        let own: Vec<_> = game.units.iter().filter(|u| u.side == side && u.strength > 0).collect();
+        let mut owners: Vec<(Hex, Option<Side>)> = game.objectives.values().map(|o| (o.pos, o.owner)).collect();
+        owners.sort_by_key(|(h, _)| (h.row, h.col));
+        Self {
+            turn: game.turn,
+            visible_foes,
+            own_units: own.len(),
+            own_strength: own.iter().map(|u| u.strength).sum(),
+            owners,
+        }
+    }
+
+    /// Whether orders given in `self` still fit `now`: no new or vanished enemy in sight, no unit
+    /// lost, no heavy losses, no objective changing hands, and not too many turns ago.
+    fn still_fits(&self, now: &Snapshot) -> bool {
+        now.turn > self.turn
+            && now.turn - self.turn < STANDING_TURNS
+            && now.visible_foes == self.visible_foes
+            && now.own_units >= self.own_units
+            && now.own_strength + 3 > self.own_strength
+            && now.owners == self.owners
+    }
 }
 
 /// Running totals of the commander's requests.
@@ -83,6 +161,14 @@ impl Default for LlmConfig {
             model: DEFAULT_MODEL.to_string(),
             effort: "medium".to_string(),
             memory: Arc::default(),
+            doctrine: Arc::new(Mutex::new(starting_doctrine())),
+            guidance: None,
+            session: Arc::default(),
+            briefed: Arc::default(),
+            turn_model: None,
+            staff_session: Arc::default(),
+            last_owners: Arc::default(),
+            last_orders: Arc::default(),
             usage: Arc::default(),
         }
     }
@@ -97,13 +183,55 @@ impl LlmConfig {
     /// The same model, effort and usage counter, with a memory of its own (a separate game).
     #[cfg_attr(not(test), allow(dead_code))]
     pub fn with_own_memory(&self) -> Self {
-        Self { memory: Arc::default(), ..self.clone() }
+        Self {
+            memory: Arc::default(),
+            doctrine: Arc::new(Mutex::new(starting_doctrine())),
+            session: Arc::default(),
+            briefed: Arc::default(),
+            staff_session: Arc::default(),
+            last_owners: Arc::default(),
+            last_orders: Arc::default(),
+            ..self.clone()
+        }
+    }
+
+    /// Replaces the commander's doctrine (lessons from earlier battles).
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub fn set_doctrine(&self, lessons: Vec<String>) {
+        if let Ok(mut d) = self.doctrine.lock() {
+            *d = lessons;
+        }
+    }
+
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub fn doctrine(&self) -> Vec<String> {
+        self.doctrine.lock().map(|d| d.clone()).unwrap_or_default()
+    }
+
+    /// The plans of the current battle so far (most recent last).
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub fn plans(&self) -> Vec<String> {
+        self.memory.lock().map(|m| m.clone()).unwrap_or_default()
     }
 
     /// Forgets earlier plans (a new battle).
     pub fn forget(&self) {
         if let Ok(mut m) = self.memory.lock() {
             m.clear();
+        }
+        // A new battle: a new agent session (the conversation does not grow across battles; the
+        // doctrine carries the lessons) and the full briefing again.
+        self.briefed.store(false, std::sync::atomic::Ordering::Relaxed);
+        for slot in [&self.session, &self.staff_session] {
+            if let Ok(mut s) = slot.lock() {
+                *s = None;
+            }
+        }
+        if let Ok(mut l) = self.last_owners.lock() {
+            *l = None;
+        }
+        if let Ok(mut l) = self.last_orders.lock() {
+            *l = None;
         }
     }
 }
@@ -128,6 +256,12 @@ pub struct Order {
     /// For `move`: the destination hex.
     pub target_col: Option<i32>,
     pub target_row: Option<i32>,
+    /// For `upgrade`: id of the unit type to upgrade to.
+    #[serde(default)]
+    pub target_type: Option<String>,
+    /// For `reinforce`: elite replacements (keep the experience, cost half again as much).
+    #[serde(default)]
+    pub elite: Option<bool>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Deserialize, schemars::JsonSchema)]
@@ -138,6 +272,10 @@ pub enum Action {
     Hold,
     Retreat,
     Resupply,
+    /// Upgrade to `target_type` (next to an own mobilisation point; uses the unit's turn).
+    Upgrade,
+    /// Replacements, regular or elite (uses the unit's turn).
+    Reinforce,
     Auto,
 }
 
@@ -155,16 +293,50 @@ pub struct LlmTurn {
 
 impl LlmTurn {
     pub fn start(game: &GameState, side: Side, cfg: &LlmConfig) -> Self {
+        // Nothing important has changed since the last orders: they stay in force, no request.
+        let now = Snapshot::of(game, side);
+        let standing = cfg
+            .last_orders
+            .lock()
+            .ok()
+            .and_then(|l| l.as_ref().filter(|(_, then)| then.still_fits(&now)).map(|(o, then)| (o.clone(), then.turn)));
+        if let Some((orders, given)) = standing {
+            // Movement and attack orders only: purchases, upgrades and replacements are not repeated.
+            let kept = Orders {
+                plan: orders.plan.clone(),
+                recruit: None,
+                orders: orders
+                    .orders
+                    .into_iter()
+                    .filter(|o| matches!(o.action, Action::Attack | Action::Move | Action::Hold | Action::Retreat | Action::Auto))
+                    .collect(),
+            };
+            let (intents, _) = intents_from(game, side, &kept);
+            return Self {
+                side,
+                state: State::Acting(Box::new(TacticalTurn::with_orders(side, intents, None))),
+                cfg: cfg.clone(),
+                notes: vec![format!("Rozkazy z tury {} pozostają w mocy (sytuacja bez zmian).", given)],
+            };
+        }
         let (system, situation) = prompt(game, side, cfg);
         let (tx, rx) = mpsc::channel();
-        let model = cfg.model.clone();
+        let model = cfg.turn_model.clone().unwrap_or_else(|| cfg.model.clone());
         let effort = cfg.effort.clone();
         let usage = cfg.usage.clone();
         let transport = cfg.transport.clone();
+        let (session, briefed) = (cfg.session.clone(), cfg.briefed.clone());
+        let turn_model = cfg.turn_model.clone();
         std::thread::spawn(move || {
             let answer = match &transport {
                 Transport::Api => ask(&model, &effort, system, situation, &usage),
-                Transport::Acp(command) => ask_acp(command, system, situation, &usage),
+                Transport::Acp(command) => {
+                    let command = match &turn_model {
+                        Some(m) => format!("env ANTHROPIC_MODEL={m} {command}"),
+                        None => command.clone(),
+                    };
+                    ask_acp(&session, &briefed, &command, system, situation, &usage)
+                }
             };
             if answer.is_err() {
                 if let Ok(mut u) = usage.lock() {
@@ -205,12 +377,44 @@ impl LlmTurn {
             };
             let turn = match answer {
                 Ok(orders) => {
+                    // Upgrades and replacements first: they use the unit's turn.
+                    for o in &orders.orders {
+                        let own = game.unit_by_id(o.unit_id).is_some_and(|u| u.side == self.side && u.strength > 0);
+                        if !own {
+                            continue;
+                        }
+                        let name = game.unit_by_id(o.unit_id).map(|u| u.name.clone()).unwrap_or_default();
+                        match o.action {
+                            Action::Upgrade => {
+                                let to = o.target_type.clone().unwrap_or_default();
+                                match game.upgrade_unit(o.unit_id, &to) {
+                                    Ok(()) => self.notes.push(format!("Ulepszono {} → {}.", name, to)),
+                                    Err(e) => self.notes.push(format!("Ulepszenie {} odrzucone: {}", name, e)),
+                                }
+                            }
+                            Action::Reinforce => {
+                                let elite = o.elite.unwrap_or(false);
+                                match game.reinforce_unit(o.unit_id, elite) {
+                                    Ok(()) => self.notes.push(format!(
+                                        "Uzupełnienia {} dla {}.",
+                                        if elite { "elitarne" } else { "zwykłe" },
+                                        name
+                                    )),
+                                    Err(e) => self.notes.push(format!("Uzupełnienie {} odrzucone: {}", name, e)),
+                                }
+                            }
+                            _ => {}
+                        }
+                    }
                     let (intents, recruit) = intents_from(game, self.side, &orders);
                     self.notes.push(format!(
                         "Dowódca przeciwnika ({}) wydał {} rozkazów.",
                         self.cfg.transport.label(),
                         intents.len()
                     ));
+                    if let Ok(mut l) = self.cfg.last_orders.lock() {
+                        *l = Some((orders.clone(), Snapshot::of(game, self.side)));
+                    }
                     if let Ok(mut m) = self.cfg.memory.lock() {
                         m.push(format!("Tura {}: {}", game.turn, orders.plan.trim()));
                         let excess = m.len().saturating_sub(MEMORY);
@@ -258,6 +462,8 @@ fn intents_from(game: &GameState, side: Side, orders: &Orders) -> (HashMap<u32, 
             Action::Hold => Intent::Hold,
             Action::Retreat => Intent::Retreat,
             Action::Resupply => Intent::Resupply,
+            // Carried out before the turn; the unit then stays where it is.
+            Action::Upgrade | Action::Reinforce => Intent::Hold,
             Action::Auto => Intent::Auto,
         };
         intents.insert(o.unit_id, intent);
@@ -308,53 +514,118 @@ fn ask(model: &str, effort: &str, system: String, situation: String, usage: &Mut
 /// Asks an agent over the Agent Client Protocol for this turn's orders (runs on a worker thread).
 /// The agent is started for this request in an empty temporary directory, asked for a JSON reply
 /// only, and every permission it asks for is refused: it only reads and answers.
-fn ask_acp(command: &str, system: String, situation: String, usage: &Mutex<LlmUsage>) -> Result<Orders, String> {
-    use agent_client_protocol::schema::ProtocolVersion;
-    use agent_client_protocol::v1::schema::InitializeRequest;
-    use agent_client_protocol::v1::{ConnectionTo, SessionSetup};
-    use agent_client_protocol::{AcpAgent, Agent, Client};
-    use std::str::FromStr;
-
-    // A fresh empty directory for this request (several may run at once), removed afterwards.
-    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let workdir = std::env::temp_dir().join(format!("blitzterm-acp-{}-{}", std::process::id(), n));
-    std::fs::create_dir_all(&workdir).map_err(|e| format!("nie można utworzyć katalogu agenta: {e}"))?;
-    struct Cleanup(std::path::PathBuf);
-    impl Drop for Cleanup {
-        fn drop(&mut self) {
-            let _ = std::fs::remove_dir_all(&self.0);
-        }
+fn ask_acp(
+    session: &Mutex<Option<AcpSession>>,
+    briefed: &std::sync::atomic::AtomicBool,
+    command: &str,
+    system: String,
+    situation: String,
+    usage: &Mutex<LlmUsage>,
+) -> Result<Orders, String> {
+    use std::sync::atomic::Ordering;
+    // The briefing (rules, map, unit types, doctrine) goes once per battle; later turns carry
+    // only the situation, the session remembers the rest.
+    let first = !briefed.load(Ordering::Relaxed);
+    let prompt = if first {
+        acp_prompt(&system, &situation)
+    } else {
+        format!("{situation}\n\nOdpowiedz jak poprzednio: WYŁĄCZNIE jednym obiektem JSON z rozkazami, bez narzędzi.")
+    };
+    let reply = ask_acp_text(session, command, prompt, usage)?;
+    if first {
+        briefed.store(true, Ordering::Relaxed);
     }
-    let _cleanup = Cleanup(workdir.clone());
-    let agent = AcpAgent::from_str(command).map_err(|e| format!("niepoprawne polecenie agenta ACP „{command}”: {e}"))?;
-    let prompt = acp_prompt(&system, &situation);
-    let runtime = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()
-        .map_err(|e| e.to_string())?;
-    let reply = runtime
-        .block_on(async move {
-            Client
-                .v1()
-                .connect_with(agent, async |cx: ConnectionTo<Agent>| {
-                    cx.send_request(InitializeRequest::new(ProtocolVersion::V1)).block_task().await?;
-                    cx.build_session(&workdir)
-                        .block_task()
-                        .run_until(async |SessionSetup { mut session, .. }| {
-                            session.send_prompt(prompt)?;
-                            // Answers permission requests with an error, i.e. refuses them.
-                            session.read_to_string().await
-                        })
-                        .await
-                })
-                .await
-        })
-        .map_err(|e| format!("agent ACP „{command}”: {e}"))?;
+    parse_orders(&reply)
+}
+
+/// An agent session kept open across requests: a worker thread owns the connection and the
+/// session and answers prompts one at a time, in order.
+pub struct AcpSession {
+    tx: tokio::sync::mpsc::UnboundedSender<(String, mpsc::Sender<Result<String, String>>)>,
+}
+
+impl std::fmt::Debug for AcpSession {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("AcpSession")
+    }
+}
+
+impl AcpSession {
+    /// Starts the agent with `command` in an empty temporary directory and opens one session.
+    fn open(command: &str) -> Result<Self, String> {
+        use agent_client_protocol::schema::ProtocolVersion;
+        use agent_client_protocol::v1::schema::InitializeRequest;
+        use agent_client_protocol::v1::{ConnectionTo, SessionSetup};
+        use agent_client_protocol::{AcpAgent, Agent, Client};
+        use std::str::FromStr;
+
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let workdir = std::env::temp_dir().join(format!("blitzterm-acp-{}-{}", std::process::id(), n));
+        std::fs::create_dir_all(&workdir).map_err(|e| format!("nie można utworzyć katalogu agenta: {e}"))?;
+        let agent = AcpAgent::from_str(command).map_err(|e| format!("niepoprawne polecenie agenta ACP „{command}”: {e}"))?;
+        let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<(String, mpsc::Sender<Result<String, String>>)>();
+        let label = command.to_string();
+        std::thread::spawn(move || {
+            let Ok(runtime) = tokio::runtime::Builder::new_current_thread().enable_all().build() else {
+                return;
+            };
+            let dir = workdir.clone();
+            let ended = runtime.block_on(async move {
+                Client
+                    .v1()
+                    .connect_with(agent, async |cx: ConnectionTo<Agent>| {
+                        cx.send_request(InitializeRequest::new(ProtocolVersion::V1)).block_task().await?;
+                        cx.build_session(&dir)
+                            .block_task()
+                            .run_until(async |SessionSetup { mut session, .. }| {
+                                while let Some((prompt, reply)) = rx.recv().await {
+                                    session.send_prompt(prompt)?;
+                                    // Answers permission requests with an error, i.e. refuses them.
+                                    let text = session.read_to_string().await.map_err(|e| e.to_string());
+                                    let _ = reply.send(text);
+                                }
+                                Ok(())
+                            })
+                            .await
+                    })
+                    .await
+            });
+            // The session ended (the agent quit or failed); waiting requests see their channel
+            // close, and the next request opens a new session.
+            let _ = (ended, label);
+            let _ = std::fs::remove_dir_all(&workdir);
+        });
+        Ok(Self { tx })
+    }
+}
+
+/// Sends one prompt in the game's open agent session (opening it first if needed) and returns the
+/// whole text reply. A session that has died is reopened once.
+fn ask_acp_text(session: &Mutex<Option<AcpSession>>, command: &str, prompt: String, usage: &Mutex<LlmUsage>) -> Result<String, String> {
+    let send = |prompt: String| -> Result<mpsc::Receiver<Result<String, String>>, String> {
+        let mut slot = session.lock().map_err(|_| "sesja agenta niedostępna".to_string())?;
+        if slot.is_none() {
+            *slot = Some(AcpSession::open(command)?);
+        }
+        let (tx, rx) = mpsc::channel();
+        match slot.as_ref().map(|s| s.tx.send((prompt, tx))) {
+            Some(Ok(())) => Ok(rx),
+            _ => {
+                *slot = None;
+                Err("sesja agenta zamknięta".to_string())
+            }
+        }
+    };
+    let rx = match send(prompt.clone()) {
+        Ok(rx) => rx,
+        Err(_) => send(prompt)?,
+    };
+    let reply = rx.recv().map_err(|_| "sesja agenta przerwana".to_string())??;
     if let Ok(mut u) = usage.lock() {
         u.calls += 1;
     }
-    parse_orders(&reply)
+    Ok(reply)
 }
 
 /// The prompt for an ACP agent: the same briefing as for the API, plus the reply format spelled
@@ -366,8 +637,10 @@ fn acp_prompt(system: &str, situation: &str) -> String {
          Odpowiedz WYŁĄCZNIE jednym obiektem JSON, bez komentarzy i bez bloku kodu, w tym formacie:\n\
          {{\"plan\": \"plan na tę turę w 2-3 zdaniach\", \"recruit\": null, \"orders\": [\
          {{\"unit_id\": 12, \"action\": \"attack\", \"target_unit_id\": 31, \"target_col\": null, \"target_row\": null}}, \
-         {{\"unit_id\": 14, \"action\": \"move\", \"target_unit_id\": null, \"target_col\": 9, \"target_row\": 4}}]}}\n\
-         \"action\" to jedno z: attack, move, hold, retreat, resupply, auto. \"recruit\" to id typu oddziału albo null."
+         {{\"unit_id\": 14, \"action\": \"move\", \"target_unit_id\": null, \"target_col\": 9, \"target_row\": 4}}, \
+         {{\"unit_id\": 15, \"action\": \"reinforce\", \"elite\": true}}, \
+         {{\"unit_id\": 16, \"action\": \"upgrade\", \"target_type\": \"id_typu\"}}]}}\n\
+         \"action\" to jedno z: attack, move, hold, retreat, resupply, upgrade, reinforce, auto. \"recruit\" to id typu oddziału albo null."
     )
 }
 
@@ -386,6 +659,164 @@ fn excerpt(s: &str) -> String {
     } else {
         t
     }
+}
+
+/// The commander's decisions in the Campaign HQ between battles.
+#[cfg_attr(not(test), allow(dead_code))]
+#[derive(Debug, Clone, serde::Deserialize, schemars::JsonSchema)]
+pub struct HqPlan {
+    /// The reasoning in two or three sentences.
+    pub plan: String,
+    /// Units to bring back to full strength (by their number on the roster).
+    #[serde(default)]
+    pub reinforce: Vec<HqReinforce>,
+    /// Units to upgrade (by their number on the roster) and the type to upgrade to.
+    #[serde(default)]
+    pub upgrade: Vec<HqUpgrade>,
+    /// Veterans (at least one star, at full strength) to raise one step above strength 10.
+    #[serde(default)]
+    pub overstrength: Vec<usize>,
+    /// Unit type ids to recruit into the core.
+    #[serde(default)]
+    pub recruit: Vec<String>,
+}
+
+#[cfg_attr(not(test), allow(dead_code))]
+#[derive(Debug, Clone, serde::Deserialize, schemars::JsonSchema)]
+pub struct HqReinforce {
+    pub unit: usize,
+    pub elite: bool,
+}
+
+#[cfg_attr(not(test), allow(dead_code))]
+#[derive(Debug, Clone, serde::Deserialize, schemars::JsonSchema)]
+pub struct HqUpgrade {
+    pub unit: usize,
+    pub to: String,
+}
+
+/// Asks the commander how to spend prestige in the Campaign HQ. `briefing` lists the core, the
+/// prices and the next battle; the caller applies the plan by the game's rules.
+#[cfg_attr(not(test), allow(dead_code))]
+pub fn hq_plan(cfg: &LlmConfig, briefing: &str) -> Result<HqPlan, String> {
+    let system = format!(
+        "Jesteś dowódcą kampanii w turowej grze operacyjnej. Jesteś w Sztabie między bitwami i rozdzielasz prestiż. \
+         Zasady gry z Podręcznika Dowódcy:\n{}",
+        crate::ui::rules_plain(110)
+    );
+    let mut situation = String::new();
+    if let Some(g) = &cfg.guidance {
+        situation.push_str(&format!("Rozkaz stały naczelnego dowództwa:\n{}\n\n", g));
+    }
+    let doctrine = cfg.doctrine();
+    if !doctrine.is_empty() {
+        situation.push_str("Twoja doktryna:\n");
+        for l in &doctrine {
+            situation.push_str(&format!("- {}\n", l));
+        }
+        situation.push('\n');
+    }
+    situation.push_str(briefing);
+    situation.push_str(
+        "\n\nZdecyduj: uzupełnienia (zwykłe lub elitarne), ulepszenia, przepełnienie weteranów i werbunek nowych \
+         oddziałów do rdzenia. Wydatki są realizowane w podanej kolejności (uzupełnienia, ulepszenia, przepełnienie, \
+         werbunek), dopóki starcza prestiżu; pozycje niezgodne z zasadami zostaną pominięte. Prestiż, którego nie \
+         wydasz, przechodzi do bitwy (werbunek i uzupełnienia w jej trakcie).",
+    );
+    let example = "{\"plan\": \"…\", \"reinforce\": [{\"unit\": 2, \"elite\": true}], \
+                   \"upgrade\": [{\"unit\": 4, \"to\": \"id_typu\"}], \"overstrength\": [1], \"recruit\": [\"id_typu\"]}";
+    ask_structured::<HqPlan>(cfg, system, situation, example)
+}
+
+/// One request for a JSON answer of type `T`, by API (structured output) or ACP (JSON in text,
+/// `example` shows the format).
+#[cfg_attr(not(test), allow(dead_code))]
+fn ask_structured<T: serde::de::DeserializeOwned + schemars::JsonSchema>(
+    cfg: &LlmConfig,
+    system: String,
+    situation: String,
+    example: &str,
+) -> Result<T, String> {
+    match &cfg.transport {
+        Transport::Api => {
+            use anthropic::types::beta::messages::{
+                BetaEffortLevel, BetaJsonOutputFormat, BetaMessageParam, BetaOutputConfig, BetaTextBlockParam,
+                MessageCreateParams,
+            };
+            let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().map_err(|e| e.to_string())?;
+            let (model, effort, usage) = (cfg.model.clone(), cfg.effort.clone(), cfg.usage.clone());
+            runtime.block_on(async move {
+                let client = anthropic::Client::from_env().map_err(|e| format!("brak danych logowania do API Claude: {e}"))?;
+                let effort = match effort.as_str() {
+                    "low" => BetaEffortLevel::Low,
+                    "high" => BetaEffortLevel::High,
+                    _ => BetaEffortLevel::Medium,
+                };
+                let params = MessageCreateParams::new(&model, [BetaMessageParam::user(situation)], 16000)
+                    .system([BetaTextBlockParam::new(system)])
+                    .output_config(BetaOutputConfig::new().format(BetaJsonOutputFormat::for_type::<T>()).effort(effort));
+                let message = client.beta().messages().create(params).await.map_err(|e| e.to_string())?;
+                if let Ok(mut u) = usage.lock() {
+                    u.calls += 1;
+                    u.input_tokens += message.usage.input_tokens;
+                    u.output_tokens += message.usage.output_tokens;
+                }
+                message.parse_output::<T>().map_err(|e| e.to_string())
+            })
+        }
+        Transport::Acp(command) => {
+            // With a cheaper model for the turns, the debrief and the HQ go to a session of the main
+            // model; a session that has seen a battle briefing already knows the rules.
+            let slot = if cfg.turn_model.is_some() { &cfg.staff_session } else { &cfg.session };
+            let knows_rules = slot.lock().map(|s| s.is_some()).unwrap_or(false);
+            let head = if knows_rules { String::new() } else { format!("{system}\n\n") };
+            let prompt = format!(
+                "{head}{situation}\n\nWAŻNE: nie używaj żadnych narzędzi. Odpowiedz WYŁĄCZNIE jednym obiektem JSON w tym formacie:\n{example}"
+            );
+            let reply = ask_acp_text(slot, command, prompt, &cfg.usage)?;
+            let start = reply.find('{').ok_or_else(|| format!("odpowiedź bez JSON: {}", excerpt(&reply)))?;
+            let end = reply.rfind('}').filter(|&e| e > start).ok_or_else(|| format!("niepełna odpowiedź: {}", excerpt(&reply)))?;
+            serde_json::from_str::<T>(&reply[start..=end]).map_err(|e| format!("odpowiedź w złym formacie ({e}): {}", excerpt(&reply)))
+        }
+    }
+}
+
+/// The commander's lessons after a battle.
+#[derive(Debug, Clone, serde::Deserialize, schemars::JsonSchema)]
+pub struct Lessons {
+    /// The whole updated doctrine: at most 12 short, concrete rules.
+    pub lessons: Vec<String>,
+}
+
+/// After a battle: shows the commander how it went and asks for its updated doctrine (lessons to
+/// apply in the next battles). `report` describes the battle from the commander's side only.
+#[cfg_attr(not(test), allow(dead_code))]
+pub fn debrief(cfg: &LlmConfig, report: &str) -> Result<Vec<String>, String> {
+    let current = cfg.doctrine();
+    let system = format!(
+        "Jesteś dowódcą w turowej grze operacyjnej na mapie heksagonalnej, po zakończonej bitwie kampanii. \
+         Zasady gry z Podręcznika Dowódcy:\n{}",
+        crate::ui::rules_plain(110)
+    );
+    let mut situation = String::from("Meldunek z bitwy (tylko to, co widziałeś):\n");
+    situation.push_str(report);
+    situation.push_str("\n\nTwoja dotychczasowa doktryna:\n");
+    if current.is_empty() {
+        situation.push_str("(pusta)\n");
+    }
+    for l in &current {
+        situation.push_str(&format!("- {}\n", l));
+    }
+    situation.push_str(
+        "\nNapisz zaktualizowaną doktrynę na kolejne bitwy: najwyżej 12 krótkich, konkretnych reguł \
+         (co robić, czego unikać, w jakiej kolejności), wynikających z tego, co zadziałało i co zawiodło. \
+         Zachowaj sprawdzone reguły, popraw lub usuń te, które zawiodły.",
+    );
+    let lessons: Lessons = ask_structured(cfg, system, situation, "{\"lessons\": [\"reguła 1\", \"reguła 2\"]}")?;
+    let mut l = lessons.lessons;
+    l.truncate(12);
+    cfg.set_doctrine(l.clone());
+    Ok(l)
 }
 
 /// Models that accept the server-side refusal fallback (`fallbacks`); Haiku does not.
@@ -424,8 +855,22 @@ pub fn prompt(game: &GameState, side: Side, cfg: &LlmConfig) -> (String, String)
          - Obrońca dostaje premię terenu i okopania; okopuje się, gdy nie rusza się w turze.\n\
          - Wejście obok wroga kończy ruch (strefa kontroli). Rzeka zatrzymuje ruch.\n\
          - Siła 1–15; oddział o niskiej sile łatwo zniszczyć. Bez amunicji oddział nie walczy.\n\
-         - Odległość mierzysz w heksach; współrzędne to (kolumna, wiersz).\n\n",
+         - Odległość mierzysz w heksach; współrzędne to (kolumna, wiersz); kolumny nieparzyste są przesunięte o pół heksu w dół.\n\n",
     );
+    sys.push_str("Pełne zasady z Podręcznika Dowódcy (klawisze i myszkę pomiń: rozkazy wydajesz w JSON, a wykonuje je oficer taktyczny):\n");
+    sys.push_str(&crate::ui::rules_plain(110));
+    sys.push('\n');
+    if let Some(g) = &cfg.guidance {
+        sys.push_str(&format!("Rozkaz stały naczelnego dowództwa (obowiązuje zawsze):\n{}\n\n", g));
+    }
+    let doctrine = cfg.doctrine.lock().map(|d| d.clone()).unwrap_or_default();
+    if !doctrine.is_empty() {
+        sys.push_str("Twoja doktryna — wnioski z poprzednich bitew i kampanii (po każdej bitwie sam ją poprawiasz). Stosuj je:\n");
+        for l in &doctrine {
+            sys.push_str(&format!("- {}\n", l));
+        }
+        sys.push('\n');
+    }
     sys.push_str("Mapa (wiersz po wierszu, znak = teren):\n");
     for (r, line) in game.scenario.map.iter().enumerate() {
         sys.push_str(&format!("{:>3} {}\n", r, line));
@@ -454,7 +899,7 @@ pub fn prompt(game: &GameState, side: Side, cfg: &LlmConfig) -> (String, String)
     types.sort_by(|a, b| a.id.cmp(&b.id));
     for t in types {
         sys.push_str(&format!(
-            "- {}: {}, {}, {}/{}, {}/{}, ruch {}, zasięg {}, koszt {}{}\n",
+            "- {}: {}, {}, {}/{}, {}/{}, ruch {}, zasięg {}, koszt {}{}{}\n",
             t.id,
             t.name,
             t.class.label_for(theme).to_lowercase(),
@@ -465,58 +910,83 @@ pub fn prompt(game: &GameState, side: Side, cfg: &LlmConfig) -> (String, String)
             t.movement,
             t.range,
             t.cost,
-            if t.is_hard_target { ", cel ciężki" } else { "" }
+            if t.is_hard_target { ", cel ciężki" } else { "" },
+            if t.upgrades_to.is_empty() { String::new() } else { format!(", ulepsza się do: {}", t.upgrades_to.join(", ")) }
         ));
     }
     sys.push_str(
         "\nOdpowiadasz rozkazami w JSON: krótki plan, opcjonalny werbunek (id typu, na który cię stać) i rozkazy \
-         dla oddziałów: attack (target_unit_id), move (target_col, target_row), hold, retreat, resupply, auto. \
+         dla oddziałów: attack (target_unit_id), move (target_col, target_row), hold, retreat, resupply, \
+         upgrade (target_type: id typu z listy ulepszeń oddziału; tylko obok własnego punktu mobilizacji, zużywa turę oddziału, \
+         zachowuje doświadczenie), reinforce (elite: true = uzupełnienia elitarne, droższe o połowę, zachowują doświadczenie; \
+         false = zwykłe, rozcieńczają doświadczenie; zużywa turę oddziału), auto. \
          Rozkazy wykonuje oficer taktyczny: dobiera drogę i pole ataku, więc wskazuj cele i kierunki, nie trasy. \
+         Zapis oddziału w sytuacji: #id typ (kolumna,wiersz) sSIŁA aAMUNICJA oOKOPANIE, T = w transporcie, ★N = gwiazdki, \
+         R = rdzeń (przechodzi do następnych bitew); →id,id = wrogowie w zasięgu ataku teraz; ~id@d = najbliższy widoczny wróg \
+         w odległości d; uzZWYKŁE/ELITARNE = koszt uzupełnień; ul typ:koszt = ulepszenia możliwe teraz (oddział stoi przy \
+         punkcie mobilizacji). \
          Oddziały bez rozkazu działają same.\n",
     );
 
     // Current situation.
     let mut s = String::new();
     s.push_str(&format!(
-        "Tura {} z {} (wielkie zwycięstwo przeciwnika możliwe do tury {}). Pogoda: {}.\n",
+        "Tura {} z {} ({} do tury {}). Pogoda: {}.\n",
         game.turn,
         game.max_turns,
+        if side == Side::Player { "twoje wielkie zwycięstwo możliwe" } else { "wielkie zwycięstwo przeciwnika możliwe" },
         game.major_victory_turns,
         game.weather.label_for(theme)
     ));
     let prestige = if side == Side::Player { game.player_prestige } else { game.enemy_prestige };
     s.push_str(&format!("Twój prestiż: {}.\n\n", prestige));
-    s.push_str("Cele:\n");
+    // Objectives: listed in full on the first turn of a battle and whenever an owner changes.
     let mut objs: Vec<_> = game.objectives.values().collect();
     objs.sort_by_key(|o| (o.pos.row, o.pos.col));
-    for o in objs {
-        let owner = match o.owner {
-            Some(x) if x == side => "twój",
-            Some(_) => "wroga",
-            None => "neutralny",
-        };
-        let kind = match (o.is_victory_hex, o.is_deploy_hex) {
-            (true, true) => "cel zwycięstwa, punkt mobilizacji",
-            (true, false) => "cel zwycięstwa",
-            (false, true) => "punkt mobilizacji",
-            _ => "punkt",
-        };
-        s.push_str(&format!("- {} ({}, {}): {}, {}\n", o.name, o.pos.col, o.pos.row, kind, owner));
+    let owners: Vec<(Hex, Option<Side>)> = objs.iter().map(|o| (o.pos, o.owner)).collect();
+    // Only a kept-open session remembers the previous turn's list.
+    let remembers = matches!(cfg.transport, Transport::Acp(_));
+    let same_objectives = remembers && cfg.last_owners.lock().map(|l| l.as_ref() == Some(&owners)).unwrap_or(false);
+    if let Ok(mut l) = cfg.last_owners.lock() {
+        *l = Some(owners);
     }
+    if same_objectives {
+        s.push_str("Cele: bez zmian od poprzedniej tury.\n");
+    } else {
+        s.push_str("Cele (Z = zwycięstwa, M = mobilizacji):\n");
+        for o in objs {
+            let owner = match o.owner {
+                Some(x) if x == side => "twój",
+                Some(_) => "wroga",
+                None => "neutralny",
+            };
+            let kind = match (o.is_victory_hex, o.is_deploy_hex) {
+                (true, true) => "Z M",
+                (true, false) => "Z",
+                (false, true) => "M",
+                _ => "-",
+            };
+            s.push_str(&format!("- {} ({},{}) {} {}\n", o.name, o.pos.col, o.pos.row, kind, owner));
+        }
+    }
+    // One short line per unit (the format is explained in the briefing).
     let unit_line = |u: &crate::game::Unit| {
-        let t = game.unit_type(&u.type_id);
-        format!(
-            "id {} {} [{}] ({}, {}) siła {} amunicja {}{}{}",
-            u.id,
-            u.name,
-            t.id,
-            u.pos.col,
-            u.pos.row,
-            u.strength,
-            u.ammo,
-            if u.entrenchment > 0 { format!(" okopanie {}", u.entrenchment) } else { String::new() },
-            if u.embarked { " w transporcie" } else { "" }
-        )
+        let mut l = format!("#{} {} ({},{}) s{} a{}", u.id, u.type_id, u.pos.col, u.pos.row, u.strength, u.ammo);
+        if u.entrenchment > 0 {
+            l.push_str(&format!(" o{}", u.entrenchment));
+        }
+        if u.embarked {
+            l.push_str(" T");
+        }
+        if u.side == side {
+            if u.stars() > 0 {
+                l.push_str(&format!(" ★{}", u.stars()));
+            }
+            if u.is_core {
+                l.push_str(" R");
+            }
+        }
+        l
     };
     s.push_str("\nTwoje oddziały:\n");
     let mut own: Vec<_> = game.units.iter().filter(|u| u.side == side && u.strength > 0).collect();
@@ -531,20 +1001,35 @@ pub fn prompt(game: &GameState, side: Side, cfg: &LlmConfig) -> (String, String)
         .filter(|u| !fog || game.visible_hexes.contains(&u.pos))
         .collect();
     for u in &own {
+        let mut l = unit_line(u);
         let in_range: Vec<String> = game.attackable_targets(u.id).iter().map(|id| id.to_string()).collect();
-        let nearest = foes
-            .iter()
-            .min_by_key(|f| (u.pos.distance(f.pos), f.id))
-            .map(|f| format!("najbliższy wróg id {} w odległości {}", f.id, u.pos.distance(f.pos)))
-            .unwrap_or_default();
-        s.push_str(&format!(
-            "- {}; w zasięgu ataku teraz: {}; {}\n",
-            unit_line(u),
-            if in_range.is_empty() { "nikt".to_string() } else { in_range.join(", ") },
-            nearest
-        ));
+        if !in_range.is_empty() {
+            l.push_str(&format!(" →{}", in_range.join(",")));
+        } else if let Some(f) = foes.iter().min_by_key(|f| (u.pos.distance(f.pos), f.id)) {
+            l.push_str(&format!(" ~{}@{}", f.id, u.pos.distance(f.pos)));
+        }
+        if let (Some(reg), Some(eli)) = (game.reinforce_cost(u.id, false), game.reinforce_cost(u.id, true)) {
+            l.push_str(&format!(" uz{}/{}", reg, eli));
+        }
+        if side == Side::Player {
+            let at_base = game.objectives.values().any(|o| {
+                o.owner == Some(Side::Player) && (o.is_deploy_hex || o.pos == u.pos) && o.pos.distance(u.pos) <= 1
+            });
+            if at_base {
+                let ups: Vec<String> = game
+                    .upgrade_options(u.id)
+                    .into_iter()
+                    .filter(|(t, _)| !game.unit_type(t).is_transport())
+                    .map(|(t, c)| format!("{}:{}", t, c))
+                    .collect();
+                if !ups.is_empty() {
+                    l.push_str(&format!(" ul {}", ups.join(",")));
+                }
+            }
+        }
+        s.push_str(&format!("- {}\n", l));
     }
-    s.push_str(if fog { "\nOddziały wroga widoczne teraz (reszta kryje się we mgle wojny):\n" } else { "\nOddziały wroga:\n" });
+    s.push_str(if fog { "\nWróg widoczny teraz (reszta we mgle wojny):\n" } else { "\nWróg:\n" });
     let mut foes_sorted = foes.clone();
     foes_sorted.sort_by_key(|u| u.id);
     for u in foes_sorted {
@@ -560,7 +1045,7 @@ pub fn prompt(game: &GameState, side: Side, cfg: &LlmConfig) -> (String, String)
         s.push_str(&format!("\nMożesz zwerbować: {}.\n", purchasable.join(", ")));
     }
     if let Ok(m) = cfg.memory.lock() {
-        if !m.is_empty() {
+        if !m.is_empty() && !remembers {
             s.push_str("\nTwoje poprzednie plany:\n");
             for p in m.iter() {
                 s.push_str(&format!("- {}\n", p));
@@ -591,7 +1076,7 @@ mod tests {
         let (sys, situation) = prompt(&g, Side::Enemy, &LlmConfig::default());
         assert!(sys.contains(&g.scenario.name));
         for u in g.units.iter().filter(|u| u.strength > 0) {
-            assert!(situation.contains(&format!("id {} ", u.id)), "unit {} missing", u.id);
+            assert!(situation.contains(&format!("#{} ", u.id)), "unit {} missing", u.id);
         }
         for o in g.objectives.values() {
             assert!(situation.contains(&o.name));
@@ -613,10 +1098,10 @@ mod tests {
         assert!(!hidden.is_empty(), "the test battle starts with hidden enemies");
         let (_, situation) = prompt(&g, Side::Player, &LlmConfig::default());
         for id in hidden {
-            assert!(!situation.contains(&format!("id {} ", id)), "hidden enemy {} leaked", id);
+            assert!(!situation.contains(&format!("#{} ", id)), "hidden enemy {} leaked", id);
         }
         let (_, enemy_view) = prompt(&g, Side::Enemy, &LlmConfig::default());
-        assert!(g.units.iter().filter(|u| u.strength > 0).all(|u| enemy_view.contains(&format!("id {} ", u.id))));
+        assert!(g.units.iter().filter(|u| u.strength > 0).all(|u| enemy_view.contains(&format!("#{} ", u.id))));
     }
 
     /// Orders become intents; orders for the wrong side, unknown targets or hexes are dropped.
@@ -629,8 +1114,8 @@ mod tests {
             plan: "test".into(),
             recruit: Some("nie_ma_takiego".into()),
             orders: vec![
-                Order { unit_id: enemy, action: Action::Attack, target_unit_id: Some(player), target_col: None, target_row: None },
-                Order { unit_id: player, action: Action::Hold, target_unit_id: None, target_col: None, target_row: None },
+                Order { unit_id: enemy, action: Action::Attack, target_unit_id: Some(player), target_col: None, target_row: None, target_type: None, elite: None },
+                Order { unit_id: player, action: Action::Hold, target_unit_id: None, target_col: None, target_row: None, target_type: None, elite: None },
             ],
         };
         let (intents, recruit) = intents_from(&g, Side::Enemy, &orders);
@@ -640,7 +1125,7 @@ mod tests {
         let bad = Orders {
             plan: String::new(),
             recruit: None,
-            orders: vec![Order { unit_id: enemy, action: Action::Move, target_unit_id: None, target_col: Some(999), target_row: Some(999) }],
+            orders: vec![Order { unit_id: enemy, action: Action::Move, target_unit_id: None, target_col: Some(999), target_row: Some(999), target_type: None, elite: None }],
         };
         assert_eq!(intents_from(&g, Side::Enemy, &bad).0.get(&enemy), Some(&Intent::Auto));
     }
@@ -729,6 +1214,63 @@ mod tests {
     }
 
     /// The JSON schema the API receives can be built for the reply type.
+    /// Orders stay in force without a request while the situation is unchanged, and lapse when
+    /// it changes (a unit lost) or after a few turns.
+    #[test]
+    fn standing_orders_skip_requests() {
+        let mut g = battle();
+        let cfg = LlmConfig::default();
+        let then = Snapshot::of(&g, Side::Enemy);
+        let orders = Orders { plan: "plan".into(), recruit: None, orders: Vec::new() };
+        *cfg.last_orders.lock().unwrap() = Some((orders, then.clone()));
+        g.turn += 1;
+        let turn = LlmTurn::start(&g, Side::Enemy, &cfg);
+        assert!(matches!(turn.state, State::Acting(_)), "unchanged: no request");
+        assert!(turn.notes[0].contains("pozostają w mocy"));
+        let mut changed = Snapshot::of(&g, Side::Enemy);
+        changed.own_units -= 1;
+        assert!(!then.still_fits(&changed), "a lost unit calls for new orders");
+        let mut later = Snapshot::of(&g, Side::Enemy);
+        later.turn = then.turn + STANDING_TURNS;
+        assert!(!then.still_fits(&later), "orders lapse after a few turns");
+        cfg.forget();
+        assert!(cfg.last_orders.lock().unwrap().is_none(), "a new battle starts afresh");
+    }
+
+    /// Sizes of the briefing and of one turn's situation (characters) for a large battle.
+    #[test]
+    #[ignore]
+    fn prompt_sizes() {
+        let camps = crate::data::load_all_campaigns(std::path::Path::new("campaigns")).unwrap();
+        let camp = camps.into_iter().find(|c| c.meta.id == "ww1_west").unwrap();
+        let mut g = GameState::new(camp, 3, None);
+        g.fow_enabled = true;
+        g.recompute_visibility();
+        let (sys, sit) = prompt(&g, Side::Player, &LlmConfig::default());
+        println!("odprawa {} znaków, sytuacja {} znaków", sys.chars().count(), sit.chars().count());
+    }
+
+    /// Two prompts in one kept-open session (the agent remembers the first):
+    /// `BLITZ_ACP="claude-agent-acp" cargo test acp_session_persists -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn acp_session_persists() {
+        let Ok(command) = std::env::var("BLITZ_ACP") else {
+            println!("Podaj polecenie agenta w BLITZ_ACP.");
+            return;
+        };
+        let slot: Mutex<Option<AcpSession>> = Mutex::new(None);
+        let usage = Mutex::new(LlmUsage::default());
+        let started = Instant::now();
+        let a = ask_acp_text(&slot, &command, "Zapamiętaj liczbę 4711. Odpowiedz tylko: OK".into(), &usage).unwrap();
+        let t1 = started.elapsed().as_secs_f64();
+        let b = ask_acp_text(&slot, &command, "Jaką liczbę kazałem ci zapamiętać? Odpowiedz samą liczbą.".into(), &usage).unwrap();
+        println!("{a:?} ({t1:.1} s), {b:?} ({:.1} s)", started.elapsed().as_secs_f64() - t1);
+        assert!(b.contains("4711"), "the session remembers");
+        let m = ask_acp_text(&slot, &command, "Podaj swój dokładny identyfikator modelu, nic więcej.".into(), &usage).unwrap();
+        println!("model: {m}");
+    }
+
     #[test]
     fn reply_schema_builds() {
         let _ = anthropic::types::beta::messages::BetaJsonOutputFormat::for_type::<Orders>();

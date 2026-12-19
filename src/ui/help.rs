@@ -189,7 +189,7 @@ const CAMPAIGN: &[It] = &[
     P("Rodzaj przeciwnika wybierasz w oknie startu kampanii (wybór jest zapisywany w kampanii i zapamiętywany jako domyślny) albo przy uruchomieniu gry: --ai=prosty, taktyczny lub llm. Odprawa i baner tury przeciwnika pokazują, kto dowodzi."),
     B("Prosty:", "każdy oddział działa sam i zachłannie; dobry na początek."),
     B("Taktyczny (domyślny):", "planuje całą turę: artyleria strzela przed szturmem, ogień skupia się na osłabionych oddziałach, ruch uwzględnia zagrożenie, cele zwycięstwa mają obsadę, a wyczerpane oddziały wycofują się i uzupełniają. Obrońca trzyma cele, atakujący spieszy się, gdy kończą się tury."),
-    B("Dowódca LLM:", "co turę model Claude ocenia sytuację i wydaje rozkazy, a AI taktyczne je wykonuje, więc ruchy zawsze są zgodne z zasadami. Wymaga dostępu do API Claude (logowanie *ant auth login* albo zmienna ANTHROPIC_API_KEY) i nalicza opłaty za użycie API. Podczas namysłu baner pokazuje upływający czas; gdy model nie odpowie lub nie ma połączenia, turę rozgrywa AI taktyczne, a dziennik podaje przyczynę. Model wybierasz przełącznikiem --ai-model, głębokość namysłu --ai-effort."),
+    B("Dowódca LLM:", "model Claude ocenia sytuację i wydaje rozkazy, a AI taktyczne je wykonuje, więc ruchy zawsze są zgodne z zasadami. Gdy przez turę nic ważnego się nie zmieni (nikt nowy w polu widzenia, bez strat, cele w tych samych rękach), jego rozkazy obowiązują dalej bez nowego zapytania, najdłużej przez 3 tury. Agent ACP prowadzi jedną rozmowę na bitwę: zasady i mapę dostaje raz na jej początku. Zaczyna z ogólną doktryną wyniesioną z wcześniejszych kampanii. Wymaga dostępu do API Claude (logowanie *ant auth login* albo zmienna ANTHROPIC_API_KEY) i nalicza opłaty za użycie API. Podczas namysłu baner pokazuje upływający czas; gdy model nie odpowie lub nie ma połączenia, turę rozgrywa AI taktyczne, a dziennik podaje przyczynę. Model wybierasz przełącznikiem --ai-model, głębokość namysłu --ai-effort."),
     N("Komputerowy przeciwnik zna położenie wszystkich oddziałów gracza (nie obowiązuje go mgła wojny)."),
     H(LLM_SETUP_HEADING),
     P("Ten opis pokazuje też w terminalu polecenie *blitzterm --help-ai*. Dowódca LLM może rozmawiać z modelem na dwa sposoby: przez agenta ACP (Agent Client Protocol), czyli program asystenta zainstalowany na tym komputerze, albo bezpośrednio przez API Claude."),
@@ -258,6 +258,25 @@ pub fn llm_setup_plain(width: usize) -> String {
         for line in chapter_lines(std::slice::from_ref(item), width) {
             out.push_str(&plain(&line));
             out.push('\n');
+        }
+    }
+    out
+}
+
+/// The game's rules from the Handbook as plain text wrapped to `width` columns, for the
+/// language-model commander: every chapter except the controls, up to the section on computer
+/// opponents (how to connect the model is no business of the commander's).
+pub fn rules_plain(width: usize) -> String {
+    let plain = |l: &Line| l.spans.iter().map(|s| s.content.as_ref()).collect::<String>().trim_end().to_string();
+    let mut out = String::new();
+    for (name, items) in CHAPTERS.iter().skip(1) {
+        out.push_str(&format!("\n## {}\n", name));
+        let end = items.iter().position(|i| matches!(i, H(t) if *t == "Przeciwnik")).unwrap_or(items.len());
+        for item in &items[..end] {
+            for line in chapter_lines(std::slice::from_ref(item), width) {
+                out.push_str(&plain(&line));
+                out.push('\n');
+            }
         }
     }
     out
