@@ -4,8 +4,8 @@ date = "12 X 1917"
 location = "Morze Bałtyckie — Zatoka Tagga i Wyspa Ozylia (Saaremaa)"
 briefing = "Październik 1917! Największa i najbardziej udana operacja morsko-lądowa I Wojny Światowej! Kaiserliche Marine (pancerniki SMS Bayern i SMS Moltke ⚓) wspiera desant 42. Dywizji i rowerzystów na rosyjską Wyspę Ozylia (Saaremaa). Zniszcz rosyjskie baterie 305mm na Półwyspie Sworbe, pokonaj pancernik Sława i zdobądź Arensburg oraz groblę na wyspę Moon!"
 historical_note = "12–20 października 1917 r. niemiecka flota i wojska lądowe opanowały Wyspy Moonsundzkie, zmuszając rosyjską Flotę Bałtycką do odwrotu po starciu pancernika Sława z SMS König."
-max_turns = 25
-major_victory_turns = 18
+max_turns = 11
+major_victory_turns = 8
 player_prestige = 710
 enemy_prestige = 117
 prestige_per_turn = 90
@@ -36,7 +36,7 @@ map = [
   "~~~~~~~~~~~~~~~~~~.~~~~~~~~~~~~~~~~~",
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "~~~~~~~~~F~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
@@ -57,8 +57,8 @@ is_deploy_hex = true
 prestige_bonus = 40
 
 [[objectives]]
-col = 20
-row = 12
+col = 12
+row = 11
 name = "Lotnisko Polowe Tagga"
 owner = "central"
 is_victory_hex = false
@@ -66,8 +66,8 @@ is_deploy_hex = true
 prestige_bonus = 30
 
 [[objectives]]
-col = 9
-row = 20
+col = 20
+row = 12
 name = "Arensburg (Kuressaare)"
 owner = "east_allies"
 is_victory_hex = true

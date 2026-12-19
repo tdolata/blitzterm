@@ -143,7 +143,7 @@ pub enum Action {
 
 enum State {
     Thinking { rx: Receiver<Result<Orders, String>>, since: Instant },
-    Acting(TacticalTurn),
+    Acting(Box<TacticalTurn>),
 }
 
 pub struct LlmTurn {
@@ -223,7 +223,7 @@ impl LlmTurn {
                     TacticalTurn::new(game, self.side)
                 }
             };
-            self.state = State::Acting(turn);
+            self.state = State::Acting(Box::new(turn));
         }
         match &mut self.state {
             State::Acting(turn) => turn.step(game),

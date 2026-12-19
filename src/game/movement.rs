@@ -214,16 +214,51 @@ impl GameState {
         let ut = self.unit_type(&unit.type_id);
         let is_air = ut.is_air();
 
+        // A land unit never advances onto water (that takes a port and sea transport).
+        let advance_ok = |h: Hex| is_air || ut.class == UnitClass::Naval || self.terrain_at(h) != TerrainType::Water;
         if unit.has_moved {
             // Optional free 1-hex Advance After Combat into the hex just vacated by the defender
             if let Some((adv_id, adv_hex)) = self.pending_advance {
-                if adv_id == unit_id && self.unit_at_exact_layer(adv_hex, is_air).is_none() {
+                if adv_id == unit_id && advance_ok(adv_hex) && self.unit_at_exact_layer(adv_hex, is_air).is_none() {
                     let mut one = HashMap::new();
                     one.insert(adv_hex, 0);
                     return (one, HashMap::new());
                 }
             }
             return (HashMap::new(), HashMap::new());
+        }
+
+        // At sea: sail on over water, or land on any shore hex next to the course (landing ends
+        // the move).
+        if self.unit_at_sea(unit) {
+            let respect_fow = unit.side == Side::Player && self.fow_enabled;
+            let mut out: HashMap<Hex, i32> = self
+                .compute_reachable_core(unit, UnitClass::Naval, SEA_TRANSPORT_MOVE, false, false, respect_fow)
+                .into_iter()
+                .filter(|&(h, _)| h != unit.pos && self.terrain_at(h) == TerrainType::Water)
+                .collect();
+            let mut course: Vec<Hex> = out.keys().copied().collect();
+            course.push(unit.pos);
+            course.sort_by_key(|h| (h.row, h.col));
+            for h in course {
+                for n in h.neighbors() {
+                    let t = self.terrain_at(n);
+                    if !self.in_bounds(n)
+                        || t == TerrainType::Water
+                        || t.move_cost(ut.class).is_none()
+                        || !self.is_landing_site(n, unit.side)
+                    {
+                        continue;
+                    }
+                    let blocked = self
+                        .unit_at_exact_layer(n, false)
+                        .is_some_and(|o| o.side == unit.side || !respect_fow || self.visible_hexes.contains(&n));
+                    if !blocked {
+                        out.entry(n).or_insert(SEA_TRANSPORT_MOVE);
+                    }
+                }
+            }
+            return (out, HashMap::new());
         }
 
         let hero_mov = unit.hero_movement_bonus();
@@ -261,8 +296,17 @@ impl GameState {
         // Optional advance into the hex the defender just left: offered on top of the unit's own
         // movement, which it gives up if it takes the hex.
         if let Some((adv_id, adv_hex)) = self.pending_advance {
-            if adv_id == unit_id && self.unit_at_exact_layer(adv_hex, is_air).is_none() {
+            if adv_id == unit_id && advance_ok(adv_hex) && self.unit_at_exact_layer(adv_hex, is_air).is_none() {
                 normal.insert(adv_hex, 0);
+            }
+        }
+        // In a port: sea transport takes the unit out onto the water (ending its move).
+        if self.can_embark_at_sea(unit) {
+            let respect_fow = unit.side == Side::Player && self.fow_enabled;
+            for (h, c) in self.compute_reachable_core(unit, UnitClass::Naval, SEA_TRANSPORT_MOVE, false, false, respect_fow) {
+                if h != unit.pos && self.terrain_at(h) == TerrainType::Water {
+                    normal.entry(h).or_insert(c);
+                }
             }
         }
 
@@ -455,6 +499,17 @@ impl GameState {
                 ut.is_towed_gun(),
             )
         };
+        // Embarking onto sea transport, sailing or landing: the move ends the unit's turn, burns
+        // none of its own fuel and leaves no attack (a landing assaults next turn).
+        let sea_leg = {
+            let u = self.unit_by_id(unit_id).ok_or("Nie znaleziono jednostki")?;
+            let ut = self.unit_type(&u.type_id);
+            !ut.is_air()
+                && ut.class != UnitClass::Naval
+                && (self.terrain_at(dest) == TerrainType::Water || self.terrain_at(u.pos) == TerrainType::Water)
+        };
+        let uses_fuel = uses_fuel && !sea_leg;
+        let has_recon = has_recon && !sea_leg;
         let prev_objective = self.objectives.get(&dest).cloned();
         let prev_player_prestige = self.player_prestige;
         // Enemy units the player could already see before this move (Fog of War):
@@ -493,6 +548,22 @@ impl GameState {
             } else {
                 u.movement_left = 0;
                 u.has_moved = true;
+            }
+            if sea_leg {
+                u.has_attacked = true;
+            }
+        }
+        if sea_leg {
+            let landing = self.terrain_at(dest) != TerrainType::Water;
+            let note = if landing {
+                format!("⚓ {} ląduje na brzegu.", unit_name)
+            } else if self.terrain_at(from_pos) != TerrainType::Water {
+                format!("⚓ {} zaokrętowuje się na transport morski.", unit_name)
+            } else {
+                String::new()
+            };
+            if !note.is_empty() {
+                self.push_log(note);
             }
         }
 

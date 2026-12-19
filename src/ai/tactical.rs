@@ -17,7 +17,7 @@
 //! Every choice is deterministic (ties broken by map position), so a battle replays identically.
 
 use super::{opponent, sorted_hexes, AiStepResult};
-use crate::data::UnitType;
+use crate::data::{UnitClass, UnitType};
 use crate::game::{GameState, ScenarioOutcome, Side};
 use crate::hex::Hex;
 use std::collections::{HashMap, HashSet};
@@ -39,6 +39,9 @@ pub enum Intent {
     Resupply,
 }
 
+/// Prestige the attacker keeps for the next battles when it is not short of troops.
+const ATTACKER_RESERVE: i32 = 400;
+
 /// A scored option: (score, hex to stand on, target to attack from there with its score).
 type Choice = (i32, Hex, Option<(u32, i32)>);
 
@@ -57,6 +60,8 @@ pub struct TacticalTurn {
     /// Attacks made on each enemy unit this turn: further attacks on it are worth more, so the
     /// turn's fire concentrates instead of spreading.
     hits: HashMap<u32, u32>,
+    /// Travel cost to a goal for a movement class, by hex (see [`travel_field`]), kept for the turn.
+    fields: HashMap<(Hex, UnitClass), HashMap<Hex, i32>>,
 }
 
 impl TacticalTurn {
@@ -74,6 +79,7 @@ impl TacticalTurn {
             pending_attack: None,
             second_go: HashSet::new(),
             hits: HashMap::new(),
+            fields: HashMap::new(),
         }
     }
 
@@ -213,6 +219,12 @@ impl TacticalTurn {
             Intent::MoveTo(h) => Some(h),
             _ => unit_goal(game, side, unit.pos),
         };
+        let field = goal.map(|g| {
+            &*self
+                .fields
+                .entry((g, ut.class))
+                .or_insert_with(|| travel_field(game, side, ut.class, g))
+        });
         let can_fire = !unit.has_attacked && unit.ammo > 0;
         // Taking the hex of a destroyed defender after an overrun brings another attack.
         let overrun_hex = game.pending_overrun.filter(|&(u, _)| u == uid).map(|(_, h)| h);
@@ -227,7 +239,7 @@ impl TacticalTurn {
                 }
                 _ => target,
             };
-            let mut score = position_score(game, side, uid, hex, goal, intent);
+            let mut score = position_score(game, side, uid, hex, goal, field, intent);
             if let Some((_, s)) = target {
                 score += s.max(0);
             }
@@ -329,6 +341,11 @@ fn can_hit_from(game: &GameState, side: Side, uid: u32, from: Hex, tid: u32) -> 
         return false;
     };
     if t.side == side || t.strength <= 0 || u.embarked {
+        return false;
+    }
+    // Nobody fires from a boat (land units at sea).
+    let ut0 = game.unit_type(&u.type_id);
+    if !ut0.is_air() && ut0.class != UnitClass::Naval && game.terrain_at(from) == crate::data::TerrainType::Water {
         return false;
     }
     if side == Side::Player && game.fow_enabled && !game.visible_hexes.contains(&t.pos) && from == u.pos {
@@ -433,6 +450,64 @@ fn unit_goal(game: &GameState, side: Side, from: Hex) -> Option<Hex> {
     to_hold.first().copied().or_else(|| nearest_foe(game, side, from))
 }
 
+/// Cost of travelling from every hex to `goal` for movement class `class` over the terrain alone
+/// (units and zones of control left out): a reverse Dijkstra from the goal. Land units may also
+/// go by sea: embark in one of `side`'s ports, sail, and land on any shore (embarking and landing
+/// each cost a few points, so the sea is taken only when it is clearly shorter). Hexes the class
+/// cannot reach are missing.
+fn travel_field(game: &GameState, side: Side, class: UnitClass, goal: Hex) -> HashMap<Hex, i32> {
+    use crate::data::TerrainType;
+    use std::cmp::Reverse;
+    use std::collections::BinaryHeap;
+    const EMBARK: i32 = 3;
+    const LAND: i32 = 3;
+    let by_sea = !class.is_air() && !matches!(class, UnitClass::Naval | UnitClass::Fortification);
+    let water = |h: Hex| game.terrain_at(h) == TerrainType::Water;
+    // Cost of the step from `from` into `to`, if the class can make it.
+    let step = |from: Hex, to: Hex| -> Option<i32> {
+        if !game.in_bounds(from) || !game.in_bounds(to) {
+            return None;
+        }
+        if by_sea {
+            match (water(from), water(to)) {
+                (true, true) => return Some(1),
+                (true, false) => {
+                    return game.terrain_at(to).move_cost(class).filter(|_| game.is_landing_site(to, side)).map(|_| LAND)
+                }
+                (false, true) => return game.is_port(from, side).then_some(EMBARK),
+                (false, false) => {}
+            }
+        }
+        game.terrain_at(from).move_cost(class)?;
+        game.terrain_at(to).move_cost(class)
+    };
+    let mut dist: HashMap<Hex, i32> = HashMap::new();
+    let mut heap = BinaryHeap::new();
+    dist.insert(goal, 0);
+    heap.push(Reverse((0, goal.row, goal.col)));
+    while let Some(Reverse((d, row, col))) = heap.pop() {
+        let h = Hex::new(col, row);
+        if dist.get(&h).is_some_and(|&best| d > best) {
+            continue;
+        }
+        for n in h.neighbors() {
+            // A goal the class cannot stand on (a ship's target ashore) is still approached.
+            let cost = if h == goal && game.terrain_at(h).move_cost(class).is_none() {
+                game.in_bounds(n).then_some(1)
+            } else {
+                step(n, h)
+            };
+            let Some(c) = cost else { continue };
+            let nd = d + c;
+            if dist.get(&n).is_none_or(|&best| nd < best) {
+                dist.insert(n, nd);
+                heap.push(Reverse((nd, n.row, n.col)));
+            }
+        }
+    }
+    dist
+}
+
 /// Attack strength `att` brings against a unit of type `target`.
 fn attack_vs(att: &UnitType, target: &UnitType) -> i32 {
     if target.is_air() {
@@ -448,8 +523,26 @@ fn attack_vs(att: &UnitType, target: &UnitType) -> i32 {
     }
 }
 
+/// Time pressure on the attacker (0 for the defender): grows as the turns run out.
+fn urgency_of(game: &GameState, side: Side) -> i32 {
+    let must_attack = attacks(side) && game.objectives.values().any(|o| o.is_victory_hex && o.owner != Some(side));
+    if !must_attack {
+        return 0;
+    }
+    let left = (game.max_turns as i32 - game.turn as i32).max(0);
+    (8 - left).clamp(0, 6) + if game.turn as i32 >= game.major_victory_turns as i32 - 2 { 2 } else { 0 }
+}
+
 /// Value of standing on `hex` for unit `uid` (without the attack it opens).
-fn position_score(game: &GameState, side: Side, uid: u32, hex: Hex, goal: Option<Hex>, intent: Intent) -> i32 {
+fn position_score(
+    game: &GameState,
+    side: Side,
+    uid: u32,
+    hex: Hex,
+    goal: Option<Hex>,
+    field: Option<&HashMap<Hex, i32>>,
+    intent: Intent,
+) -> i32 {
     let Some(u) = game.unit_by_id(uid) else {
         return i32::MIN / 4;
     };
@@ -460,17 +553,16 @@ fn position_score(game: &GameState, side: Side, uid: u32, hex: Hex, goal: Option
     // Time pressure: the attacker must take every objective before the turn limit and hurries more
     // as the turns run out; the defender only has to hold out.
     let must_attack = attacks(side) && game.objectives.values().any(|o| o.is_victory_hex && o.owner != Some(side));
-    let urgency = if must_attack {
-        let left = (game.max_turns as i32 - game.turn as i32).max(0);
-        (8 - left).clamp(0, 6) + if game.turn as i32 >= game.major_victory_turns as i32 - 2 { 2 } else { 0 }
-    } else {
-        0
-    };
+    let urgency = urgency_of(game, side);
 
     // Objectives: take the enemy's, hold one's own when it is threatened.
     if let Some(o) = game.objectives.get(&hex) {
         if o.is_victory_hex && o.owner != Some(side) && ut.can_capture && !ut.is_air() {
             score += 60 + o.prestige_bonus / 5;
+        } else if o.is_victory_hex && o.owner != Some(side) && !ut.is_air() {
+            // A unit that cannot take the objective must not stand on it: it would block the
+            // units that can.
+            score -= 80;
         } else if o.is_victory_hex && o.owner == Some(side) && !ut.is_air() {
             let threatened = known_foes(game, side).any(|f| f.pos.distance(hex) <= 4);
             if threatened {
@@ -496,10 +588,14 @@ fn position_score(game: &GameState, side: Side, uid: u32, hex: Hex, goal: Option
         // The side that has to take objectives presses on from the start.
         let base = if must_attack { 7 } else { 4 };
         let weight = if matches!(intent, Intent::MoveTo(_)) { 10 } else { base + urgency };
-        // Close enough to a held objective: no need to crowd onto it.
-        let before = u.pos.distance(g);
+        // Progress is measured along the way there (around mountains, rivers and sea), not in a
+        // straight line; where the field does not reach, the straight line.
+        let travel = |h: Hex| field.and_then(|f| f.get(&h).copied());
+        match (travel(u.pos), travel(hex)) {
+            (Some(b), Some(a)) => score += (b - a) * weight,
+            _ => score += (u.pos.distance(g) - hex.distance(g)) * weight,
+        }
         let after = hex.distance(g);
-        score += (before - after) * weight;
         if after == 0 && matches!(intent, Intent::MoveTo(_)) {
             score += 15;
         }
@@ -555,7 +651,18 @@ fn recruit(game: &mut GameState, side: Side, requested: Option<&str>) -> Option<
         .find(|&h| nearest_foe(game, side, h).map(|f| h.distance(f) >= 2).unwrap_or(true))
         .unwrap_or(hexes[0]);
 
-    let prestige = side_prestige(game, side);
+    // The attacker keeps a reserve for the campaign (replacements and upgrades between battles)
+    // and spends it only when its ground forces are not half as strong again as the enemy's.
+    let ground = |s: Side| {
+        game.units
+            .iter()
+            .filter(|u| u.side == s && u.strength > 0 && !game.unit_is_air(u))
+            .map(|u| u.strength)
+            .sum::<i32>()
+    };
+    let short = ground(side) * 2 < ground(opponent(side)) * 3;
+    let keep = if attacks(side) && !short { ATTACKER_RESERVE } else { 0 };
+    let prestige = side_prestige(game, side) - keep;
     let foes: Vec<&UnitType> = known_foes(game, side).map(|u| game.unit_type(&u.type_id)).collect();
     let hard_share = if foes.is_empty() {
         0.0

@@ -469,6 +469,12 @@ fn unit_lines(app: &App, game: &GameState, w: u16) -> (Vec<Line<'static>>, Optio
         let badges: Vec<&str> = u.heroes.iter().map(|h| h.short_badge()).collect();
         out.push(Line::from(vec![Span::styled("🏅 ", st(pal::BRASS)), Span::styled(badges.join("  "), st(pal::BRASS))]));
     }
+    if game.unit_at_sea(u) {
+        out.push(Line::from(vec![
+            Span::styled("⚓ ", bold(pal::BLUE)),
+            Span::styled("na morzu: płynie lub ląduje, nie atakuje", st(pal::FADED)),
+        ]));
+    }
     if let Some(tr) = game.unit_transport_type(u) {
         out.push(Line::from(vec![
             Span::styled(format!("▤ {}", tr.short), if u.embarked { bold(pal::PAPER) } else { st(pal::FADED) }),

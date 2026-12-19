@@ -14,7 +14,7 @@ impl GameState {
         let Some(unit) = self.unit_by_id(unit_id) else {
             return Vec::new();
         };
-        if unit.has_attacked || unit.ammo <= 0 || unit.strength <= 0 || unit.embarked {
+        if unit.has_attacked || unit.ammo <= 0 || unit.strength <= 0 || unit.embarked || self.unit_at_sea(unit) {
             return Vec::new();
         }
         let ut = self.unit_type(&unit.type_id);
@@ -138,9 +138,10 @@ impl GameState {
     pub fn preview_combat(&self, attacker_id: u32, defender_id: u32) -> Option<CombatPreview> {
         let att = self.unit_by_id(attacker_id)?;
         let def = self.unit_by_id(defender_id)?;
-        if att.embarked {
+        if att.embarked || self.unit_at_sea(att) {
             return None;
         }
+        let def_at_sea = self.unit_at_sea(def);
         let att_t = self.unit_type(&att.type_id);
         let att_range = att_t.range + att.hero_range_bonus();
         // Embarked defenders fight using their transport's defense, hard/soft target class, and retaliation!
@@ -226,6 +227,7 @@ impl GameState {
         };
 
         let retaliates = def.ammo > 0
+            && !def_at_sea
             && def.strength > 0
             && if att_air {
                 def_t.air_attack > 0 && dist <= def_range.max(1)
@@ -274,12 +276,14 @@ impl GameState {
             } else {
                 def_t.defense
             };
-            def_base
+            let d = def_base
                 + terrain_bonus
                 + eff_def_entrenchment
                 + def.stars()
                 + def.hero_defense_bonus()
-                + defender_aura
+                + defender_aura;
+            // Crowded in boats, a unit at sea defends at half strength.
+            if def_at_sea { d / 2 } else { d }
         };
 
         // Attacker strength after surviving defensive support fire
@@ -564,6 +568,7 @@ impl GameState {
             && !def_class.is_air()
             && def_remaining > 0
             && def_class != UnitClass::Fortification
+            && !self.unit_by_id(defender_id).is_some_and(|d| self.unit_at_sea(d))
             && forces_retreat(def_loss, def_str, def_suppressed, def_entrenched);
 
         if force_retreat {

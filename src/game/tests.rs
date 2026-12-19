@@ -756,7 +756,7 @@
             let next = if won { st.next_scenario_index() } else { None };
             if let Some(next_idx) = next {
                 core_army = survivors;
-                battle.hq = simulate_hq(camp, &mut core_army, &mut prestige);
+                battle.hq = simulate_hq(camp, &mut core_army, &mut prestige, camp.scenarios[next_idx].year());
                 battle.prestige = prestige;
                 battles.push(battle);
                 sc_idx = next_idx;
@@ -768,9 +768,34 @@
     }
 
     /// The HQ between battles in a simulated campaign; returns what it did.
-    fn simulate_hq(camp: &LoadedCampaign, core_army: &mut Vec<CoreUnit>, prestige: &mut i32) -> Vec<String> {
+    /// The simulated player's work in the Campaign HQ between battles (`year`: of the next
+    /// battle), as a sensible commander would do it:
+    /// 1. replacements for worn units (elite ones for veterans);
+    /// 2. upgrades to the newest available type along each unit's upgrade line;
+    /// 3. the core rebuilt to at least 8 units, a quarter of it artillery (assaults on dug-in
+    ///    positions need it), the rest the best available infantry;
+    /// 4. overstrength for veterans with prestige to spare.
+    fn simulate_hq(camp: &LoadedCampaign, core_army: &mut Vec<CoreUnit>, prestige: &mut i32, year: Option<i32>) -> Vec<String> {
         let mut hq_actions = Vec::new();
-        // 1. Reinforce wounded core units (elite if >= 1 star, regular otherwise)
+        let fid = camp.meta.player_faction.id.clone();
+        // A fleet campaign (most of the core at sea) rebuilds with warships.
+        let naval_core = {
+            let ships = core_army
+                .iter()
+                .filter(|c| camp.unit_types.get(&c.type_id).is_some_and(|t| t.class == UnitClass::Naval))
+                .count();
+            ships * 2 > core_army.len()
+        };
+        let usable = |t: &UnitType| {
+            (t.faction == fid || t.faction == "any")
+                && t.cost > 0
+                && !t.is_transport()
+                && !t.is_air()
+                && t.class != UnitClass::Fortification
+                && (t.class == UnitClass::Naval) == naval_core
+                && t.is_available_in_year(year)
+        };
+        // 1. Replacements.
         for cu in core_army.iter_mut() {
             if cu.strength < 10 {
                 let ut_cost = camp.unit_types.get(&cu.type_id).map(|u| u.cost).unwrap_or(100);
@@ -787,44 +812,62 @@
                 }
             }
         }
-        // 2. Rebuild the core army up to 8 units so big battles are not entered outnumbered
-        let fid = camp.meta.player_faction.id.clone();
-        if core_army.len() < 8 {
-            if let Some(inf) = camp
-                .unit_list
-                .iter()
-                .find(|u| u.faction == fid && u.class == UnitClass::Infantry && u.cost >= 100)
-            {
-                while core_army.len() < 8 && *prestige >= inf.cost {
-                    *prestige -= inf.cost;
-                    core_army.push(CoreUnit {
-                        type_id: inf.id.clone(),
-                        name: format!("Nowy {}", inf.name),
-                        strength: 10,
-                        experience: 0,
-                        transport_id: None,
-                        heroes: Vec::new(),
-                    });
-                    hq_actions.push(format!("Werbunek:{}", inf.short));
-                }
-            }
-        }
-        // 3. Upgrade core units along upgrades_to when affordable
+        // 2. Upgrades: the newest available type the unit's upgrade line reaches.
         for cu in core_army.iter_mut() {
-            if let Some(from) = camp.unit_types.get(&cu.type_id).cloned() {
-                if let Some(target_id) = from.upgrades_to.first() {
-                    if let Some(to) = camp.unit_types.get(target_id) {
-                        let cost = upgrade_cost(&from, to);
-                        if *prestige >= cost + 80 {
-                            *prestige -= cost;
-                            cu.type_id = to.id.clone();
-                            hq_actions.push(format!("Ulepszono→{}", to.short));
-                        }
+            let Some(from) = camp.unit_types.get(&cu.type_id).cloned() else { continue };
+            let mut line: Vec<&UnitType> = Vec::new();
+            let mut frontier: Vec<String> = from.upgrades_to.clone();
+            let mut seen = std::collections::HashSet::new();
+            while let Some(id) = frontier.pop() {
+                if !seen.insert(id.clone()) {
+                    continue;
+                }
+                if let Some(t) = camp.unit_types.get(&id) {
+                    if t.is_available_in_year(year) {
+                        line.push(t);
                     }
+                    frontier.extend(t.upgrades_to.iter().cloned());
                 }
             }
+            line.sort_by_key(|t| (std::cmp::Reverse(t.cost), t.id.clone()));
+            if let Some(to) = line.into_iter().find(|t| *prestige >= upgrade_cost(&from, t) + 80) {
+                *prestige -= upgrade_cost(&from, to);
+                cu.type_id = to.id.clone();
+                hq_actions.push(format!("Ulepszono→{}", to.short));
+            }
         }
-        // 4. Overstrength veteran core units (up to +2 above 10 when affordable)
+        // 3. Rebuild with artillery support.
+        let best_of = |class: UnitClass, budget: i32| {
+            camp.unit_list
+                .iter()
+                .filter(|t| usable(t) && t.class == class && t.cost <= budget)
+                .max_by_key(|t| (t.cost, std::cmp::Reverse(t.id.clone())))
+                .cloned()
+        };
+        let is_artillery = |cu: &CoreUnit| camp.unit_types.get(&cu.type_id).is_some_and(|t| t.class == UnitClass::Artillery);
+        while core_army.len() < 8 {
+            let guns = core_army.iter().filter(|c| is_artillery(c)).count();
+            let pick = if naval_core {
+                best_of(UnitClass::Naval, *prestige)
+            } else if guns * 4 < core_army.len() + 1 {
+                best_of(UnitClass::Artillery, *prestige)
+            } else {
+                None
+            }
+            .or_else(|| best_of(UnitClass::Infantry, *prestige));
+            let Some(t) = pick else { break };
+            *prestige -= t.cost;
+            core_army.push(CoreUnit {
+                type_id: t.id.clone(),
+                name: format!("Nowy {}", t.name),
+                strength: 10,
+                experience: 0,
+                transport_id: None,
+                heroes: Vec::new(),
+            });
+            hq_actions.push(format!("Werbunek:{}", t.short));
+        }
+        // 4. Overstrength for veterans.
         for cu in core_army.iter_mut() {
             if cu.strength >= 10 && cu.strength < cu.max_overstrength().min(13) {
                 if let Some(ut) = camp.unit_types.get(&cu.type_id) {
@@ -1005,7 +1048,7 @@
                 let next = if won { st.next_scenario_index() } else if idx + 1 < camp.scenarios.len() { Some(idx + 1) } else { None };
                 let Some(n) = next else { break };
                 core = st.extract_core_army();
-                simulate_hq(camp, &mut core, &mut prestige);
+                simulate_hq(camp, &mut core, &mut prestige, camp.scenarios[n].year());
                 idx = n;
             }
         }
@@ -1038,6 +1081,7 @@
                 g.enter_deployment_phase();
                 g.finish_deployment();
                 g.max_turns *= 3;
+                g.scenario.max_turns = g.max_turns;
                 g.prestige_per_turn = (g.prestige_per_turn as f64 * econ("X_INCOME")) as i32;
                 play_battle(&mut g, Tactical, Tactical);
                 let won = g.outcome != ScenarioOutcome::Defeat;
@@ -1055,7 +1099,7 @@
                         _ => 0.0,
                     }) as i32;
             core = st.extract_core_army();
-            simulate_hq(camp, &mut core, &mut prestige);
+            simulate_hq(camp, &mut core, &mut prestige, camp.scenarios[(idx + 1).min(camp.scenarios.len() - 1)].year());
         }
         fixtures
     }
@@ -1118,6 +1162,131 @@
         }
     }
 
+    /// Campaign cores like [`campaign_core_fixtures`], cached in the file named by
+    /// BLITZ_FIXTURES (computed and saved when the file is missing), so that AI variants are
+    /// compared on the same armies.
+    fn cached_fixtures(camp: &LoadedCampaign) -> Vec<(Vec<CoreUnit>, i32)> {
+        let Ok(dir) = std::env::var("BLITZ_FIXTURES") else {
+            return campaign_core_fixtures(camp);
+        };
+        let path = Path::new(&dir).join(format!("{}.json", camp.meta.id));
+        if let Some(f) = std::fs::read_to_string(&path).ok().and_then(|t| serde_json::from_str(&t).ok()) {
+            return f;
+        }
+        let f = campaign_core_fixtures(camp);
+        let _ = std::fs::create_dir_all(&dir);
+        let _ = std::fs::write(&path, serde_json::to_string(&f).unwrap());
+        f
+    }
+
+    /// Every battle at one difficulty (BLITZ_LEVEL, default easy) with the cached campaign cores,
+    /// BLITZ_SEEDS seeds each (default 4): prints battles not always won and the total.
+    /// `BLITZ_FIXTURES=dir cargo test --release battles_at_level -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn battles_at_level() {
+        use crate::ai::AiKind::Tactical;
+        use crate::game::Difficulty;
+        let level = std::env::var("BLITZ_LEVEL").ok().and_then(|v| Difficulty::from_id(&v)).unwrap_or(Difficulty::Easy);
+        let seeds: u64 = std::env::var("BLITZ_SEEDS").ok().and_then(|v| v.parse().ok()).unwrap_or(4);
+        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
+        let rows: Vec<(String, u64)> = std::thread::scope(|scope| {
+            let handles: Vec<_> = campaigns
+                .iter()
+                .map(|camp| {
+                    scope.spawn(move || {
+                        let fixtures = cached_fixtures(camp);
+                        let mut out = Vec::new();
+                        for (idx, sc) in camp.scenarios.iter().enumerate() {
+                            let (core, prestige) = &fixtures[idx];
+                            let mut wins = 0;
+                            for seed in 0..seeds {
+                                let c = if core.is_empty() { None } else { Some(core.as_slice()) };
+                                let mut g = GameState::new_with_core(camp.clone(), idx, c, Some(*prestige));
+                                g.rng_state = g.rng_state.wrapping_add((seed + 7).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+                                g.apply_difficulty(level);
+                                g.fow_enabled = true;
+                                g.recompute_visibility();
+                                g.enter_deployment_phase();
+                                g.finish_deployment();
+                                play_battle(&mut g, Tactical, Tactical);
+                                wins += (g.outcome != ScenarioOutcome::Defeat) as u64;
+                            }
+                            out.push((format!("{}:{}", camp.meta.id, sc.id), wins));
+                        }
+                        out
+                    })
+                })
+                .collect();
+            handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
+        });
+        let total: u64 = rows.iter().map(|r| r.1).sum();
+        let mut weak: Vec<String> = rows.iter().filter(|r| r.1 < seeds).map(|r| format!("{}={}", r.0, r.1)).collect();
+        weak.sort();
+        println!("SŁABE {}", weak.join(" "));
+        println!("RAZEM {}/{} (zawsze wygrane {}/{})", total, rows.len() as u64 * seeds, rows.iter().filter(|r| r.1 == seeds).count(), rows.len());
+    }
+
+    /// The hardest battles at the easy level: each listed battle (BLITZ_WALLS="camp:scenario,...",
+    /// default: the battles the tactical AI could not win) played with the likely campaign core
+    /// on five seeds; prints wins and the objectives held at the end.
+    /// `cargo test --release walls_easy -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn walls_easy() {
+        use crate::ai::AiKind::Tactical;
+        use crate::game::Difficulty;
+        const DEFAULT: &str = "civil_war:hampton_roads_1862,ww1_east:08_albion,ww1_east:09_caporetto,ww1_east:10_piave,ww1_east:11_vittorio_finale,ww1_west:05b_gallipoli,ww1_west:12_amiens,ww1_west:13_hindenburg,galactic_civil_war:05_hoth_echo_base,galactic_civil_war:07_sullust_factories,galactic_civil_war:08_endor_shield";
+        let list = std::env::var("BLITZ_WALLS").unwrap_or_else(|_| DEFAULT.to_string());
+        let wanted: Vec<(String, String)> =
+            list.split(',').filter_map(|p| p.split_once(':').map(|(a, b)| (a.to_string(), b.to_string()))).collect();
+        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
+        let jobs: Vec<(&LoadedCampaign, usize)> = campaigns
+            .iter()
+            .flat_map(|c| c.scenarios.iter().enumerate().map(move |(i, sc)| (c, i, sc.id.clone())))
+            .filter(|(c, _, id)| wanted.iter().any(|w| w.0 == c.meta.id && &w.1 == id))
+            .map(|(c, i, _)| (c, i))
+            .collect();
+        let rows: Vec<String> = std::thread::scope(|scope| {
+            let handles: Vec<_> = jobs
+                .iter()
+                .map(|&(camp, idx)| {
+                    scope.spawn(move || {
+                        let fixtures = campaign_core_fixtures(camp);
+                        let (core, prestige) = &fixtures[idx];
+                        let mut wins = 0;
+                        let mut held = Vec::new();
+                        for seed in 0..5u64 {
+                            let c = if core.is_empty() { None } else { Some(core.as_slice()) };
+                            let mut g = GameState::new_with_core(camp.clone(), idx, c, Some(*prestige));
+                            g.rng_state = g.rng_state.wrapping_add(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+                            g.apply_difficulty(Difficulty::Easy);
+                            g.fow_enabled = true;
+                            g.recompute_visibility();
+                            g.enter_deployment_phase();
+                            g.finish_deployment();
+                            let t = play_battle(&mut g, Tactical, Tactical);
+                            if g.outcome != ScenarioOutcome::Defeat {
+                                wins += 1;
+                                held.push(format!("T{}", g.turn));
+                            } else {
+                                let (_, tot) = g.victory_hex_counts();
+                                held.push(format!("{}/{}", t.best_held, tot));
+                            }
+                        }
+                        format!("{:<20} {:<26} {}/5  {}", camp.meta.id, camp.scenarios[idx].id, wins, held.join(" "))
+                    })
+                })
+                .collect();
+            handles.into_iter().map(|h| h.join().unwrap()).collect()
+        });
+        let total: usize = rows.iter().map(|r| r.split_whitespace().nth(2).unwrap()[..1].parse::<usize>().unwrap()).sum();
+        for r in &rows {
+            println!("{}", r);
+        }
+        println!("razem wygranych: {}/{}", total, rows.len() * 5);
+    }
+
     /// Why a battle is not won: for the listed battles (BLITZ_WALLS="camp:scenario,..."), one
     /// attempt with the likely campaign core and three times the turns, traced.
     #[test]
@@ -1131,27 +1300,48 @@
             .collect();
         let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
         for camp in campaigns.iter().filter(|c| wanted.iter().any(|w| w.0 == c.meta.id)) {
-            let fixtures = campaign_core_fixtures(camp);
+            let fixtures = cached_fixtures(camp);
             for (idx, sc) in camp.scenarios.iter().enumerate() {
                 if !wanted.iter().any(|w| w.0 == camp.meta.id && w.1 == sc.id) {
                     continue;
                 }
                 let (core, prestige) = &fixtures[idx];
+                // BLITZ_DIAG_SEEDS=n: n attempts at the easy limit instead of one at three times it.
+                let diag_seeds: Option<u64> = std::env::var("BLITZ_DIAG_SEEDS").ok().and_then(|v| v.parse().ok());
+                for seed in 0..diag_seeds.unwrap_or(1) {
                 let c = if core.is_empty() { None } else { Some(core.as_slice()) };
                 let mut g = GameState::new_with_core(camp.clone(), idx, c, Some(*prestige));
+                g.rng_state = g.rng_state.wrapping_add(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15));
                 g.fow_enabled = true;
                 g.recompute_visibility();
                 g.enter_deployment_phase();
                 g.finish_deployment();
                 let units0 = |g: &GameState, side| g.units.iter().filter(|u| u.side == side && u.strength > 0).count();
                 let (p0, e0) = (units0(&g, Side::Player), units0(&g, Side::Enemy));
+                if std::env::var("BLITZ_WALLS_TYPES").is_ok() {
+                    for side in [Side::Player, Side::Enemy] {
+                        let mut t: Vec<String> = g
+                            .units
+                            .iter()
+                            .filter(|u| u.side == side && u.strength > 0)
+                            .map(|u| format!("{}:s{}*{}", u.type_id, u.strength, u.stars()))
+                            .collect();
+                        t.sort();
+                        println!("  {:?} prestiż {} | {}", side, if side == Side::Player { g.player_prestige } else { g.enemy_prestige }, t.join(" "));
+                    }
+                }
                 let objs: Vec<String> = g
                     .objectives
                     .values()
                     .filter(|o| o.is_victory_hex)
                     .map(|o| format!("{}({},{}){:?}", o.name, o.pos.col, o.pos.row, o.owner.map(|s| if s == Side::Player { 'G' } else { 'W' })))
                     .collect();
-                g.max_turns *= 3;
+                if diag_seeds.is_some() {
+                    g.apply_difficulty(crate::game::Difficulty::Easy);
+                } else {
+                    g.max_turns *= 3;
+                    g.scenario.max_turns = g.max_turns;
+                }
                 let t = play_battle(&mut g, Tactical, Tactical);
                 let (own, tot) = g.victory_hex_counts();
                 let still: Vec<String> = g
@@ -1164,9 +1354,10 @@
                     })
                     .collect();
                 println!(
-                    "{}:{} | oddz. {}v{} -> {}v{} | cele max {}/{} koniec {}/{} | straty G {}% W {}% | tura {} | cele: {}\n    nie zdobyte: {}",
+                    "{}:{} {:?} | oddz. {}v{} -> {}v{} | cele max {}/{} koniec {}/{} | straty G {}% W {}% | tura {} | cele: {}\n    nie zdobyte: {}",
                     camp.meta.id,
                     sc.id,
+                    g.outcome,
                     p0,
                     e0,
                     units0(&g, Side::Player),
@@ -1181,6 +1372,7 @@
                     objs.join(" "),
                     still.join("; ")
                 );
+                }
             }
         }
     }
@@ -1323,6 +1515,8 @@
                             for seed in 0..3u64 {
                                 let mut g = fresh(&camp, idx, &core, prestige, seed);
                                 g.max_turns = old * 3;
+                                // Same enemy income per turn as at the scenario's own limit.
+                                g.scenario.max_turns = g.max_turns;
                                 play_battle(&mut g, Tactical, Tactical);
                                 if g.outcome != ScenarioOutcome::Defeat {
                                     wins.push(g.turn);
@@ -1379,7 +1573,8 @@
                                 None
                             };
                             core = st.extract_core_army();
-                            simulate_hq(&camp, &mut core, &mut prestige);
+                            let year = camp.scenarios[next.unwrap_or(idx)].year();
+                            simulate_hq(&camp, &mut core, &mut prestige, year);
                             match next {
                                 Some(n) => idx = n,
                                 None => break,
@@ -1406,18 +1601,26 @@
         use crate::ai::AiKind::Tactical;
         use crate::game::Difficulty;
         let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
-        let seeds = [0u64, 1];
+        // BLITZ_SEEDS: campaign runs per level (default 2); BLITZ_LEVELS: e.g. "latwy,sredni".
+        let n_seeds: u64 = std::env::var("BLITZ_SEEDS").ok().and_then(|v| v.parse().ok()).unwrap_or(2);
+        let seeds: Vec<u64> = (0..n_seeds).collect();
+        let levels: Vec<Difficulty> = std::env::var("BLITZ_LEVELS")
+            .ok()
+            .map(|v| v.split(',').filter_map(Difficulty::from_id).collect())
+            .unwrap_or_else(|| Difficulty::ALL.to_vec());
+        let (seeds, levels) = (&seeds, &levels);
         let rows: Vec<String> = std::thread::scope(|scope| {
             let handles: Vec<_> = campaigns
                 .iter()
                 .map(|camp| {
                     scope.spawn(move || {
                         let mut cells = Vec::new();
-                        for d in Difficulty::ALL {
+                        for &d in levels {
                             let mut done = 0;
                             let mut reached = Vec::new();
                             let mut replays = 0;
-                            for seed in seeds {
+                            let mut stuck: Vec<String> = Vec::new();
+                            for &seed in seeds {
                                 SIM_SETUP.with(|c| c.set(SimSetup { difficulty: d, seed }));
                                 let (battles, completed) = simulate_campaign_with(
                                     camp,
@@ -1425,21 +1628,29 @@
                                     Tactical,
                                     true,
                                     &crate::ai::llm::LlmConfig::default(),
-                                    3,
+                                    std::env::var("BLITZ_ATTEMPTS").ok().and_then(|v| v.parse().ok()).unwrap_or(3),
                                 );
                                 done += completed as usize;
                                 reached.push(battles.len().to_string());
+                                if !completed {
+                                    if let Some(last) = battles.last() {
+                                        stuck.push(format!("{}:{}", camp.meta.id, last.name.replace(' ', "_")));
+                                    }
+                                }
                                 replays += battles.iter().map(|b| b.attempts - 1).sum::<u32>();
                             }
                             cells.push(format!("{}/{} (bitwy {}, powt. {})", done, seeds.len(), reached.join("+"), replays));
+                            if !stuck.is_empty() {
+                                eprintln!("UTKNĘŁO {} {}", d.id(), stuck.join(" "));
+                            }
                         }
-                        format!("{:<26} {:>3}  {:<26} {:<26} {:<26}", camp.meta.id, camp.scenarios.len(), cells[0], cells[1], cells[2])
+                        format!("{:<26} {:>3}  {}", camp.meta.id, camp.scenarios.len(), cells.iter().map(|c| format!("{:<30}", c)).collect::<String>())
                     })
                 })
                 .collect();
             handles.into_iter().map(|h| h.join().unwrap()).collect()
         });
-        println!("{:<26} {:>3}  {:<26} {:<26} {:<26}", "kampania", "bit", "łatwy: ukończone", "średni", "trudny");
+        println!("{:<26} {:>3}  {}", "kampania", "bit", levels.iter().map(|d| format!("{:<30}", d.label())).collect::<String>());
         for r in rows {
             println!("{}", r);
         }
@@ -2836,6 +3047,43 @@
         assert!(!reach.is_empty());
         gs.end_player_turn();
         assert_eq!(gs.unit_by_id(mover).unwrap().retreat_spent, 0, "paid off at the end of its turn");
+
+        // 6. Sea transport: embarking only in a port, sailing, landing on any shore, no fire from
+        //    the sea and no attack on the landing turn.
+        use crate::data::TerrainType;
+        gs.end_enemy_turn();
+        gs.units.clear();
+        for row in gs.terrain.iter_mut() {
+            row[4] = TerrainType::Water;
+            row[5] = TerrainType::Water;
+        }
+        gs.terrain[2][3] = TerrainType::Town;
+        let marine = push_u(&mut gs, "p_inf", Side::Player, Hex::new(3, 2), 10, None);
+        let inland = push_u(&mut gs, "p_inf", Side::Player, Hex::new(2, 4), 10, None);
+        let water = |gs: &GameState, uid: u32| -> Vec<Hex> {
+            gs.reachable_for_unit(uid).keys().copied().filter(|&h| gs.terrain_at(h) == TerrainType::Water).collect()
+        };
+        assert!(water(&gs, inland).is_empty(), "no port, no boats");
+        assert!(water(&gs, marine).contains(&Hex::new(4, 2)), "a port offers the water");
+        gs.move_unit(marine, Hex::new(4, 2)).expect("embark");
+        let m = gs.unit_by_id(marine).unwrap();
+        assert!(gs.unit_at_sea(m) && m.has_moved && m.has_attacked, "embarking ends the move");
+        let foe = push_u(&mut gs, "e_inf", Side::Enemy, Hex::new(3, 1), 10, None);
+        gs.end_player_turn();
+        gs.end_enemy_turn();
+        assert!(gs.attackable_targets(marine).is_empty(), "no fire from the sea");
+        let p = gs.preview_combat(foe, marine).expect("a boat can be attacked");
+        assert_eq!(p.expected_attacker_loss, 0, "no return fire from the sea");
+        let landing = Hex::new(6, 1);
+        let cliff = Hex::new(6, 3);
+        gs.terrain[3][6] = TerrainType::Hill;
+        let reach = gs.reachable_for_unit(marine);
+        assert!(reach.contains_key(&landing), "lands on a beach (open shore)");
+        assert!(!reach.contains_key(&cliff), "no landing on a hill shore");
+        gs.move_unit(marine, landing).expect("land");
+        let m = gs.unit_by_id(marine).unwrap();
+        assert!(!gs.unit_at_sea(m), "ashore");
+        assert!(m.has_moved && m.has_attacked, "no assault on the landing turn");
     }
 
     #[test]

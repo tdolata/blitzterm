@@ -23,6 +23,9 @@ impl GameState {
     }
 
     pub fn reinforce_unit(&mut self, unit_id: u32, elite: bool) -> Result<(), String> {
+        if self.unit_by_id(unit_id).is_some_and(|u| self.unit_at_sea(u)) {
+            return Err("Oddział na morzu nie przyjmuje uzupełnień.".to_string());
+        }
         let (side, has_acted, max_ammo, max_fuel, cur_str, name, is_air, can_air_sup) = {
             let u = self.unit_by_id(unit_id).ok_or("Brak jednostki")?;
             let ut = self.unit_type(&u.type_id);
@@ -115,6 +118,9 @@ impl GameState {
     }
 
     pub fn resupply_unit(&mut self, unit_id: u32) -> Result<(), String> {
+        if self.unit_by_id(unit_id).is_some_and(|u| self.unit_at_sea(u)) {
+            return Err("Oddział na morzu nie pobiera zaopatrzenia.".to_string());
+        }
         let (has_acted, max_ammo, cur_ammo, max_fuel, cur_fuel, is_air, can_air_sup, carrier_cap, name) = {
             let u = self.unit_by_id(unit_id).ok_or("Brak jednostki")?;
             let ut = self.unit_type(&u.type_id);
@@ -616,7 +622,7 @@ impl GameState {
         let terrain_caps: Vec<(u32, i32)> = self
             .units
             .iter()
-            .filter(|u| u.side == Side::Player && !u.has_moved && !self.unit_is_air(u) && !self.in_contact(u))
+            .filter(|u| u.side == Side::Player && !u.has_moved && !self.unit_is_air(u) && !self.in_contact(u) && !self.unit_at_sea(u))
             .map(|u| (u.id, self.terrain_at(u.pos).max_entrenchment()))
             .collect();
         for (id, cap) in terrain_caps {
@@ -643,7 +649,7 @@ impl GameState {
                 u.movement_left = if mov > 0 { (mov + u.hero_movement_bonus() - u.retreat_spent).max(0) } else { 0 };
             }
         }
-        self.enemy_prestige += self.prestige_per_turn / 2;
+        self.enemy_prestige += self.enemy_income();
     }
 
     pub fn end_enemy_turn(&mut self) {
@@ -655,7 +661,7 @@ impl GameState {
         let terrain_caps: Vec<(u32, i32)> = self
             .units
             .iter()
-            .filter(|u| u.side == Side::Enemy && !u.has_moved && !self.unit_is_air(u) && !self.in_contact(u))
+            .filter(|u| u.side == Side::Enemy && !u.has_moved && !self.unit_is_air(u) && !self.in_contact(u) && !self.unit_at_sea(u))
             .map(|u| (u.id, self.terrain_at(u.pos).max_entrenchment()))
             .collect();
         for (id, cap) in terrain_caps {

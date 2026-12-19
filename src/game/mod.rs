@@ -195,7 +195,7 @@ impl Difficulty {
     /// Multiplier of the scenarios' turn limits.
     pub fn factor(self) -> f64 {
         match self {
-            Difficulty::Easy => 1.75,
+            Difficulty::Easy => 2.5,
             Difficulty::Medium => 1.0,
             Difficulty::Hard => 0.6,
         }
@@ -229,7 +229,7 @@ impl Difficulty {
     /// One sentence for the campaign start window.
     pub fn describe(self) -> &'static str {
         match self {
-            Difficulty::Easy => "Bitwy trwają o 75% dłużej: jest czas na manewr, uzupełnienia i błędy.",
+            Difficulty::Easy => "Bitwy trwają 2,5 raza dłużej: jest czas na manewr, uzupełnienia i błędy.",
             Difficulty::Medium => "Czas na zdobycie celów jest napięty; każda tura się liczy.",
             Difficulty::Hard => "Bitwy są o 40% krótsze: zdąży tylko śmiałe i dobrze zgrane natarcie.",
         }
@@ -337,6 +337,10 @@ pub struct GameState {
     pub pending_overrun: Option<(u32, Hex)>,
     rng_state: u64,
 }
+
+/// Movement points of the sea transport that carries land units over water (boats, landing
+/// craft, dropships): the same for every unit and epoch.
+pub const SEA_TRANSPORT_MOVE: i32 = 5;
 
 impl GameState {
     /// Returns the active visual theme for the current scenario (per-scenario override or campaign default).
@@ -1030,6 +1034,48 @@ impl GameState {
             .and_then(|id| self.campaign.unit_types.get(id))
     }
 
+    /// A land unit carried over water by sea transport (it stands on a water hex). It cannot
+    /// attack, retaliate, dig in or take supplies, and defends at half strength.
+    pub fn unit_at_sea(&self, unit: &Unit) -> bool {
+        let ut = self.unit_type(&unit.type_id);
+        !ut.is_air() && ut.class != UnitClass::Naval && self.terrain_at(unit.pos) == TerrainType::Water
+    }
+
+    /// A port for `side`: a land hex on the shore that is a town, city, fort or airfield, or an
+    /// objective `side` holds. Land units embark onto sea transport only in a port.
+    pub fn is_port(&self, h: Hex, side: Side) -> bool {
+        let t = self.terrain_at(h);
+        if !self.in_bounds(h) || t == TerrainType::Water {
+            return false;
+        }
+        let shore = h.neighbors().iter().any(|&n| self.in_bounds(n) && self.terrain_at(n) == TerrainType::Water);
+        let harbour = matches!(t, TerrainType::Town | TerrainType::City | TerrainType::Fort | TerrainType::Airfield)
+            || self.objectives.get(&h).is_some_and(|o| o.owner == Some(side));
+        shore && harbour
+    }
+
+    /// Where `side`'s land units may come ashore from the sea: a port or a beach (open, flat
+    /// ground on the shore: plain or a road). Hills, woods, swamps and mountains on the coast are no landing places.
+    pub fn is_landing_site(&self, h: Hex, side: Side) -> bool {
+        if !self.in_bounds(h) {
+            return false;
+        }
+        let shore = h.neighbors().iter().any(|&n| self.in_bounds(n) && self.terrain_at(n) == TerrainType::Water);
+        self.is_port(h, side) || (shore && matches!(self.terrain_at(h), TerrainType::Clear | TerrainType::Road))
+    }
+
+    /// Whether `unit` may sail from where it stands this turn: a land unit that can move, has
+    /// not moved, is not riding its own transport and stands in a port.
+    pub fn can_embark_at_sea(&self, unit: &Unit) -> bool {
+        let ut = self.unit_type(&unit.type_id);
+        !ut.is_air()
+            && !matches!(ut.class, UnitClass::Naval | UnitClass::Fortification)
+            && ut.movement > 0
+            && !unit.has_moved
+            && !unit.embarked
+            && self.is_port(unit.pos, unit.side)
+    }
+
     /// Returns the unit type currently active on the map (transport type if embarked, base type otherwise).
     pub fn unit_effective_type<'a>(&'a self, unit: &Unit) -> &'a UnitType {
         if unit.embarked {
@@ -1162,6 +1208,16 @@ impl GameState {
         };
         state.recompute_visibility();
         state
+    }
+
+    /// The enemy's prestige per turn: half the scenario's income, spread over the battle's turn
+    /// limit so that the enemy gets the same total whatever the difficulty (a longer battle does
+    /// not buy it more units).
+    pub fn enemy_income(&self) -> i32 {
+        let half = self.prestige_per_turn / 2;
+        let base = self.scenario.max_turns.max(1) as i64;
+        let now = self.max_turns.max(1) as i64;
+        (half as i64 * base / now) as i32
     }
 
     /// Sets the battle's turn limits for `difficulty` from its scenario's values.
