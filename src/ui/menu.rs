@@ -414,7 +414,6 @@ pub(super) fn draw_main_menu(frame: &mut Frame, app: &mut App, gfx: &mut GfxRend
             ("←→ / 1–9", "scenariusz (tryb deweloperski)"),
             ("Enter", "start"),
             ("w", "wczytaj"),
-            ("a", "przeciwnik"),
             ("Ctrl+Q", "wyjście"),
             ("?", "pomoc"),
         ]
@@ -423,7 +422,6 @@ pub(super) fn draw_main_menu(frame: &mut Frame, app: &mut App, gfx: &mut GfxRend
             ("↑↓", "kampania"),
             ("Enter", "nowa kampania"),
             ("w", "wczytaj zapis"),
-            ("a", "przeciwnik"),
             ("Ctrl+Q", "wyjście"),
             ("?", "pomoc"),
         ]
@@ -1518,12 +1516,16 @@ pub(super) fn draw_briefing(frame: &mut Frame, app: &App, gfx: &mut GfxRenderer)
     let enemy = sc.units.iter().filter(|u| u.faction != *pid).count();
     let own_r = sc.reinforcements.iter().filter(|r| r.faction == *pid).count();
     let enemy_r = sc.reinforcements.len() - own_r;
+    let difficulty = app.progress.as_ref().map(|p| p.difficulty).unwrap_or_default();
+    let turns = difficulty.turns(sc.max_turns);
+    let major = difficulty.turns(sc.major_victory_turns).min(turns);
     let mut side_lines = vec![
         para(3, "Warunki"),
         cond("Czas", vec![
-            Span::styled(format!("{} tur", sc.max_turns), bold(pal::PAPER)),
-            Span::styled(format!(", wielkie zwycięstwo do tury {}", sc.major_victory_turns), st(pal::FADED)),
+            Span::styled(format!("{} tur", turns), bold(pal::PAPER)),
+            Span::styled(format!(", wielkie zwycięstwo do tury {}", major), st(pal::FADED)),
         ]),
+        cond("Poziom", vec![Span::styled(difficulty.label().to_string(), st(pal::PAPER))]),
         cond("Pogoda", vec![Span::styled(format!("{}{}", sc.weather.icon_for(theme), sc.weather.label_for(theme)), st(pal::PAPER))]),
         cond("Siły", vec![
             Span::styled(own.to_string(), bold(pal::BLUE)),
@@ -1567,6 +1569,193 @@ pub(super) fn draw_briefing(frame: &mut Frame, app: &App, gfx: &mut GfxRenderer)
     raise_sheet(frame.buffer_mut(), sheet, pal::BLUE);
 
     // The picture goes on last so re-inking the sheet never touches the image cells.
+    if let Some(pic) = picture {
+        if gfx.ensure_briefing_picture(pic, &camp.meta.id) {
+            if let Some(proto) = gfx.brief_picture_proto.as_mut() {
+                frame.render_stateful_widget(StatefulImage::default(), pic, proto);
+            }
+        }
+    }
+}
+
+/// Wraps `text` into lines of at most `width` columns (whole words where possible).
+fn wrap_words(text: &str, width: usize) -> Vec<String> {
+    let mut lines = Vec::new();
+    let mut cur = String::new();
+    for word in text.split_whitespace() {
+        if !cur.is_empty() && cols(&cur) + 1 + cols(word) > width {
+            lines.push(std::mem::take(&mut cur));
+        }
+        if !cur.is_empty() {
+            cur.push(' ');
+        }
+        cur.push_str(word);
+    }
+    if !cur.is_empty() {
+        lines.push(cur);
+    }
+    lines
+}
+
+/// Start of a new campaign: an order-style sheet like the briefing, with the campaign's
+/// introduction for its commander on the left and the two choices — difficulty and opponent —
+/// on the right. Option rows are clickable; the focused list carries the blue heading.
+pub(super) fn draw_campaign_setup(frame: &mut Frame, app: &App, gfx: &mut GfxRenderer) {
+    use crate::ai::AiKind;
+    use crate::game::Difficulty;
+    let screen = frame.area();
+    frame.render_widget(Block::default().style(Style::default().bg(pal::TABLE)), screen);
+    let Some(camp) = app.campaigns.get(app.setup_campaign) else {
+        return;
+    };
+    let sheet = centered_fixed(screen.width.saturating_sub(6).min(116), screen.height.saturating_sub(3), screen);
+    frame.render_widget(Clear, sheet);
+    frame.render_widget(modal_block(""), sheet);
+    let inner = Rect {
+        x: sheet.x + 3,
+        y: sheet.y + 1,
+        width: sheet.width.saturating_sub(6),
+        height: sheet.height.saturating_sub(3),
+    };
+    let rows = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([Constraint::Length(4), Constraint::Min(6), Constraint::Length(4)])
+        .split(inner);
+
+    let w = rows[0].width as usize;
+    let right = camp.meta.years.clone();
+    frame.render_widget(
+        Paragraph::new(vec![
+            Line::from(vec![
+                Span::styled(fit("Nowa kampania", w.saturating_sub(cols(&right) + 2)), st(pal::FADED)),
+                Span::styled(format!("  {}", right), st(pal::FADED)),
+            ]),
+            Line::from(Span::styled(camp.meta.name.clone(), bold(pal::PAPER))),
+            Line::from(vec![
+                Span::styled("Dowodzisz: ", st(pal::FADED)),
+                Span::styled(camp.meta.player_faction.name.clone(), bold(parse_color(&camp.meta.player_faction.color))),
+                Span::styled("   przeciwnik: ", st(pal::FADED)),
+                Span::styled(camp.meta.enemy_faction.name.clone(), bold(parse_color(&camp.meta.enemy_faction.color))),
+            ]),
+        ])
+        .block(Block::default().borders(Borders::BOTTOM).border_style(st(pal::RULE))),
+        rows[0],
+    );
+
+    // Body: the introduction (≤ 78 columns) and the choices.
+    let body = Rect { y: rows[1].y + 1, height: rows[1].height.saturating_sub(1), ..rows[1] };
+    let text_w = (body.width * 56 / 100).min(78);
+    let text = Rect { width: text_w, ..body };
+    let side = Rect { x: body.x + text_w + 3, width: body.width.saturating_sub(text_w + 3), ..body };
+    let intro = if camp.meta.intro.is_empty() { camp.meta.description.clone() } else { camp.meta.intro.clone() };
+    frame.render_widget(
+        Paragraph::new(vec![
+            Line::from(Span::styled("Do dowódcy", bold(pal::PAPER))),
+            Line::from(Span::styled(intro, st(pal::PAPER))),
+            Line::from(""),
+            Line::from(Span::styled(
+                format!("{} bitew w kampanii; wynik każdej decyduje o dalszej drodze.", camp.scenarios.len()),
+                st(pal::FADED),
+            )),
+        ])
+        .wrap(Wrap { trim: false }),
+        text,
+    );
+
+    // Side column: pinned picture (graphics mode), then the two lists.
+    let mut list_area = side;
+    let mut picture: Option<Rect> = None;
+    if app.pixel_mode && side.width >= 24 && side.height >= 30 {
+        let (fw, fh) = gfx.font_size();
+        let pic_h = ((side.width as u32 * fw.max(1) as u32 * 9 / 16) / fh.max(1) as u32) as u16;
+        let pic_h = pic_h.clamp(5, side.height / 3);
+        picture = Some(Rect { height: pic_h, ..side });
+        list_area = Rect { y: side.y + pic_h + 1, height: side.height.saturating_sub(pic_h + 1), ..side };
+    }
+    let sw = list_area.width as usize;
+    let mut lines: Vec<Line> = Vec::new();
+    let mut hits: Vec<(usize, usize, KeyCode)> = Vec::new(); // first line, line count, key
+    let list = |lines: &mut Vec<Line<'static>>,
+                    hits: &mut Vec<(usize, usize, KeyCode)>,
+                    title: &str,
+                    focused: bool,
+                    options: Vec<(char, &str, String, bool)>| {
+        lines.push(Line::from(Span::styled(
+            title.to_string(),
+            if focused { bold(pal::BLUE) } else { bold(pal::PAPER) },
+        )));
+        for (key, label, describe, selected) in options {
+            let start = lines.len();
+            let bg = Style::default().bg(if selected { pal::ROW_SEL } else { pal::TABLE });
+            lines.push(
+                Line::from(vec![
+                    Span::styled(if selected { "▌" } else { " " }, st(pal::BLUE)),
+                    Span::styled(format!(" {} ", key), bold(if selected { pal::BLUE } else { pal::FADED })),
+                    Span::styled(fit(label, sw.saturating_sub(4)), if selected { bold(pal::PAPER) } else { st(pal::PAPER) }),
+                ])
+                .style(bg),
+            );
+            for d in wrap_words(&describe, sw.saturating_sub(4)) {
+                lines.push(Line::from(vec![Span::raw("    "), Span::styled(fit(&d, sw.saturating_sub(4)), st(pal::FADED))]).style(bg));
+            }
+            hits.push((start, lines.len() - start, KeyCode::Char(key)));
+        }
+        lines.push(Line::from(""));
+    };
+    list(
+        &mut lines,
+        &mut hits,
+        "Poziom trudności",
+        app.setup_focus == 0,
+        Difficulty::ALL
+            .iter()
+            .enumerate()
+            .map(|(i, d)| (char::from(b'1' + i as u8), d.label(), d.describe().to_string(), *d == app.setup_difficulty))
+            .collect(),
+    );
+    list(
+        &mut lines,
+        &mut hits,
+        "Przeciwnik",
+        app.setup_focus == 1,
+        AiKind::ALL
+            .iter()
+            .map(|k| {
+                let key = match k {
+                    AiKind::Basic => 'p',
+                    AiKind::Tactical => 't',
+                    AiKind::Llm => 'l',
+                };
+                let label = match k {
+                    AiKind::Basic => "Prosty",
+                    AiKind::Tactical => "Taktyczny",
+                    AiKind::Llm => "Dowódca LLM",
+                };
+                (key, label, k.describe().to_string(), *k == app.setup_ai)
+            })
+            .collect(),
+    );
+    lines.push(Line::from(vec![
+        Span::styled("↑↓", bold(pal::PAPER)),
+        Span::styled(" wybór   ", st(pal::FADED)),
+        Span::styled("←→", bold(pal::PAPER)),
+        Span::styled(" zmiana listy", st(pal::FADED)),
+    ]));
+    for (first, count, code) in hits {
+        let y = list_area.y + first as u16;
+        if y + count as u16 <= list_area.bottom() {
+            app.buttons.borrow_mut().push((Rect { x: list_area.x, y, width: list_area.width, height: count as u16 }, code));
+        }
+    }
+    frame.render_widget(Paragraph::new(lines), list_area);
+
+    action_bar(
+        frame,
+        app,
+        rows[2],
+        &[("Enter", "Rozpocznij kampanię", pal::BLUE), ("Esc", "Wróć do menu", pal::FADED), ("?", "Podręcznik", pal::FADED)],
+    );
+    raise_sheet(frame.buffer_mut(), sheet, pal::BLUE);
     if let Some(pic) = picture {
         if gfx.ensure_briefing_picture(pic, &camp.meta.id) {
             if let Some(proto) = gfx.brief_picture_proto.as_mut() {
@@ -1728,6 +1917,46 @@ mod tests {
         app.screen = crate::app::Screen::CampaignHQ;
         app.hq_unit_idx = 1;
         app
+    }
+
+    /// The campaign start window renders at every size, for every campaign, and its flow sets
+    /// the chosen difficulty and opponent; the briefing then shows the adjusted limit.
+    #[test]
+    fn campaign_setup_window() {
+        use crate::game::Difficulty;
+        for &(w, h) in &[(60, 18), (80, 24), (120, 40), (200, 60)] {
+            let mut app = make_app();
+            for idx in 0..app.campaigns.len() {
+                app.open_campaign_setup(idx);
+                for f in 0..2 {
+                    app.setup_focus = f;
+                    render(&mut app, w, h);
+                }
+            }
+        }
+        let mut app = make_app();
+        app.open_campaign_setup(0);
+        assert_eq!(app.screen, crate::app::Screen::CampaignSetup);
+        app.start_campaign_with(0, Difficulty::Easy, crate::ai::AiKind::Basic);
+        assert_eq!(app.screen, crate::app::Screen::Briefing);
+        let p = app.progress.as_ref().unwrap();
+        assert_eq!(p.difficulty, Difficulty::Easy);
+        assert_eq!(p.ai.as_deref(), Some(crate::ai::AiKind::Basic.id()));
+        let base = app.campaigns[0].scenarios[0].max_turns;
+        let shown = render(&mut app, 140, 45);
+        assert!(shown.contains(&format!("{} tur", Difficulty::Easy.turns(base))), "{}", shown);
+        app.launch_current_battle();
+        assert_eq!(app.game.as_ref().unwrap().max_turns, Difficulty::Easy.turns(base));
+    }
+
+    /// Prints the start window (`cargo test print_campaign_setup -- --ignored --nocapture`).
+    #[test]
+    #[ignore]
+    fn print_campaign_setup() {
+        let mut app = make_app();
+        let idx = app.campaigns.iter().position(|c| c.meta.id == "crimean").unwrap_or(0);
+        app.open_campaign_setup(idx);
+        print!("{}", render(&mut app, 140, 42));
     }
 
     /// Main Menu and Campaign HQ must render without panicking at small and large terminal sizes.

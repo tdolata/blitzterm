@@ -7,6 +7,7 @@ use super::*;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DebugWindow {
     Menu,
+    CampaignSetup,
     Briefing,
     Hq,
     HqUpgrade,
@@ -28,8 +29,9 @@ pub enum DebugWindow {
 
 impl DebugWindow {
     /// All windows in the order F12 walks through them.
-    pub const ALL: [DebugWindow; 18] = [
+    pub const ALL: [DebugWindow; 19] = [
         DebugWindow::Menu,
+        DebugWindow::CampaignSetup,
         DebugWindow::Briefing,
         DebugWindow::Hq,
         DebugWindow::HqUpgrade,
@@ -52,6 +54,7 @@ impl DebugWindow {
     pub fn id(self) -> String {
         match self {
             DebugWindow::Menu => "menu".into(),
+            DebugWindow::CampaignSetup => "start-kampanii".into(),
             DebugWindow::Briefing => "odprawa".into(),
             DebugWindow::Hq => "sztab".into(),
             DebugWindow::HqUpgrade => "sztab-ulepszenie".into(),
@@ -76,6 +79,7 @@ impl DebugWindow {
     pub fn describe(self) -> &'static str {
         match self {
             DebugWindow::Menu => "Menu Główne",
+            DebugWindow::CampaignSetup => "start kampanii: wprowadzenie, poziom trudności, przeciwnik",
             DebugWindow::Briefing => "odprawa przed bitwą",
             DebugWindow::Hq => "Sztab kampanii, ewidencja i karta oddziału",
             DebugWindow::HqUpgrade => "Sztab: wybór ulepszenia",
@@ -177,6 +181,8 @@ impl App {
             prestige: camp.scenarios[sc].player_prestige.max(400),
             core_army: core,
             next_recruit_num: 1,
+            difficulty: crate::game::Difficulty::default(),
+            ai: None,
         });
         self.hq_unit_idx = 0;
 
@@ -192,6 +198,10 @@ impl App {
             DebugWindow::Menu => {
                 self.progress = None;
                 self.screen = Screen::MainMenu;
+            }
+            DebugWindow::CampaignSetup => {
+                self.progress = None;
+                self.open_campaign_setup(campaign);
             }
             DebugWindow::Briefing => self.screen = Screen::Briefing,
             DebugWindow::Hq | DebugWindow::HqUpgrade | DebugWindow::HqPurchase | DebugWindow::HqTransport => {
@@ -352,6 +362,7 @@ mod tests {
             let expected = match w {
                 DebugWindow::Menu | DebugWindow::ConfirmQuit => Screen::MainMenu,
                 DebugWindow::Briefing => Screen::Briefing,
+                DebugWindow::CampaignSetup => Screen::CampaignSetup,
                 DebugWindow::Hq | DebugWindow::HqUpgrade | DebugWindow::HqPurchase | DebugWindow::HqTransport | DebugWindow::ConfirmDisband => Screen::CampaignHQ,
                 DebugWindow::Deployment | DebugWindow::Battle | DebugWindow::ConfirmLeave | DebugWindow::ConfirmLoad => Screen::Playing,
                 DebugWindow::Purchase => Screen::PurchaseModal,

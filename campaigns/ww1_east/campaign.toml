@@ -4,6 +4,7 @@ era = "Wielka Wojna (1914–1918)"
 art_era = "industrial"
 years = "1914–1918"
 description = "Wielka kampania manewrowa Państw Centralnych na Wschodzie i Południu: od okrążenia pod Tannenbergiem i Jezior Mazurskich (1914), przez Gorlice–Tarnów, Belgrad i Brusiłowa (1915–1916), morsko-lądową Operację Albion na Bałtyku i przełamanie w Alpach pod Caporetto (1917), aż po Piawę i wielki finał (1918)!"
+intro = "Sierpień 1914 roku. Dwie armie rosyjskie wkroczyły do Prus Wschodnich szybciej, niż ktokolwiek w Berlinie się spodziewał, a większość sił Rzeszy walczy we Francji. Przechwycone rosyjskie depesze, nadawane otwartym tekstem, zdradzają, że Samsonow i Rennenkampf nie współdziałają. To twoja szansa: zostawić przed Rennenkampfem cienką osłonę, a resztą sił okrążyć armię Samsonowa wśród lasów i jezior Mazur. Przed tobą cztery lata wojny ruchowej, jakiej Zachód nie zna — od Bałtyku po alpejskie przełęcze nad Isonzo."
 scenarios = [
   "01_tannenberg.toml",
   "02_masurian_lakes.toml",

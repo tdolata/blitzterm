@@ -9,7 +9,7 @@ pub use help::llm_setup_plain;
 pub use splash::draw_splash;
 
 use inspector::draw_playing;
-use menu::{draw_briefing, draw_campaign_hq, draw_main_menu, draw_scenario_end};
+use menu::{draw_briefing, draw_campaign_hq, draw_campaign_setup, draw_main_menu, draw_scenario_end};
 use help::draw_help_modal;
 use modals::{draw_confirm_modal, draw_purchase_modal, draw_upgrade_modal};
 
@@ -52,6 +52,7 @@ fn draw_screen(frame: &mut Frame, app: &mut App, gfx: &mut GfxRenderer, screen: 
         Screen::MainMenu => draw_main_menu(frame, app, gfx),
         Screen::CampaignHQ => draw_campaign_hq(frame, app),
         Screen::Briefing => draw_briefing(frame, app, gfx),
+        Screen::CampaignSetup => draw_campaign_setup(frame, app, gfx),
         Screen::Playing | Screen::HelpModal => draw_playing(frame, app, gfx),
         Screen::PurchaseModal => {
             draw_playing(frame, app, gfx);

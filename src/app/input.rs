@@ -54,6 +54,7 @@ impl App {
             Screen::MainMenu => self.handle_menu_key(key),
             Screen::CampaignHQ => self.handle_hq_key(key),
             Screen::Briefing => self.handle_briefing_key(key),
+            Screen::CampaignSetup => self.handle_setup_key(key),
             Screen::Playing => {
                 self.handle_playing_key(key);
                 self.gfx_cursor = Some(self.cursor);
@@ -147,7 +148,7 @@ impl App {
                     match self.pick_list.get().and_then(|l| l.item_at(mouse.column, mouse.row)) {
                         Some(i) if i < self.campaigns.len() => {
                             if i == self.selected_campaign {
-                                self.start_new_campaign(i);
+                                self.open_campaign_setup(i);
                             } else {
                                 self.selected_campaign = i;
                                 self.selected_scenario = 0;
@@ -296,6 +297,15 @@ impl App {
             },
             // The result sheet acts only through its keycaps (handled above).
             Screen::ScenarioEnd => false,
+            // The start window acts through its keycaps and option rows (handled above).
+            Screen::CampaignSetup => {
+                if matches!(mouse.kind, MouseEventKind::Down(MouseButton::Right)) {
+                    self.screen = Screen::MainMenu;
+                    true
+                } else {
+                    false
+                }
+            }
         }
     }
 
@@ -527,11 +537,10 @@ impl App {
             }
             KeyCode::Enter | KeyCode::Char(' ') => {
                 if !self.campaigns.is_empty() {
-                    self.start_new_campaign(self.selected_campaign);
+                    self.open_campaign_setup(self.selected_campaign);
                 }
             }
             KeyCode::Char('?') => self.open_help(),
-            KeyCode::Char('a') => self.cycle_ai_kind(),
             KeyCode::Char('w') | KeyCode::Char('L') | KeyCode::F(9) => {
                 // A damaged file has no summary but still exists: loading it reports why it fails.
                 if self.save_summary.is_some() || self.save_path.exists() {
@@ -540,6 +549,51 @@ impl App {
                     self.status_message = Some("Brak zapisanej gry do wczytania.".to_string());
                 }
             }
+            _ => {}
+        }
+    }
+
+    /// Campaign start window: ↑↓ choose in the focused list, ←→ / Tab switch lists, 1–3 pick a
+    /// difficulty and p / t / l an opponent directly (the rows are clickable the same way),
+    /// Enter starts the campaign, Esc returns to the Main Menu.
+    fn handle_setup_key(&mut self, key: KeyEvent) {
+        use crate::game::Difficulty;
+        let step = |list_len: usize, cur: usize, down: bool| if down { (cur + 1).min(list_len - 1) } else { cur.saturating_sub(1) };
+        match key.code {
+            KeyCode::Esc | KeyCode::Char('q') => self.screen = Screen::MainMenu,
+            KeyCode::Enter | KeyCode::Char(' ') => {
+                self.start_campaign_with(self.setup_campaign, self.setup_difficulty, self.setup_ai);
+            }
+            KeyCode::Tab | KeyCode::BackTab | KeyCode::Left | KeyCode::Right | KeyCode::Char('h') => {
+                self.setup_focus = 1 - self.setup_focus;
+            }
+            KeyCode::Up | KeyCode::Down | KeyCode::Char('k') | KeyCode::Char('j') => {
+                let down = matches!(key.code, KeyCode::Down | KeyCode::Char('j'));
+                if self.setup_focus == 0 {
+                    let i = Difficulty::ALL.iter().position(|d| *d == self.setup_difficulty).unwrap_or(1);
+                    self.setup_difficulty = Difficulty::ALL[step(Difficulty::ALL.len(), i, down)];
+                } else {
+                    let i = AiKind::ALL.iter().position(|k| *k == self.setup_ai).unwrap_or(1);
+                    self.setup_ai = AiKind::ALL[step(AiKind::ALL.len(), i, down)];
+                }
+            }
+            KeyCode::Char(c @ '1'..='3') => {
+                self.setup_difficulty = Difficulty::ALL[(c as u8 - b'1') as usize];
+                self.setup_focus = 0;
+            }
+            KeyCode::Char('p') => {
+                self.setup_ai = AiKind::Basic;
+                self.setup_focus = 1;
+            }
+            KeyCode::Char('t') => {
+                self.setup_ai = AiKind::Tactical;
+                self.setup_focus = 1;
+            }
+            KeyCode::Char('l') => {
+                self.setup_ai = AiKind::Llm;
+                self.setup_focus = 1;
+            }
+            KeyCode::Char('?') => self.open_help(),
             _ => {}
         }
     }

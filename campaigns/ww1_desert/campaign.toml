@@ -5,6 +5,7 @@ art_era = "industrial"
 years = "1914–1918"
 theme = "desert"
 description = "Pustynna i kolonialna kampania Imperium Brytyjskiego oraz Powstańców Arabskich (Lawrence z Arabii): od buszu Tangi i Kanału Sueskiego (1914–1915), przez Tygrys, Synaj, rajd na Akabę i Bagdad (1916–1917), aż po szarżę pod Beerszebą, Jerozolimę i wielki finał pod Megiddo i Damaszkiem (1918)!"
+intro = "Listopad 1914 roku. Wojna, która w Europie zamarła w okopach, rozlewa się na pustynie, busz i doliny wielkich rzek. Twoje siły są rozrzucone od Afryki Wschodniej po Mezopotamię: brygady z Indii, australijska i nowozelandzka konna piechota, wkrótce także arabscy powstańcy. Przeciw tobie staje armia osmańska broniąca swoich prowincji i nieuchwytna Schutztruppe von Lettow-Vorbecka. Pierwsza próba czeka w Tandze, gdzie desant z morza ma zająć port Niemieckiej Afryki Wschodniej. Upał, choroby i odległości będą tu równie groźne jak wróg."
 scenarios = [
   "01_tanga.toml",
   "02_suez_canal.toml",

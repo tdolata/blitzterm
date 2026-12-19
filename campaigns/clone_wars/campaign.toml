@@ -5,6 +5,7 @@ art_era = "sci_fi"
 years = "2378–2381 (22–19 BBY)"
 theme = "land"
 description = "Wielka Armia Republiki i Rycerze Jedi przeciw niezliczonym legionom droidów Separatystów! 12 dużych bitew łączących operacje planetarne (Geonosis, Christophsis, Ryloth, Kamino/Felucja, Umbara, Kashyyyk, Mygeeto/Utapau) i wielkie bitwy flotowe (Malevolence, Ringo Vinda, Coruscant) z dedykowanymi sprajtami B1/B2, AT-TE, LAAT, AAT, Venator i Lucrehulk!"
+intro = "Na Geonosis Republika po raz pierwszy posłała do boju swoją nową armię: klonów wyhodowanych na Kamino i prowadzonych przez Rycerzy Jedi. To, co miało być akcją ratunkową, rozpaliło wojnę obejmującą całą galaktykę. Konfederacja Niezależnych Systemów ma fabryki, które wypuszczają droidy bojowe szybciej, niż ty zdążysz wyszkolić żołnierzy; ty masz dyscyplinę, doświadczenie i ludzi, którzy wiedzą, za co walczą. Każdy klon, który przeżyje bitwę, staje się weteranem — i każdego z nich będzie ci żal stracić."
 scenarios = [
   "01_geonosis_first.toml",
   "02_christophsis.toml",

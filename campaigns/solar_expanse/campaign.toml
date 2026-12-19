@@ -5,6 +5,7 @@ art_era = "sci_fi"
 years = "2350–2354"
 theme = "space"
 description = "Twarda kampania kosmiczna w stylu «The Expanse»! Poprowadź połączoną Flotę Koalicji Ziemi i Pasa (ONZ / Stocznia Tycho / niezależne korwety) przeciwko zbuntowanej marsjańskiej frakcji militarnej i tajnym okrętom stealth. Walcz wśród pasów asteroid, mgławic i stacji orbitalnych od Ceres i Stacji Thoth po Ganimedesa, Io i Bramę Pierścienia!"
+intro = "Rok 2350. Pas Asteroid od pokoleń żyje w cieniu Ziemi i Marsa: górnicy płacą za powietrze, a każda stacja zależy od wody z lodu komet. Teraz zbuntowana frakcja marsjańskiej floty, dysponująca okrętami niewidocznymi dla radarów, niszczy konwoje i zrzuca winę na Pas. Ziemia i Pas po raz pierwszy stają razem, a ty dowodzisz flotą tej Koalicji. Od Ceres po Bramę Pierścienia będziesz walczyć wśród skał, mgławic i stacji orbitalnych, gdzie każdy manewr kosztuje paliwo, a każdy cichy sygnał może zwiastować zasadzkę."
 scenarios = [
   "01_ceres_belt.toml",
   "02_thoth_station.toml",

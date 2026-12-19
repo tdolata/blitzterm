@@ -64,6 +64,8 @@ pub enum Screen {
     CampaignHQ,
     Briefing,
     Playing,
+    /// Start of a new campaign: introduction, difficulty and opponent.
+    CampaignSetup,
     PurchaseModal,
     UpgradeModal,
     HelpModal,
@@ -85,6 +87,12 @@ pub struct CampaignProgress {
     pub prestige: i32,
     pub core_army: Vec<CoreUnit>,
     pub next_recruit_num: usize,
+    /// Chosen when the campaign starts.
+    #[serde(default)]
+    pub difficulty: crate::game::Difficulty,
+    /// Computer opponent chosen when the campaign starts (`AiKind::id`).
+    #[serde(default)]
+    pub ai: Option<String>,
 }
 
 pub struct App {
@@ -157,6 +165,12 @@ pub struct App {
     ai_skip: bool,
     /// Which AI commands the enemy.
     pub ai_kind: AiKind,
+    /// Campaign start window: the campaign, the choices and which list has the focus (0 =
+    /// difficulty, 1 = opponent).
+    pub setup_campaign: usize,
+    pub setup_difficulty: crate::game::Difficulty,
+    pub setup_ai: AiKind,
+    pub setup_focus: usize,
     /// How to reach the language model (for `AiKind::Llm`).
     pub llm_cfg: LlmConfig,
 }
@@ -226,6 +240,13 @@ impl App {
             ai_highlight_is_attack: false,
             ai_banner: None,
             ai_skip: false,
+            setup_campaign: 0,
+            setup_difficulty: crate::settings::Settings::load()
+                .difficulty
+                .and_then(|d| crate::game::Difficulty::from_id(&d))
+                .unwrap_or_default(),
+            setup_ai: AiKind::default(),
+            setup_focus: 0,
             ai_kind: crate::settings::Settings::load()
                 .ai
                 .and_then(|id| AiKind::from_id(&id))
@@ -303,13 +324,6 @@ impl App {
         if let Err(e) = s.save() {
             self.status_message = Some(format!("Nie udało się zapisać ustawień: {}", e));
         }
-    }
-
-    /// Main Menu `a`: the next kind of computer opponent.
-    pub fn cycle_ai_kind(&mut self) {
-        let i = AiKind::ALL.iter().position(|k| *k == self.ai_kind).unwrap_or(0);
-        self.set_ai_kind(AiKind::ALL[(i + 1) % AiKind::ALL.len()]);
-        self.status_message = Some(format!("Przeciwnik: {}. {}", self.ai_kind.label(), self.ai_kind.describe()));
     }
 
     pub fn gfx_zoom(&self) -> f32 {
@@ -493,13 +507,18 @@ impl App {
 
         let mut prog = save.progress;
         prog.campaign_idx = camp_idx;
+        let prog_difficulty = prog.difficulty;
+        if let Some(kind) = prog.ai.as_deref().and_then(AiKind::from_id) {
+            self.ai_kind = kind;
+        }
         self.selected_campaign = camp_idx;
         self.progress = Some(prog);
         self.clear_selection();
 
         match (save.screen, save.battle) {
             (SavedScreen::InBattle, Some(battle)) if battle.scenario_index < camp.scenarios.len() => {
-                let state = GameState::from_saved_state(camp, battle);
+                let mut state = GameState::from_saved_state(camp, battle);
+                state.apply_difficulty(prog_difficulty);
                 self.cursor = save.cursor.unwrap_or(Hex::new(0, 0));
                 self.gfx_cursor = Some(self.cursor);
                 self.camera_col = save.camera_col;
@@ -532,6 +551,33 @@ impl App {
         self.progress.as_ref().map(|p| p.scenario_idx).unwrap_or(0)
     }
 
+    /// Opens the start window for campaign `idx` (choices preset to the last ones used).
+    pub fn open_campaign_setup(&mut self, idx: usize) {
+        if self.campaigns.get(idx).map(|c| c.scenarios.is_empty()).unwrap_or(true) {
+            return;
+        }
+        self.setup_campaign = idx;
+        self.setup_ai = self.ai_kind;
+        self.setup_focus = 0;
+        self.screen = Screen::CampaignSetup;
+    }
+
+    /// Starts a campaign with the difficulty and opponent chosen in the start window.
+    pub fn start_campaign_with(&mut self, campaign_idx: usize, difficulty: crate::game::Difficulty, ai: AiKind) {
+        self.ai_kind = ai;
+        self.start_new_campaign(campaign_idx);
+        if let Some(p) = self.progress.as_mut() {
+            p.difficulty = difficulty;
+            p.ai = Some(ai.id().to_string());
+        }
+        let mut s = crate::settings::Settings::load();
+        s.ai = Some(ai.id().to_string());
+        s.difficulty = Some(difficulty.id().to_string());
+        if let Err(e) = s.save() {
+            self.status_message = Some(format!("Nie udało się zapisać ustawień: {}", e));
+        }
+    }
+
     pub fn start_new_campaign(&mut self, campaign_idx: usize) {
         if let Some(camp) = self.campaigns.get(campaign_idx) {
             if camp.scenarios.is_empty() {
@@ -548,6 +594,8 @@ impl App {
                 prestige: camp.scenarios[start_idx].player_prestige,
                 core_army: Vec::new(),
                 next_recruit_num: 1,
+                difficulty: crate::game::Difficulty::default(),
+                ai: Some(self.ai_kind.id().to_string()),
             });
             self.screen = Screen::Briefing;
         }
@@ -572,6 +620,7 @@ impl App {
         };
         let mut state =
             GameState::new_with_core(camp, prog.scenario_idx, core_opt, Some(prog.prestige));
+        state.apply_difficulty(prog.difficulty);
         // A new battle: the language-model commander starts without plans from the previous one.
         self.llm_cfg.forget();
         state.enter_deployment_phase();

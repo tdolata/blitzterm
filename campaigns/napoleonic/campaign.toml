@@ -4,6 +4,7 @@ era = "Epoka Napoleońska"
 art_era = "gunpowder"
 years = "1805–1815"
 description = "Poprowadź Wielką Armię Cesarstwa Francuskiego przez rozgałęzioną kampanię przełomowych bitew epoki napoleońskiej (6–8 bitew: Austerlitz, Jena, opcjonalna zimowa Iława Pruska, Frydland, Wagram, Borodino, opcjonalna Bitwa Narodów pod Lipskiem oraz finałowe Waterloo). Wielkie Zwycięstwa otwierają krótszą ścieżkę!"
+intro = "Grudzień 1805 roku. Wielka Armia przeszła znad kanału La Manche nad Dunaj w niecałe dwa miesiące i zamknęła Austriaków w Ulm. Teraz, w mroźnej mgle pod Brnem, stoją przed tobą dwaj cesarze — Franciszek i Aleksander — z armią liczniejszą od twojej. Celowo oddałeś im Wzgórza Prackie i osłabiłeś prawe skrzydło: niech uwierzą, że chcesz się wycofać. Korpus Davouta idzie forsownym marszem z Wiednia. Gdy mgła opadnie, a słońce wzejdzie nad Pracami, nadejdzie twoja chwila — pierwsza z wielu, aż po Waterloo."
 scenarios = [
   "01_austerlitz.toml",
   "02_jena.toml",

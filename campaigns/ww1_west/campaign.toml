@@ -4,6 +4,7 @@ era = "Wielka Wojna (1914–1918)"
 art_era = "industrial"
 years = "1914–1918"
 description = "Wielka kampania Ententy od wojny manewrowej nad Marną (1914), przez piekło Verdun, Gallipoli, Bitwę Jutlandzką i debiut czołgów nad Sommą (1916), aż po Cambrai, Kaiserschlacht, Amiens i przełamanie Linii Hindenburga (1918). Historyczny rozwój technologii rok po roku!"
+intro = "Sierpień 1914 roku. Armie niemieckie przetaczają się przez Belgię wielkim łukiem, który ma ominąć francuskie twierdze i w kilka tygodni postawić je pod Paryżem. Brytyjski Korpus Ekspedycyjny — nieliczny, ale zawodowy — zajmuje pozycje wzdłuż kanału pod Mons, a Francuzi biją się nad Sambrą pod Charleroi. Nikt jeszcze nie wie, że ta wojna zamieni się w cztery lata okopów, drutu kolczastego i artylerii. Musisz przetrwać pierwsze uderzenie, zatrzymać Niemców nad Marną, a potem znaleźć sposób na przełamanie frontu, którego nikt nie umiał przełamać."
 scenarios = [
   "01_mons_charleroi.toml",
   "02_marne.toml",

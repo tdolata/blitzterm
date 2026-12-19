@@ -4,6 +4,7 @@ era = "Starożytność (Antyk)"
 art_era = "ancient"
 years = "218–202 p.n.e."
 description = "Poprowadź armię Hannibala Barkasa od przeprawy przez Alpy po serce Italii i Afryki (5–8 bitew: Ticinus, Trebia w śniegu, zasadzka nad Jeziorem Trazymeńskim, Kanny, a następnie historyczna ścieżka przez morsko-lądowe Syrakuzy, Metaurus i Zamę — lub po Wielkim Zwycięstwie pod Kannami legendarny Marsz na Rzym!)."
+intro = "Jesień 218 roku p.n.e. Za tobą Alpy, przed tobą Italia. Z armii, która wyruszyła z Hiszpanii, zeszło z przełęczy niewiele ponad dwadzieścia tysięcy piechoty i sześć tysięcy jeźdźców; słonie przetrwały góry, ale zimy w dolinie Padu mogą nie przetrwać. Masz najlepszą jazdę świata — Numidów — iberyjską piechotę i weteranów z Afryki, nie masz za to zaplecza: każdy stracony żołnierz jest stracony na zawsze. Galowie znad Padu przyłączą się do ciebie, gdy tylko zobaczą, że Rzym można pokonać. Pokaż im to nad Ticinusem."
 scenarios = [
   "01_ticinus.toml",
   "02_trebia.toml",

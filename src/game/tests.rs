@@ -668,6 +668,18 @@
         simulate_campaign_with(camp, player, enemy, fog, &crate::ai::llm::LlmConfig::default(), 1)
     }
 
+    /// Simulation settings beyond the players: difficulty and a seed offset (another roll of
+    /// the dice for the whole campaign).
+    #[derive(Clone, Copy, Default)]
+    struct SimSetup {
+        difficulty: crate::game::Difficulty,
+        seed: u64,
+    }
+
+    thread_local! {
+        static SIM_SETUP: std::cell::Cell<SimSetup> = std::cell::Cell::new(SimSetup::default());
+    }
+
     fn simulate_campaign_with(
         camp: &LoadedCampaign,
         player: SimPlayer,
@@ -686,7 +698,11 @@
             let st = loop {
             let core_opt = if core_army.is_empty() { None } else { Some(core_army.as_slice()) };
             let mut st = GameState::new_with_core(camp.clone(), sc_idx, core_opt, Some(prestige));
-            st.rng_state = st.rng_state.wrapping_add((attempt as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+            let setup = SIM_SETUP.with(|c| c.get());
+            st.rng_state = st
+                .rng_state
+                .wrapping_add((attempt as u64 + setup.seed * 101).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+            st.apply_difficulty(setup.difficulty);
             attempt += 1;
             st.fow_enabled = fog;
             st.recompute_visibility();
@@ -1267,6 +1283,168 @@
         }
     }
 
+    /// Medium-level calibration along the campaign itself: each campaign is walked battle by
+    /// battle with the army the medium level actually produces; every battle is measured in
+    /// three attempts with practically no limit, and its limit set so that the slowest of three
+    /// winning attempts still fits (barely, with replays) — but never below what the easy level needs to be sure
+    /// (`Difficulty::Easy` × limit ≥ the slowest win). The battle is then replayed with that limit
+    /// and the army of the won attempt goes on. Prints `campaign;scenario;old;new;wins`.
+    /// `cargo test --release calibrate_medium_chain -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn calibrate_medium_chain() {
+        use crate::ai::AiKind::Tactical;
+        use crate::game::Difficulty;
+        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
+        let rows: Vec<String> = std::thread::scope(|scope| {
+            let handles: Vec<_> = campaigns
+                .iter()
+                .map(|camp| {
+                    scope.spawn(move || {
+                        let mut out = Vec::new();
+                        let mut camp = camp.clone();
+                        let mut idx = 0usize;
+                        let mut prestige = camp.scenarios[0].player_prestige;
+                        let mut core: Vec<CoreUnit> = Vec::new();
+                        let mut seen = std::collections::HashSet::new();
+                        let fresh = |camp: &LoadedCampaign, idx: usize, core: &Vec<CoreUnit>, prestige: i32, seed: u64| {
+                            let c = if core.is_empty() { None } else { Some(core.as_slice()) };
+                            let mut g = GameState::new_with_core(camp.clone(), idx, c, Some(prestige));
+                            g.rng_state = g.rng_state.wrapping_add(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+                            g.fow_enabled = true;
+                            g.recompute_visibility();
+                            g.enter_deployment_phase();
+                            g.finish_deployment();
+                            g
+                        };
+                        while seen.insert(idx) {
+                            let old = camp.scenarios[idx].max_turns;
+                            let mut wins = Vec::new();
+                            for seed in 0..3u64 {
+                                let mut g = fresh(&camp, idx, &core, prestige, seed);
+                                g.max_turns = old * 3;
+                                play_battle(&mut g, Tactical, Tactical);
+                                if g.outcome != ScenarioOutcome::Defeat {
+                                    wins.push(g.turn);
+                                }
+                            }
+                            wins.sort_unstable();
+                            // Barely: with three winning attempts the slowest one still fits; with two,
+                            // the slower plus 10%.
+                            let new = match wins.len() {
+                                3 => wins[2],
+                                2 => ((wins[1] as f64) * 1.1).ceil() as u32,
+                                _ => old,
+                            };
+                            let new = if wins.is_empty() {
+                                new
+                            } else {
+                                let easy_needs = (*wins.last().unwrap() as f64 / Difficulty::Easy.factor()).ceil() as u32;
+                                new.max(easy_needs)
+                            };
+                            let major = ((new as f64) * camp.scenarios[idx].major_victory_turns as f64 / old as f64).round().max(1.0) as u32;
+                            camp.scenarios[idx].max_turns = new;
+                            camp.scenarios[idx].major_victory_turns = major;
+                            out.push(format!(
+                                "{};{};{};{};{}",
+                                camp.meta.id,
+                                camp.scenarios[idx].id,
+                                old,
+                                new,
+                                wins.iter().map(|w| w.to_string()).collect::<Vec<_>>().join(",")
+                            ));
+                            // Play the battle at its new limit, as a player would (up to three tries).
+                            let mut last = None;
+                            for seed in 10..13u64 {
+                                let mut g = fresh(&camp, idx, &core, prestige, seed);
+                                play_battle(&mut g, Tactical, Tactical);
+                                let won = g.outcome != ScenarioOutcome::Defeat;
+                                last = Some(g);
+                                if won {
+                                    break;
+                                }
+                            }
+                            let st = last.unwrap();
+                            prestige = st.player_prestige
+                                + match st.outcome {
+                                    ScenarioOutcome::MajorVictory => 150,
+                                    ScenarioOutcome::MinorVictory => 80,
+                                    _ => 0,
+                                };
+                            let next = if st.outcome != ScenarioOutcome::Defeat {
+                                st.next_scenario_index()
+                            } else if idx + 1 < camp.scenarios.len() {
+                                Some(idx + 1)
+                            } else {
+                                None
+                            };
+                            core = st.extract_core_army();
+                            simulate_hq(&camp, &mut core, &mut prestige);
+                            match next {
+                                Some(n) => idx = n,
+                                None => break,
+                            }
+                        }
+                        out
+                    })
+                })
+                .collect();
+            handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
+        });
+        for r in rows {
+            println!("{}", r);
+        }
+    }
+
+    /// Difficulty check: every campaign played at every difficulty, the tactical AI on both sides,
+    /// lost battles replayed up to three times, with two different seeds. The goal: the easy
+    /// level always completed, the medium one barely, the hard one never.
+    /// `cargo test --release playtest_difficulty -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn playtest_difficulty() {
+        use crate::ai::AiKind::Tactical;
+        use crate::game::Difficulty;
+        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
+        let seeds = [0u64, 1];
+        let rows: Vec<String> = std::thread::scope(|scope| {
+            let handles: Vec<_> = campaigns
+                .iter()
+                .map(|camp| {
+                    scope.spawn(move || {
+                        let mut cells = Vec::new();
+                        for d in Difficulty::ALL {
+                            let mut done = 0;
+                            let mut reached = Vec::new();
+                            let mut replays = 0;
+                            for seed in seeds {
+                                SIM_SETUP.with(|c| c.set(SimSetup { difficulty: d, seed }));
+                                let (battles, completed) = simulate_campaign_with(
+                                    camp,
+                                    SimPlayer::Ai(Tactical),
+                                    Tactical,
+                                    true,
+                                    &crate::ai::llm::LlmConfig::default(),
+                                    3,
+                                );
+                                done += completed as usize;
+                                reached.push(battles.len().to_string());
+                                replays += battles.iter().map(|b| b.attempts - 1).sum::<u32>();
+                            }
+                            cells.push(format!("{}/{} (bitwy {}, powt. {})", done, seeds.len(), reached.join("+"), replays));
+                        }
+                        format!("{:<26} {:>3}  {:<26} {:<26} {:<26}", camp.meta.id, camp.scenarios.len(), cells[0], cells[1], cells[2])
+                    })
+                })
+                .collect();
+            handles.into_iter().map(|h| h.join().unwrap()).collect()
+        });
+        println!("{:<26} {:>3}  {:<26} {:<26} {:<26}", "kampania", "bit", "łatwy: ukończone", "średni", "trudny");
+        for r in rows {
+            println!("{}", r);
+        }
+    }
+
     /// Every campaign played twice by the tactical AI on the player's side: against the simple
     /// and against the tactical enemy, with the fog of war on as in the game.
     /// `cargo test --release playtest_campaigns_vs_ai -- --ignored --nocapture`
@@ -1630,6 +1808,7 @@
                 era: "Modern".to_string(),
                 years: "1940".to_string(),
                 description: String::new(),
+                intro: String::new(),
                 theme: crate::data::CampaignTheme::Land,
                 art_era: None,
                 player_faction: FactionInfo {
@@ -1870,6 +2049,7 @@
                 era: "Modern".to_string(),
                 years: "1941".to_string(),
                 description: String::new(),
+                intro: String::new(),
                 theme: crate::data::CampaignTheme::Land,
                 art_era: None,
                 player_faction: FactionInfo {
@@ -2113,6 +2293,7 @@
                 era: "Modern".to_string(),
                 years: "1941".to_string(),
                 description: String::new(),
+                intro: String::new(),
                 theme: crate::data::CampaignTheme::Land,
                 art_era: None,
                 player_faction: FactionInfo {
@@ -2318,6 +2499,7 @@
                 era: "Modern".to_string(),
                 years: "1941".to_string(),
                 description: String::new(),
+                intro: String::new(),
                 theme: crate::data::CampaignTheme::Land,
                 art_era: None,
                 player_faction: FactionInfo {
@@ -2503,6 +2685,7 @@
                 era: "Modern".to_string(),
                 years: "1941".to_string(),
                 description: String::new(),
+                intro: String::new(),
                 theme: crate::data::CampaignTheme::Land,
                 art_era: None,
                 player_faction: FactionInfo {
@@ -2765,6 +2948,7 @@
                 era: "Test".to_string(),
                 years: "1940".to_string(),
                 description: String::new(),
+                intro: String::new(),
                 theme: CampaignTheme::Land,
                 art_era: None,
                 player_faction: FactionInfo { id: "p".into(), name: "P".into(), short: "P".into(), color: "blue".into(), uniform: None },
@@ -2977,6 +3161,7 @@
                 era: String::new(),
                 years: "1941".to_string(),
                 description: String::new(),
+                intro: String::new(),
                 theme: crate::data::CampaignTheme::Land,
                 art_era: None,
                 player_faction: faction("p"),

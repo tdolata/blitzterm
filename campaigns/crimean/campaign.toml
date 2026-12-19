@@ -4,6 +4,7 @@ era = "XIX wiek (1854–1855)"
 art_era = "gunpowder"
 years = "1854–1855"
 description = "Historyczna kampania operacyjna Wojny Krymskiej! Poprowadź Koalicję Sprzymierzonych (Wielka Brytania, Francja, Imperium Osmańskie, Sardynia) od desantu nad rzeką Almą, przez Bałakławę («Cienka Czerwona Linia» i Szarża Lekkiej Brygady), mglisty Inkerman, Eupatorię, Czarną Rzekę i pancerne baterie pod Kinburnem, aż po wielki szturm na Sewastopol."
+intro = "Wrzesień 1854 roku. Flota sprzymierzonych wysadza na plaże Zatoki Kałamickiej ponad sześćdziesiąt tysięcy Brytyjczyków, Francuzów i Turków. Celem jest Sewastopol, baza rosyjskiej Floty Czarnomorskiej. Twoi żołnierze przypłynęli z obozów pod Warną, gdzie cholera zabrała tysiące ludzi, a armia brytyjska nie walczyła w Europie od czasów Waterloo. Na wysokim brzegu rzeki Almy, na drodze do Sewastopola, czeka książę Mienszykow. Musisz przejść rzekę pod ogniem i zdobyć wzgórza, zanim nadejdzie jesień, a po niej krymska zima."
 scenarios = [
   "01_alma.toml",
   "02_balaclava.toml",

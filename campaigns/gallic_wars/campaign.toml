@@ -5,6 +5,7 @@ art_era = "ancient"
 years = "58–51 p.n.e."
 theme = "land"
 description = "Podbój Galii na podstawie «Commentarii de bello Gallico»! Poprowadź X Legion i weteranów Juliusza Cezara przez 10 historycznych bitew o wiernej topografii (2 rozgałęzienia): od Bibrakte, Wogezów i zasadzki nad Sabis przez bitwę morską w Zatoce Morbihan, Desant na Brytanię, bagna Avaricum i płaskowyż Gergowii aż po podwójne oblężenie Alezji!"
+intro = "Wiosna 58 roku p.n.e. Helwetowie palą swoje osady i ruszają na zachód, ku wybrzeżom Oceanu — według ich własnych spisów ponad trzysta sześćdziesiąt tysięcy ludzi. Ich droga prowadzi przez ziemie sprzymierzeńców Rzymu, a na to, jako prokonsul Galii, nie możesz pozwolić. Masz cztery legiony, wśród nich wierny X, i prawo zaciągać nowe. Każde zwycięstwo opiszesz potem w Komentarzach, ale najpierw musisz je odnieść: pod Bibrakte, gdzie zawróciłeś po zboże dla głodnych legionów, Helwetowie sami zaatakują cię na zboczu wzgórza."
 scenarios = [
   "01_bibracte.toml",
   "02_vosges.toml",

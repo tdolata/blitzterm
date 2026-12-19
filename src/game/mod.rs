@@ -179,6 +179,63 @@ pub struct CombatPreview {
     pub engineer_assault: bool,
 }
 
+/// Difficulty of a campaign: how long its battles last. Every battle's turn limit and the
+/// deadline for a major victory are its scenario's values (the medium level) times the factor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum Difficulty {
+    Easy,
+    #[default]
+    Medium,
+    Hard,
+}
+
+impl Difficulty {
+    pub const ALL: [Difficulty; 3] = [Difficulty::Easy, Difficulty::Medium, Difficulty::Hard];
+
+    /// Multiplier of the scenarios' turn limits.
+    pub fn factor(self) -> f64 {
+        match self {
+            Difficulty::Easy => 1.75,
+            Difficulty::Medium => 1.0,
+            Difficulty::Hard => 0.6,
+        }
+    }
+
+    /// `base` turns at this difficulty (at least one).
+    pub fn turns(self, base: u32) -> u32 {
+        ((base as f64 * self.factor()).round() as u32).max(1)
+    }
+
+    pub fn id(self) -> &'static str {
+        match self {
+            Difficulty::Easy => "latwy",
+            Difficulty::Medium => "sredni",
+            Difficulty::Hard => "trudny",
+        }
+    }
+
+    pub fn from_id(s: &str) -> Option<Difficulty> {
+        Difficulty::ALL.into_iter().find(|d| d.id() == s)
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Difficulty::Easy => "Łatwy",
+            Difficulty::Medium => "Średni",
+            Difficulty::Hard => "Trudny",
+        }
+    }
+
+    /// One sentence for the campaign start window.
+    pub fn describe(self) -> &'static str {
+        match self {
+            Difficulty::Easy => "Bitwy trwają o 75% dłużej: jest czas na manewr, uzupełnienia i błędy.",
+            Difficulty::Medium => "Czas na zdobycie celów jest napięty; każda tura się liczy.",
+            Difficulty::Hard => "Bitwy są o 40% krótsze: zdąży tylko śmiałe i dobrze zgrane natarcie.",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ScenarioOutcome {
     Ongoing,
@@ -1105,6 +1162,12 @@ impl GameState {
         };
         state.recompute_visibility();
         state
+    }
+
+    /// Sets the battle's turn limits for `difficulty` from its scenario's values.
+    pub fn apply_difficulty(&mut self, difficulty: Difficulty) {
+        self.max_turns = difficulty.turns(self.scenario.max_turns);
+        self.major_victory_turns = difficulty.turns(self.scenario.major_victory_turns).min(self.max_turns);
     }
 
     pub fn victory_hex_counts(&self) -> (usize, usize) {

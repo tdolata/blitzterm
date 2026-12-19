@@ -4,6 +4,7 @@ era = "XIX wiek — Wojna Przemysłowa"
 art_era = "gunpowder"
 years = "1861–1865"
 description = "Poprowadź Armię Unii oraz flotyllę pancerników rzecznych przez rozgałęzioną kampanię Wojny Secesyjnej (7–11 bitew: Bull Run, Forty Henry i Donelson, Hampton Roads, Shiloh, Antietam, Fredericksburg, Vicksburg, Gettysburg, Chickamauga, Atlanta i finał pod Petersburgiem). Wielkie Zwycięstwa otwierają krótszą ścieżkę!"
+intro = "Lipiec 1861 roku. Od upadku Fortu Sumter minęły trzy miesiące, a Waszyngton domaga się szybkiego marszu na Richmond. Twoi żołnierze to w większości ochotnicy z dziewięćdziesięciodniowego zaciągu, którzy nigdy nie byli w ogniu; za armią jadą powozy z kongresmenami i gapiami ciekawymi widowiska. Za strumieniem Bull Run czeka armia Konfederacji, która zna ten teren. Ta wojna nie skończy się jedną bitwą — rozleje się na rzeki Zachodu, pola Wirginii i Pensylwanii, a ty poprowadzisz Unię przez wszystkie jej lata, aż pod Petersburg."
 scenarios = [
   "01_bull_run.toml",
   "02_fort_donelson.toml",

@@ -17,6 +17,9 @@ pub struct Settings {
     /// Command line of an ACP agent for the language-model commander; none = the Claude API.
     #[serde(default)]
     pub ai_acp: Option<String>,
+    /// Difficulty chosen for the last campaign (the start window's default).
+    #[serde(default)]
+    pub difficulty: Option<String>,
 }
 
 #[cfg(not(test))]

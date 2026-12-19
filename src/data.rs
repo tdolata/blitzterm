@@ -82,6 +82,9 @@ pub struct CampaignMeta {
     pub era: String,
     pub years: String,
     pub description: String,
+    /// Introduction for the campaign start window, addressed to the player as the commander.
+    #[serde(default)]
+    pub intro: String,
     #[serde(default)]
     pub theme: CampaignTheme,
     #[serde(default)]

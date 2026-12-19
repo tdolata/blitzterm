@@ -5,6 +5,7 @@ art_era = "sci_fi"
 years = "2400–2405 (0–5 ABY)"
 theme = "land"
 description = "Epicka kampania łącząca wielkie bitwy kosmiczne (Scarif, Yavin, Kuat, Endor) z operacjami lądowo-powietrznymi (Cytadela Scarif, Tatooine, Hoth, Bespin, Sullust, Endor, Jakku i Coruscant) — 12 dużych scenariuszy, 2 rozgałęzienia i 17 ikonicznych sprajtów sci-fi!"
+intro = "Imperium zbudowało broń zdolną niszczyć całe planety, a jej plany spoczywają w cytadeli na Scarif, za tarczą planetarną i flotą Imperium. Sojusz Rebeliantów nie ma ani liczby, ani okrętów, by toczyć otwartą wojnę — ma odwagę, zwiad i ludzi gotowych zapłacić najwyższą cenę. Zaczynasz od desantu, który rada Sojuszu uznała za beznadziejny. Jeśli się uda, przed tobą lata walki: od Yavinu przez lody Hoth, chmury Bespinu i las księżyca Endor, aż po pustynie Jakku i samo serce Imperium."
 scenarios = [
   "02_scarif_citadel.toml",
   "01_scarif_orbit.toml",
