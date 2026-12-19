@@ -648,6 +648,8 @@
         heroes: usize,
         prestige: i32,
         hq: Vec<String>,
+        /// Attempts it took (a lost battle is replayed, as in the game).
+        attempts: u32,
     }
 
     /// Who commands the player's side in a simulated campaign.
@@ -663,7 +665,7 @@
     /// prestige and victory bonus), with a simulated HQ between battles: replacements (elite for
     /// veterans), recruiting back to 8 core units, upgrades and veteran overstrength.
     fn simulate_campaign(camp: &LoadedCampaign, player: SimPlayer, enemy: crate::ai::AiKind, fog: bool) -> (Vec<SimBattle>, bool) {
-        simulate_campaign_with(camp, player, enemy, fog, &crate::ai::llm::LlmConfig::default())
+        simulate_campaign_with(camp, player, enemy, fog, &crate::ai::llm::LlmConfig::default(), 1)
     }
 
     fn simulate_campaign_with(
@@ -672,14 +674,20 @@
         enemy: crate::ai::AiKind,
         fog: bool,
         cfg: &crate::ai::llm::LlmConfig,
+        attempts: u32,
     ) -> (Vec<SimBattle>, bool) {
         let mut sc_idx = 0usize;
         let mut prestige = camp.scenarios[0].player_prestige;
         let mut core_army: Vec<CoreUnit> = Vec::new();
         let mut battles = Vec::new();
         loop {
+            // A lost battle is replayed from the same starting point (another roll of the dice).
+            let mut attempt = 0u32;
+            let st = loop {
             let core_opt = if core_army.is_empty() { None } else { Some(core_army.as_slice()) };
             let mut st = GameState::new_with_core(camp.clone(), sc_idx, core_opt, Some(prestige));
+            st.rng_state = st.rng_state.wrapping_add((attempt as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+            attempt += 1;
             st.fow_enabled = fog;
             st.recompute_visibility();
             cfg.forget();
@@ -698,6 +706,11 @@
                     st.end_enemy_turn();
                 }
             }
+            if st.outcome != ScenarioOutcome::Defeat || attempt >= attempts {
+                break st;
+            }
+            };
+
             let survivors = st.extract_core_army();
             let bonus = match st.outcome {
                 ScenarioOutcome::MajorVictory => 150,
@@ -721,6 +734,7 @@
                 heroes: survivors.iter().map(|u| u.heroes.len()).sum(),
                 prestige,
                 hq: Vec::new(),
+                attempts: attempt,
             };
             let won = matches!(st.outcome, ScenarioOutcome::MajorVictory | ScenarioOutcome::MinorVictory);
             let next = if won { st.next_scenario_index() } else { None };
@@ -827,6 +841,9 @@
                 b.heroes,
                 b.prestige
             );
+            if b.attempts > 1 {
+                println!("      (podejście {})", b.attempts);
+            }
             if !b.hq.is_empty() {
                 println!("      [Sztab] {}", b.hq.join(", "));
             }
@@ -852,6 +869,227 @@
             println!("============================================================");
             let (battles, completed) = simulate_campaign(&camp, SimPlayer::Bot, crate::ai::AiKind::default(), false);
             print_campaign(&camp, &battles, completed);
+        }
+    }
+
+    /// What happened over a battle, for the balance diagnosis.
+    #[derive(Default)]
+    struct BattleTrace {
+        /// Strength each side lost (every unit that took part, reinforcements included).
+        player_lost: i32,
+        enemy_lost: i32,
+        /// Strength that took part on each side (largest strength each unit had).
+        player_total: i32,
+        enemy_total: i32,
+        /// Most victory objectives the player held at once, and the turn it first held any.
+        best_held: usize,
+        first_capture: Option<u32>,
+    }
+
+    /// Plays a prepared battle to its end with the given AIs, tracing losses and objectives.
+    fn play_battle(st: &mut GameState, player: crate::ai::AiKind, enemy: crate::ai::AiKind) -> BattleTrace {
+        let cfg = crate::ai::llm::LlmConfig::default();
+        let mut peak: HashMap<u32, (Side, i32)> = HashMap::new();
+        let mut trace = BattleTrace::default();
+        let mut observe = |st: &GameState, trace: &mut BattleTrace| {
+            for u in &st.units {
+                let e = peak.entry(u.id).or_insert((u.side, 0));
+                e.1 = e.1.max(u.strength);
+            }
+            let (own, _) = st.victory_hex_counts();
+            trace.best_held = trace.best_held.max(own);
+            if own > 0 && trace.first_capture.is_none() {
+                trace.first_capture = Some(st.turn);
+            }
+        };
+        observe(st, &mut trace);
+        while st.outcome == ScenarioOutcome::Ongoing && st.turn <= st.max_turns + 1 {
+            crate::ai::run_side_turn(st, Side::Player, player, &cfg);
+            observe(st, &mut trace);
+            if st.outcome == ScenarioOutcome::Ongoing {
+                st.end_player_turn();
+                crate::ai::run_side_turn(st, Side::Enemy, enemy, &cfg);
+                st.end_enemy_turn();
+                observe(st, &mut trace);
+            }
+        }
+        for (id, (side, top)) in &peak {
+            let now = st.unit_by_id(*id).map(|u| u.strength).unwrap_or(0);
+            let (lost, total) = if *side == Side::Player {
+                (&mut trace.player_lost, &mut trace.player_total)
+            } else {
+                (&mut trace.enemy_lost, &mut trace.enemy_total)
+            };
+            *lost += (top - now).max(0);
+            *total += top;
+        }
+        trace
+    }
+
+
+    /// Balance diagnosis: walks every campaign battle by battle (a lost battle does not stop the
+    /// walk), the tactical AI against the tactical AI with the fog of war on, and for each battle
+    /// reports the real result and the turn the player would need without a turn limit.
+    /// `cargo test --release balance_diagnostics -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn balance_diagnostics() {
+        use crate::ai::AiKind::Tactical;
+        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
+        println!("kampania;bitwa;nr;wynik;tura;limit;wielkie_do;potrzebne;cele_koniec;cele_max;pierwszy_cel;straty_gr_%;straty_wr_%;rdzen;sila_gr;sila_wr");
+        for camp in &campaigns {
+            let mut idx = 0usize;
+            let mut prestige = camp.scenarios[0].player_prestige;
+            let mut core: Vec<CoreUnit> = Vec::new();
+            let mut seen = std::collections::HashSet::new();
+            while seen.insert(idx) {
+                let start = |core: &Vec<CoreUnit>| {
+                    let c = if core.is_empty() { None } else { Some(core.as_slice()) };
+                    let mut st = GameState::new_with_core(camp.clone(), idx, c, Some(prestige));
+                    st.fow_enabled = true;
+                    st.recompute_visibility();
+                    st.enter_deployment_phase();
+                    st.finish_deployment();
+                    st
+                };
+                let mut st = start(&core);
+                let trace = play_battle(&mut st, Tactical, Tactical);
+                // The same battle without a turn limit (twice the turns): when would it be won?
+                let mut open = start(&core);
+                open.max_turns *= 2;
+                play_battle(&mut open, Tactical, Tactical);
+                let needed = if open.outcome != ScenarioOutcome::Defeat { open.turn.to_string() } else { "-".to_string() };
+                let (own, tot) = st.victory_hex_counts();
+                println!(
+                    "{};{};{};{:?};{};{};{};{};{}/{};{};{};{};{};{};{};{}",
+                    camp.meta.id,
+                    st.scenario.id,
+                    idx + 1,
+                    st.outcome,
+                    st.turn.min(st.max_turns),
+                    st.max_turns,
+                    st.major_victory_turns,
+                    needed,
+                    own,
+                    tot,
+                    trace.best_held,
+                    trace.first_capture.map(|t| t.to_string()).unwrap_or("-".into()),
+                    100 * trace.player_lost / trace.player_total.max(1),
+                    100 * trace.enemy_lost / trace.enemy_total.max(1),
+                    core.len(),
+                    trace.player_total,
+                    trace.enemy_total
+                );
+                let won = st.outcome != ScenarioOutcome::Defeat;
+                prestige = st.player_prestige + match st.outcome {
+                    ScenarioOutcome::MajorVictory => 150,
+                    ScenarioOutcome::MinorVictory => 80,
+                    _ => 0,
+                };
+                let next = if won { st.next_scenario_index() } else if idx + 1 < camp.scenarios.len() { Some(idx + 1) } else { None };
+                let Some(n) = next else { break };
+                core = st.extract_core_army();
+                simulate_hq(camp, &mut core, &mut prestige);
+                idx = n;
+            }
+        }
+    }
+
+    /// Balance check: every battle played three times (three random seeds) with fresh armies,
+    /// the tactical AI on both sides, the fog of war on; prints the share won.
+    /// `cargo test --release balance_win_rate -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn balance_win_rate() {
+        use crate::ai::AiKind::Tactical;
+        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
+        let (mut n, mut major, mut minor) = (0, 0, 0);
+        for camp in &campaigns {
+            let (mut cn, mut cw) = (0, 0);
+            for idx in 0..camp.scenarios.len() {
+                // BLITZ_SEED_BASE picks other seeds (a check the calibration has not seen).
+                let base: u64 = std::env::var("BLITZ_SEED_BASE").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+                for seed in base..base + 3 {
+                    let mut g = GameState::new(camp.clone(), idx, None);
+                    g.rng_state = g.rng_state.wrapping_add(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+                    g.fow_enabled = true;
+                    g.recompute_visibility();
+                    g.enter_deployment_phase();
+                    g.finish_deployment();
+                    play_battle(&mut g, Tactical, Tactical);
+                    n += 1;
+                    cn += 1;
+                    match g.outcome {
+                        ScenarioOutcome::MajorVictory => major += 1,
+                        ScenarioOutcome::MinorVictory => minor += 1,
+                        _ => {}
+                    }
+                    if g.outcome != ScenarioOutcome::Defeat {
+                        cw += 1;
+                    }
+                }
+            }
+            println!("{:<24} wygrane {:>3}%", camp.meta.id, 100 * cw / cn.max(1));
+        }
+        println!(
+            "RAZEM: {} bitew, wielkie {}, zwykłe {}, wygrane {:.0}%",
+            n,
+            major,
+            minor,
+            100.0 * (major + minor) as f64 / n as f64
+        );
+    }
+
+    /// Turn-limit calibration: every battle played three times (three random seeds) with fresh
+    /// armies and twice the turns, the tactical AI on both sides; prints the turn each attempt was
+    /// won and a proposed limit: the median winning turn plus 10%, never shorter than now and at
+    /// most 1.6 times longer, the major-victory deadline scaled in the same proportion. Battles
+    /// not won in at least two attempts keep their limits and are marked for review.
+    /// `cargo test --release calibrate_turn_limits -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn calibrate_turn_limits() {
+        use crate::ai::AiKind::Tactical;
+        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
+        println!("kampania;scenariusz;limit;wielkie_do;tury_zwyciestwa;nowy_limit;nowe_wielkie_do;uwagi");
+        for camp in &campaigns {
+            for (idx, sc) in camp.scenarios.iter().enumerate() {
+                let mut wins: Vec<u32> = Vec::new();
+                let mut runs = Vec::new();
+                for seed in 0..3u64 {
+                    let mut g = GameState::new(camp.clone(), idx, None);
+                    g.rng_state = g.rng_state.wrapping_add(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+                    g.fow_enabled = true;
+                    g.recompute_visibility();
+                    g.enter_deployment_phase();
+                    g.finish_deployment();
+                    g.max_turns *= 2;
+                    play_battle(&mut g, Tactical, Tactical);
+                    if g.outcome != ScenarioOutcome::Defeat {
+                        wins.push(g.turn);
+                        runs.push(g.turn.to_string());
+                    } else {
+                        runs.push("-".to_string());
+                    }
+                }
+                let (old_max, old_major) = (sc.max_turns, sc.major_victory_turns);
+                let (new_max, new_major, note) = if wins.len() >= 2 {
+                    wins.sort_unstable();
+                    // The median of three attempts, a lost attempt counting as the slowest.
+                    let median = wins[1];
+                    let target = ((median as f64) * 1.1).ceil() as u32;
+                    let cap = ((old_max as f64) * 1.6).round() as u32;
+                    let new_max = target.clamp(old_max, cap);
+                    let new_major = (((new_max as f64) * old_major as f64 / old_max as f64).round() as u32).max(old_major);
+                    (new_max, new_major, if target > cap { "limit przycięty do ×1,6" } else { "" })
+                } else {
+                    (old_max, old_major, "do przeglądu: AI nie wygrywa mimo podwójnego czasu")
+                };
+                println!(
+                    "{};{};{};{};{};{};{};{}",
+                    camp.meta.id, sc.id, old_max, old_major, runs.join(","), new_max, new_major, note
+                );
+            }
         }
     }
 
@@ -904,7 +1142,7 @@
                     let Some((ci, enemy)) = queue.lock().unwrap().pop() else { break };
                     let camp = &campaigns[ci];
                     let (battles, done) =
-                        simulate_campaign_with(camp, SimPlayer::Ai(AiKind::Llm), enemy, true, &cfg.with_own_memory());
+                        simulate_campaign_with(camp, SimPlayer::Ai(AiKind::Llm), enemy, true, &cfg.with_own_memory(), 1);
                     let u = *cfg.usage.lock().unwrap();
                     println!(
                         "[{:>5.1} min] {} kontra {}: doszła do {} z {}{} | zapytania {} (nieudane {})",
@@ -1018,24 +1256,34 @@
         for camp in &campaigns {
             for enemy in enemies {
                 println!("\n=== {} — gracz: AI taktyczne, wróg: AI {} ===", camp.meta.name, enemy.label());
-                let (battles, completed) = simulate_campaign(camp, SimPlayer::Ai(AiKind::Tactical), enemy, true);
+                let attempts = std::env::var("BLITZ_ATTEMPTS").ok().and_then(|v| v.parse().ok()).unwrap_or(3);
+                let (battles, completed) = simulate_campaign_with(
+                    camp,
+                    SimPlayer::Ai(AiKind::Tactical),
+                    enemy,
+                    true,
+                    &crate::ai::llm::LlmConfig::default(),
+                    attempts,
+                );
                 print_campaign(camp, &battles, completed);
                 summary.push((camp.meta.name.clone(), camp.scenarios.len(), enemy, battles, completed));
             }
         }
         println!("\n=== PODSUMOWANIE (gracz: AI taktyczne) ===");
-        println!("{:<44} {:<10} {:>13} {:>8} {:>7} {:>9}", "Kampania", "Wróg", "Doszła do", "Wielkie", "Zwykłe", "Ukończona");
+        println!("{:<44} {:<10} {:>13} {:>8} {:>7} {:>9} {:>9}", "Kampania", "Wróg", "Doszła do", "Wielkie", "Zwykłe", "Powtórki", "Ukończona");
         for (name, total, enemy, battles, completed) in &summary {
             let major = battles.iter().filter(|b| b.outcome == ScenarioOutcome::MajorVictory).count();
             let minor = battles.iter().filter(|b| b.outcome == ScenarioOutcome::MinorVictory).count();
+            let replays: u32 = battles.iter().map(|b| b.attempts - 1).sum();
             println!(
-                "{:<44} {:<10} {:>8} z {:<2} {:>8} {:>7} {:>9}",
+                "{:<44} {:<10} {:>8} z {:<2} {:>8} {:>7} {:>9} {:>9}",
                 name.chars().take(44).collect::<String>(),
                 enemy.id(),
                 battles.len(),
                 total,
                 major,
                 minor,
+                replays,
                 if *completed { "tak" } else { "nie" }
             );
         }
@@ -2164,6 +2412,22 @@
         }
         assert!(gs.retreat_destination(def, Hex::new(4, 2)).is_none(), "surrounded units surrender");
         let _ = att;
+
+        // 5. Entrenchment: no digging in while an enemy stands next to the unit.
+        gs.units.clear();
+        let digger = push_u(&mut gs, "p_inf", Side::Player, Hex::new(1, 1), 10, None);
+        let lone = push_u(&mut gs, "p_inf", Side::Player, Hex::new(8, 4), 10, None);
+        let _foe = push_u(&mut gs, "e_inf", Side::Enemy, Hex::new(2, 1), 10, None);
+        gs.end_player_turn();
+        assert_eq!(gs.unit_by_id(digger).unwrap().entrenchment, 0, "in contact: no digging in");
+        assert_eq!(gs.unit_by_id(lone).unwrap().entrenchment, 1, "out of contact: digs in");
+        gs.end_enemy_turn();
+
+        // A close assault wears the position down even when it inflicts no losses.
+        gs.unit_by_id_mut(lone).unwrap().entrenchment = 1;
+        let weak = push_u(&mut gs, "e_inf", Side::Enemy, Hex::new(8, 3), 1, None);
+        let _ = gs.resolve_combat(weak, lone, false);
+        assert_eq!(gs.unit_by_id(lone).unwrap().entrenchment, 0);
 
         // Movement spent retreating is missing from the unit's next turn, then restored.
         gs.units.clear();

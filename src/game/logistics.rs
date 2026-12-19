@@ -591,6 +591,14 @@ impl GameState {
         self.units.retain(|u| u.strength > 0);
     }
 
+    /// Whether an enemy ground unit stands next to `u`. Units in contact cannot improve their
+    /// positions: entrenchment is built before the fight or behind the lines, not under fire.
+    fn in_contact(&self, u: &Unit) -> bool {
+        u.pos.neighbors().iter().any(|&n| {
+            self.unit_at_ground(n).is_some_and(|e| e.side != u.side && e.strength > 0)
+        })
+    }
+
     /// A side's own turn is over: movement lost to retreats before it has been paid.
     fn clear_retreat_spent(&mut self, side: Side) {
         for u in self.units.iter_mut().filter(|u| u.side == side) {
@@ -604,11 +612,11 @@ impl GameState {
         self.pending_overrun = None;
         self.clear_retreat_spent(Side::Player);
         self.process_turn_end_fuel(Side::Player);
-        // Dig in ground units that didn't move
+        // Dig in ground units that didn't move and are not in contact with the enemy
         let terrain_caps: Vec<(u32, i32)> = self
             .units
             .iter()
-            .filter(|u| u.side == Side::Player && !u.has_moved && !self.unit_is_air(u))
+            .filter(|u| u.side == Side::Player && !u.has_moved && !self.unit_is_air(u) && !self.in_contact(u))
             .map(|u| (u.id, self.terrain_at(u.pos).max_entrenchment()))
             .collect();
         for (id, cap) in terrain_caps {
@@ -647,7 +655,7 @@ impl GameState {
         let terrain_caps: Vec<(u32, i32)> = self
             .units
             .iter()
-            .filter(|u| u.side == Side::Enemy && !u.has_moved && !self.unit_is_air(u))
+            .filter(|u| u.side == Side::Enemy && !u.has_moved && !self.unit_is_air(u) && !self.in_contact(u))
             .map(|u| (u.id, self.terrain_at(u.pos).max_entrenchment()))
             .collect();
         for (id, cap) in terrain_caps {

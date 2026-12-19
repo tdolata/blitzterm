@@ -245,6 +245,11 @@ impl TacticalTurn {
             if game.move_unit(uid, dest).is_err() {
                 return None;
             }
+            // Riding onto an objective does not take it: dismount there to capture it.
+            let on_foreign_objective = game.objectives.get(&dest).is_some_and(|o| o.owner != Some(side));
+            if on_foreign_objective && game.unit_by_id(uid).is_some_and(|u| u.embarked) {
+                let _ = game.toggle_embark(uid);
+            }
             if let Some((tid, _)) = target {
                 self.pending_attack = Some((uid, tid));
             }

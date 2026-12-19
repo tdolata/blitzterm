@@ -538,7 +538,8 @@ impl GameState {
                 d.suppressed = (d.suppressed + 2).min(4);
             } else if att_is_engineer {
                 d.entrenchment = (d.entrenchment - 2).max(0);
-            } else if def_loss > 0 {
+            } else if def_loss > 0 || att_pos.distance(def_pos) == 1 {
+                // Every close assault wears the position down, even one that is thrown back.
                 d.entrenchment = (d.entrenchment - 1).max(0);
             }
         }
