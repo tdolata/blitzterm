@@ -189,7 +189,7 @@ faction = "mcrn_rogue"
 col = 14
 row = 9
 name = "Pancernik «MCRN Tempest»"
-strength = 10
+strength = 6
 experience = 170
 
 [[units]]
@@ -282,13 +282,3 @@ strength = 10
 experience = 170
 message = "Główny pancernik rezerwowy ONZ wchodzi w Strefę Wolną na pomoc pod Stacją Medina!"
 
-[[reinforcements]]
-turn = 7
-unit_type = "mr_stealth_ship"
-faction = "mcrn_rogue"
-col = 17
-row = 12
-name = "Odwód Stealth (Zasadzka)"
-strength = 10
-experience = 160
-message = "ALARM: Ukryta fregata stealth wychodzi z cienia południowego pylonu!"
