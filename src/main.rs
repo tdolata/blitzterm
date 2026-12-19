@@ -50,6 +50,7 @@ fn main() -> Result<()> {
     let mut ai_arg: Option<ai::AiKind> = None;
     let mut ai_model: Option<String> = None;
     let mut ai_effort: Option<String> = None;
+    let mut ai_acp: Option<Option<String>> = None;
 
     for arg in std::env::args().skip(1) {
         match arg.as_str() {
@@ -76,6 +77,11 @@ fn main() -> Result<()> {
                 }
             }
             a if a.starts_with("--ai-model=") => ai_model = a.split_once('=').map(|(_, v)| v.to_string()),
+            // ACP agent for the LLM commander; an empty value goes back to the Claude API.
+            a if a.starts_with("--ai-acp=") => {
+                let v = a.split_once('=').map(|(_, v)| v.trim().to_string()).unwrap_or_default();
+                ai_acp = Some(if v.is_empty() { None } else { Some(v) });
+            }
             a if a.starts_with("--ai-effort=") => {
                 let v = a.split_once('=').map(|(_, v)| v).unwrap_or("");
                 if !["low", "medium", "high"].contains(&v) {
@@ -135,6 +141,8 @@ fn main() -> Result<()> {
                 println!("                         zapamiętywany, w menu zmienia go klawisz a");
                 println!("      --ai-model=ID      Model Claude dla przeciwnika llm (domyślnie {})", ai::llm::DEFAULT_MODEL);
                 println!("      --ai-effort=POZIOM Namysł modelu: low, medium (domyślnie), high");
+                println!("      --ai-acp=POLECENIE Dowódca LLM przez agenta ACP zamiast API Claude, np. claude-agent-acp,");
+                println!("                         \"gemini --acp\", \"agy acp\" (zapamiętywane; --ai-acp= wraca do API)");
                 println!("      --debug            Tryb debugowania; razem z --okno otwiera od razu wskazane okno");
                 println!("      --okno[=NAZWA]     (z --debug lub -d) okno do podglądu z przykładowymi danymi (bez nazwy: menu);");
                 println!("                         F12 przechodzi do następnego okna. --okno=lista wypisuje wszystkie okna");
@@ -212,6 +220,9 @@ fn main() -> Result<()> {
         }
         if let Some(e) = ai_effort {
             app.llm_cfg.effort = e;
+        }
+        if let Some(acp) = ai_acp {
+            app.set_llm_transport(acp);
         }
         if let Some(window) = debug_window {
             let idx = match &campaign_arg {

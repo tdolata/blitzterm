@@ -230,7 +230,13 @@ impl App {
                 .ai
                 .and_then(|id| AiKind::from_id(&id))
                 .unwrap_or_default(),
-            llm_cfg: LlmConfig::default(),
+            llm_cfg: LlmConfig::default().with_transport(
+                crate::settings::Settings::load()
+                    .ai_acp
+                    .filter(|c| !c.trim().is_empty())
+                    .map(crate::ai::llm::Transport::Acp)
+                    .unwrap_or_default(),
+            ),
         }
     }
 
@@ -282,6 +288,18 @@ impl App {
         self.ai_kind = kind;
         let mut s = crate::settings::Settings::load();
         s.ai = Some(kind.id().to_string());
+        if let Err(e) = s.save() {
+            self.status_message = Some(format!("Nie udało się zapisać ustawień: {}", e));
+        }
+    }
+
+    /// Chooses how the language-model commander reaches its model (an ACP agent command, or the
+    /// Claude API when `None`) and remembers it.
+    pub fn set_llm_transport(&mut self, acp: Option<String>) {
+        let acp = acp.filter(|c| !c.trim().is_empty());
+        self.llm_cfg.transport = acp.clone().map(crate::ai::llm::Transport::Acp).unwrap_or_default();
+        let mut s = crate::settings::Settings::load();
+        s.ai_acp = acp;
         if let Err(e) = s.save() {
             self.status_message = Some(format!("Nie udało się zapisać ustawień: {}", e));
         }

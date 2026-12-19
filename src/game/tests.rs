@@ -1101,7 +1101,8 @@
     /// **Sends paid requests to the Claude API**, so it runs only when asked:
     /// `BLITZ_LLM_PLAYTEST=1 cargo test --release playtest_campaigns_llm_player -- --ignored --nocapture`
     /// Optional: `BLITZ_LLM_CAMPAIGNS=napoleonic,punic_wars`, `BLITZ_LLM_MODEL`, `BLITZ_LLM_EFFORT`
-    /// (low/medium/high), `BLITZ_LLM_PARALLEL` (campaign runs at once, default 4).
+    /// (low/medium/high), `BLITZ_LLM_PARALLEL` (campaign runs at once, default 4), `BLITZ_LLM_ACP`
+    /// (an ACP agent command instead of the API, e.g. `claude-agent-acp`).
     #[test]
     #[ignore]
     fn playtest_campaigns_llm_player() {
@@ -1120,6 +1121,9 @@
         if let Ok(e) = std::env::var("BLITZ_LLM_EFFORT") {
             cfg.effort = e;
         }
+        if let Ok(c) = std::env::var("BLITZ_LLM_ACP") {
+            cfg.transport = crate::ai::llm::Transport::Acp(c);
+        }
         let parallel: usize = std::env::var("BLITZ_LLM_PARALLEL").ok().and_then(|v| v.parse().ok()).unwrap_or(4).max(1);
         let campaigns: Vec<LoadedCampaign> = load_all_campaigns(Path::new("campaigns"))
             .unwrap()
@@ -1127,7 +1131,14 @@
             .filter(|c| only.as_ref().map(|o| o.contains(&c.meta.id)).unwrap_or(true))
             .collect();
         let enemies = [AiKind::Basic, AiKind::Tactical];
-        println!("Model {}, namysł {}, {} kampanii, równolegle {}", cfg.model, cfg.effort, campaigns.len(), parallel);
+        println!(
+            "Połączenie {}, model {}, namysł {}, {} kampanii, równolegle {}",
+            cfg.transport.label(),
+            cfg.model,
+            cfg.effort,
+            campaigns.len(),
+            parallel
+        );
 
         // Jobs: every campaign against both enemies, run `parallel` at a time.
         let jobs: Vec<(usize, AiKind)> = (0..campaigns.len()).flat_map(|c| enemies.map(|e| (c, e))).collect();

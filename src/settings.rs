@@ -14,6 +14,9 @@ pub struct Settings {
     /// Computer opponent (`prosty`, `taktyczny`, `llm`).
     #[serde(default)]
     pub ai: Option<String>,
+    /// Command line of an ACP agent for the language-model commander; none = the Claude API.
+    #[serde(default)]
+    pub ai_acp: Option<String>,
 }
 
 #[cfg(not(test))]

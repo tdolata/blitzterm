@@ -180,14 +180,23 @@ const CAMPAIGN: &[It] = &[
     B("Dowódca LLM:", "co turę model Claude ocenia sytuację i wydaje rozkazy, a AI taktyczne je wykonuje, więc ruchy zawsze są zgodne z zasadami. Wymaga dostępu do API Claude (logowanie *ant auth login* albo zmienna ANTHROPIC_API_KEY) i nalicza opłaty za użycie API. Podczas namysłu baner pokazuje upływający czas; gdy model nie odpowie lub nie ma połączenia, turę rozgrywa AI taktyczne, a dziennik podaje przyczynę. Model wybierasz przełącznikiem --ai-model, głębokość namysłu --ai-effort."),
     N("Komputerowy przeciwnik zna położenie wszystkich oddziałów gracza (nie obowiązuje go mgła wojny)."),
     H(LLM_SETUP_HEADING),
-    P("Ten opis pokazuje też w terminalu polecenie *blitzterm --help-ai*. Dowódca LLM łączy się z API Claude firmy Anthropic. Potrzebne jest konto w Claude Console (platform.claude.com) — to inne konto niż czat claude.ai — z wykupionymi środkami; za każdą turę wroga naliczana jest opłata za użyte tokeny, zwykle kilka centów."),
+    P("Ten opis pokazuje też w terminalu polecenie *blitzterm --help-ai*. Dowódca LLM może rozmawiać z modelem na dwa sposoby: przez agenta ACP (Agent Client Protocol), czyli program asystenta zainstalowany na tym komputerze, albo bezpośrednio przez API Claude."),
+    H("Sposób A: agent ACP (bez klucza API)"),
+    P("Gra uruchamia agenta na czas tury, wysyła mu opis sytuacji i odbiera rozkazy. Agent korzysta z własnego logowania, np. z planu Claude albo konta Google, więc nie są potrzebne środki w Claude Console; zużywa za to limity swojego planu. Agent pracuje w pustym katalogu tymczasowym, a wszystkie jego prośby o uprawnienia (pliki, polecenia) gra odrzuca."),
+    B("1. Agent:", "zainstaluj i zaloguj jednego z agentów zgodnych z ACP, np. adapter Claude Code *claude-agent-acp* (logowanie jak w Claude Code), Gemini CLI (*gemini --acp*) albo Antigravity (*agy acp*)."),
+    B("2. Połączenie:", "uruchom grę z *--ai-acp=claude-agent-acp* (polecenie z argumentami podaj w cudzysłowie, np. *--ai-acp=\"gemini --acp\"*). Wybór jest zapamiętywany; *--ai-acp=* (pusty) wraca do API Claude."),
+    B("3. Przeciwnik:", "w Menu Głównym naciskaj *a*, aż pojawi się „dowódca LLM”, albo dodaj *--ai=llm*."),
+    N("Model i głębokość namysłu ustala sam agent; --ai-model i --ai-effort dotyczą tylko API."),
+    H("Sposób B: API Claude"),
+    P("Gra łączy się z API Claude firmy Anthropic przez oficjalne SDK. Potrzebne jest konto w Claude Console (platform.claude.com) — to inne konto niż czat claude.ai — z wykupionymi środkami; za każdą turę wroga naliczana jest opłata za użyte tokeny, zwykle kilka centów. Plany Max, Ultra i Team zawierają comiesięczne środki na API, które odbiera się na claude.ai (Settings → Billing), nie wcześniej niż 7 dni po wykupieniu planu."),
     B("1. Logowanie przez przeglądarkę (zalecane):", "zainstaluj narzędzie *ant* (z zainstalowanym Go: *go install github.com/anthropics/anthropic-cli/v2/cmd/ant@latest*; dla innych systemów instrukcja instalacji jest w dokumentacji CLI na platform.claude.com) i wykonaj w terminalu *ant auth login*. Otworzy się przeglądarka: zaloguj się do Claude Console i wybierz obszar roboczy. Nie trzeba tworzyć klucza, a gra sama odczyta zapisane logowanie."),
     B("2. Albo klucz API:", "utwórz klucz w Claude Console (API Keys) i przed uruchomieniem gry ustaw go w zmiennej środowiskowej, np. *export ANTHROPIC_API_KEY=…* w powłoce. Klucza nie zapisuj w plikach projektu."),
-    B("3. Wybór przeciwnika:", "w Menu Głównym naciskaj *a*, aż pojawi się „dowódca LLM”, albo uruchom grę z *--ai=llm*. Wybór jest zapamiętywany. Odprawa pokaże „dowodzi AI dowódca LLM”."),
+    B("3. Przeciwnik:", "w Menu Głównym naciskaj *a*, aż pojawi się „dowódca LLM”, albo uruchom grę z *--ai=llm*. Wybór jest zapamiętywany. Odprawa pokaże „dowodzi AI dowódca LLM”."),
     B("4. Opcjonalnie:", "*--ai-model=ID* wybiera model Claude (domyślnie claude-opus-5-5), *--ai-effort=low*, *medium* lub *high* ustala głębokość namysłu: niższa to szybsza i tańsza tura, wyższa to staranniejsze rozkazy."),
-    B("Sprawdzenie:", "rozpocznij bitwę i zakończ turę. Baner „Sztab przeciwnika (Claude) planuje turę…” odlicza sekundy, a po turze dziennik podaje, ile rozkazów wydał dowódca. Spację możesz nacisnąć w trakcie namysłu: reszta tury rozegra się bez animacji."),
-    B("Gdy coś nie działa:", "dziennik pisze „Dowódca LLM niedostępny (…)” z przyczyną, a turę gra AI taktyczne. „brak danych logowania” oznacza, że nie wykonano *ant auth login* ani nie ustawiono klucza; komunikat o zbyt niskim saldzie (credit balance) — że trzeba dokupić środki w Claude Console (Billing); błąd uwierzytelnienia po dłuższym czasie — że logowanie wygasło i trzeba je powtórzyć. Bez połączenia z internetem tura po 150 s przechodzi na AI taktyczne."),
-    N("Do Claude trafia tylko opis bitwy: mapa, cele, oddziały obu stron i typy jednostek. Plan wroga nie pojawia się w dzienniku."),
+    H("Sprawdzenie i problemy"),
+    B("Sprawdzenie:", "rozpocznij bitwę i zakończ turę. Baner „Sztab przeciwnika (…) planuje turę…” podaje, kto dowodzi (Claude albo nazwa agenta), i odlicza sekundy, a po turze dziennik podaje, ile rozkazów wydał dowódca. Spację możesz nacisnąć w trakcie namysłu: reszta tury rozegra się bez animacji."),
+    B("Gdy coś nie działa:", "dziennik pisze „Dowódca LLM niedostępny (…)” z przyczyną, a turę gra AI taktyczne. Przy agencie ACP: sprawdź, czy polecenie agenta działa w terminalu i czy agent jest zalogowany; „rozkazy w złym formacie” oznacza, że agent nie odpowiedział samym JSON-em. Przy API: „brak danych logowania” oznacza, że nie wykonano *ant auth login* ani nie ustawiono klucza; komunikat o zbyt niskim saldzie (credit balance) — że trzeba dokupić lub odebrać środki w Claude Console; błąd uwierzytelnienia po dłuższym czasie — że logowanie wygasło. Bez odpowiedzi tura po 150 s przechodzi na AI taktyczne."),
+    N("Do modelu trafia tylko opis bitwy: mapa, cele, oddziały obu stron i typy jednostek. Plan wroga nie pojawia się w dzienniku."),
 ];
 
 const TACTICS: &[It] = &[
@@ -228,11 +237,8 @@ pub fn llm_setup_plain(width: usize) -> String {
         .iter()
         .position(|i| matches!(i, H(t) if *t == LLM_SETUP_HEADING))
         .expect("the Handbook has the LLM setup section");
-    let end = CAMPAIGN[start + 1..]
-        .iter()
-        .position(|i| matches!(i, H(_)))
-        .map(|e| start + 1 + e)
-        .unwrap_or(CAMPAIGN.len());
+    // The section (with its sub-headings) runs to the end of the chapter.
+    let end = CAMPAIGN.len();
     let plain = |l: &Line| l.spans.iter().map(|s| s.content.as_ref()).collect::<String>().trim_end().to_string();
     let mut out = format!("BlitzTerm — {}\n{}\n", LLM_SETUP_HEADING, "=".repeat(cols(LLM_SETUP_HEADING) + 12));
     for item in &CAMPAIGN[start + 1..end] {

@@ -29,6 +29,8 @@ const MEMORY: usize = 3;
 /// How to reach the language model, plus the commander's memory of its recent plans.
 #[derive(Debug, Clone)]
 pub struct LlmConfig {
+    /// How the commander reaches the model.
+    pub transport: Transport,
     pub model: String,
     /// Reasoning effort: `low`, `medium`, `high`.
     pub effort: String,
@@ -48,9 +50,36 @@ pub struct LlmUsage {
     pub cache_write_tokens: i64,
 }
 
+/// The way to the language model.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub enum Transport {
+    /// The Claude API, through the official SDK (needs API credits in the Claude Console).
+    #[default]
+    Api,
+    /// An agent speaking the Agent Client Protocol, started by this command line (for example
+    /// `claude-agent-acp`, `gemini --acp`, `agy acp`); it uses that agent's own sign-in.
+    Acp(String),
+}
+
+impl Transport {
+    /// Short name for the battle screen: "Claude" for the API, the agent program for ACP.
+    pub fn label(&self) -> String {
+        match self {
+            Transport::Api => "Claude".to_string(),
+            Transport::Acp(cmd) => cmd
+                .split_whitespace()
+                .next()
+                .and_then(|p| std::path::Path::new(p).file_name())
+                .map(|f| f.to_string_lossy().into_owned())
+                .unwrap_or_else(|| "agent ACP".to_string()),
+        }
+    }
+}
+
 impl Default for LlmConfig {
     fn default() -> Self {
         Self {
+            transport: Transport::Api,
             model: DEFAULT_MODEL.to_string(),
             effort: "medium".to_string(),
             memory: Arc::default(),
@@ -60,6 +89,11 @@ impl Default for LlmConfig {
 }
 
 impl LlmConfig {
+    /// The same settings reaching the model another way.
+    pub fn with_transport(self, transport: Transport) -> Self {
+        Self { transport, ..self }
+    }
+
     /// The same model, effort and usage counter, with a memory of its own (a separate game).
     #[cfg_attr(not(test), allow(dead_code))]
     pub fn with_own_memory(&self) -> Self {
@@ -126,8 +160,12 @@ impl LlmTurn {
         let model = cfg.model.clone();
         let effort = cfg.effort.clone();
         let usage = cfg.usage.clone();
+        let transport = cfg.transport.clone();
         std::thread::spawn(move || {
-            let answer = ask(&model, &effort, system, situation, &usage);
+            let answer = match &transport {
+                Transport::Api => ask(&model, &effort, system, situation, &usage),
+                Transport::Acp(command) => ask_acp(command, system, situation, &usage),
+            };
             if answer.is_err() {
                 if let Ok(mut u) = usage.lock() {
                     u.failures += 1;
@@ -155,7 +193,11 @@ impl LlmTurn {
                 Ok(answer) => answer,
                 Err(TryRecvError::Empty) if since.elapsed() < TIMEOUT => {
                     return AiStepResult::Waiting {
-                        banner: format!("Sztab przeciwnika (Claude) planuje turę… {} s", since.elapsed().as_secs()),
+                        banner: format!(
+                            "Sztab przeciwnika ({}) planuje turę… {} s",
+                            self.cfg.transport.label(),
+                            since.elapsed().as_secs()
+                        ),
                     };
                 }
                 Err(TryRecvError::Empty) => Err(format!("brak odpowiedzi w ciągu {} s", TIMEOUT.as_secs())),
@@ -164,7 +206,11 @@ impl LlmTurn {
             let turn = match answer {
                 Ok(orders) => {
                     let (intents, recruit) = intents_from(game, self.side, &orders);
-                    self.notes.push(format!("Dowódca przeciwnika (Claude) wydał {} rozkazów.", intents.len()));
+                    self.notes.push(format!(
+                        "Dowódca przeciwnika ({}) wydał {} rozkazów.",
+                        self.cfg.transport.label(),
+                        intents.len()
+                    ));
                     if let Ok(mut m) = self.cfg.memory.lock() {
                         m.push(format!("Tura {}: {}", game.turn, orders.plan.trim()));
                         let excess = m.len().saturating_sub(MEMORY);
@@ -257,6 +303,79 @@ fn ask(model: &str, effort: &str, system: String, situation: String, usage: &Mut
         }
         message.parse_output::<Orders>().map_err(|e| e.to_string())
     })
+}
+
+/// Asks an agent over the Agent Client Protocol for this turn's orders (runs on a worker thread).
+/// The agent is started for this request in an empty temporary directory, asked for a JSON reply
+/// only, and every permission it asks for is refused: it only reads and answers.
+fn ask_acp(command: &str, system: String, situation: String, usage: &Mutex<LlmUsage>) -> Result<Orders, String> {
+    use agent_client_protocol::schema::ProtocolVersion;
+    use agent_client_protocol::v1::schema::InitializeRequest;
+    use agent_client_protocol::v1::{ConnectionTo, SessionSetup};
+    use agent_client_protocol::{AcpAgent, Agent, Client};
+    use std::str::FromStr;
+
+    let workdir = std::env::temp_dir().join(format!("blitzterm-acp-{}", std::process::id()));
+    std::fs::create_dir_all(&workdir).map_err(|e| format!("nie można utworzyć katalogu agenta: {e}"))?;
+    let agent = AcpAgent::from_str(command).map_err(|e| format!("niepoprawne polecenie agenta ACP „{command}”: {e}"))?;
+    let prompt = acp_prompt(&system, &situation);
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .map_err(|e| e.to_string())?;
+    let reply = runtime
+        .block_on(async move {
+            Client
+                .v1()
+                .connect_with(agent, async |cx: ConnectionTo<Agent>| {
+                    cx.send_request(InitializeRequest::new(ProtocolVersion::V1)).block_task().await?;
+                    cx.build_session(&workdir)
+                        .block_task()
+                        .run_until(async |SessionSetup { mut session, .. }| {
+                            session.send_prompt(prompt)?;
+                            // Answers permission requests with an error, i.e. refuses them.
+                            session.read_to_string().await
+                        })
+                        .await
+                })
+                .await
+        })
+        .map_err(|e| format!("agent ACP „{command}”: {e}"))?;
+    if let Ok(mut u) = usage.lock() {
+        u.calls += 1;
+    }
+    parse_orders(&reply)
+}
+
+/// The prompt for an ACP agent: the same briefing as for the API, plus the reply format spelled
+/// out (an agent has no structured-output switch).
+fn acp_prompt(system: &str, situation: &str) -> String {
+    format!(
+        "{system}\n\n{situation}\n\n\
+         WAŻNE: nie używaj żadnych narzędzi, nie czytaj ani nie zapisuj plików, nie uruchamiaj poleceń. \
+         Odpowiedz WYŁĄCZNIE jednym obiektem JSON, bez komentarzy i bez bloku kodu, w tym formacie:\n\
+         {{\"plan\": \"plan na tę turę w 2-3 zdaniach\", \"recruit\": null, \"orders\": [\
+         {{\"unit_id\": 12, \"action\": \"attack\", \"target_unit_id\": 31, \"target_col\": null, \"target_row\": null}}, \
+         {{\"unit_id\": 14, \"action\": \"move\", \"target_unit_id\": null, \"target_col\": 9, \"target_row\": 4}}]}}\n\
+         \"action\" to jedno z: attack, move, hold, retreat, resupply, auto. \"recruit\" to id typu oddziału albo null."
+    )
+}
+
+/// Reads the orders from an agent's text reply: the first JSON object in it (a code fence or a
+/// sentence around it is tolerated).
+fn parse_orders(reply: &str) -> Result<Orders, String> {
+    let start = reply.find('{').ok_or_else(|| format!("odpowiedź bez rozkazów: {}", excerpt(reply)))?;
+    let end = reply.rfind('}').filter(|&e| e > start).ok_or_else(|| format!("niepełna odpowiedź: {}", excerpt(reply)))?;
+    serde_json::from_str::<Orders>(&reply[start..=end]).map_err(|e| format!("rozkazy w złym formacie ({e}): {}", excerpt(reply)))
+}
+
+fn excerpt(s: &str) -> String {
+    let t: String = s.trim().chars().take(120).collect();
+    if s.trim().chars().count() > 120 {
+        format!("{t}…")
+    } else {
+        t
+    }
 }
 
 /// Models that accept the server-side refusal fallback (`fallbacks`); Haiku does not.
@@ -562,6 +681,41 @@ mod tests {
             std::thread::sleep(Duration::from_millis(50));
         }
         println!("{}: {:?} w {:.1} s; {:?}", cfg.model, turn.take_notes(), started.elapsed().as_secs_f64(), cfg.usage.lock().unwrap());
+    }
+
+    /// An agent's text reply becomes orders, with or without a code fence around the JSON;
+    /// a reply without orders is an error that names it.
+    #[test]
+    fn acp_reply_parsing() {
+        let json = r#"{"plan":"Naprzód.","recruit":null,"orders":[{"unit_id":3,"action":"hold","target_unit_id":null,"target_col":null,"target_row":null}]}"#;
+        for reply in [json.to_string(), format!("Oto rozkazy:\n```json\n{json}\n```")] {
+            let o = parse_orders(&reply).expect("parses");
+            assert_eq!(o.orders.len(), 1);
+            assert_eq!(o.orders[0].action, Action::Hold);
+        }
+        assert!(parse_orders("Nie mogę.").unwrap_err().contains("bez rozkazów"));
+        assert!(parse_orders("{\"plan\": 1}").is_err());
+        assert_eq!(Transport::Acp("/usr/bin/gemini --acp".into()).label(), "gemini");
+        assert_eq!(Transport::Api.label(), "Claude");
+    }
+
+    /// One real ACP exchange (uses the agent's own sign-in):
+    /// `BLITZ_ACP="claude-agent-acp" cargo test acp_smoke -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn acp_smoke() {
+        let Ok(command) = std::env::var("BLITZ_ACP") else {
+            println!("Podaj polecenie agenta w BLITZ_ACP, np. BLITZ_ACP=claude-agent-acp.");
+            return;
+        };
+        let cfg = LlmConfig::default().with_transport(Transport::Acp(command));
+        let mut g = battle();
+        let started = Instant::now();
+        let mut turn = LlmTurn::start(&g, Side::Player, &cfg);
+        while !matches!(turn.step(&mut g), AiStepResult::Done) {
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        println!("{:?} w {:.1} s; {:?}", turn.take_notes(), started.elapsed().as_secs_f64(), cfg.memory.lock().unwrap());
     }
 
     /// The JSON schema the API receives can be built for the reply type.
