@@ -8,7 +8,7 @@ max_turns = 25
 major_victory_turns = 18
 player_prestige = 280
 enemy_prestige = 125
-prestige_per_turn = 40
+prestige_per_turn = 80
 weather = "overcast"
 weather_changes = false
 

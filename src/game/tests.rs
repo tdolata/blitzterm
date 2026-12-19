@@ -995,6 +995,180 @@
         }
     }
 
+    /// Economy experiment multiplier from the environment (1.0 when unset).
+    fn econ(name: &str) -> f64 {
+        std::env::var(name).ok().and_then(|v| v.parse().ok()).unwrap_or(1.0)
+    }
+
+    /// Core army a player is likely to bring to each battle of `camp` (index = scenario): the
+    /// campaign walked in file order with generous turn limits (three times as long), the tactical
+    /// AI on both sides, survivors carried on through the simulated HQ even after a lost battle.
+    fn campaign_core_fixtures(camp: &LoadedCampaign) -> Vec<(Vec<CoreUnit>, i32)> {
+        use crate::ai::AiKind::Tactical;
+        let mut fixtures = Vec::new();
+        let mut core: Vec<CoreUnit> = Vec::new();
+        let mut prestige = camp.scenarios[0].player_prestige;
+        for idx in 0..camp.scenarios.len() {
+            fixtures.push((core.clone(), prestige));
+            // A player who gets through the campaign replays a lost battle: up to five attempts,
+            // the army of the first won attempt goes on (or of the last one, if none was won).
+            let mut st = None;
+            for attempt in 0..5u64 {
+                let c = if core.is_empty() { None } else { Some(core.as_slice()) };
+                let mut g = GameState::new_with_core(camp.clone(), idx, c, Some(prestige));
+                g.rng_state = g.rng_state.wrapping_add(attempt.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+                g.fow_enabled = true;
+                g.recompute_visibility();
+                g.enter_deployment_phase();
+                g.finish_deployment();
+                g.max_turns *= 3;
+                g.prestige_per_turn = (g.prestige_per_turn as f64 * econ("X_INCOME")) as i32;
+                play_battle(&mut g, Tactical, Tactical);
+                let won = g.outcome != ScenarioOutcome::Defeat;
+                st = Some(g);
+                if won {
+                    break;
+                }
+            }
+            let st = st.expect("at least one attempt");
+            prestige = st.player_prestige
+                + (econ("X_BONUS")
+                    * match st.outcome {
+                        ScenarioOutcome::MajorVictory => 150.0,
+                        ScenarioOutcome::MinorVictory => 80.0,
+                        _ => 0.0,
+                    }) as i32;
+            core = st.extract_core_army();
+            simulate_hq(camp, &mut core, &mut prestige);
+        }
+        fixtures
+    }
+
+    /// Difficulty calibration data: for every battle, with the core army the campaign is likely to
+    /// bring (`campaign_core_fixtures`), five attempts (five seeds) with practically no turn limit;
+    /// prints the turn each attempt was won ("-" = not won in three times the current limit).
+    /// `cargo test --release calibrate_difficulty -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn calibrate_difficulty() {
+        use crate::ai::AiKind::Tactical;
+        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
+        println!("kampania;scenariusz;limit;wielkie_do;rdzen;tury_zwyciestwa;miejsca_rdzenia;prestiz");
+        let rows: Vec<String> = std::thread::scope(|scope| {
+            let handles: Vec<_> = campaigns
+                .iter()
+                .map(|camp| {
+                    scope.spawn(move || {
+                        let fixtures = campaign_core_fixtures(camp);
+                        let mut out = Vec::new();
+                        for (idx, sc) in camp.scenarios.iter().enumerate() {
+                            let (core, prestige) = &fixtures[idx];
+                            let mut wins = Vec::new();
+                            for seed in 0..5u64 {
+                                let c = if core.is_empty() { None } else { Some(core.as_slice()) };
+                                let mut g = GameState::new_with_core(camp.clone(), idx, c, Some(*prestige));
+                                g.rng_state = g.rng_state.wrapping_add(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15));
+                                g.fow_enabled = true;
+                                g.recompute_visibility();
+                                g.enter_deployment_phase();
+                                g.finish_deployment();
+                                let open: u32 = std::env::var("BLITZ_OPEN").ok().and_then(|v| v.parse().ok()).unwrap_or(3);
+                                g.max_turns *= open;
+                                g.prestige_per_turn = (g.prestige_per_turn as f64 * econ("X_INCOME")) as i32;
+                                play_battle(&mut g, Tactical, Tactical);
+                                wins.push(if g.outcome != ScenarioOutcome::Defeat { g.turn.to_string() } else { "-".into() });
+                            }
+                            let slots = sc.units.iter().filter(|u| u.faction == camp.meta.player_faction.id && u.is_core).count();
+                            out.push(format!(
+                                "{};{};{};{};{};{};{};{}",
+                                camp.meta.id,
+                                sc.id,
+                                sc.max_turns,
+                                sc.major_victory_turns,
+                                core.len(),
+                                wins.join(","),
+                                slots,
+                                prestige
+                            ));
+                        }
+                        out
+                    })
+                })
+                .collect();
+            handles.into_iter().flat_map(|h| h.join().unwrap()).collect()
+        });
+        for r in rows {
+            println!("{}", r);
+        }
+    }
+
+    /// Why a battle is not won: for the listed battles (BLITZ_WALLS="camp:scenario,..."), one
+    /// attempt with the likely campaign core and three times the turns, traced.
+    #[test]
+    #[ignore]
+    fn diagnose_walls() {
+        use crate::ai::AiKind::Tactical;
+        let wanted: Vec<(String, String)> = std::env::var("BLITZ_WALLS")
+            .unwrap_or_default()
+            .split(',')
+            .filter_map(|p| p.split_once(':').map(|(a, b)| (a.to_string(), b.to_string())))
+            .collect();
+        let campaigns = load_all_campaigns(Path::new("campaigns")).unwrap();
+        for camp in campaigns.iter().filter(|c| wanted.iter().any(|w| w.0 == c.meta.id)) {
+            let fixtures = campaign_core_fixtures(camp);
+            for (idx, sc) in camp.scenarios.iter().enumerate() {
+                if !wanted.iter().any(|w| w.0 == camp.meta.id && w.1 == sc.id) {
+                    continue;
+                }
+                let (core, prestige) = &fixtures[idx];
+                let c = if core.is_empty() { None } else { Some(core.as_slice()) };
+                let mut g = GameState::new_with_core(camp.clone(), idx, c, Some(*prestige));
+                g.fow_enabled = true;
+                g.recompute_visibility();
+                g.enter_deployment_phase();
+                g.finish_deployment();
+                let units0 = |g: &GameState, side| g.units.iter().filter(|u| u.side == side && u.strength > 0).count();
+                let (p0, e0) = (units0(&g, Side::Player), units0(&g, Side::Enemy));
+                let objs: Vec<String> = g
+                    .objectives
+                    .values()
+                    .filter(|o| o.is_victory_hex)
+                    .map(|o| format!("{}({},{}){:?}", o.name, o.pos.col, o.pos.row, o.owner.map(|s| if s == Side::Player { 'G' } else { 'W' })))
+                    .collect();
+                g.max_turns *= 3;
+                let t = play_battle(&mut g, Tactical, Tactical);
+                let (own, tot) = g.victory_hex_counts();
+                let still: Vec<String> = g
+                    .objectives
+                    .values()
+                    .filter(|o| o.is_victory_hex && o.owner != Some(Side::Player))
+                    .map(|o| {
+                        let held = g.unit_at_ground(o.pos).map(|u| format!("{} s{} o{}", u.type_id, u.strength, u.entrenchment)).unwrap_or("pusty".into());
+                        format!("{} [{}]", o.name, held)
+                    })
+                    .collect();
+                println!(
+                    "{}:{} | oddz. {}v{} -> {}v{} | cele max {}/{} koniec {}/{} | straty G {}% W {}% | tura {} | cele: {}\n    nie zdobyte: {}",
+                    camp.meta.id,
+                    sc.id,
+                    p0,
+                    e0,
+                    units0(&g, Side::Player),
+                    units0(&g, Side::Enemy),
+                    t.best_held,
+                    tot,
+                    own,
+                    tot,
+                    100 * t.player_lost / t.player_total.max(1),
+                    100 * t.enemy_lost / t.enemy_total.max(1),
+                    g.turn,
+                    objs.join(" "),
+                    still.join("; ")
+                );
+            }
+        }
+    }
+
     /// Balance check: every battle played three times (three random seeds) with fresh armies,
     /// the tactical AI on both sides, the fog of war on; prints the share won.
     /// `cargo test --release balance_win_rate -- --ignored --nocapture`

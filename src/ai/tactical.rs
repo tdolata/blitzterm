@@ -54,6 +54,9 @@ pub struct TacticalTurn {
     pending_attack: Option<(u32, u32)>,
     /// Units given a second go after their attack (to use kept movement or take a vacated hex).
     second_go: HashSet<u32>,
+    /// Attacks made on each enemy unit this turn: further attacks on it are worth more, so the
+    /// turn's fire concentrates instead of spreading.
+    hits: HashMap<u32, u32>,
 }
 
 impl TacticalTurn {
@@ -70,6 +73,7 @@ impl TacticalTurn {
             recruit_type,
             pending_attack: None,
             second_go: HashSet::new(),
+            hits: HashMap::new(),
         }
     }
 
@@ -90,7 +94,7 @@ impl TacticalTurn {
             }
         }
         if let Some((uid, tid)) = self.pending_attack.take() {
-            if let Some(r) = attack(game, uid, tid) {
+            if let Some(r) = self.attack(game, uid, tid) {
                 return r;
             }
         }
@@ -126,7 +130,7 @@ impl TacticalTurn {
             .filter(|u| !(u.has_moved && u.has_attacked))
             .map(|u| {
                 let ut = game.unit_effective_type(u);
-                let best = best_target_from(game, self.side, u.id, u.pos).map(|(_, s)| s);
+                let best = best_target_from(game, self.side, u.id, u.pos, &self.hits).map(|(_, s)| s);
                 let rank = match best {
                     Some(_) if ut.range >= 2 && !ut.is_air() => 0,
                     Some(_) => 1,
@@ -215,11 +219,11 @@ impl TacticalTurn {
         let mut best: Option<Choice> = None;
         for &hex in &options {
             let fire_here = can_fire || (Some(hex) == overrun_hex && unit.ammo > 0);
-            let target = if fire_here { best_target_ready(game, side, uid, hex) } else { None };
+            let target = if fire_here { best_target_ready(game, side, uid, hex, &self.hits) } else { None };
             let target = match intent {
                 // An ordered attack goes for the named target whenever it can be reached.
                 Intent::Attack(tid) if can_hit_from(game, side, uid, hex, tid) => {
-                    Some((tid, target_score(game, uid, tid).max(0) + 80))
+                    Some((tid, target_score(game, uid, tid, &self.hits).max(0) + 80))
                 }
                 _ => target,
             };
@@ -266,9 +270,18 @@ impl TacticalTurn {
             });
         }
         if let Some((tid, _)) = target {
-            return attack(game, uid, tid);
+            return self.attack(game, uid, tid);
         }
         None
+    }
+
+    /// Attacks and counts the hit on the target (for concentration of fire).
+    fn attack(&mut self, game: &mut GameState, uid: u32, tid: u32) -> Option<AiStepResult> {
+        let r = attack(game, uid, tid);
+        if r.is_some() {
+            *self.hits.entry(tid).or_insert(0) += 1;
+        }
+        r
     }
 }
 
@@ -335,8 +348,9 @@ fn can_hit_from(game: &GameState, side: Side, uid: u32, from: Hex, tid: u32) -> 
 }
 
 /// How good an attack by `uid` on `tid` is: expected damage against losses, with bonuses for a
-/// kill, a weakened or valuable target and a target holding an objective.
-fn target_score(game: &GameState, uid: u32, tid: u32) -> i32 {
+/// kill, a weakened or valuable target, a target holding an objective and a target already under
+/// attack this turn (`hits`: concentrated fire wears a position down).
+fn target_score(game: &GameState, uid: u32, tid: u32, hits: &HashMap<u32, u32>) -> i32 {
     let Some(p) = game.preview_combat(uid, tid) else {
         return i32::MIN / 4;
     };
@@ -357,19 +371,20 @@ fn target_score(game: &GameState, uid: u32, tid: u32) -> i32 {
     if p.defender_trapped {
         s += 8;
     }
+    s += 10 * hits.get(&tid).copied().unwrap_or(0).min(3) as i32;
     s + dt.cost / 25
 }
 
 /// The best target unit `uid` could fire at from `from`, with its score.
-fn best_target_from(game: &GameState, side: Side, uid: u32, from: Hex) -> Option<(u32, i32)> {
+fn best_target_from(game: &GameState, side: Side, uid: u32, from: Hex, hits: &HashMap<u32, u32>) -> Option<(u32, i32)> {
     if game.unit_by_id(uid)?.has_attacked {
         return None;
     }
-    best_target_ready(game, side, uid, from)
+    best_target_ready(game, side, uid, from, hits)
 }
 
 /// The best target from `from` assuming the unit may attack (e.g. after an overrun).
-fn best_target_ready(game: &GameState, side: Side, uid: u32, from: Hex) -> Option<(u32, i32)> {
+fn best_target_ready(game: &GameState, side: Side, uid: u32, from: Hex, hits: &HashMap<u32, u32>) -> Option<(u32, i32)> {
     let u = game.unit_by_id(uid)?;
     if u.ammo <= 0 || u.embarked {
         return None;
@@ -378,7 +393,7 @@ fn best_target_ready(game: &GameState, side: Side, uid: u32, from: Hex) -> Optio
     ids.sort_unstable();
     ids.into_iter()
         .filter(|&tid| can_hit_from(game, side, uid, from, tid))
-        .map(|tid| (tid, target_score(game, uid, tid)))
+        .map(|tid| (tid, target_score(game, uid, tid, hits)))
         .max_by_key(|&(tid, s)| (s, std::cmp::Reverse(tid)))
 }
 
@@ -520,6 +535,7 @@ fn position_score(game: &GameState, side: Side, uid: u32, hex: Hex, goal: Option
 
     score
 }
+
 
 /// Recruits one unit for `side` if it can afford one: the requested type, or the type that suits
 /// the enemy's composition best for its price, at the mobilisation point nearest the front.
