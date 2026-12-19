@@ -315,8 +315,18 @@ fn ask_acp(command: &str, system: String, situation: String, usage: &Mutex<LlmUs
     use agent_client_protocol::{AcpAgent, Agent, Client};
     use std::str::FromStr;
 
-    let workdir = std::env::temp_dir().join(format!("blitzterm-acp-{}", std::process::id()));
+    // A fresh empty directory for this request (several may run at once), removed afterwards.
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let workdir = std::env::temp_dir().join(format!("blitzterm-acp-{}-{}", std::process::id(), n));
     std::fs::create_dir_all(&workdir).map_err(|e| format!("nie można utworzyć katalogu agenta: {e}"))?;
+    struct Cleanup(std::path::PathBuf);
+    impl Drop for Cleanup {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+    let _cleanup = Cleanup(workdir.clone());
     let agent = AcpAgent::from_str(command).map_err(|e| format!("niepoprawne polecenie agenta ACP „{command}”: {e}"))?;
     let prompt = acp_prompt(&system, &situation);
     let runtime = tokio::runtime::Builder::new_current_thread()

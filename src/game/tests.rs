@@ -1130,31 +1130,45 @@
             .into_iter()
             .filter(|c| only.as_ref().map(|o| o.contains(&c.meta.id)).unwrap_or(true))
             .collect();
-        let enemies = [AiKind::Basic, AiKind::Tactical];
-        println!(
-            "Połączenie {}, model {}, namysł {}, {} kampanii, równolegle {}",
-            cfg.transport.label(),
-            cfg.model,
-            cfg.effort,
-            campaigns.len(),
-            parallel
-        );
+        // BLITZ_LLM_ENEMIES=taktyczny limits the enemies; BLITZ_ATTEMPTS replays lost battles
+        // (both for the LLM player and for the tactical baseline it is compared with).
+        let enemies: Vec<AiKind> = std::env::var("BLITZ_LLM_ENEMIES")
+            .ok()
+            .map(|v| v.split(',').filter_map(|e| AiKind::from_id(e.trim())).collect())
+            .filter(|v: &Vec<AiKind>| !v.is_empty())
+            .unwrap_or_else(|| vec![AiKind::Basic, AiKind::Tactical]);
+        let attempts: u32 = std::env::var("BLITZ_ATTEMPTS").ok().and_then(|v| v.parse().ok()).unwrap_or(1);
+        // Fuse: after a run of failed requests (e.g. a plan limit reached) no new campaign starts,
+        // so turns played by the fallback AI do not pass for the language model's results.
+        let blown = std::sync::atomic::AtomicBool::new(false);
+        let model = match cfg.transport {
+            crate::ai::llm::Transport::Api => format!("model {}, namysł {}", cfg.model, cfg.effort),
+            crate::ai::llm::Transport::Acp(_) => "model i namysł wybiera agent".to_string(),
+        };
+        println!("Połączenie {}, {}, {} kampanii, równolegle {}", cfg.transport.label(), model, campaigns.len(), parallel);
 
         // Jobs: every campaign against both enemies, run `parallel` at a time.
-        let jobs: Vec<(usize, AiKind)> = (0..campaigns.len()).flat_map(|c| enemies.map(|e| (c, e))).collect();
+        let jobs: Vec<(usize, AiKind)> = (0..campaigns.len()).flat_map(|c| enemies.iter().map(move |&e| (c, e))).collect();
         let queue = Arc::new(Mutex::new(jobs.clone()));
         type Run = (usize, AiKind, Vec<SimBattle>, bool);
         let results: Arc<Mutex<Vec<Run>>> = Arc::default();
         let started = std::time::Instant::now();
         std::thread::scope(|scope| {
             for _ in 0..parallel {
-                let (queue, results, campaigns, cfg) = (queue.clone(), results.clone(), &campaigns, &cfg);
+                let (queue, results, campaigns, cfg, blown) = (queue.clone(), results.clone(), &campaigns, &cfg, &blown);
                 scope.spawn(move || loop {
+                    if blown.load(std::sync::atomic::Ordering::Relaxed) {
+                        break;
+                    }
                     let Some((ci, enemy)) = queue.lock().unwrap().pop() else { break };
                     let camp = &campaigns[ci];
                     let (battles, done) =
-                        simulate_campaign_with(camp, SimPlayer::Ai(AiKind::Llm), enemy, true, &cfg.with_own_memory(), 1);
+                        simulate_campaign_with(camp, SimPlayer::Ai(AiKind::Llm), enemy, true, &cfg.with_own_memory(), attempts);
                     let u = *cfg.usage.lock().unwrap();
+                    if u.failures >= 15 && u.failures * 4 > u.calls + u.failures {
+                        blown.store(true, std::sync::atomic::Ordering::Relaxed);
+                        println!("!!! Zbyt wiele nieudanych zapytań ({} z {}): nie zaczynam kolejnych kampanii.", u.failures, u.calls + u.failures);
+                    }
                     println!(
                         "[{:>5.1} min] {} kontra {}: doszła do {} z {}{} | zapytania {} (nieudane {})",
                         started.elapsed().as_secs_f64() / 60.0,
@@ -1178,7 +1192,7 @@
             (battles.len(), major, minor)
         };
         for (ci, camp) in campaigns.iter().enumerate() {
-            for enemy in enemies {
+            for &enemy in &enemies {
                 if let Some((_, _, battles, done)) = results.iter().find(|r| r.0 == ci && r.1 == enemy) {
                     println!("\n=== {} — gracz: dowódca LLM, wróg: AI {} ===", camp.meta.name, enemy.label());
                     print_campaign(camp, battles, *done);
@@ -1189,9 +1203,16 @@
         println!("{:<44} {:<10} {:>18} {:>18}", "Kampania", "Wróg", "Gracz LLM", "Gracz taktyczny");
         let mut totals = std::collections::HashMap::new();
         for (ci, camp) in campaigns.iter().enumerate() {
-            for enemy in enemies {
+            for &enemy in &enemies {
                 let Some((_, _, battles, done)) = results.iter().find(|r| r.0 == ci && r.1 == enemy) else { continue };
-                let (base, base_done) = simulate_campaign(camp, SimPlayer::Ai(AiKind::Tactical), enemy, true);
+                let (base, base_done) = simulate_campaign_with(
+                    camp,
+                    SimPlayer::Ai(AiKind::Tactical),
+                    enemy,
+                    true,
+                    &crate::ai::llm::LlmConfig::default(),
+                    attempts,
+                );
                 let (l, lm, ln) = stats(battles);
                 let (b, bm, bn) = stats(&base);
                 println!(
@@ -1219,7 +1240,7 @@
                 t[5] += base_done as usize;
             }
         }
-        for enemy in enemies {
+        for &enemy in &enemies {
             if let Some(t) = totals.get(enemy.id()) {
                 println!(
                     "Razem, wróg {:<10}: gracz LLM wygrał {} z {} bitew, ukończył {} kampanii | gracz taktyczny wygrał {} z {}, ukończył {}",
@@ -1234,6 +1255,15 @@
             }
         }
         let u = *cfg.usage.lock().unwrap();
+        if matches!(cfg.transport, crate::ai::llm::Transport::Acp(_)) {
+            println!(
+                "\nZapytania do agenta: {} (nieudane {}); agent ACP nie podaje zużycia tokenów (limity jego planu); czas {:.0} min",
+                u.calls,
+                u.failures,
+                started.elapsed().as_secs_f64() / 60.0
+            );
+            return;
+        }
         // Prices per million tokens: input, output (cache reads 5%, cache writes 125% of input).
         let (pin, pout) = match cfg.model.as_str() {
             "claude-opus-5-5" => (4.0, 20.0),
